@@ -1,19 +1,46 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
+
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { ConfigModule } from '@nestjs/config';
 import { DatabaseModule } from './database/database.module';
 
+/* -------------------------------------------------------------------------- */
+/*                                 App Module                                  */
+/* -------------------------------------------------------------------------- */
 @Module({
+  /* ------------------------------------------------------------------------ */
+  /*                                 Imports                                   */
+  /* ------------------------------------------------------------------------ */
   imports: [
+    /**
+     * ConfigModule
+     *
+     * - Loads environment variables from the appropriate `.env` file based on NODE_ENV
+     * - isGlobal: makes ConfigModule available throughout the app without importing it in other modules
+     * - cache: improves performance by caching loaded environment variables
+     */
     ConfigModule.forRoot({
       cache: true,
       isGlobal: true,
       envFilePath: `.env.${process.env.NODE_ENV || 'development'}`,
     }),
+
     DatabaseModule,
   ],
+
+  /* ------------------------------------------------------------------------ */
+  /*                              Controllers                                  */
+  /* ------------------------------------------------------------------------ */
   controllers: [AppController],
+
+  /* ------------------------------------------------------------------------ */
+  /*                                Providers                                   */
+  /* ------------------------------------------------------------------------ */
   providers: [AppService],
 })
 export class AppModule {}

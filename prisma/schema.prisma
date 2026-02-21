@@ -1,8 +1,6 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+/* -------------------------------------------------------------------------- */
+/*                        Prisma Generator & Datasource                       */
+/* -------------------------------------------------------------------------- */
 
 generator client {
   provider = "prisma-client-js"
@@ -12,11 +10,26 @@ datasource db {
   provider = "postgresql"
 }
 
+/* -------------------------------------------------------------------------- */
+/*                                   Enums                                    */
+/* -------------------------------------------------------------------------- */
+
 enum Role {
   CUSTOMER
   ADMIN
   SUPPORT
 }
+
+/* -------------------------------------------------------------------------- */
+/*                                   Models                                   */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * User Model
+ *
+ * Represents a registered user in the system.
+ * Each user can optionally have one Profile.
+ */
 
 model User {
   id        String   @id @default(cuid())
@@ -30,6 +43,13 @@ model User {
   profile   Profile?
  
 }
+
+/**
+ * Profile Model
+ *
+ * Stores additional user information.
+ * Each profile belongs to exactly one User.
+ */
 
 model Profile {
   id        String   @id @default(cuid())

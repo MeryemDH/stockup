@@ -3,7 +3,6 @@
 import * as dotenv from 'dotenv';
 import { defineConfig } from 'prisma/config';
 
-// eslint-disable-next-line @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access
 dotenv.config({
   path: `.env.${process.env.NODE_ENV || 'development'}`,
 });
