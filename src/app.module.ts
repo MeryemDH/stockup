@@ -8,6 +8,7 @@ import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { DatabaseModule } from './database/database.module';
+import databaseConfig from './database/database.config';
 
 /* -------------------------------------------------------------------------- */
 /*                                 App Module                                  */
@@ -28,6 +29,7 @@ import { DatabaseModule } from './database/database.module';
       cache: true,
       isGlobal: true,
       envFilePath: `.env.${process.env.NODE_ENV || 'development'}`,
+      load: [databaseConfig],
     }),
 
     DatabaseModule,

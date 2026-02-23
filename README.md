@@ -6,7 +6,7 @@ This is the repository for the **StockUp dashboard** backend application built w
 
 ## Useful links
 
-- [Git Repository](hhttps://github.com/StockUp-tn-2026/stockup-backend.git)
+- [Git Repository](https://github.com/StockUp-tn-2026/stockup-backend.git)
 
 ---
 
