@@ -2,7 +2,7 @@ name: Backend CD
 
 on:
   push:
-    branches: [ main, feat/container-registry ]
+    branches: [ main ]
 
 jobs:
   build-and-push:
