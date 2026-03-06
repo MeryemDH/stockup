@@ -2,14 +2,12 @@
 /*                                Dependencies                                */
 /* -------------------------------------------------------------------------- */
 import { Module } from '@nestjs/common';
-import { DatabaseController } from './database.controller';
 import { DatabaseService } from './database.service';
 
 /* -------------------------------------------------------------------------- */
 /*                                Database Module                             */
 /* -------------------------------------------------------------------------- */
 @Module({
-  controllers: [DatabaseController],
   providers: [DatabaseService],
   exports: [DatabaseService],
 })

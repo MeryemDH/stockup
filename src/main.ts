@@ -1,16 +1,23 @@
-/* -------------------------------------------------------------------------- */
+/* ************************************************************************** */
 /*                                Dependencies                                */
-/* -------------------------------------------------------------------------- */
+/* ************************************************************************** */
 
 // Core NestJS - Used to create the Nest application
-import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module';
+import { NestFactory, Reflector } from '@nestjs/core';
+import { AppModule } from './app/app.module';
 
 //Security middleware
 import helmet from 'helmet';
 
 //Validation
 import { ValidationPipe } from '@nestjs/common';
+
+//common
+import { SuccessResponseInterceptor } from './common/interceptors/success-response.interceptor';
+import { HttpExceptionFilter } from './common/filters/http-exception.filter';
+import { TrimPipe } from './common/pipes/trim.pipe';
+import { setupSwagger } from './config/swagger.config';
+import cookieParser from 'cookie-parser';
 
 /* -------------------------------------------------------------------------- */
 /*                               Bootstrap App                                */
@@ -26,7 +33,7 @@ async function bootstrap() {
   /**
    * Helmet automatically sets secure HTTP headers:
    * - Protects against XSS attacks
-   * - Prevents clickjacking
+   * - Prevents click jacking
    * - Hides certain server information
    */
   app.use(helmet());
@@ -71,12 +78,45 @@ async function bootstrap() {
    * - transform: automatically transforms payloads to DTO instances
    */
   app.useGlobalPipes(
+    new TrimPipe(),
     new ValidationPipe({
       whitelist: true,
       forbidNonWhitelisted: true,
       transform: true,
     }),
   );
+
+  /* ------------------------------------------------------------------------ */
+  /*                            Response Interceptor                          */
+  /* ------------------------------------------------------------------------ */
+
+  /**
+   * Adds a global interceptor to format the response
+   */
+
+  app.useGlobalInterceptors(new SuccessResponseInterceptor(new Reflector()));
+
+  /* ------------------------------------------------------------------------ */
+  /*                            Exception Filter                       ,      */
+  /* ------------------------------------------------------------------------ */
+
+  /**
+   * Adds a global filter to handle HTTP exceptions
+   */
+
+  app.useGlobalFilters(new HttpExceptionFilter());
+
+  /* ------------------------------------------------------------------------ */
+  /*                                Swagger                                  */
+  /* ------------------------------------------------------------------------ */
+
+  setupSwagger(app);
+
+  /* ------------------------------------------------------------------------ */
+  /*                                Cookies                                  */
+  /* ------------------------------------------------------------------------ */
+
+  app.use(cookieParser());
 
   /* ------------------------------------------------------------------------ */
   /*                                Start Server                              */
@@ -90,6 +130,7 @@ async function bootstrap() {
   console.log(
     `🚀 Server running at http://localhost:${process.env.PORT}/${process.env.GLOBAL_PREFIX}`,
   );
+  console.log(`📚 Swagger running at : http://localhost:3000/docs`);
 }
 
 /* -------------------------------------------------------------------------- */
