@@ -2,7 +2,7 @@ name: Frontend CD
 
 on:
   push:
-    branches: [ main, feat/frontend-dockerization ]
+    branches: [ main ]
 
 jobs:
   build-and-push:
