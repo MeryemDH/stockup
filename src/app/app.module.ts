@@ -1,14 +1,19 @@
-/* -------------------------------------------------------------------------- */
+/* ************************************************************************** */
 /*                                Dependencies                                */
-/* -------------------------------------------------------------------------- */
+/* ************************************************************************** */
 
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { DatabaseModule } from './database/database.module';
-import databaseConfig from './database/database.config';
+import { DatabaseModule } from '../database/database.module';
+import { AuthModule } from '../auth/auth.module';
+import databaseConfig from '../config/database.config';
+import authConfig from '../config/auth.config';
+import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
+import { RolesGuard } from 'src/common/guards/roles.guard';
+import { APP_GUARD } from '@nestjs/core';
 
 /* -------------------------------------------------------------------------- */
 /*                                 App Module                                  */
@@ -29,10 +34,11 @@ import databaseConfig from './database/database.config';
       cache: true,
       isGlobal: true,
       envFilePath: `.env.${process.env.NODE_ENV || 'development'}`,
-      load: [databaseConfig],
+      load: [databaseConfig, authConfig],
     }),
 
     DatabaseModule,
+    AuthModule,
   ],
 
   /* ------------------------------------------------------------------------ */
@@ -43,6 +49,16 @@ import databaseConfig from './database/database.config';
   /* ------------------------------------------------------------------------ */
   /*                                Providers                                   */
   /* ------------------------------------------------------------------------ */
-  providers: [AppService],
+  providers: [
+    AppService,
+    {
+      provide: APP_GUARD,
+      useClass: JwtAuthGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: RolesGuard,
+    },
+  ],
 })
 export class AppModule {}

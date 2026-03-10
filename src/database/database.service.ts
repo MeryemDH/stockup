@@ -1,7 +1,6 @@
-/* eslint-disable @typescript-eslint/no-unsafe-call */
-/* -------------------------------------------------------------------------- */
+/* ************************************************************************** */
 /*                                Dependencies                                */
-/* -------------------------------------------------------------------------- */
+/* ************************************************************************** */
 
 // NestJS core
 import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
@@ -37,7 +36,6 @@ export class DatabaseService
   constructor() {
     // Create PostgreSQL connection pool using DATABASE_URL
 
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
     const pool = new Pool({
       connectionString: process.env.DATABASE_URL,
     });
