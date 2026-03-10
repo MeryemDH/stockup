@@ -48,6 +48,16 @@ model User {
   resetTokens        ResetToken[]
   passwordChangedAt  DateTime?
   profile            Profile?
+
+   // Audit Category
+  categoriesCreated Category[] @relation("CategoryCreatedBy")
+  categoriesUpdated Category[] @relation("CategoryUpdatedBy")
+  categoriesDeleted Category[] @relation("CategoryDeletedBy")
+
+  // Audit Product
+  productsCreated   Product[]  @relation("ProductCreatedBy")
+  productsUpdated   Product[]  @relation("ProductUpdatedBy")
+  productsDeleted   Product[]  @relation("ProductDeletedBy")
  
 }
 
@@ -117,4 +127,59 @@ model ResetToken {
   userId    String
 
   createdAt DateTime @default(now())
+}
+
+/**
+ * Category Model
+ */
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  description String?
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  // Audit FK
+  createdById String?
+  updatedById String?
+  deletedById String?
+
+  // Audit relations
+  createdBy   User?     @relation("CategoryCreatedBy", fields: [createdById], references: [id])
+  updatedBy   User?     @relation("CategoryUpdatedBy", fields: [updatedById], references: [id])
+  deletedBy   User?     @relation("CategoryDeletedBy", fields: [deletedById], references: [id])
+
+  // N:N Product
+  products    Product[]
+}
+
+/**
+ * Product Model
+ */
+model Product {
+  id          String    @id @default(cuid())
+  name        String
+  description String?
+  price       Float
+  stock       Int
+  imageUrl    String?
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+
+  // Audit FK
+  createdById String?
+  updatedById String?
+  deletedById String?
+
+  // Audit relations
+  createdBy   User?     @relation("ProductCreatedBy", fields: [createdById], references: [id])
+  updatedBy   User?     @relation("ProductUpdatedBy", fields: [updatedById], references: [id])
+  deletedBy   User?     @relation("ProductDeletedBy", fields: [deletedById], references: [id])
+
+  // N:N Category
+  categories  Category[]
 }
