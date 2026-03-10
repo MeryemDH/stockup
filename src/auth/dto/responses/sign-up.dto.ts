@@ -2,7 +2,7 @@
 /*                                Dependencies                                */
 /* ************************************************************************** */
 import { ApiProperty } from '@nestjs/swagger';
-import { AccountStatus, Role } from '@prisma/client';
+import { AccountStatus, Role } from 'src/utils/enums';
 import { ProfileResponseDto } from 'src/common/dto/responses/profile-response.dto';
 
 /* -------------------------------------------------------------------------- */

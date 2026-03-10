@@ -219,6 +219,14 @@ export class AuthService {
   }
 
   /*************************************signOut***********************************/
+
+  /**
+   * Signs out the current user by invalidating their refresh token.
+   * If a valid refresh token is provided, it will be revoked.
+   * The user's refresh token cookie will be cleared and the response will contain a generic confirmation message.
+   * @throws AppException if the user is not found or if the account is inactive
+   * @returns A promise containing the generic response { refreshTokenIsCleared: true }
+   */
   async signOut(
     refreshTokenCookie: string,
     res: Response,

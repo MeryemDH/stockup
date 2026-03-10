@@ -15,7 +15,7 @@ import {
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { PASSWORD_REGEX, VALIDATION_MESSAGES } from 'src/utils/constants';
-import { AccountStatus, Role } from '@prisma/client';
+import { AccountStatus, Role } from 'src/utils/enums';
 
 /* -------------------------------------------------------------------------- */
 /*                              Create User DTO                               */

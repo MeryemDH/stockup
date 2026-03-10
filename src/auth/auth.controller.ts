@@ -56,7 +56,6 @@ export class AuthController {
   }
 
   /*************************************signIn***********************************/
-
   @Post(AUTH_ROUTE.SIGN_IN.path)
   @Public()
   @UseGuards(LocalAuthGuard)
