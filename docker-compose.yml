@@ -40,19 +40,19 @@ services:
       - stockup-network
     restart: unless-stopped
 
-# Frontend (React + Nginx)
-  frontend:
-    build:
-      context: ../stockup-frontend
-      dockerfile: Dockerfile
-    container_name: stockup-frontend
-    ports:
-      - "80:80"
-    depends_on:
-      - api
-    networks:
-      - stockup-network
-    restart: unless-stopped
+  # Frontend (React + Nginx) - TODO: uncomment when frontend repo is ready
+  # frontend:
+  #   build:
+  #     context: ../stockup-frontend
+  #     dockerfile: Dockerfile
+  #   container_name: stockup-frontend
+  #   ports:
+  #     - "80:80"
+  #   depends_on:
+  #     - api
+  #   networks:
+  #     - stockup-network
+  #   restart: unless-stopped
 
 volumes:
   postgres_data:
