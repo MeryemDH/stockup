@@ -25,6 +25,7 @@ ENV NODE_ENV=production
 RUN npm install -g pnpm
 
 COPY package*.json pnpm-lock.yaml ./
+
 RUN pnpm install --prod
 
 COPY --from=builder /app/dist ./dist
