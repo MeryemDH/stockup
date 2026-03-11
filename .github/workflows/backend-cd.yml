@@ -2,7 +2,7 @@ name: Backend CD
 
 on:
   push:
-    branches: [ main, feat/automated-deployment ]
+    branches: [ main ]
   workflow_dispatch:
 
 jobs:
