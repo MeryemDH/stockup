@@ -8,6 +8,7 @@ import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { DatabaseModule } from './database/database.module';
+import { HealthModule } from './health/health.module';
 import databaseConfig from './database/database.config';
 
 /* -------------------------------------------------------------------------- */
@@ -33,6 +34,8 @@ import databaseConfig from './database/database.config';
     }),
 
     DatabaseModule,
+
+    HealthModule,
   ],
 
   /* ------------------------------------------------------------------------ */

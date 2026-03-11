@@ -184,4 +184,41 @@ $ pnpm run start:prod
     - `users.module.ts`, `users.controller.ts`, `users.service.ts`, `dto/` folder with DTOs for creating/updating users.
   - `utils`: Enums, constants, and types used throughout the application.
 
+  ---
+
+## 🐳 Docker / Local Setup with Docker Compose
+
+### Prerequisites
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/)
+
+### Setup
+
+1. Create your local environment file
+   cp .env.example .env.development
+   # Fill in your values in .env.development
+
+2. Start the full stack
+   docker compose up --build
+
+3. Validate the API is running
+   curl http://localhost:3000/api/v1/health
+   # Expected: {"status":"ok","info":{},"error":{},"details":{}}
+
+### Services
+
+| Service  | URL                                 |
+|----------|-------------------------------------|
+| API      | http://localhost:3000/api/v1        |
+| Health   | http://localhost:3000/api/v1/health |
+| Database | localhost:5432                      |
+
+### Useful Docker Commands
+
+| Command                                      | Description                  |
+|----------------------------------------------|------------------------------|
+| `docker compose up --build`                  | Start and build all services |
+| `docker compose down`                        | Stop all services            |
+| `docker compose logs -f`                     | Follow logs                  |
+| `docker compose exec api npx prisma migrate deploy --schema prisma/schema.prisma` | Run migrations |
+
 ---
