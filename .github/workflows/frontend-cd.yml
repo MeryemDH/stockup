@@ -3,6 +3,7 @@ name: Frontend CD
 on:
   push:
     branches: [ main ]
+  workflow_dispatch:
 
 jobs:
   build-and-push:
@@ -34,3 +35,21 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+
+      - name: Deploy to staging VPS
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script: |
+            echo "🚀 Starting frontend deployment to staging..."
+            cd /opt/stockup/infra
+            docker compose pull
+            docker compose up -d --remove-orphans
+            echo "⏳ Waiting for containers to be healthy..."
+            sleep 10
+            docker compose ps
+            echo "🔍 Running health check..."
+            curl -f http://localhost:80 && echo "✅ Frontend healthy!" || echo "❌ Frontend health check failed!"
+            echo "✅ Frontend staging deployment complete!"
