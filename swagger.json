@@ -475,6 +475,333 @@
           "Auth"
         ]
       }
+    },
+    "/api/v1/category/add": {
+      "post": {
+        "operationId": "CategoryController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCategoryBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Category created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryResponseDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 409,
+                    "code": 4001,
+                    "message": "Category name is already used"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Category"
+        ]
+      }
+    },
+    "/api/v1/category": {
+      "get": {
+        "operationId": "CategoryController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Categories retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CategoryResponseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Category"
+        ]
+      }
+    },
+    "/api/v1/category/{id}": {
+      "get": {
+        "operationId": "CategoryController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Category retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryResponseDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 404,
+                    "code": 4000,
+                    "message": "Category not found"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Category"
+        ]
+      },
+      "patch": {
+        "operationId": "CategoryController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCategoryBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Category updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryResponseDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 404,
+                    "code": 4000,
+                    "message": "Category not found"
+                  },
+                  {
+                    "status": 409,
+                    "code": 4001,
+                    "message": "Category name is already used"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Category"
+        ]
+      },
+      "delete": {
+        "operationId": "CategoryController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Category deleted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryResponseDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 404,
+                    "code": 4000,
+                    "message": "Category not found"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Category"
+        ]
+      }
     }
   },
   "info": {
@@ -860,6 +1187,98 @@
           "resetPasswordToken",
           "newPassword"
         ]
+      },
+      "CategoryResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "clx123abc456def789ghi000",
+            "description": "Category unique identifier"
+          },
+          "name": {
+            "type": "string",
+            "example": "Beverages",
+            "description": "Category name"
+          },
+          "description": {
+            "type": "object",
+            "example": "All drinks and beverages",
+            "description": "Category description",
+            "nullable": true
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true,
+            "description": "Category active status"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-03-02T00:00:00.000Z",
+            "description": "Creation date"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-03-02T00:00:00.000Z",
+            "description": "Last update date"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "isActive",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CreateCategoryBodyDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Beverages",
+            "description": "Category name"
+          },
+          "description": {
+            "type": "object",
+            "example": "All drinks and beverages",
+            "description": "Category description",
+            "nullable": true
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true,
+            "description": "Category active status",
+            "default": true
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateCategoryBodyDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Beverages",
+            "description": "Category name"
+          },
+          "description": {
+            "type": "object",
+            "example": "All drinks and beverages",
+            "description": "Category description",
+            "nullable": true
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true,
+            "description": "Category active status",
+            "default": true
+          }
+        }
       }
     }
   }

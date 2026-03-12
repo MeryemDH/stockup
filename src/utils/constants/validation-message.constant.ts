@@ -53,7 +53,28 @@ export const VALIDATION_MESSAGES = {
   accountStatus: {
     invalid: 'Account status must be either ACTIVE',
   },
+/* ---------------------- Validation messages for Category ------------------------------- */
 
+  category: {
+/* ── name ────────────────────────────────────────────────────────────── */
+
+  name: {
+    required: COMMON.required('Category name'),
+    string: COMMON.string('Category name'),
+    max: 'Category name cannot exceed 100 characters',
+  },
+/* ── description ────────────────────────────────────────────────────────────── */
+
+  description: {
+    string: COMMON.string('Category description'),
+    max: 'Category description cannot exceed 255 characters',
+  },
+/* ── isActive ────────────────────────────────────────────────────────────── */
+
+  isActive: {
+    boolean: COMMON.boolean('Category active status'),
+  },
+},
   /* ── generic fields ──────────────────────────────────────────────────── */
   field: {
     required: COMMON.required('This field'),
@@ -62,4 +83,5 @@ export const VALIDATION_MESSAGES = {
     boolean: COMMON.boolean('This field'),
     positive: COMMON.positive('This field'),
   },
+
 };

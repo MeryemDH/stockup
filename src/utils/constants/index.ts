@@ -4,3 +4,4 @@ export * from './error-message.constant';
 export * from './success-message.constant';
 export * from './routes/auth.constant';
 export * from './security.constant';
+export * from './routes/category.constant';

@@ -148,4 +148,18 @@ export const ERRORS = {
       status: HttpStatus.NOT_FOUND,
     },
   },
+    /* ── Category (4xxx) ────────────────────────────────────────────────── */
+
+  category: {
+  categoryNotFound: {
+    code: 4000,
+    message: 'Category not found',
+    status: HttpStatus.NOT_FOUND,
+  },
+  categoryNameAlreadyUsed: {
+    code: 4001,
+    message: 'Category name is already used',
+    status: HttpStatus.CONFLICT,
+  },
+},
 } as const satisfies Record<string, Record<string, Error>>;

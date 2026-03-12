@@ -14,6 +14,7 @@ import authConfig from '../config/auth.config';
 import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
 import { RolesGuard } from 'src/common/guards/roles.guard';
 import { APP_GUARD } from '@nestjs/core';
+import { CategoryModule } from 'src/category/category.module';
 
 /* -------------------------------------------------------------------------- */
 /*                                 App Module                                  */
@@ -39,6 +40,7 @@ import { APP_GUARD } from '@nestjs/core';
 
     DatabaseModule,
     AuthModule,
+    CategoryModule
   ],
 
   /* ------------------------------------------------------------------------ */
