@@ -1,4 +1,4 @@
 import { User } from '@prisma/client';
 import { Profile } from '@prisma/client';
-
-export type { User, Profile };
+import { Product } from '@prisma/client';
+export type { User, Profile, Product };

@@ -11,4 +11,11 @@ export const SUCCESS_MESSAGES = {
     forgotPassword: 'Password reset email sent successfully',
     resetPassword: 'Your password has been reset successfully. Please log in.',
   },
+  product: {
+    created: 'Product created successfully',
+    updated: 'Product updated successfully',
+    deleted: 'Products deleted successfully',
+    found: 'Product retrieved successfully',
+    foundAll: 'Products retrieved successfully',
+  },
 };

@@ -30,6 +30,7 @@ export class TrimPipe implements PipeTransform {
    */
   private trimObject(obj: any): any {
     if (typeof obj === 'string') return obj.trim();
+    if (Array.isArray(obj)) return obj.map((item) => this.trimObject(item));
     if (typeof obj !== 'object' || obj === null) return obj;
 
     return Object.keys(obj).reduce((acc, key) => {

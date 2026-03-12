@@ -25,6 +25,12 @@ enum AccountStatus {
   INACTIVE
 }
 
+enum StockStatus {
+  IN_STOCK
+  LOW_STOCK
+  OUT_OF_STOCK
+}
+
 /* -------------------------------------------------------------------------- */
 /*                                   Models                                   */
 /* -------------------------------------------------------------------------- */
@@ -164,6 +170,7 @@ model Product {
   description String?
   price       Float
   stock       Int
+  stockStatus StockStatus @default(IN_STOCK)
   imageUrl    String?
   isActive    Boolean   @default(true)
   createdAt   DateTime  @default(now())

@@ -82,6 +82,7 @@ export class AuthController {
   }
 
   /*************************************refreshTokens***********************************/
+  @Public()
   @Post(AUTH_ROUTE.REFRESH_TOKENS.path)
   @UseGuards(RefreshTokenGuard)
   @ResponseMessage(AUTH_ROUTE.REFRESH_TOKENS.responseMessage)
