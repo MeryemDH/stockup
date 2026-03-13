@@ -1,28 +1,16 @@
 /* ************************************************************************** */
 /*                                Dependencies                                */
 /* ************************************************************************** */
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, PickType } from '@nestjs/swagger';
+import { CreateCategoryResponseDto } from 'src/category/dto/responses/create-category.dto';
 import { StockStatus } from 'src/utils/enums';
 
 /* -------------------------------------------------------------------------- */
 /*                          Create Product Response DTO                       */
 /* -------------------------------------------------------------------------- */
 
-export class CategorySummaryDto {
-  @ApiProperty({ example: 'clxyz1234' })
-  id: string;
+class CategoryDto extends PickType(CreateCategoryResponseDto, ['id', 'name']) {}
 
-  @ApiProperty({ example: 'Electronics' })
-  name: string;
-}
-
-export class AuditUserDto {
-  @ApiProperty({ example: 'clxyz9999' })
-  id: string;
-
-  @ApiProperty({ example: 'john.doe@example.com' })
-  email: string;
-}
 export class CreateProductResponseDto {
   @ApiProperty({ example: 'clxyz5678', description: 'Product ID' })
   id: string;
@@ -64,14 +52,13 @@ export class CreateProductResponseDto {
   deletedAt: Date;
 
   @ApiProperty({
-    example: 'clxyz7777',
-    description: 'ID of the user who deleted the product (if applicable)',
+    example: 'clxyz9999',
+    description: 'ID of the user who deleted the product',
   })
   deletedById: string;
-
   @ApiProperty({
-    type: [CategorySummaryDto],
+    type: [CategoryDto],
     description: 'Associated categories',
   })
-  categories: CategorySummaryDto[];
+  categories: CategoryDto[];
 }

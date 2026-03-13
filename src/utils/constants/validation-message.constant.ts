@@ -58,7 +58,6 @@ export const VALIDATION_MESSAGES = {
   accountStatus: {
     invalid: 'Account status must be either ACTIVE',
   },
-
   /* ── product ─────────────────────────────────────────────────────────── */
   product: {
     name: {
@@ -87,11 +86,7 @@ export const VALIDATION_MESSAGES = {
       required: COMMON.required('isActive'),
       boolean: COMMON.boolean('isActive'),
     },
-    categoryIds: {
-      array: COMMON.array('categoryIds'),
-      minSize: COMMON.minSize('categoryIds', 1),
-      string: COMMON.string('Each categoryId'),
-    },
+
     productIds: {
       array: COMMON.array('productIds'),
       minSize: COMMON.minSize('productIds', 1),
@@ -111,6 +106,31 @@ export const VALIDATION_MESSAGES = {
     },
   },
 
+  category: {
+    /* ── name ────────────────────────────────────────────────────────────── */
+
+    name: {
+      required: COMMON.required('Category name'),
+      string: COMMON.string('Category name'),
+      max: 'Category name cannot exceed 100 characters',
+    },
+    /* ── description ────────────────────────────────────────────────────────────── */
+
+    description: {
+      string: COMMON.string('Category description'),
+      max: 'Category description cannot exceed 255 characters',
+    },
+    /* ── isActive ────────────────────────────────────────────────────────────── */
+
+    isActive: {
+      boolean: COMMON.boolean('Category active status'),
+    },
+    categoryIds: {
+      array: COMMON.array('categoryIds'),
+      minSize: COMMON.minSize('categoryIds', 1),
+      string: COMMON.string('Each categoryId'),
+    },
+  },
   /* ── generic fields ──────────────────────────────────────────────────── */
   field: {
     required: COMMON.required('This field'),

@@ -15,7 +15,9 @@ interface SwaggerResponseOptions<TModel extends Type<unknown>> {
   description: string;
   type: TModel;
   errors?: Error[];
+  isArray?: boolean;
 }
+
 /* ------------------------------------------------------------------------ */
 /*                         Swagger Response decorator                       */
 /* ------------------------------------------------------------------------ */
@@ -40,6 +42,7 @@ export function SwaggerResponse<TModel extends Type<unknown>>({
   description,
   type,
   errors = [],
+  isArray = false,
 }: SwaggerResponseOptions<TModel>) {
   const errorArray = errors.map((e) => ({
     status: e.status,
@@ -53,9 +56,16 @@ export function SwaggerResponse<TModel extends Type<unknown>>({
     ApiResponse({
       status,
       description,
-      schema: {
-        $ref: getSchemaPath(type),
-      },
+      schema: isArray
+        ? {
+            type: 'array',
+            items: {
+              $ref: getSchemaPath(type),
+            },
+          }
+        : {
+            $ref: getSchemaPath(type),
+          },
     }),
 
     ...(errors.length > 0

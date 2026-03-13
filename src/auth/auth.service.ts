@@ -19,7 +19,7 @@ import { JwtRefreshPayload, SafeUser } from './types';
 import { JwtHelper } from 'src/utils/helpers/jwt.helper';
 import { v4 as uuid } from 'uuid';
 import { Response } from 'express';
-import { AUTH_ROUTE } from 'src/utils/constants/routes/auth.constant';
+import { AUTH_ROUTE } from 'src/auth/constants/auth.routes';
 import { UserMapper } from 'src/common/mappers/auth.mapper';
 import { checkUserStatus } from 'src/utils/helpers/check-user-status.helper';
 import { RefreshTokensResponseDto } from './dto/responses/refresh-tokens.dto';
@@ -188,7 +188,10 @@ export class AuthService {
       this.databaseService.refreshToken.create({
         data: {
           id: newJti,
-          token: await bcrypt.hash(newRefreshToken, 12),
+          token: await bcrypt.hash(
+            newRefreshToken,
+            this.configService.get<number>('auth.bcryptRounds') ?? 12,
+          ),
           userId: user!.id,
           isRevoked: false,
           expiresAt: new Date(Date.now() + REFRESH_TOKEN_TTL_MS),
@@ -280,30 +283,28 @@ export class AuthService {
     if (existingToken) {
       throw new AppException(ERRORS.auth.resetPasswordTokenIsNotExpired);
     }
-    if (user) {
-      // 1. Generate a cryptographically secure random token (32 bytes → 64 hex chars)
-      const rawToken = generateRandomHex();
-      // 2. Hash it — we store only the hash, never the raw value
-      const tokenHash = hashToken(rawToken);
-      // 3. Persist the reset token record
-      const expiresAt = new Date(
-        Date.now() + RESET_TOKEN_EXPIRY_MINUTES * 60 * 1000,
-      );
+    // 1. Generate a cryptographically secure random token (32 bytes → 64 hex chars)
+    const rawToken = generateRandomHex();
+    // 2. Hash it — we store only the hash, never the raw value
+    const tokenHash = hashToken(rawToken);
+    // 3. Persist the reset token record
+    const expiresAt = new Date(
+      Date.now() + RESET_TOKEN_EXPIRY_MINUTES * 60 * 1000,
+    );
 
-      await this.databaseService.resetToken.create({
-        data: {
-          tokenHash,
-          expiresAt,
-          used: false,
-          userId: user.id,
-        },
-      });
+    await this.databaseService.resetToken.create({
+      data: {
+        tokenHash,
+        expiresAt,
+        used: false,
+        userId: user.id,
+      },
+    });
 
-      this.logger.log(`Reset token created for user ${user.id}`);
+    this.logger.log(`Reset token created for user ${user.id}`);
 
-      // 4. Send the email (fire-and-forget; errors handled inside MailService)
-      await this.mailService.sendResetPasswordEmail(email, rawToken);
-    }
+    // 4. Send the email (fire-and-forget; errors handled inside MailService)
+    await this.mailService.sendResetPasswordEmail(email, rawToken);
 
     // ── Always return 200 with a generic message ───────────────
     return {
@@ -378,7 +379,7 @@ export class AuthService {
 
     const hashedPassword = await bcrypt.hash(
       newPassword,
-      this.configService.get<number>('auth.bcryptRounds', 12),
+      this.configService.get<number>('auth.bcryptRounds') ?? 12,
     );
 
     await this.databaseService.$transaction([

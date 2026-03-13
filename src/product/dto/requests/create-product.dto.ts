@@ -81,11 +81,13 @@ export class CreateProductBodyDto {
     type: [String],
     minItems: 1,
   })
-  @IsArray({ message: VALIDATION_MESSAGES.product.categoryIds.array })
-  @ArrayMinSize(1, { message: VALIDATION_MESSAGES.product.categoryIds.minSize })
+  @IsArray({ message: VALIDATION_MESSAGES.category.categoryIds.array })
+  @ArrayMinSize(1, {
+    message: VALIDATION_MESSAGES.category.categoryIds.minSize,
+  })
   @IsString({
     each: true,
-    message: VALIDATION_MESSAGES.product.categoryIds.string,
+    message: VALIDATION_MESSAGES.category.categoryIds.string,
   })
   categoryIds: string[];
 }

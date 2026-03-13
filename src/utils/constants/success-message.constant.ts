@@ -18,4 +18,12 @@ export const SUCCESS_MESSAGES = {
     found: 'Product retrieved successfully',
     foundAll: 'Products retrieved successfully',
   },
+
+  category: {
+    created: 'Category created successfully',
+    retrieved: 'Category retrieved successfully',
+    retrievedAll: 'Categories retrieved successfully',
+    updated: 'Category updated successfully',
+    deleted: 'Category deleted successfully',
+  },
 };

@@ -148,7 +148,6 @@ export const ERRORS = {
       status: HttpStatus.NOT_FOUND,
     },
   },
-
   /* ── product (4xxx) ─────────────────────────────────────────────── */
   product: {
     productAlreadyExists: {
@@ -171,7 +170,17 @@ export const ERRORS = {
   category: {
     categoryNotFound: {
       code: 5000,
-      message: 'One or more categories not found',
+      message: 'Category not found',
+      status: HttpStatus.NOT_FOUND,
+    },
+    categoryNameAlreadyUsed: {
+      code: 5001,
+      message: 'Category name is already used',
+      status: HttpStatus.CONFLICT,
+    },
+    categoryIdsNotFound: {
+      code: 5002,
+      message: 'some category IDs do not exist',
       status: HttpStatus.NOT_FOUND,
     },
   },

@@ -3,7 +3,7 @@
 /* ************************************************************************** */
 
 import { CookieOptions } from 'express';
-import { AUTH_ROUTE } from 'src/utils/constants/routes/auth.constant';
+import { AUTH_ROUTE } from 'src/auth/constants/auth.routes';
 import { REFRESH_TOKEN_TTL_MS } from 'src/utils/constants/security.constant';
 
 /* -------------------------------------------------------------------------- */

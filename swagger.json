@@ -534,7 +534,7 @@
                   {
                     "status": 404,
                     "code": 5000,
-                    "message": "One or more categories not found"
+                    "message": "Category not found"
                   },
                   {
                     "status": 409,
@@ -804,7 +804,7 @@
                   {
                     "status": 404,
                     "code": 5000,
-                    "message": "One or more categories not found"
+                    "message": "Category not found"
                   },
                   {
                     "status": 401,
@@ -890,6 +890,373 @@
         },
         "tags": [
           "Product"
+        ]
+      }
+    },
+    "/api/v1/categories": {
+      "post": {
+        "operationId": "CategoryController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCategoryBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Category created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateCategoryResponseDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 409,
+                    "code": 5001,
+                    "message": "Category name is already used"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Category"
+        ]
+      },
+      "get": {
+        "operationId": "CategoryController_findAll",
+        "parameters": [
+          {
+            "name": "name",
+            "required": false,
+            "in": "query",
+            "description": "Filter by category name",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "isActive",
+            "required": false,
+            "in": "query",
+            "description": "Filter by active status",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Categories retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetCategoriesResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Category"
+        ]
+      },
+      "delete": {
+        "operationId": "CategoryController_delete",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteCategoriesBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Category deleted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteCategoriesResponseDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 404,
+                    "code": 5000,
+                    "message": "Category not found"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  },
+                  {
+                    "status": 404,
+                    "code": 5002,
+                    "message": "some category IDs do not exist"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Category"
+        ]
+      }
+    },
+    "/api/v1/categories/{categoryId}": {
+      "get": {
+        "operationId": "CategoryController_findOne",
+        "parameters": [
+          {
+            "name": "categoryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Category retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetCategoryDetailsResponseDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 404,
+                    "code": 5000,
+                    "message": "Category not found"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  },
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Category"
+        ]
+      },
+      "patch": {
+        "operationId": "CategoryController_update",
+        "parameters": [
+          {
+            "name": "categoryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCategoryBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Category updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateCategoryResponseDto"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 404,
+                    "code": 5000,
+                    "message": "Category not found"
+                  },
+                  {
+                    "status": 409,
+                    "code": 5001,
+                    "message": "Category name is already used"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Category"
         ]
       }
     }
@@ -1278,16 +1645,18 @@
           "newPassword"
         ]
       },
-      "CategorySummaryDto": {
+      "CategoryDto": {
         "type": "object",
         "properties": {
           "id": {
             "type": "string",
-            "example": "clxyz1234"
+            "example": "clx123abc456def789ghi000",
+            "description": "Category unique identifier"
           },
           "name": {
             "type": "string",
-            "example": "Electronics"
+            "example": "Beverages",
+            "description": "Category name"
           }
         },
         "required": [
@@ -1355,14 +1724,14 @@
           },
           "deletedById": {
             "type": "string",
-            "example": "clxyz7777",
-            "description": "ID of the user who deleted the product (if applicable)"
+            "example": "clxyz9999",
+            "description": "ID of the user who deleted the product"
           },
           "categories": {
             "description": "Associated categories",
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/CategorySummaryDto"
+              "$ref": "#/components/schemas/CategoryDto"
             }
           }
         },
@@ -1499,14 +1868,14 @@
           },
           "deletedById": {
             "type": "string",
-            "example": "clxyz7777",
-            "description": "ID of the user who deleted the product (if applicable)"
+            "example": "clxyz9999",
+            "description": "ID of the user who deleted the product"
           },
           "categories": {
             "description": "Associated categories",
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/CategorySummaryDto"
+              "$ref": "#/components/schemas/CategoryDto"
             }
           }
         },
@@ -1680,11 +2049,31 @@
             "example": true,
             "description": "Whether the product is active"
           },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-03-10T00:00:00.000Z"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-03-10T00:00:00.000Z"
+          },
+          "deletedAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-03-10T00:00:00.000Z"
+          },
+          "deletedById": {
+            "type": "string",
+            "example": "clxyz9999",
+            "description": "ID of the user who deleted the product"
+          },
           "categories": {
             "description": "Associated categories",
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/CategorySummaryDto"
+              "$ref": "#/components/schemas/CategoryDto"
             }
           }
         },
@@ -1697,6 +2086,10 @@
           "stockStatus",
           "imageUrl",
           "isActive",
+          "createdAt",
+          "updatedAt",
+          "deletedAt",
+          "deletedById",
           "categories"
         ]
       },
@@ -1716,6 +2109,274 @@
         "required": [
           "pageInfo",
           "nodes"
+        ]
+      },
+      "CreateCategoryResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "clx123abc456def789ghi000",
+            "description": "Category unique identifier"
+          },
+          "name": {
+            "type": "string",
+            "example": "Beverages",
+            "description": "Category name"
+          },
+          "description": {
+            "type": "string",
+            "example": "All drinks and beverages",
+            "description": "Category description"
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true,
+            "description": "Category active status"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-03-02T00:00:00.000Z",
+            "description": "Creation date"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-03-02T00:00:00.000Z",
+            "description": "Last update date"
+          },
+          "deletedAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-03-02T00:00:00.000Z",
+            "description": "Last delete date"
+          },
+          "deletedById": {
+            "type": "string",
+            "example": null,
+            "description": "ID of the user who last updated the category"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "isActive",
+          "createdAt",
+          "updatedAt",
+          "deletedAt",
+          "deletedById"
+        ]
+      },
+      "CreateCategoryBodyDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Beverages",
+            "description": "Category name"
+          },
+          "description": {
+            "type": "string",
+            "example": "All drinks and beverages",
+            "description": "Category description"
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true,
+            "description": "Category active status",
+            "default": true
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "GetCategoryDetailsResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "clx123abc456def789ghi000",
+            "description": "Category unique identifier"
+          },
+          "name": {
+            "type": "string",
+            "example": "Beverages",
+            "description": "Category name"
+          },
+          "description": {
+            "type": "string",
+            "example": "All drinks and beverages",
+            "description": "Category description"
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true,
+            "description": "Category active status"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-03-02T00:00:00.000Z",
+            "description": "Creation date"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-03-02T00:00:00.000Z",
+            "description": "Last update date"
+          },
+          "deletedAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-03-02T00:00:00.000Z",
+            "description": "Last delete date"
+          },
+          "deletedById": {
+            "type": "string",
+            "example": null,
+            "description": "ID of the user who last updated the category"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "isActive",
+          "createdAt",
+          "updatedAt",
+          "deletedAt",
+          "deletedById"
+        ]
+      },
+      "GetCategoriesResponseDto": {
+        "type": "object",
+        "properties": {
+          "pageInfo": {
+            "$ref": "#/components/schemas/PageInfoDto"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetCategoryDetailsResponseDto"
+            }
+          }
+        },
+        "required": [
+          "pageInfo",
+          "nodes"
+        ]
+      },
+      "UpdateCategoryResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "clx123abc456def789ghi000",
+            "description": "Category unique identifier"
+          },
+          "name": {
+            "type": "string",
+            "example": "Beverages",
+            "description": "Category name"
+          },
+          "description": {
+            "type": "string",
+            "example": "All drinks and beverages",
+            "description": "Category description"
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true,
+            "description": "Category active status"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-03-02T00:00:00.000Z",
+            "description": "Creation date"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-03-02T00:00:00.000Z",
+            "description": "Last update date"
+          },
+          "deletedAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-03-02T00:00:00.000Z",
+            "description": "Last delete date"
+          },
+          "deletedById": {
+            "type": "string",
+            "example": null,
+            "description": "ID of the user who last updated the category"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "isActive",
+          "createdAt",
+          "updatedAt",
+          "deletedAt",
+          "deletedById"
+        ]
+      },
+      "UpdateCategoryBodyDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Beverages",
+            "description": "Category name"
+          },
+          "description": {
+            "type": "string",
+            "example": "All drinks and beverages",
+            "description": "Category description"
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true,
+            "description": "Category active status",
+            "default": true
+          }
+        }
+      },
+      "DeleteCategoriesResponseDto": {
+        "type": "object",
+        "properties": {
+          "deletedCount": {
+            "type": "number",
+            "example": 0,
+            "description": "Number of products deleted"
+          }
+        },
+        "required": [
+          "deletedCount"
+        ]
+      },
+      "DeleteCategoriesBodyDto": {
+        "type": "object",
+        "properties": {
+          "categoryIds": {
+            "description": "Array of category IDs to delete",
+            "example": [
+              "string"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "categoryIds"
         ]
       }
     }

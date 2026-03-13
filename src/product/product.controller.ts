@@ -23,7 +23,7 @@ import { GetProductDetailsResponseDto } from './dto/responses/get-product.dto';
 import { GetProductsResponseDto } from './dto/responses/get-products.dto';
 import { ResponseMessage } from 'src/common/decorators/response-message.decorator';
 import { SwaggerResponse } from 'src/common/decorators/swagger-response.decorator';
-import { PRODUCT_ROUTE } from 'src/utils/constants/routes/product.constant';
+import { PRODUCT_ROUTE } from 'src/product/constants/product.routes';
 import { CurrentUser } from 'src/common/decorators/current-user.decorator';
 import { Roles } from 'src/common/decorators/roles.decorator';
 import { Role } from 'src/utils/enums';
