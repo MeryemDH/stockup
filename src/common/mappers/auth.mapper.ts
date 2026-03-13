@@ -6,7 +6,7 @@ import { ProfileResponseDto } from '../dto/responses/profile-response.dto';
 import { SafeUser } from 'src/features/auth/types';
 import { SignUpResponseDto } from 'src/features/auth/dto/responses/sign-up.dto';
 
-export function UserMapper(user: SafeUser): SignUpResponseDto {
+export const UserMapper = (user: SafeUser): SignUpResponseDto => {
   return {
     id: user.id,
     email: user.email,
@@ -16,8 +16,8 @@ export function UserMapper(user: SafeUser): SignUpResponseDto {
     updatedAt: user.updatedAt,
     profile: ProfileMapper(user.profile!),
   };
-}
-export function ProfileMapper(profile: Profile): ProfileResponseDto {
+};
+export const ProfileMapper = (profile: Profile): ProfileResponseDto => {
   return {
     id: profile.id,
     userId: profile.userId,
@@ -30,4 +30,4 @@ export function ProfileMapper(profile: Profile): ProfileResponseDto {
     createdAt: profile.createdAt,
     updatedAt: profile.updatedAt,
   };
-}
+};

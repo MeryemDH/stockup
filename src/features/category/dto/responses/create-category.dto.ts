@@ -3,35 +3,18 @@
 /* ************************************************************************** */
 
 import { ApiProperty } from '@nestjs/swagger';
+import { CreateCategoryBodyDto } from '../requests/create-category-body.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                           Category Response DTO                            */
 /* -------------------------------------------------------------------------- */
 
-export class CreateCategoryResponseDto {
+export class CreateCategoryResponseDto extends CreateCategoryBodyDto {
   @ApiProperty({
     example: 'clx123abc456def789ghi000',
     description: 'Category unique identifier',
   })
   id: string;
-
-  @ApiProperty({
-    example: 'Beverages',
-    description: 'Category name',
-  })
-  name: string;
-
-  @ApiProperty({
-    example: 'All drinks and beverages',
-    description: 'Category description',
-  })
-  description: string;
-
-  @ApiProperty({
-    example: true,
-    description: 'Category active status',
-  })
-  isActive: boolean;
 
   @ApiProperty({
     example: '2026-03-02T00:00:00.000Z',

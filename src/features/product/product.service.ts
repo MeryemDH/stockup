@@ -126,7 +126,7 @@ export class ProductService {
           },
         }),
       },
-      select: PRODUCT_LIST_SELECT,
+      select: PRODUCT_FULL_SELECT,
     });
 
     return product as UpdateProductResponseDto;

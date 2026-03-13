@@ -11,7 +11,8 @@ import { ERRORS, SUCCESS_MESSAGES } from 'src/utils/constants';
 
 export const CATEGORY_ROUTE = {
   BASE: 'categories',
-  /********************ADD CATEGORY*********************/
+
+  /********************CREATE*********************/
 
   CREATE: {
     path: '',
@@ -77,4 +78,4 @@ export const CATEGORY_ROUTE = {
       ERRORS.category.categoryIdsNotFound,
     ],
   },
-} as const;
+};

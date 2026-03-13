@@ -36,6 +36,42 @@ import type { SafeUser } from 'src/features/auth/types';
 export class ProductController {
   constructor(private readonly productService: ProductService) {}
 
+  /*************************************findAll***********************************/
+  @Get(PRODUCT_ROUTE.FIND_ALL.path)
+  @ResponseMessage(PRODUCT_ROUTE.FIND_ALL.responseMessage)
+  @SwaggerResponse({
+    ...PRODUCT_ROUTE.FIND_ALL,
+    type: GetProductsResponseDto,
+  })
+  /**
+   * Retrieves all products matching the given query.
+   * @param query - Query to filter products (page, limit, stockStatus, category, isActive).
+   * @returns The matching products with their categories and audit info.
+   */
+  findAll(
+    @Query() query: GetProductsQueryDto,
+  ): Promise<GetProductsResponseDto> {
+    return this.productService.findAll(query);
+  }
+
+  /*************************************findOne***********************************/
+  @Get(PRODUCT_ROUTE.FIND_ONE.path)
+  @ResponseMessage(PRODUCT_ROUTE.FIND_ONE.responseMessage)
+  @SwaggerResponse({
+    ...PRODUCT_ROUTE.FIND_ONE,
+    type: GetProductDetailsResponseDto,
+  })
+  /**
+   * Retrieves a single product by its ID.
+   * @param productId - Product ID from URL.
+   * @returns The product with its categories.
+   */
+  findOne(
+    @Param('productId') productId: string,
+  ): Promise<GetProductDetailsResponseDto> {
+    return this.productService.findOne(productId);
+  }
+
   /*************************************create***********************************/
   @Post(PRODUCT_ROUTE.CREATE.path)
   @Roles(Role.ADMIN)
@@ -90,41 +126,5 @@ export class ProductController {
     @CurrentUser() user: SafeUser,
   ): Promise<DeleteProductsResponseDto> {
     return this.productService.delete(deleteProductsBodyDto, user.id);
-  }
-
-  /*************************************findAll***********************************/
-  @Get(PRODUCT_ROUTE.GET_ALL.path)
-  @ResponseMessage(PRODUCT_ROUTE.GET_ALL.responseMessage)
-  @SwaggerResponse({
-    ...PRODUCT_ROUTE.GET_ALL,
-    type: GetProductsResponseDto,
-  })
-  /**
-   * Retrieves all products matching the given query.
-   * @param query - Query to filter products (page, limit, stockStatus, category, isActive).
-   * @returns The matching products with their categories and audit info.
-   */
-  findAll(
-    @Query() query: GetProductsQueryDto,
-  ): Promise<GetProductsResponseDto> {
-    return this.productService.findAll(query);
-  }
-
-  /*************************************findOne***********************************/
-  @Get(PRODUCT_ROUTE.GET_BY_ID.path)
-  @ResponseMessage(PRODUCT_ROUTE.GET_BY_ID.responseMessage)
-  @SwaggerResponse({
-    ...PRODUCT_ROUTE.GET_BY_ID,
-    type: GetProductDetailsResponseDto,
-  })
-  /**
-   * Retrieves a single product by its ID.
-   * @param productId - Product ID from URL.
-   * @returns The product with its categories.
-   */
-  findOne(
-    @Param('productId') productId: string,
-  ): Promise<GetProductDetailsResponseDto> {
-    return this.productService.findOne(productId);
   }
 }

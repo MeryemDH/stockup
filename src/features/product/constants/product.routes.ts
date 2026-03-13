@@ -57,8 +57,8 @@ export const PRODUCT_ROUTE = {
     ],
   },
 
-  /********************GET ALL*********************/
-  GET_ALL: {
+  /********************FIND-ALL*********************/
+  FIND_ALL: {
     path: '',
     status: HttpStatus.OK,
     responseMessage: SUCCESS_MESSAGES.product.foundAll,
@@ -66,8 +66,8 @@ export const PRODUCT_ROUTE = {
     errors: [ERRORS.nest.validation, ERRORS.auth.authRequired],
   },
 
-  /********************GET BY ID*********************/
-  GET_BY_ID: {
+  /********************FIND-ONE*********************/
+  FIND_ONE: {
     path: ':productId',
     status: HttpStatus.OK,
     responseMessage: SUCCESS_MESSAGES.product.found,

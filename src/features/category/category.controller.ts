@@ -37,33 +37,11 @@ import { GetCategoriesResponseDto } from './dto/responses/get-categories.dto';
 export class CategoryController {
   constructor(private readonly categoryService: CategoryService) {}
 
-  @Roles(Role.ADMIN)
-  @Post(CATEGORY_ROUTE.CREATE.path)
-  @ResponseMessage(CATEGORY_ROUTE.CREATE.responseMessage)
-  @SwaggerResponse({
-    ...CATEGORY_ROUTE.CREATE,
-    errors: [...CATEGORY_ROUTE.CREATE.errors],
-    type: CreateCategoryResponseDto,
-  })
-  /**
-   * Creates a new category
-   * @param createCategoryBodyDto - The request with category name, description, and optional active status
-   * @returns A Promise with a CategoryResponseDto containing category information
-   * @throws ConflictException if the category name is already used
-   */
-  create(
-    @Body() createCategoryBodyDto: CreateCategoryBodyDto,
-    @CurrentUser() user: SafeUser,
-  ): Promise<CreateCategoryResponseDto> {
-    return this.categoryService.create(createCategoryBodyDto, user.id);
-  }
-
   /*************************************findAll***********************************/
   @Get(CATEGORY_ROUTE.FIND_ALL.path)
   @ResponseMessage(CATEGORY_ROUTE.FIND_ALL.responseMessage)
   @SwaggerResponse({
     ...CATEGORY_ROUTE.FIND_ALL,
-    errors: [...CATEGORY_ROUTE.FIND_ALL.errors],
     type: GetCategoriesResponseDto,
   })
   /**
@@ -76,19 +54,21 @@ export class CategoryController {
   ): Promise<GetCategoriesResponseDto> {
     return this.categoryService.findAll(query);
   }
+  /*************************************findOne***********************************/
 
   @Get(CATEGORY_ROUTE.FIND_ONE.path)
   @ResponseMessage(CATEGORY_ROUTE.FIND_ONE.responseMessage)
   @SwaggerResponse({
     ...CATEGORY_ROUTE.FIND_ONE,
-    errors: [...CATEGORY_ROUTE.FIND_ONE.errors],
     type: GetCategoryDetailsResponseDto,
   })
+
   /**
-   * Finds a category by ID
-   * @param categoryId - The ID of the category
-   * @returns A Promise with a CategoryResponseDto containing category information
-   * @throws NotFoundException if the category is not found
+   * Retrieves a single category by its ID.
+   *
+   * @param categoryId - Category ID to find.
+   * @returns A Promise with a CategoryResponseDto containing category information.
+   * @throws AppException if category not found or soft-deleted.
    */
   findOne(
     @Param('categoryId') categoryId: string,
@@ -96,21 +76,51 @@ export class CategoryController {
     return this.categoryService.findOne(categoryId);
   }
 
+  /*************************************create***********************************/
+
+  @Roles(Role.ADMIN)
+  @Post(CATEGORY_ROUTE.CREATE.path)
+  @ResponseMessage(CATEGORY_ROUTE.CREATE.responseMessage)
+  @SwaggerResponse({
+    ...CATEGORY_ROUTE.CREATE,
+    type: CreateCategoryResponseDto,
+  })
+
+  /**
+   * Creates a new category and connects it to the given categories.
+   *
+   * @param createCategoryBodyDto - Category creation payload.
+   * @param user - The authenticated user.
+   * @returns A Promise with a CategoryResponseDto containing category information.
+   * @throws AppException if product name already exists.
+   * @throws AppException if one or more category IDs do not exist.
+   */
+  create(
+    @Body() createCategoryBodyDto: CreateCategoryBodyDto,
+    @CurrentUser() user: SafeUser,
+  ): Promise<CreateCategoryResponseDto> {
+    return this.categoryService.create(createCategoryBodyDto, user.id);
+  }
+
+  /*************************************update***********************************/
+
   @Roles(Role.ADMIN)
   @Patch(CATEGORY_ROUTE.UPDATE.path)
   @ResponseMessage(CATEGORY_ROUTE.UPDATE.responseMessage)
   @SwaggerResponse({
     ...CATEGORY_ROUTE.UPDATE,
-    errors: [...CATEGORY_ROUTE.UPDATE.errors],
     type: UpdateCategoryResponseDto,
   })
+
   /**
-   * Updates a category
-   * @param id - The ID of the category
-   * @param updateCategoryBodyDto - The request with category name, description, and optional active status
-   * @returns A Promise with a CategoryResponseDto containing category information
-   * @throws ConflictException if the category name is already used
-   * @throws NotFoundException if the category is not found
+   * Updates an existing category.
+   *
+   * @param categoryId - The ID of the category to update.
+   * @param updateCategoryBodyDto - The request with category name, description, and optional active status.
+   * @param user - The authenticated user.
+   * @returns A Promise with a CategoryResponseDto containing category information.
+   * @throws AppException if product name already exists.
+   * @throws AppException if one or more category IDs do not exist.
    */
   update(
     @Param('categoryId') categoryId: string,
@@ -123,21 +133,23 @@ export class CategoryController {
       user.id,
     );
   }
+  /*************************************update***********************************/
 
   @Roles(Role.ADMIN)
   @Delete(CATEGORY_ROUTE.DELETE.path)
   @ResponseMessage(CATEGORY_ROUTE.DELETE.responseMessage)
   @SwaggerResponse({
     ...CATEGORY_ROUTE.DELETE,
-    errors: [...CATEGORY_ROUTE.DELETE.errors],
     type: DeleteCategoriesResponseDto,
   })
 
   /**
-   * Removes a category by ID
-   * @param id - The ID of the category
-   * @returns A Promise with a DeleteCategoriesResponseDto containing the deletion information
-   * @throws NotFoundException if the category is not found
+   * Deletes one or more categories.
+   *
+   * @param deleteCategoriesBodyDto - The request with category IDs array.
+   * @param user - The authenticated user.
+   * @returns A Promise with a DeleteCategoriesResponseDto containing deleted count.
+   * @throws AppException if one or more category IDs do not exist.
    */
   delete(
     @Body() deleteCategoriesBodyDto: DeleteCategoriesBodyDto,

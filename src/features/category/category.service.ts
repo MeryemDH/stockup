@@ -27,33 +27,6 @@ import {
 @Injectable()
 export class CategoryService {
   constructor(private readonly databaseService: DatabaseService) {}
-  /*************************************create***********************************/
-
-  /**
-   * Creates a new category
-   * @param createCategoryBodyDto - The request with category name, description, and optional active status
-   * @param userId - The ID of the authenticated user
-   * @returns A CategoryResponseDto with complete category information
-   * @throws ConflictException if the category name is already used
-   */
-  async create(
-    createCategoryBodyDto: CreateCategoryBodyDto,
-    userId: string,
-  ): Promise<CreateCategoryResponseDto> {
-    await this.checkNameUniqueness(createCategoryBodyDto.name);
-
-    const category = await this.databaseService.category.create({
-      data: {
-        name: createCategoryBodyDto.name,
-        description: createCategoryBodyDto.description,
-        isActive: createCategoryBodyDto.isActive ?? true,
-        createdById: userId,
-      },
-      select: CATEGORY_FULL_SELECT,
-    });
-
-    return category as CreateCategoryResponseDto;
-  }
 
   /*************************************findAll***********************************/
 
@@ -112,6 +85,36 @@ export class CategoryService {
     }
 
     return category as GetCategoryDetailsResponseDto;
+  }
+
+  /*************************************create***********************************/
+
+  /**
+   * Creates a new category and connects it to the given categories.
+   *
+   * @param createCategoryBodyDto - Category creation payload.
+   * @param userId - ID of the authenticated user (audit trail).
+   * @returns A Promise with a CategoryResponseDto containing category information.
+   * @throws AppException if product name already exists.
+   * @throws AppException if one or more category IDs do not exist.
+   */
+  async create(
+    createCategoryBodyDto: CreateCategoryBodyDto,
+    userId: string,
+  ): Promise<CreateCategoryResponseDto> {
+    await this.checkNameUniqueness(createCategoryBodyDto.name);
+
+    const category = await this.databaseService.category.create({
+      data: {
+        name: createCategoryBodyDto.name,
+        description: createCategoryBodyDto.description,
+        isActive: createCategoryBodyDto.isActive ?? true,
+        createdById: userId,
+      },
+      select: CATEGORY_FULL_SELECT,
+    });
+
+    return category as CreateCategoryResponseDto;
   }
 
   /*************************************update***********************************/
@@ -209,6 +212,12 @@ export class CategoryService {
     return category;
   }
 
+  /* ---------------------- checkNameUniqueness ----------------------------- */
+
+  /**
+   * Ensures no active category shares the given name.
+   * Pass `excludeId` during updates to skip self-comparison.
+   */
   private async checkNameUniqueness(
     name: string,
     excludeId?: string,
