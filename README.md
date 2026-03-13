@@ -178,7 +178,7 @@ $ pnpm run start:prod
     - `filters`: Exception filters like `http-exception.filter.ts`.
     - `errors`: Centralized error handling, error codes and exceptions.
     - `dto`: Shared Data Transfer Objects used across modules.
-    - `features`: Folder that is a common organizational structure for grouping related files and logic that make up a specific feature or functionality if the application.
-    - `utils`: Enums, constants, and types used throughout the application.
+  - `features`: Folder that is a common organizational structure for grouping related files and logic that make up a specific feature or functionality if the application.
+  - `utils`: Enums, constants, and types used throughout the application.
 
 ---
