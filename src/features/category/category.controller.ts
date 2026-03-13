@@ -126,7 +126,6 @@ export class CategoryController {
 
   @Roles(Role.ADMIN)
   @Delete(CATEGORY_ROUTE.DELETE.path)
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
   @ResponseMessage(CATEGORY_ROUTE.DELETE.responseMessage)
   @SwaggerResponse({
     ...CATEGORY_ROUTE.DELETE,
