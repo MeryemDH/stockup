@@ -14,11 +14,11 @@ import {
 import { CategoryService } from './category.service';
 import { CreateCategoryBodyDto } from './dto/requests/create-category-body.dto';
 import { UpdateCategoryBodyDto } from './dto/requests/update-category-body.dto';
-import { CATEGORY_ROUTE } from 'src/category/constants/category.routes';
+import { CATEGORY_ROUTE } from 'src/features/category/constants/category.routes';
 import { ResponseMessage } from 'src/common/decorators/response-message.decorator';
 import { SwaggerResponse } from 'src/common/decorators/swagger-response.decorator';
 import { CurrentUser } from 'src/common/decorators/current-user.decorator';
-import type { SafeUser } from 'src/auth/types';
+import type { SafeUser } from 'src/features/auth/types';
 import { Roles } from 'src/common/decorators/roles.decorator';
 import { Role } from 'src/utils/enums';
 import { GetCategoryDetailsResponseDto } from './dto/responses/get-category.dto';

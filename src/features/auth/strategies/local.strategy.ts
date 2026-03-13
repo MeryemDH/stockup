@@ -4,8 +4,8 @@
 import { Injectable } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { Strategy } from 'passport-local';
-import { AppException } from '../../common/exceptions/app.exception';
-import { SafeUser } from 'src/auth/types';
+import { AppException } from '../../../common/exceptions/app.exception';
+import { SafeUser } from 'src/features/auth/types';
 import { DatabaseService } from 'src/database/database.service';
 import * as bcrypt from 'bcryptjs';
 import { DUMMY_HASH, ERRORS } from 'src/utils/constants';

@@ -23,11 +23,11 @@ import { GetProductDetailsResponseDto } from './dto/responses/get-product.dto';
 import { GetProductsResponseDto } from './dto/responses/get-products.dto';
 import { ResponseMessage } from 'src/common/decorators/response-message.decorator';
 import { SwaggerResponse } from 'src/common/decorators/swagger-response.decorator';
-import { PRODUCT_ROUTE } from 'src/product/constants/product.routes';
+import { PRODUCT_ROUTE } from 'src/features/product/constants/product.routes';
 import { CurrentUser } from 'src/common/decorators/current-user.decorator';
 import { Roles } from 'src/common/decorators/roles.decorator';
 import { Role } from 'src/utils/enums';
-import type { SafeUser } from 'src/auth/types';
+import type { SafeUser } from 'src/features/auth/types';
 
 /* -------------------------------------------------------------------------- */
 /*                             Product Controller                             */

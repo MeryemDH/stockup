@@ -8,7 +8,7 @@ import { UpdateCategoryBodyDto } from './dto/requests/update-category-body.dto';
 import { ERRORS } from 'src/utils/constants';
 import { DatabaseService } from 'src/database/database.service';
 import { AppException } from 'src/common/exceptions/app.exception';
-import { DeleteCategoriesBodyDto } from 'src/category/dto/requests/delete-category.dto';
+import { DeleteCategoriesBodyDto } from 'src/features/category/dto/requests/delete-category.dto';
 import { DeleteCategoriesResponseDto } from './dto/responses/delete-category.dto';
 import { UpdateCategoryResponseDto } from './dto/responses/update-category.dto';
 import { CreateCategoryResponseDto } from './dto/responses/create-category.dto';

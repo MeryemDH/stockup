@@ -2,7 +2,7 @@
 /*                                Dependencies                                */
 /* ************************************************************************** */
 import { ApiProperty, PickType } from '@nestjs/swagger';
-import { CreateCategoryResponseDto } from 'src/category/dto/responses/create-category.dto';
+import { CreateCategoryResponseDto } from 'src/features/category/dto/responses/create-category.dto';
 import { StockStatus } from 'src/utils/enums';
 
 /* -------------------------------------------------------------------------- */

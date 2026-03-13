@@ -3,8 +3,8 @@
 /* ************************************************************************** */
 import { Profile } from '@prisma/client';
 import { ProfileResponseDto } from '../dto/responses/profile-response.dto';
-import { SafeUser } from 'src/auth/types';
-import { SignUpResponseDto } from 'src/auth/dto/responses/sign-up.dto';
+import { SafeUser } from 'src/features/auth/types';
+import { SignUpResponseDto } from 'src/features/auth/dto/responses/sign-up.dto';
 
 export function UserMapper(user: SafeUser): SignUpResponseDto {
   return {

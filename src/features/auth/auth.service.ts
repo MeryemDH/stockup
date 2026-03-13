@@ -19,7 +19,7 @@ import { JwtRefreshPayload, SafeUser } from './types';
 import { JwtHelper } from 'src/utils/helpers/jwt.helper';
 import { v4 as uuid } from 'uuid';
 import { Response } from 'express';
-import { AUTH_ROUTE } from 'src/auth/constants/auth.routes';
+import { AUTH_ROUTE } from 'src/features/auth/constants/auth.routes';
 import { UserMapper } from 'src/common/mappers/auth.mapper';
 import { checkUserStatus } from 'src/utils/helpers/check-user-status.helper';
 import { RefreshTokensResponseDto } from './dto/responses/refresh-tokens.dto';
