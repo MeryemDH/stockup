@@ -148,4 +148,40 @@ export const ERRORS = {
       status: HttpStatus.NOT_FOUND,
     },
   },
+  /* ── product (4xxx) ─────────────────────────────────────────────── */
+  product: {
+    productAlreadyExists: {
+      code: 4000,
+      message: 'A product with this name already exists',
+      status: HttpStatus.CONFLICT,
+    },
+    productNotFound: {
+      code: 4001,
+      message: 'Product not found',
+      status: HttpStatus.NOT_FOUND,
+    },
+    productIdsNotFound: {
+      code: 4002,
+      message: 'some product IDs do not exist',
+      status: HttpStatus.NOT_FOUND,
+    },
+  },
+  /* ── category (5xxx) ────────────────────────────────────────────── */
+  category: {
+    categoryNotFound: {
+      code: 5000,
+      message: 'Category not found',
+      status: HttpStatus.NOT_FOUND,
+    },
+    categoryNameAlreadyUsed: {
+      code: 5001,
+      message: 'Category name is already used',
+      status: HttpStatus.CONFLICT,
+    },
+    categoryIdsNotFound: {
+      code: 5002,
+      message: 'some category IDs do not exist',
+      status: HttpStatus.NOT_FOUND,
+    },
+  },
 } as const satisfies Record<string, Record<string, Error>>;

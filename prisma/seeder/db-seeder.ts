@@ -50,6 +50,59 @@ async function main() {
   });
 
   console.log(`✅ Admin created — id: ${admin.id}`);
+
+  /* ── Seed Categories ──────────────────────────────────────────────── */
+  await seedCategories(admin.id);
+}
+
+async function seedCategories(adminId: string) {
+  const existingCount = await prisma.category.count();
+  if (existingCount > 0) {
+    console.log(`✅ Categories already seeded (${existingCount} found)`);
+    return;
+  }
+
+  const categories = [
+    {
+      name: 'Electronics',
+      description: 'Smartphones, laptops, tablets and other electronic devices',
+    },
+    {
+      name: 'Clothing',
+      description: 'Men and women apparel, shoes and accessories',
+    },
+    {
+      name: 'Home & Kitchen',
+      description: 'Furniture, appliances and kitchen essentials',
+    },
+    {
+      name: 'Sports & Outdoors',
+      description: 'Sporting goods, fitness equipment and outdoor gear',
+    },
+    {
+      name: 'Books',
+      description: 'Fiction, non-fiction, textbooks and e-books',
+    },
+    {
+      name: 'Beauty & Health',
+      description: 'Skincare, makeup, supplements and personal care',
+    },
+    {
+      name: 'Toys & Games',
+      description: 'Toys, board games and puzzles for all ages',
+    },
+    { name: 'Food & Beverages', description: 'Groceries, snacks and drinks' },
+  ];
+
+  const created = await prisma.category.createMany({
+    data: categories.map((cat) => ({
+      ...cat,
+      isActive: true,
+      createdById: adminId,
+    })),
+  });
+
+  console.log(`✅ ${created.count} categories seeded`);
 }
 
 main()

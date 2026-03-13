@@ -16,7 +16,7 @@ import { SignUpBodyDto } from './dto/requests/sign-up.dto';
 import { ResponseMessage } from 'src/common/decorators/response-message.decorator';
 import { SignUpResponseDto } from './dto/responses/sign-up.dto';
 import { SwaggerResponse } from 'src/common/decorators/swagger-response.decorator';
-import { AUTH_ROUTE } from 'src/utils/constants/routes/auth.constant';
+import { AUTH_ROUTE } from 'src/auth/constants/auth.routes';
 import { SignInResponseDto } from './dto/responses/sign-in.dto';
 import { ApiBody } from '@nestjs/swagger';
 import { CurrentUser } from 'src/common/decorators/current-user.decorator';
@@ -82,6 +82,7 @@ export class AuthController {
   }
 
   /*************************************refreshTokens***********************************/
+  @Public()
   @Post(AUTH_ROUTE.REFRESH_TOKENS.path)
   @UseGuards(RefreshTokenGuard)
   @ResponseMessage(AUTH_ROUTE.REFRESH_TOKENS.responseMessage)

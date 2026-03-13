@@ -5,7 +5,6 @@
 import { Module } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
-import { DatabaseModule } from 'src/database/database.module';
 import { JwtModule } from '@nestjs/jwt';
 import { JwtHelper } from 'src/utils/helpers/jwt.helper';
 import { PassportModule } from '@nestjs/passport';
@@ -15,6 +14,7 @@ import { JWT_ACCESS_EXPIRES_IN } from 'src/utils/constants';
 import { JwtStrategy } from './strategies/jwt.strategy';
 import { RefreshTokenStrategy } from './strategies/refresh-token.strategy';
 import { MailModule } from 'src/mail/mail.module';
+import { DatabaseModule } from 'src/database/database.module';
 
 /* ------------------------------------------------------------------------ */
 /*                                 Auth Module                              */
