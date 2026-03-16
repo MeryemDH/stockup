@@ -103,7 +103,7 @@ export const ERRORS = {
       status: HttpStatus.BAD_REQUEST,
     },
 
-    InvalidresetCredentials: {
+    invalidresetCredentials: {
       status: HttpStatus.BAD_REQUEST,
       code: 2012,
       message: 'Invalid reset credentials',
@@ -119,25 +119,30 @@ export const ERRORS = {
       message: 'Phone number is already used',
       status: HttpStatus.CONFLICT,
     },
-    invalidResetCredentials: {
-      code: 2015,
-      message: 'Invalid reset credentials',
-      status: HttpStatus.BAD_REQUEST,
-    },
     accountInactive: {
-      code: 2016,
+      code: 2015,
       message: 'Account is inactive .',
       status: HttpStatus.FORBIDDEN,
     },
     invalidTokenPayload: {
-      code: 2017,
+      code: 2016,
       message: 'Invalid token payload',
       status: HttpStatus.UNAUTHORIZED,
     },
     accessTokenExpired: {
-      code: 2018,
+      code: 2017,
       message: 'Access token has expired',
       status: HttpStatus.UNAUTHORIZED,
+    },
+    jwtAccessSecretMissing: {
+      code: 2018,
+      message: 'Missing required environment variable: JWT_ACCESS_SECRET',
+      status: HttpStatus.INTERNAL_SERVER_ERROR,
+    },
+    jwtRefreshSecretMissing: {
+      code: 2019,
+      message: 'Missing required environment variable: JWT_REFRESH_SECRET',
+      status: HttpStatus.INTERNAL_SERVER_ERROR,
     },
   },
   /* ── user (3xxx) ────────────────────────────────────────────────── */

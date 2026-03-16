@@ -92,7 +92,7 @@ export const AUTH_ROUTE = {
       ERRORS.auth.resetPasswordTokenIsExpired,
       ERRORS.auth.accountInactive,
       ERRORS.auth.samePassword,
-      ERRORS.auth.invalidResetCredentials,
+      ERRORS.auth.invalidresetCredentials,
     ],
   },
 };

@@ -25,9 +25,8 @@ const IS_PRODUCTION = process.env.NODE_ENV === 'production';
 const REFRESH_TOKEN_COOKIE_BASE: CookieOptions = {
   httpOnly: true,
   secure: IS_PRODUCTION,
-  //sameSite: 'lax',
   sameSite: 'strict',
-  path: AUTH_ROUTE.BASE,
+  path: `/${AUTH_ROUTE.BASE}`,
 };
 
 /**

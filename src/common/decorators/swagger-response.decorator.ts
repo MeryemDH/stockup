@@ -52,7 +52,6 @@ export function SwaggerResponse<TModel extends Type<unknown>>({
 
   return applyDecorators(
     ApiExtraModels(type),
-
     ApiResponse({
       status,
       description,

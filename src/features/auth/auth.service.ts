@@ -24,7 +24,10 @@ import { UserMapper } from 'src/common/mappers/auth.mapper';
 import { checkUserStatus } from 'src/utils/helpers/check-user-status.helper';
 import { RefreshTokensResponseDto } from './dto/responses/refresh-tokens.dto';
 import { SignOutResponseDto } from './dto/responses/sign-out.dto';
-import { REFRESH_TOKEN_COOKIE_CLEAR_OPTIONS } from 'src/config/cookie.config';
+import {
+  REFRESH_TOKEN_COOKIE_CLEAR_OPTIONS,
+  REFRESH_TOKEN_COOKIE_SET_OPTIONS,
+} from 'src/config/cookie.config';
 import { GetMeResponseDto } from './dto/responses/me.dto';
 import { ForgotPasswordBodyDto } from './dto/requests/forgot-password.dto';
 import { ForgotPasswordResponseDto } from './dto/responses/forgot-password.dto';
@@ -158,7 +161,7 @@ export class AuthService {
     res.cookie(
       AUTH_ROUTE.AUTH_COOKIES.REFRESH_TOKEN,
       token,
-      REFRESH_TOKEN_COOKIE_CLEAR_OPTIONS,
+      REFRESH_TOKEN_COOKIE_SET_OPTIONS,
     );
   }
 
@@ -267,10 +270,8 @@ export class AuthService {
       where: { email },
     });
 
-    if (!user) throw new AppException(ERRORS.user.userNotFound);
-
-    if (user.accountStatus !== AccountStatus.ACTIVE) {
-      throw new AppException(ERRORS.auth.accountInactive);
+    if (!user || user.accountStatus !== AccountStatus.ACTIVE) {
+      return { email, isEmailSent: true };
     }
     const existingToken = await this.databaseService.resetToken.findFirst({
       where: {
@@ -306,7 +307,6 @@ export class AuthService {
     // 4. Send the email (fire-and-forget; errors handled inside MailService)
     await this.mailService.sendResetPasswordEmail(email, rawToken);
 
-    // ── Always return 200 with a generic message ───────────────
     return {
       email: forgotPasswordBodyDto.email,
       isEmailSent: true,
@@ -336,7 +336,7 @@ export class AuthService {
       throw new AppException(ERRORS.auth.invalidResetPasswordToken);
 
     if (resetToken.used)
-      throw new AppException(ERRORS.auth.invalidResetCredentials);
+      throw new AppException(ERRORS.auth.invalidresetCredentials);
 
     if (resetToken.expiresAt < new Date()) {
       const rawToken = generateRandomHex();
