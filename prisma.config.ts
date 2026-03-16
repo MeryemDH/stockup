@@ -1,9 +1,8 @@
-import * as dotenv from 'dotenv';
-import { defineConfig } from 'prisma/config';
+/* -------------------------------------------------------------------------- */
+/*                                  prisma config                             */
+/* -------------------------------------------------------------------------- */
 
-dotenv.config({
-  path: `.env.${process.env.NODE_ENV || 'development'}`,
-});
+import { defineConfig } from 'prisma/config';
 
 export default defineConfig({
   schema: 'prisma/schema.prisma',
