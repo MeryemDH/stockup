@@ -63,6 +63,7 @@
     "@types/nodemailer": "^7.0.11",
     "@types/passport-local": "^1.0.38",
     "@types/supertest": "^6.0.2",
+    "@types/uuid": "^9.0.7",
     "commander": "^14.0.3",
     "cross-env": "^10.1.0",
     "dotenv": "^17.3.1",
@@ -97,6 +98,9 @@
       "**/*.(t|j)s"
     ],
     "coverageDirectory": "../coverage",
-    "testEnvironment": "node"
+    "testEnvironment": "node",
+    "moduleNameMapper": {
+      "^src/(.*)$": "<rootDir>/$1"
+    }
   }
 }
