@@ -47,7 +47,14 @@ jobs:
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
           script: |
+            echo "🚀 Starting deployment to staging..."
             cd /opt/stockup/infra
             docker compose pull
-            docker compose up -d
+            docker compose up -d --remove-orphans
+            echo "⏳ Waiting for containers to be healthy..."
+            sleep 10
+            docker compose ps
+            echo "🔍 Running health check..."
+            curl -f http://localhost:3000/api/v1/health && echo "✅ Backend healthy!" || echo "❌ Backend health check failed!"
+            curl -f http://localhost:80 && echo "✅ Frontend healthy!" || echo "❌ Frontend health check failed!"
             echo "✅ Staging deployment complete!"
