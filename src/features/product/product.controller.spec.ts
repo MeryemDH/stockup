@@ -1,6 +1,14 @@
+/* ************************************************************************ */
+/*                                Dependencies                              */
+/* ************************************************************************ */
+
 import { Test, TestingModule } from '@nestjs/testing';
 import { ProductController } from './product.controller';
 import { ProductService } from './product.service';
+
+/* -------------------------------------------------------------------------- */
+/*                              Product Tests                                */
+/* -------------------------------------------------------------------------- */
 
 describe('ProductController', () => {
   let controller: ProductController;

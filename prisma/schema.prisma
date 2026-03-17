@@ -140,7 +140,7 @@ model ResetToken {
  */
 model Category {
   id          String    @id @default(cuid())
-  name        String
+  name        String    @unique
   description String?
   isActive    Boolean   @default(true)
   createdAt   DateTime  @default(now())
@@ -166,7 +166,7 @@ model Category {
  */
 model Product {
   id          String    @id @default(cuid())
-  name        String
+  name        String    @unique
   description String?
   price       Float
   stock       Int

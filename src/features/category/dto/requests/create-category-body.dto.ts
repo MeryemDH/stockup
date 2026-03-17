@@ -26,7 +26,7 @@ export class CreateCategoryBodyDto {
   @MaxLength(100, { message: VALIDATION_MESSAGES.category.name.max })
   name: string;
 
-  @ApiPropertyOptional({
+  @ApiProperty({
     example: 'All drinks and beverages',
     description: 'Category description',
   })

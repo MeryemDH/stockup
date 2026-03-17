@@ -70,7 +70,7 @@ export function SwaggerResponse<TModel extends Type<unknown>>({
     ...(errors.length > 0
       ? [
           ApiResponse({
-            status: '4XX' as unknown as number,
+            status: HttpStatus.BAD_REQUEST,
             description: 'Possible client errors',
             content: {
               'application/json': {

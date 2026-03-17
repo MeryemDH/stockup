@@ -53,7 +53,7 @@ export class CategoryService {
         skip,
         take: limit,
         orderBy: { createdAt: 'desc' },
-        select: CATEGORY_LIST_SELECT,
+        select: CATEGORY_FULL_SELECT,
       }),
       this.databaseService.category.count({ where }),
     ]);

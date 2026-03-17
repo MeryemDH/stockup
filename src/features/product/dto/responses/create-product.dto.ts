@@ -17,20 +17,28 @@ export class CreateProductResponseDto extends OmitType(CreateProductBodyDto, [
   @ApiProperty({ example: 'clxyz5678', description: 'Product ID' })
   id: string;
 
+  @ApiProperty({
+    example: 'IN_STOCK',
+    description: 'Computed stock status based on quantity',
+  })
+  stockStatus: string;
+
   @ApiProperty({ example: '2026-03-10T00:00:00.000Z' })
   createdAt: Date;
 
   @ApiProperty({ example: '2026-03-10T00:00:00.000Z' })
   updatedAt: Date;
 
-  @ApiProperty({ example: '2026-03-10T00:00:00.000Z' })
+  @ApiProperty({ example: '2026-03-10T00:00:00.000Z', nullable: true })
   deletedAt: Date;
 
   @ApiProperty({
     example: 'clxyz9999',
     description: 'ID of the user who deleted the product',
+    nullable: true,
   })
   deletedById: string;
+
   @ApiProperty({
     type: [CategoryDto],
     description: 'Associated categories',

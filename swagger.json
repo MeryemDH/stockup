@@ -40,7 +40,7 @@
               }
             }
           },
-          "4XX": {
+          "400": {
             "description": "Possible client errors",
             "content": {
               "application/json": {
@@ -110,7 +110,7 @@
               }
             }
           },
-          "4XX": {
+          "400": {
             "description": "Possible client errors",
             "content": {
               "application/json": {
@@ -175,7 +175,7 @@
               }
             }
           },
-          "4XX": {
+          "400": {
             "description": "Possible client errors",
             "content": {
               "application/json": {
@@ -245,7 +245,7 @@
               }
             }
           },
-          "4XX": {
+          "400": {
             "description": "Possible client errors",
             "content": {
               "application/json": {
@@ -331,7 +331,7 @@
               }
             }
           },
-          "4XX": {
+          "400": {
             "description": "Possible client errors",
             "content": {
               "application/json": {
@@ -411,7 +411,7 @@
               }
             }
           },
-          "4XX": {
+          "400": {
             "description": "Possible client errors",
             "content": {
               "application/json": {
@@ -539,7 +539,7 @@
               }
             }
           },
-          "4XX": {
+          "400": {
             "description": "Possible client errors",
             "content": {
               "application/json": {
@@ -607,7 +607,7 @@
               }
             }
           },
-          "4XX": {
+          "400": {
             "description": "Possible client errors",
             "content": {
               "application/json": {
@@ -690,7 +690,7 @@
               }
             }
           },
-          "4XX": {
+          "400": {
             "description": "Possible client errors",
             "content": {
               "application/json": {
@@ -769,7 +769,7 @@
               }
             }
           },
-          "4XX": {
+          "400": {
             "description": "Possible client errors",
             "content": {
               "application/json": {
@@ -846,7 +846,7 @@
               }
             }
           },
-          "4XX": {
+          "400": {
             "description": "Possible client errors",
             "content": {
               "application/json": {
@@ -992,7 +992,7 @@
               }
             }
           },
-          "4XX": {
+          "400": {
             "description": "Possible client errors",
             "content": {
               "application/json": {
@@ -1070,7 +1070,7 @@
               }
             }
           },
-          "4XX": {
+          "400": {
             "description": "Possible client errors",
             "content": {
               "application/json": {
@@ -1149,7 +1149,7 @@
               }
             }
           },
-          "4XX": {
+          "400": {
             "description": "Possible client errors",
             "content": {
               "application/json": {
@@ -1236,7 +1236,7 @@
               }
             }
           },
-          "4XX": {
+          "400": {
             "description": "Possible client errors",
             "content": {
               "application/json": {
@@ -1681,7 +1681,7 @@
         "properties": {
           "accessToken": {
             "type": "string",
-            "description": "JWT Access Token — valid 15 min"
+            "description": "JWT Access Token — valid 60 min"
           },
           "user": {
             "description": "Authenticated user information",
@@ -1940,6 +1940,11 @@
             "example": "clxyz5678",
             "description": "Product ID"
           },
+          "stockStatus": {
+            "type": "string",
+            "example": "IN_STOCK",
+            "description": "Computed stock status based on quantity"
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string",
@@ -1966,6 +1971,7 @@
           "imageUrl",
           "isActive",
           "id",
+          "stockStatus",
           "createdAt",
           "updatedAt",
           "categories"
@@ -2029,6 +2035,11 @@
             "example": "clxyz5678",
             "description": "Product ID"
           },
+          "stockStatus": {
+            "type": "string",
+            "example": "IN_STOCK",
+            "description": "Computed stock status based on quantity"
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string",
@@ -2042,12 +2053,14 @@
           "deletedAt": {
             "format": "date-time",
             "type": "string",
-            "example": "2026-03-10T00:00:00.000Z"
+            "example": "2026-03-10T00:00:00.000Z",
+            "nullable": true
           },
           "deletedById": {
             "type": "string",
             "example": "clxyz9999",
-            "description": "ID of the user who deleted the product"
+            "description": "ID of the user who deleted the product",
+            "nullable": true
           },
           "categories": {
             "description": "Associated categories",
@@ -2065,6 +2078,7 @@
           "imageUrl",
           "isActive",
           "id",
+          "stockStatus",
           "createdAt",
           "updatedAt",
           "deletedAt",
@@ -2169,6 +2183,11 @@
             "example": "clxyz5678",
             "description": "Product ID"
           },
+          "stockStatus": {
+            "type": "string",
+            "example": "IN_STOCK",
+            "description": "Computed stock status based on quantity"
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string",
@@ -2182,12 +2201,14 @@
           "deletedAt": {
             "format": "date-time",
             "type": "string",
-            "example": "2026-03-10T00:00:00.000Z"
+            "example": "2026-03-10T00:00:00.000Z",
+            "nullable": true
           },
           "deletedById": {
             "type": "string",
             "example": "clxyz9999",
-            "description": "ID of the user who deleted the product"
+            "description": "ID of the user who deleted the product",
+            "nullable": true
           },
           "categories": {
             "description": "Associated categories",
@@ -2205,6 +2226,7 @@
           "imageUrl",
           "isActive",
           "id",
+          "stockStatus",
           "createdAt",
           "updatedAt",
           "deletedAt",
@@ -2325,22 +2347,26 @@
             "format": "date-time",
             "type": "string",
             "example": "2026-03-02T00:00:00.000Z",
-            "description": "Last update date"
+            "description": "Last update date",
+            "nullable": true
           },
           "deletedAt": {
             "format": "date-time",
             "type": "string",
             "example": "2026-03-02T00:00:00.000Z",
-            "description": "Last delete date"
+            "description": "Last delete date",
+            "nullable": true
           },
           "deletedById": {
             "type": "string",
             "example": null,
-            "description": "ID of the user who last updated the category"
+            "description": "ID of the user who last updated the category",
+            "nullable": true
           }
         },
         "required": [
           "name",
+          "description",
           "id",
           "createdAt",
           "updatedAt",
@@ -2400,22 +2426,26 @@
             "format": "date-time",
             "type": "string",
             "example": "2026-03-02T00:00:00.000Z",
-            "description": "Last update date"
+            "description": "Last update date",
+            "nullable": true
           },
           "deletedAt": {
             "format": "date-time",
             "type": "string",
             "example": "2026-03-02T00:00:00.000Z",
-            "description": "Last delete date"
+            "description": "Last delete date",
+            "nullable": true
           },
           "deletedById": {
             "type": "string",
             "example": null,
-            "description": "ID of the user who last updated the category"
+            "description": "ID of the user who last updated the category",
+            "nullable": true
           }
         },
         "required": [
           "name",
+          "description",
           "id",
           "createdAt",
           "updatedAt",
@@ -2444,7 +2474,8 @@
           }
         },
         "required": [
-          "name"
+          "name",
+          "description"
         ]
       },
       "UpdateCategoryResponseDto": {
@@ -2481,22 +2512,26 @@
             "format": "date-time",
             "type": "string",
             "example": "2026-03-02T00:00:00.000Z",
-            "description": "Last update date"
+            "description": "Last update date",
+            "nullable": true
           },
           "deletedAt": {
             "format": "date-time",
             "type": "string",
             "example": "2026-03-02T00:00:00.000Z",
-            "description": "Last delete date"
+            "description": "Last delete date",
+            "nullable": true
           },
           "deletedById": {
             "type": "string",
             "example": null,
-            "description": "ID of the user who last updated the category"
+            "description": "ID of the user who last updated the category",
+            "nullable": true
           }
         },
         "required": [
           "name",
+          "description",
           "id",
           "createdAt",
           "updatedAt",

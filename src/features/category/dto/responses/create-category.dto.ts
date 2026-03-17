@@ -25,18 +25,21 @@ export class CreateCategoryResponseDto extends CreateCategoryBodyDto {
   @ApiProperty({
     example: '2026-03-02T00:00:00.000Z',
     description: 'Last update date',
+    nullable: true,
   })
   updatedAt: Date;
 
   @ApiProperty({
     example: '2026-03-02T00:00:00.000Z',
     description: 'Last delete date',
+    nullable: true,
   })
   deletedAt: Date;
 
   @ApiProperty({
     example: null,
     description: 'ID of the user who last updated the category',
+    nullable: true,
   })
   deletedById: string;
 }

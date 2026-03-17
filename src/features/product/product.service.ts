@@ -1,6 +1,6 @@
-/************************************************************************** */
-/*                                Dependencies                                */
-/* ************************************************************************** */
+/* ************************************************************************ */
+/*                                Dependencies                              */
+/* ************************************************************************ */
 
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
@@ -30,6 +30,59 @@ import {
 export class ProductService {
   constructor(private readonly databaseService: DatabaseService) {}
 
+  /*************************************findAll***********************************/
+  async findAll(query: GetProductsQueryDto): Promise<GetProductsResponseDto> {
+    const { page, limit, stockStatus, category, isActive } = query;
+    const skip = (page - 1) * limit;
+
+    const where: Prisma.ProductWhereInput = {
+      deletedAt: null,
+      ...(stockStatus !== undefined && { stockStatus }),
+      ...(isActive !== undefined && { isActive }),
+      ...(category && {
+        categories: {
+          some: { name: { contains: category, mode: 'insensitive' } },
+        },
+      }),
+    };
+
+    const [products, totalCount] = await Promise.all([
+      this.databaseService.product.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+        select: PRODUCT_LIST_SELECT,
+      }),
+      this.databaseService.product.count({ where }),
+    ]);
+
+    return {
+      pageInfo: buildPageInfo(page, limit, totalCount),
+      nodes: products as GetProductDetailsResponseDto[],
+    };
+  }
+  /*************************************findOne***********************************/
+
+  /**
+   * Retrieves a single product by its ID.
+   *
+   * @param productId - Product ID to find.
+   * @returns         The product with its categories and audit info.
+   * @throws AppException if product not found or soft-deleted.
+   */
+  async findOne(productId: string): Promise<GetProductDetailsResponseDto> {
+    const product = await this.databaseService.product.findFirst({
+      where: { id: productId, deletedAt: null },
+      select: PRODUCT_LIST_SELECT,
+    });
+
+    if (!product) {
+      throw new AppException(ERRORS.product.productNotFound);
+    }
+
+    return product as GetProductDetailsResponseDto;
+  }
   /*************************************create***********************************/
 
   /**
@@ -174,61 +227,6 @@ export class ProductService {
     return { deletedCount: product.count };
   }
 
-  /*************************************findAll***********************************/
-  async findAll(query: GetProductsQueryDto): Promise<GetProductsResponseDto> {
-    const { page, limit, stockStatus, category, isActive } = query;
-    const skip = (page - 1) * limit;
-
-    const where: Prisma.ProductWhereInput = {
-      deletedAt: null,
-      ...(stockStatus !== undefined && { stockStatus }),
-      ...(isActive !== undefined && { isActive }),
-      ...(category && {
-        categories: {
-          some: { name: { contains: category, mode: 'insensitive' } },
-        },
-      }),
-    };
-
-    const [products, totalCount] = await Promise.all([
-      this.databaseService.product.findMany({
-        where,
-        skip,
-        take: limit,
-        orderBy: { createdAt: 'desc' },
-        select: PRODUCT_LIST_SELECT,
-      }),
-      this.databaseService.product.count({ where }),
-    ]);
-
-    return {
-      pageInfo: buildPageInfo(page, limit, totalCount),
-      nodes: products as GetProductDetailsResponseDto[],
-    };
-  }
-
-  /*************************************findOne***********************************/
-
-  /**
-   * Retrieves a single product by its ID.
-   *
-   * @param productId - Product ID to find.
-   * @returns         The product with its categories and audit info.
-   * @throws AppException if product not found or soft-deleted.
-   */
-  async findOne(productId: string): Promise<GetProductDetailsResponseDto> {
-    const product = await this.databaseService.product.findFirst({
-      where: { id: productId, deletedAt: null },
-      select: PRODUCT_FULL_SELECT,
-    });
-
-    if (!product) {
-      throw new AppException(ERRORS.product.productNotFound);
-    }
-
-    return product as GetProductDetailsResponseDto;
-  }
-
   /* ======================================================================= */
   /*                              PRIVATE METHODS                            */
   /* ======================================================================= */
@@ -291,7 +289,7 @@ export class ProductService {
     });
 
     if (category.length !== categoryIds.length) {
-      throw new AppException(ERRORS.category.categoryNotFound);
+      throw new AppException(ERRORS.category.categoryIdsNotFound);
     }
   }
 }
