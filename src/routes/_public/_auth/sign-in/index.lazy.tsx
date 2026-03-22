@@ -3,21 +3,21 @@
 /* -------------------------------------------------------------------------- */
 
 // Lib dependencies
-import { createLazyFileRoute } from '@tanstack/react-router';
+import { createLazyFileRoute } from '@tanstack/react-router'
 
 // UI local components
-import Loading from '@shared/components/loading';
+import Loading from '@shared/components/loading'
 
 // Page
-import { SignIn } from '@features/auth/pages/sign-in/sign-in';
+import SignIn from '@features/auth/pages/sign-in'
 
 /* -------------------------------------------------------------------------- */
 /*                                 Lazy Route                                 */
 /* -------------------------------------------------------------------------- */
-export const Route = createLazyFileRoute('/_public/auth/')({
+export const Route = createLazyFileRoute('/_public/_auth/sign-in/')({
   /* ******************************* pendingComponent ****************************** */
   pendingComponent: Loading,
 
   /* ********************************** component ********************************* */
-  component: SignIn
-});
+  component: SignIn,
+})

@@ -3,10 +3,11 @@
 /* -------------------------------------------------------------------------- */
 
 // Lib dependencies
-import { PrivateLayout } from '@shared/components/layouts/private-layout';
 import { createLazyFileRoute } from '@tanstack/react-router';
 
 // Layouts
+import { PrivateLayout } from '@shared/components/layouts/private-layout';
+
 
 /* -------------------------------------------------------------------------- */
 /*                            Pathless Lazy Route                             */

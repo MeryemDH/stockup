@@ -1,21 +1,23 @@
 /* -------------------------------------------------------------------------- */
 /*                                Dependencies                                */
 /* -------------------------------------------------------------------------- */
-import { Button } from '@shared/components/ui/button';
+import Unauthorized from '@shared/components/unauthorized';
 import { createFileRoute } from '@tanstack/react-router';
+
+/* -------------------------------------------------------------------------- */
+/*                                     Route                                  */
+/* -------------------------------------------------------------------------- */
+
 
 export const Route = createFileRoute('/_public/unauthorized/')({
   component: RouteComponent
 });
 
+/* -------------------------------------------------------------------------- */
+/*                                 Component                                  */
+/* -------------------------------------------------------------------------- */
+
+
 function RouteComponent() {
-  /* ************************************************ RENDERING ****************************************************** */
-  return (
-    <div className="flex h-screen w-full items-center justify-center gap-4">
-      <h2>Ooops, unAuthorized :( </h2>
-      <Button onClick={() => window.location.assign(window.location.origin)}>
-        Refresh
-      </Button>
-    </div>
-  );
+  return <Unauthorized/>
 }

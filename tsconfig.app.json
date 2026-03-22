@@ -24,8 +24,8 @@
   },
   "include": [
     "src",
-    "src/routes/_public/forgot-password/$resetPasswordToken.lazy.tsx",
-    "src/routes/_public/forgot-password/index.lazy.tsx"
+    "src/routes/_public/_auth/forgot-password/$resetPasswordToken.lazy.tsx",
+    "src/routes/_public/_auth/forgot-password/index.lazy.tsx"
   ],
   "extends": "./tsconfig.paths.json"
 }

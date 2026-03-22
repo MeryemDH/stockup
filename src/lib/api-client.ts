@@ -3,8 +3,13 @@
 /* -------------------------------------------------------------------------- */
 import { env } from '@configs/env';
 import Axios, { AxiosError } from 'axios';
-import { User } from '@shared/types/user';
 import { useStore } from '@shared/store';
+
+// Types
+import { User } from '@shared/types/user';
+
+// Helpers
+import { handleApiError } from '@shared/helpers/error-message.helper';
 
 /* -------------------------------------------------------------------------- */
 /*                                    Lib                                     */
@@ -87,9 +92,7 @@ apiClient.interceptors.response.use(
       }
 
       const authRoutes = [
-        '/auth',
-        '/auth/sign_in',
-        '/auth/update_password',
+        '/sign-in',
         '/auth/refresh-tokens'
       ];
       const isAuthRoute = authRoutes.some((route) =>
@@ -109,13 +112,11 @@ apiClient.interceptors.response.use(
         const { data } = response;
         const accessToken = data.accessToken;
 
-        const authId = await useStore.getState().getAuthId();
         const userData = await useStore.getState().getUser();
 
-        if (authId && userData) {
+        if (userData) {
           await useStore.getState().signIn({
             accessToken,
-            authId,
             data: userData as Omit<User, 'id'>
           });
         } else {
@@ -133,7 +134,6 @@ apiClient.interceptors.response.use(
 
         if (
           window.location.pathname !== '/auth' &&
-          window.location.pathname !== '/auth/sign_in' &&
           window.location.pathname !== '/auth/update_password'
         ) {
           localStorage.removeItem('user');
@@ -149,6 +149,12 @@ apiClient.interceptors.response.use(
       } finally {
         isRefreshing = false;
       }
+    }
+
+    const data = error.response?.data;
+    if (data && data.error) {
+      handleApiError(data);
+      return Promise.reject(error.response?.data);
     }
 
     return Promise.reject(error.response?.data || error);

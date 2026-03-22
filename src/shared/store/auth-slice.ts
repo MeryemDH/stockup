@@ -14,7 +14,6 @@ const cryptoJs = new CryptoJs();
 
 type TSignInArgs = {
   accessToken: string;
-  authId: string;
   data: Omit<User, 'id'>;
 };
 
@@ -41,9 +40,9 @@ export const createAuthSlice: StateCreator<
 > = (set, get): TAuthSlice => ({
   authenticatedUser: null,
 
-  signIn: async ({ accessToken, authId, data }) => {
+  signIn: async ({ accessToken, data }) => {
     const authenticatedUser = await cryptoJs.encrypt({
-      data: { accessToken, authId, data }
+      data: { accessToken, data }
     });
 
     set({ authenticatedUser });
