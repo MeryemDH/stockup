@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import ReactDOM from 'react-dom/client';
 
+import '@styles/global.css';
 import RouterProvider from '@shared/provider/RouterProvider';
 
 import * as Sentry from '@sentry/react';

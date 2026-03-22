@@ -8,24 +8,22 @@
 // You should NOT make any changes in this file as it will be overwritten.
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
-import { createFileRoute } from '@tanstack/react-router'
-
 // Import Routes
 
 import { Route as rootRoute } from './routes/__root'
+import { Route as PublicImport } from './routes/_public'
 import { Route as PrivateImport } from './routes/_private'
 import { Route as IndexImport } from './routes/index'
 import { Route as PublicUnauthorizedIndexImport } from './routes/_public/unauthorized/index'
-import { Route as PublicAuthIndexImport } from './routes/_public/auth/index'
+import { Route as PublicNotFoundIndexImport } from './routes/_public/not-found/index'
 import { Route as PrivateDashboardIndexImport } from './routes/_private/dashboard/index'
-
-// Create Virtual Routes
-
-const PublicLazyImport = createFileRoute('/_public')()
+import { Route as PublicAuthSignInIndexImport } from './routes/_public/_auth/sign-in/index'
+import { Route as PublicAuthResetPasswordIndexImport } from './routes/_public/_auth/reset-password/index'
+import { Route as PublicAuthForgotPasswordIndexImport } from './routes/_public/_auth/forgot-password/index'
 
 // Create/Update Routes
 
-const PublicLazyRoute = PublicLazyImport.update({
+const PublicRoute = PublicImport.update({
   id: '/_public',
   getParentRoute: () => rootRoute,
 } as any).lazy(() => import('./routes/_public.lazy').then((d) => d.Route))
@@ -44,16 +42,14 @@ const IndexRoute = IndexImport.update({
 const PublicUnauthorizedIndexRoute = PublicUnauthorizedIndexImport.update({
   id: '/unauthorized/',
   path: '/unauthorized/',
-  getParentRoute: () => PublicLazyRoute,
+  getParentRoute: () => PublicRoute,
 } as any)
 
-const PublicAuthIndexRoute = PublicAuthIndexImport.update({
-  id: '/auth/',
-  path: '/auth/',
-  getParentRoute: () => PublicLazyRoute,
-} as any).lazy(() =>
-  import('./routes/_public/auth/index.lazy').then((d) => d.Route),
-)
+const PublicNotFoundIndexRoute = PublicNotFoundIndexImport.update({
+  id: '/not-found/',
+  path: '/not-found/',
+  getParentRoute: () => PublicRoute,
+} as any)
 
 const PrivateDashboardIndexRoute = PrivateDashboardIndexImport.update({
   id: '/dashboard/',
@@ -62,6 +58,36 @@ const PrivateDashboardIndexRoute = PrivateDashboardIndexImport.update({
 } as any).lazy(() =>
   import('./routes/_private/dashboard/index.lazy').then((d) => d.Route),
 )
+
+const PublicAuthSignInIndexRoute = PublicAuthSignInIndexImport.update({
+  id: '/_auth/sign-in/',
+  path: '/sign-in/',
+  getParentRoute: () => PublicRoute,
+} as any).lazy(() =>
+  import('./routes/_public/_auth/sign-in/index.lazy').then((d) => d.Route),
+)
+
+const PublicAuthResetPasswordIndexRoute =
+  PublicAuthResetPasswordIndexImport.update({
+    id: '/_auth/reset-password/',
+    path: '/reset-password/',
+    getParentRoute: () => PublicRoute,
+  } as any).lazy(() =>
+    import('./routes/_public/_auth/reset-password/index.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+
+const PublicAuthForgotPasswordIndexRoute =
+  PublicAuthForgotPasswordIndexImport.update({
+    id: '/_auth/forgot-password/',
+    path: '/forgot-password/',
+    getParentRoute: () => PublicRoute,
+  } as any).lazy(() =>
+    import('./routes/_public/_auth/forgot-password/index.lazy').then(
+      (d) => d.Route,
+    ),
+  )
 
 // Populate the FileRoutesByPath interface
 
@@ -85,7 +111,7 @@ declare module '@tanstack/react-router' {
       id: '/_public'
       path: ''
       fullPath: ''
-      preLoaderRoute: typeof PublicLazyImport
+      preLoaderRoute: typeof PublicImport
       parentRoute: typeof rootRoute
     }
     '/_private/dashboard/': {
@@ -95,19 +121,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivateDashboardIndexImport
       parentRoute: typeof PrivateImport
     }
-    '/_public/auth/': {
-      id: '/_public/auth/'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof PublicAuthIndexImport
-      parentRoute: typeof PublicLazyImport
+    '/_public/not-found/': {
+      id: '/_public/not-found/'
+      path: '/not-found'
+      fullPath: '/not-found'
+      preLoaderRoute: typeof PublicNotFoundIndexImport
+      parentRoute: typeof PublicImport
     }
     '/_public/unauthorized/': {
       id: '/_public/unauthorized/'
       path: '/unauthorized'
       fullPath: '/unauthorized'
       preLoaderRoute: typeof PublicUnauthorizedIndexImport
-      parentRoute: typeof PublicLazyImport
+      parentRoute: typeof PublicImport
+    }
+    '/_public/_auth/forgot-password/': {
+      id: '/_public/_auth/forgot-password/'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof PublicAuthForgotPasswordIndexImport
+      parentRoute: typeof PublicImport
+    }
+    '/_public/_auth/reset-password/': {
+      id: '/_public/_auth/reset-password/'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof PublicAuthResetPasswordIndexImport
+      parentRoute: typeof PublicImport
+    }
+    '/_public/_auth/sign-in/': {
+      id: '/_public/_auth/sign-in/'
+      path: '/sign-in'
+      fullPath: '/sign-in'
+      preLoaderRoute: typeof PublicAuthSignInIndexImport
+      parentRoute: typeof PublicImport
     }
   }
 }
@@ -125,72 +172,105 @@ const PrivateRouteChildren: PrivateRouteChildren = {
 const PrivateRouteWithChildren =
   PrivateRoute._addFileChildren(PrivateRouteChildren)
 
-interface PublicLazyRouteChildren {
-  PublicAuthIndexRoute: typeof PublicAuthIndexRoute
+interface PublicRouteChildren {
+  PublicNotFoundIndexRoute: typeof PublicNotFoundIndexRoute
   PublicUnauthorizedIndexRoute: typeof PublicUnauthorizedIndexRoute
+  PublicAuthForgotPasswordIndexRoute: typeof PublicAuthForgotPasswordIndexRoute
+  PublicAuthResetPasswordIndexRoute: typeof PublicAuthResetPasswordIndexRoute
+  PublicAuthSignInIndexRoute: typeof PublicAuthSignInIndexRoute
 }
 
-const PublicLazyRouteChildren: PublicLazyRouteChildren = {
-  PublicAuthIndexRoute: PublicAuthIndexRoute,
+const PublicRouteChildren: PublicRouteChildren = {
+  PublicNotFoundIndexRoute: PublicNotFoundIndexRoute,
   PublicUnauthorizedIndexRoute: PublicUnauthorizedIndexRoute,
+  PublicAuthForgotPasswordIndexRoute: PublicAuthForgotPasswordIndexRoute,
+  PublicAuthResetPasswordIndexRoute: PublicAuthResetPasswordIndexRoute,
+  PublicAuthSignInIndexRoute: PublicAuthSignInIndexRoute,
 }
 
-const PublicLazyRouteWithChildren = PublicLazyRoute._addFileChildren(
-  PublicLazyRouteChildren,
-)
+const PublicRouteWithChildren =
+  PublicRoute._addFileChildren(PublicRouteChildren)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '': typeof PublicLazyRouteWithChildren
+  '': typeof PublicRouteWithChildren
   '/dashboard': typeof PrivateDashboardIndexRoute
-  '/auth': typeof PublicAuthIndexRoute
+  '/not-found': typeof PublicNotFoundIndexRoute
   '/unauthorized': typeof PublicUnauthorizedIndexRoute
+  '/forgot-password': typeof PublicAuthForgotPasswordIndexRoute
+  '/reset-password': typeof PublicAuthResetPasswordIndexRoute
+  '/sign-in': typeof PublicAuthSignInIndexRoute
 }
 
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '': typeof PublicLazyRouteWithChildren
+  '': typeof PublicRouteWithChildren
   '/dashboard': typeof PrivateDashboardIndexRoute
-  '/auth': typeof PublicAuthIndexRoute
+  '/not-found': typeof PublicNotFoundIndexRoute
   '/unauthorized': typeof PublicUnauthorizedIndexRoute
+  '/forgot-password': typeof PublicAuthForgotPasswordIndexRoute
+  '/reset-password': typeof PublicAuthResetPasswordIndexRoute
+  '/sign-in': typeof PublicAuthSignInIndexRoute
 }
 
 export interface FileRoutesById {
   __root__: typeof rootRoute
   '/': typeof IndexRoute
   '/_private': typeof PrivateRouteWithChildren
-  '/_public': typeof PublicLazyRouteWithChildren
+  '/_public': typeof PublicRouteWithChildren
   '/_private/dashboard/': typeof PrivateDashboardIndexRoute
-  '/_public/auth/': typeof PublicAuthIndexRoute
+  '/_public/not-found/': typeof PublicNotFoundIndexRoute
   '/_public/unauthorized/': typeof PublicUnauthorizedIndexRoute
+  '/_public/_auth/forgot-password/': typeof PublicAuthForgotPasswordIndexRoute
+  '/_public/_auth/reset-password/': typeof PublicAuthResetPasswordIndexRoute
+  '/_public/_auth/sign-in/': typeof PublicAuthSignInIndexRoute
 }
 
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '' | '/dashboard' | '/auth' | '/unauthorized'
+  fullPaths:
+    | '/'
+    | ''
+    | '/dashboard'
+    | '/not-found'
+    | '/unauthorized'
+    | '/forgot-password'
+    | '/reset-password'
+    | '/sign-in'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '' | '/dashboard' | '/auth' | '/unauthorized'
+  to:
+    | '/'
+    | ''
+    | '/dashboard'
+    | '/not-found'
+    | '/unauthorized'
+    | '/forgot-password'
+    | '/reset-password'
+    | '/sign-in'
   id:
     | '__root__'
     | '/'
     | '/_private'
     | '/_public'
     | '/_private/dashboard/'
-    | '/_public/auth/'
+    | '/_public/not-found/'
     | '/_public/unauthorized/'
+    | '/_public/_auth/forgot-password/'
+    | '/_public/_auth/reset-password/'
+    | '/_public/_auth/sign-in/'
   fileRoutesById: FileRoutesById
 }
 
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   PrivateRoute: typeof PrivateRouteWithChildren
-  PublicLazyRoute: typeof PublicLazyRouteWithChildren
+  PublicRoute: typeof PublicRouteWithChildren
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   PrivateRoute: PrivateRouteWithChildren,
-  PublicLazyRoute: PublicLazyRouteWithChildren,
+  PublicRoute: PublicRouteWithChildren,
 }
 
 export const routeTree = rootRoute
@@ -218,22 +298,37 @@ export const routeTree = rootRoute
       ]
     },
     "/_public": {
-      "filePath": "_public.lazy.tsx",
+      "filePath": "_public.tsx",
       "children": [
-        "/_public/auth/",
-        "/_public/unauthorized/"
+        "/_public/not-found/",
+        "/_public/unauthorized/",
+        "/_public/_auth/forgot-password/",
+        "/_public/_auth/reset-password/",
+        "/_public/_auth/sign-in/"
       ]
     },
     "/_private/dashboard/": {
       "filePath": "_private/dashboard/index.tsx",
       "parent": "/_private"
     },
-    "/_public/auth/": {
-      "filePath": "_public/auth/index.tsx",
+    "/_public/not-found/": {
+      "filePath": "_public/not-found/index.tsx",
       "parent": "/_public"
     },
     "/_public/unauthorized/": {
       "filePath": "_public/unauthorized/index.tsx",
+      "parent": "/_public"
+    },
+    "/_public/_auth/forgot-password/": {
+      "filePath": "_public/_auth/forgot-password/index.tsx",
+      "parent": "/_public"
+    },
+    "/_public/_auth/reset-password/": {
+      "filePath": "_public/_auth/reset-password/index.ts",
+      "parent": "/_public"
+    },
+    "/_public/_auth/sign-in/": {
+      "filePath": "_public/_auth/sign-in/index.tsx",
       "parent": "/_public"
     }
   }

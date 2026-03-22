@@ -1,7 +1,9 @@
-import { createLazyFileRoute } from '@tanstack/react-router';
-
-const Dashboard = () => <div>Dashboard</div>;
+import { createLazyFileRoute } from '@tanstack/react-router'
 
 export const Route = createLazyFileRoute('/_private/dashboard/')({
-  component: Dashboard
-});
+  component: RouteComponent,
+})
+
+function RouteComponent() {
+  return <div>Hello "/_private/"!</div>
+}

@@ -14,8 +14,17 @@ export const TRANSLATIONS_FR = {
   errors: {
     errorTitle: 'Erreur',
     successTitle: 'Succès',
+    genericError: 'Une erreur s’est produite',
+    backHome: 'Retour au tableau de bord',
+    somethingWentWrong:
+      'Quelque chose s’est mal passé. Veuillez réessayer plus tard.',
+    refresh: 'Rafraîchir',
+    loading: 'Chargement',
+    loadingDescription:
+      'Veuillez patienter pendant que nous chargeons le contenu.',
     nest: {
       notFound: 'Route non trouvée',
+      pageNotFound: 'Page non trouvée',
       unauthorized: 'Non autorisé',
       accessDenied: 'Accès refusé, permissions requises',
       validation: 'Erreur de validation',
@@ -52,6 +61,16 @@ export const TRANSLATIONS_FR = {
       // MISSING: Added missing auth errors
       invalidCurrentPassword:
         'Le mot de passe actuel que vous avez saisi est incorrect',
+      signOut: 'Se déconnecter',
+      invalidCredentials: 'Identifiants invalides',
+      invalidResetCredentials: 'Identifiants de réinitialisation invalides',
+      accountInactive: 'Le compte est inactif',
+      invalidTokenPayload: 'Le contenu du jeton est invalide',
+      accessTokenExpired: 'Le jeton d’accès a expiré',
+      jwtAccessSecretMissing:
+        'Missing required environment variable: JWT_ACCESS_SECRET',
+      jwtRefreshSecretMissing:
+        'Missing required environment variable: JWT_REFRESH_SECRET'
     },
     user: {
       notFound: 'Utilisateur non trouvé',
@@ -67,6 +86,83 @@ export const TRANSLATIONS_FR = {
     },
     userProfile: {
       notFound: 'Profil utilisateur non trouvé'
+    },
+    product: {
+      productAlreadyExists: 'Un produit avec ce nom existe déjà',
+      productNotFound: 'Produit non trouvé',
+      productIdsNotFound: "Certains identifiants de produits n'existent pas"
+    },
+
+    category: {
+      categoryNotFound: 'Catégorie non trouvée',
+      categoryNameAlreadyUsed: 'Le nom de la catégorie est déjà utilisé',
+      categoryIdsNotFound: "Certains identifiants de catégories n'existent pas"
     }
+  },
+
+  auth: {
+    signIn: {
+      validation: {
+        password: {
+          valid:
+            'Le mot de passe doit faire au moins 6 caractères, inclure au moins une majuscule, un caractère spécial et un chiffre',
+          required: 'Le champ mot de passe est requis'
+        },
+        email: {
+          valid: 'Adresse e-mail invalide',
+          required: 'Le champ e-mail est requis'
+        }
+      },
+      form: {
+        welcome: 'Bienvenue !',
+        welcomeSub: 'Connectez-vous à votre tableau de bord StockUp',
+        email: 'Adresse e-mail',
+        emailPlaceholder: 'admin@stockup.fr',
+        password: 'Mot de passe',
+        passwordPlaceholder: '••••••••',
+        signin: 'Se connecter',
+        signing: 'Connexion en cours…',
+        forgotPassword: 'Mot de passe oublié ?'
+      }
+    },
+    forgotPassword: {
+      forgotPasswordTitle: 'Mot de passe oublié ?',
+      forgotPasswordSubtitle: 'Saisissez votre email pour recevoir un lien.',
+      sendLink: 'Envoyer le lien',
+      sending: 'Envoi en cours...'
+    },
+
+    resetPassword: {
+      resetPasswordTitle: 'Réinitialiser le mot de passe',
+      resetPasswordSubtitle: 'Choisissez un mot de passe sécurisé.',
+      newPassword: 'Nouveau mot de passe',
+      placeholder: '••••••••',
+      resetButton: 'Réinitialiser le mot de passe',
+      resetting: 'Réinitialisation...',
+      resetSuccess: 'Mot de passe réinitialisé !',
+      resetSuccessDesc: 'Votre mot de passe a été modifié avec succès.'
+    },
+    backToLogin: '← Retour à la connexion',
+    emailSent: 'Email envoyé !',
+    emailSentDesc: 'Un lien a été envoyé à',
+    checkSpam: 'Vérifiez votre boîte et vos spams.',
+    resendEmail: "Renvoyer l'email",
+    resendIn: 'Renvoyer dans {{count}}s',
+    redirectIn: 'Redirection dans {{count}}s',
+    goToLogin: 'Se connecter',
+    invalidToken: 'Lien invalide ou expiré',
+    invalidTokenDesc: "Ce lien n'est plus valide. Demandez-en un nouveau.",
+    requestNewLink: 'Demander un nouveau lien',
+    passwordStrength: {
+      minLength: '8 caractères min.',
+      uppercase: 'Majuscule',
+      number: 'Chiffre',
+      special: 'Caractère spécial'
+    }
+  },
+
+  toast: {
+    successTitle: 'Connexion réussie',
+    successDesc: 'Bienvenue sur StockUp ! Redirection en cours…'
   }
 };

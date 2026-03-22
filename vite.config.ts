@@ -3,7 +3,7 @@ import path from 'path';
 import viteReact from '@vitejs/plugin-react';
 import { TanStackRouterVite } from '@tanstack/router-plugin/vite';
 import svgr from 'vite-plugin-svgr';
-
+import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   resolve: {
     alias: {
@@ -18,7 +18,11 @@ export default defineConfig({
     }
   },
   plugins: [
-    TanStackRouterVite(),
+    tailwindcss(),
+    TanStackRouterVite({
+      routesDirectory: './src/routes',
+      generatedRouteTree: './src/routeTree.gen.ts'
+    }),
     viteReact(),
     svgr({
       svgrOptions: {

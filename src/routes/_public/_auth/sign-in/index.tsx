@@ -16,6 +16,6 @@ const searchParamsSchema = z.object({
   callbackUrl: z.string().optional(),
 })
 
-export const Route = createFileRoute('/_public/auth/')({
+export const Route = createFileRoute('/_public/_auth/sign-in/')({
   validateSearch: searchParamsSchema,
 })
