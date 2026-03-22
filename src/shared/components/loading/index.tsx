@@ -8,9 +8,9 @@ import { Loader2 } from 'lucide-react';
 /* -------------------------------------------------------------------------- */
 /*                                  Component                                 */
 /* -------------------------------------------------------------------------- */
-function SignIn() {
+function Loading() {
   const { i18n } = useTranslation();
-
+/* ******************************** RENDERING ******************************* */
   return (
     <div
       className="min-h-screen flex items-center justify-center px-4 bg-background"
@@ -44,4 +44,4 @@ function SignIn() {
   );
 }
 
-export default SignIn;
+export default Loading;

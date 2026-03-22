@@ -1,9 +1,14 @@
-import { createFileRoute } from '@tanstack/react-router'
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
 
-export const Route = createFileRoute('/_private/dashboard/')({
-  component: RouteComponent,
-})
+// Lib dependencies
+import { createFileRoute } from '@tanstack/react-router';
 
-function RouteComponent() {
-  return <div>Hello "/_private/dashboard/"!</div>
-}
+// Helpers
+
+/* -------------------------------------------------------------------------- */
+/*                                     Route                                  */
+/* -------------------------------------------------------------------------- */
+
+export const Route = createFileRoute('/_private/dashboard/')({});

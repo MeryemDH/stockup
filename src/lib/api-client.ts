@@ -117,7 +117,7 @@ apiClient.interceptors.response.use(
         if (userData) {
           await useStore.getState().signIn({
             accessToken,
-            data: userData as User
+            data: userData as Omit<User, 'id'>
           });
         } else {
           await useStore.getState().setAuthAccessToken(accessToken);

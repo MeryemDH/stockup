@@ -6,13 +6,19 @@ import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { FileQuestion } from 'lucide-react';
 import { Button } from '@shared/components/ui';
+import { router } from '@shared/provider/RouterProvider';
 
 /* -------------------------------------------------------------------------- */
 /*                                  Component                                 */
 /* -------------------------------------------------------------------------- */
 function NotFound() {
   const { i18n } = useTranslation();
-
+  /* ******************************** CALLBACKS ******************************* */
+    const handleDashboard = () => {
+      router.navigate({ to: '/dashboard' });
+    };
+   
+/* ******************************** RENDERING ******************************* */
   return (
     <div className="min-h-screen flex items-center justify-center px-4 bg-background">
       <motion.div
@@ -43,9 +49,9 @@ function NotFound() {
 
         <div className="flex items-center gap-3">
           <Button
-            className="gradient-primary  shadow-amber rounded-full font-bold h-10 w-50"
+            className="gradient-primary shadow-amber rounded-full font-bold h-10 w-50"
             style={{ color: '#0a0d1a' }}
-            onClick={() => console.log('Go to dashboard')}
+            onClick={handleDashboard}
           >
             {i18n.t('errors.backHome')}
           </Button>

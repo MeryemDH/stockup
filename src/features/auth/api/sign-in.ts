@@ -4,7 +4,7 @@
 
 // Lib dependencies
 import { useMutation } from '@tanstack/react-query';
-//import { z } from 'zod';
+import { z } from 'zod';
 
 // Lib
 import { apiClient } from '@lib/api-client';
@@ -12,8 +12,11 @@ import { apiClient } from '@lib/api-client';
 // Types
 import { TMutationConfig } from '@lib/react-query';
 import { ApiResponseSignIn } from '../types';
-import { z } from 'zod';
+
+//i18n
 import i18n from '@i18n/index';
+
+//constants
 import { PASSWORD_REGEX } from '@shared/constants/regex';
 
 /* -------------------------------------------------------------------------- */

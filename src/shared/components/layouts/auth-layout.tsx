@@ -10,6 +10,7 @@ import { motion } from 'framer-motion';
 /* -------------------------------------------------------------------------- */
 
 export default function AuthLayout() {
+ /* ******************************** RENDERING ******************************* */
   return (
     <div className="relative h-screen overflow-hidden flex flex-col">
       {/* Top-right indigo blob */}

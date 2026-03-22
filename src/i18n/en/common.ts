@@ -93,7 +93,7 @@ export const TRANSLATIONS_EN = {
       validation: {
         password: {
           valid:
-            'Password must be at least 6 characters long, include at least one uppercase letter, one special character, and one number',
+            'Password must be at least 8 characters long, include at least one uppercase letter, one special character, and one number',
           required: 'Password field is required'
         },
         email: {

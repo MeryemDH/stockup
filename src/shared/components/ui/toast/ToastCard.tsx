@@ -34,7 +34,7 @@ function ToastCard({ toast }: { toast: ToastItem }) {
 
   return (
     <div
-      className={`relative min-w-[320px] max-w-[400px] rounded-[14px] p-3.5 pr-10 pointer-events-auto transition-all duration-260 ${
+      className={`relative min-w-320px max-w-400px rounded-[14px] p-3.5 pr-10 pointer-events-auto transition-all duration-260 ${
         exiting ? 'opacity-0 translate-y-2 scale-95' : 'opacity-100 translate-y-0 scale-100'
       }`}
       style={{
