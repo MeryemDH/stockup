@@ -6,18 +6,25 @@ import { Button } from '@shared/components/ui/button';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { ShieldX } from 'lucide-react';
+import { router } from '@shared/provider/RouterProvider';
 
 /* -------------------------------------------------------------------------- */
 /*                                Component                                   */
 /* -------------------------------------------------------------------------- */
 
 function Unauthorized() {
-const { i18n } = useTranslation();
-
+  const { i18n } = useTranslation();
+  
+  /* ******************************** CALLBACKS ******************************* */
+  const handleDashboard = () => {
+    router.navigate({ to: '/dashboard' });
+  };
+  const handleSignOut = () => {
+    router.navigate({ to: '/' });
+  };
+/* ******************************** RENDERING ******************************* */
   return (
-    <div
-      className="min-h-screen flex items-center justify-center px-4 bg-background"
-    >
+    <div className="min-h-screen flex items-center justify-center px-4 bg-background">
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -34,9 +41,7 @@ const { i18n } = useTranslation();
         </motion.div>
         {/* Text */}
         <div className="flex flex-col gap-2">
-          <h1
-            className="text-2xl font-extrabold text-foreground"
-          >
+          <h1 className="text-2xl font-extrabold text-foreground">
             {i18n.t('errors.nest.unauthorized')}
           </h1>
           <p className="max-w-sm text-muted-foreground">
@@ -48,21 +53,23 @@ const { i18n } = useTranslation();
           <Button
             className="btn-gradient-primary rounded-full font-bold h-10 w-50"
             style={{ color: '#0a0d1a' }}
-            onClick={() => console.log('Go to dashboard')}
+            onClick={handleDashboard}
           >
             {i18n.t('errors.backHome')}
           </Button>
           <Button
             variant="ghost"
             className="h-10 w-30 text-destructive border-destructive"
-            onClick={() => console.log('Go back')}
             style={{
-              background: 'hsla(0 0% 100% / 0.06)',
+              background: 'hsla(0 0% 100% / 0.06)'
             }}
+            onClick={handleSignOut}
           >
             {i18n.t('errors.auth.signOut')}
           </Button>
         </div>
       </motion.div>
-    </div>)}
+    </div>
+  );
+}
 export default Unauthorized;

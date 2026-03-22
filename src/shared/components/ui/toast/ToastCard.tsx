@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { CheckCircle2, XCircle, AlertTriangle, Info, X } from 'lucide-react';
 import { useStore } from '@shared/store';
 import type { ToastItem, ToastType } from '@shared/store/toast-slice';

@@ -73,7 +73,7 @@ export const TRANSLATIONS_FR = {
         'Missing required environment variable: JWT_REFRESH_SECRET'
     },
     user: {
-      notFound: 'Utilisateur non trouvé',
+      userNotFound: 'Utilisateur non trouvé',
       // MISSING: Added missing user errors
       updateFailed: "Échec de la mise à jour de l'utilisateur"
     },
@@ -105,7 +105,7 @@ export const TRANSLATIONS_FR = {
       validation: {
         password: {
           valid:
-            'Le mot de passe doit faire au moins 6 caractères, inclure au moins une majuscule, un caractère spécial et un chiffre',
+            'Le mot de passe doit faire au moins 8 caractères, inclure au moins une majuscule, un caractère spécial et un chiffre',
           required: 'Le champ mot de passe est requis'
         },
         email: {
