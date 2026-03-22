@@ -1,5 +1,14 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
+
+// Lib dependencies
 import { createFileRoute } from '@tanstack/react-router';
 
-export const Route = createFileRoute('/_private/dashboard/')({
-  beforeLoad: async () => {}
-});
+// Helpers
+
+/* -------------------------------------------------------------------------- */
+/*                                     Route                                  */
+/* -------------------------------------------------------------------------- */
+
+export const Route = createFileRoute('/_private/dashboard/')({});

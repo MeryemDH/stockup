@@ -1,26 +1,34 @@
 /* -------------------------------------------------------------------------- */
 /*                                Dependencies                                */
 /* -------------------------------------------------------------------------- */
-
-import { toast } from 'sonner';
-
-// i18n
 import i18n from '@i18n/index';
+import { useStore } from '@shared/store';
 
-/* -------------------------------------------------------------------------------- */
-/*                          Success Notification Helper                            */
-/* ------------------------------------------------------------------------------ */
-export function showSuccessNotification(message: string) {
-  toast.success(i18n.t('errors.successTitle'), {
-    description: message
+function getAdd() {
+  return useStore.getState().addToast;
+}
+
+/* -------------------------------------------------------------------------- */
+/*                           Notification Helpers                             */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Displays a success notification with a given message.
+ *
+ * @param {string} message - The message to display in the notification.
+ */
+export function showSuccessNotification(message: string): void {
+  getAdd()({
+    type: 'success',
+    title: i18n.t('errors.successTitle'),
+    message
   });
 }
 
-/* -------------------------------------------------------------------------------- */
-/*                            Error Notification Helper                            */
-/* ------------------------------------------------------------------------------ */
-export function showErrorNotification(message: string) {
-  toast.error(i18n.t('errors.errorTitle'), {
-    description: message
+export function showErrorNotification(message: string): void {
+  getAdd()({
+    type: 'error',
+    title: i18n.t('errors.errorTitle'),
+    message
   });
 }

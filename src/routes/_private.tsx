@@ -15,7 +15,7 @@ export const Route = createFileRoute('/_private')({
 
     if (!authenticatedUser) {
       throw redirect({
-        to: '/auth',
+        to: '/sign-in',
         search: { callbackUrl: location.pathname }
       });
     }

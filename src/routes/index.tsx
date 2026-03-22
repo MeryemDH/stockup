@@ -6,7 +6,7 @@ export const Route = createFileRoute('/')({
 
     if (!isAuthenticated) {
       throw redirect({
-        to: '/auth'
+        to: '/sign-in'
       });
     }
     throw redirect({
