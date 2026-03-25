@@ -7,24 +7,24 @@ import { Transform } from 'class-transformer';
 import { StockStatus } from 'src/utils/enums';
 import { VALIDATION_MESSAGES } from 'src/utils/constants';
 import { PaginationQueryDto } from 'src/common/dto/requests/pagination-query.dto';
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiPropertyOptional } from '@nestjs/swagger';
 
 /* -------------------------------------------------------------------------- */
 /*                           Get All Products Query DTO                       */
 /* -------------------------------------------------------------------------- */
 
 export class GetProductsQueryDto extends PaginationQueryDto {
-  @ApiProperty({ enum: StockStatus, required: false })
+  @ApiPropertyOptional({ enum: StockStatus, required: false })
   @IsOptional()
-  @IsEnum(StockStatus, { message: 'stockStatus must be a valid StockStatus' })
+  @IsEnum(StockStatus, { message: VALIDATION_MESSAGES.stockStatus.invalid })
   stockStatus?: StockStatus;
 
-  @ApiProperty({ required: false })
+  @ApiPropertyOptional({ required: false })
   @IsOptional()
   @IsString({ message: VALIDATION_MESSAGES.field.string })
   category?: string;
 
-  @ApiProperty({ required: false })
+  @ApiPropertyOptional({ required: false })
   @IsOptional()
   @Transform(({ value }) => {
     if (value === 'true') return true;

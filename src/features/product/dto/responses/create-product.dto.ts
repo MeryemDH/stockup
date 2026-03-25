@@ -1,15 +1,12 @@
 /* ************************************************************************** */
 /*                                Dependencies                                */
 /* ************************************************************************** */
-import { ApiProperty, OmitType, PickType } from '@nestjs/swagger';
-import { CreateCategoryResponseDto } from 'src/features/category/dto/responses/create-category.dto';
+import { ApiProperty, OmitType } from '@nestjs/swagger';
 import { CreateProductBodyDto } from '../requests/create-product.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                          Create Product Response DTO                       */
 /* -------------------------------------------------------------------------- */
-
-class CategoryDto extends PickType(CreateCategoryResponseDto, ['id', 'name']) {}
 
 export class CreateProductResponseDto extends OmitType(CreateProductBodyDto, [
   'categoryIds',
@@ -30,8 +27,36 @@ export class CreateProductResponseDto extends OmitType(CreateProductBodyDto, [
   updatedAt: Date;
 
   @ApiProperty({
-    type: [CategoryDto],
-    description: 'Associated categories',
+    type: 'array',
+    items: {
+      type: 'object',
+      properties: {
+        id: { type: 'string' },
+        name: { type: 'string' },
+      },
+    },
   })
-  categories: CategoryDto[];
+  categories: {
+    id: string;
+    name: string;
+  }[];
+
+  @ApiProperty({
+    type: 'array',
+    items: {
+      type: 'object',
+      properties: {
+        id: { type: 'string' },
+        cloudinaryId: { type: 'string' },
+        url: { type: 'string' },
+        order: { type: 'number' },
+      },
+    },
+  })
+  images: {
+    id: string;
+    cloudinaryId: string;
+    url: string;
+    order: number;
+  }[];
 }

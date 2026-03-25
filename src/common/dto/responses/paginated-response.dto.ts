@@ -31,6 +31,5 @@ export class PageInfoDto {
 export class PaginatedResponseDto<T> {
   @ApiProperty({ type: PageInfoDto })
   pageInfo: PageInfoDto;
-
   nodes: T[];
 }

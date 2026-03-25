@@ -93,18 +93,24 @@ export const VALIDATION_MESSAGES = {
       string: COMMON.string('Each productId'),
     },
 
-    productImage: {
-      url: {
-        required: COMMON.required('Image URL'),
-        url: COMMON.url('Image URL'),
+    images: {
+      array: 'images must be an array',
+      minSize: 'At least one image is required',
+      maxSize: 'No more than 5 images are allowed',
+      required: 'Images are required',
+    },
+    image: {
+      cloudinaryId: {
+        string: 'cloudinaryId must be a string',
+        required: 'cloudinaryId is required',
       },
-      alt: {
-        string: COMMON.string('Alt text'),
+      url: {
+        url: 'Each image URL must be a valid URL',
+        required: 'Image URL is required',
       },
       order: {
-        number: COMMON.number('Image order'),
-        min: COMMON.minValue('Image order', 0),
-        max: 'Image order must be at most 100',
+        int: 'order must be an integer',
+        min: 'order must be at least 0',
       },
     },
   },
@@ -123,7 +129,6 @@ export const VALIDATION_MESSAGES = {
 
   category: {
     /* ── name ────────────────────────────────────────────────────────────── */
-
     name: {
       required: COMMON.required('Category name'),
       string: COMMON.string('Category name'),
@@ -146,6 +151,11 @@ export const VALIDATION_MESSAGES = {
       string: COMMON.string('Each categoryId'),
     },
   },
+
+  stockStatus: {
+    invalid: 'stockStatus must be a valid StockStatus',
+  },
+
   /* ── generic fields ──────────────────────────────────────────────────── */
   field: {
     required: COMMON.required('This field'),

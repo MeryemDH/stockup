@@ -95,7 +95,7 @@ export class ProductService {
     createProductBodyDto: CreateProductBodyDto,
     userId: string,
   ): Promise<CreateProductResponseDto> {
-    const { categoryIds, ...productData } = createProductBodyDto;
+    const { categoryIds, images, ...productData } = createProductBodyDto;
 
     // ── Step 1 : Check name uniqueness ───────────────────────────────
     await this.checkNameUniqueness(productData.name);
@@ -115,12 +115,19 @@ export class ProductService {
         categories: {
           connect: categoryIds.map((id) => ({ id })),
         },
+        images: {
+          create: images.map(({ cloudinaryId, url, order }) => ({
+            cloudinaryId,
+            url,
+            order,
+          })),
+        },
       },
       select: PRODUCT_LIST_SELECT,
     });
-
     return product as CreateProductResponseDto;
   }
+
   /*************************************update***********************************/
 
   /**
@@ -141,7 +148,7 @@ export class ProductService {
     updateProductBodyDto: UpdateProductBodyDto,
     userId: string,
   ): Promise<UpdateProductResponseDto> {
-    const { categoryIds, ...productData } = updateProductBodyDto;
+    const { categoryIds, images, ...productData } = updateProductBodyDto;
 
     // ── Step 1 : Check product exists ────────────────────────────────
     await this.findProductOrThrow(productId);
@@ -170,10 +177,19 @@ export class ProductService {
         ...(stockStatus !== undefined && { stockStatus }),
         updatedBy: { connect: { id: userId } },
         ...(categoryIds && {
-          categories: {
-            set: categoryIds.map((id) => ({ id })),
-          },
+          categories: { set: categoryIds.map((id) => ({ id })) },
         }),
+        ...(images &&
+          images.length > 0 && {
+            images: {
+              deleteMany: {},
+              create: images.map(({ cloudinaryId, url, order }) => ({
+                cloudinaryId,
+                url,
+                order,
+              })),
+            },
+          }),
       },
       select: PRODUCT_LIST_SELECT,
     });

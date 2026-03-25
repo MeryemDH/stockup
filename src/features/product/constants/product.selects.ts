@@ -16,8 +16,11 @@ export const PRODUCT_LIST_SELECT = {
   stock: true,
   stockStatus: true,
   isActive: true,
-  imageUrl: true,
   categories: { select: { id: true, name: true } },
+  images: {
+    select: { id: true, cloudinaryId: true, url: true, order: true },
+    orderBy: { order: 'asc' },
+  },
   createdAt: true,
   updatedAt: true,
 } satisfies Prisma.ProductSelect;
