@@ -58,12 +58,10 @@ model User {
    // Audit Category
   categoriesCreated Category[] @relation("CategoryCreatedBy")
   categoriesUpdated Category[] @relation("CategoryUpdatedBy")
-  categoriesDeleted Category[] @relation("CategoryDeletedBy")
 
   // Audit Product
   productsCreated   Product[]  @relation("ProductCreatedBy")
   productsUpdated   Product[]  @relation("ProductUpdatedBy")
-  productsDeleted   Product[]  @relation("ProductDeletedBy")
  
 }
 
@@ -145,17 +143,14 @@ model Category {
   isActive    Boolean   @default(true)
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
-  deletedAt   DateTime?
 
   // Audit FK
   createdById String?
   updatedById String?
-  deletedById String?
 
   // Audit relations
   createdBy   User?     @relation("CategoryCreatedBy", fields: [createdById], references: [id])
   updatedBy   User?     @relation("CategoryUpdatedBy", fields: [updatedById], references: [id])
-  deletedBy   User?     @relation("CategoryDeletedBy", fields: [deletedById], references: [id])
 
   // N:N Product
   products    Product[]
@@ -175,18 +170,16 @@ model Product {
   isActive    Boolean   @default(true)
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
-  deletedAt   DateTime?
 
   // Audit FK
   createdById String?
   updatedById String?
-  deletedById String?
 
   // Audit relations
   createdBy   User?     @relation("ProductCreatedBy", fields: [createdById], references: [id])
   updatedBy   User?     @relation("ProductUpdatedBy", fields: [updatedById], references: [id])
-  deletedBy   User?     @relation("ProductDeletedBy", fields: [deletedById], references: [id])
 
   // N:N Category
   categories  Category[]
 }
+

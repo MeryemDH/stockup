@@ -15,15 +15,9 @@ export const PRODUCT_LIST_SELECT = {
   price: true,
   stock: true,
   stockStatus: true,
-  imageUrl: true,
   isActive: true,
+  imageUrl: true,
   categories: { select: { id: true, name: true } },
   createdAt: true,
   updatedAt: true,
-} satisfies Prisma.ProductSelect;
-
-export const PRODUCT_FULL_SELECT = {
-  ...PRODUCT_LIST_SELECT,
-  deletedAt: true,
-  deletedById: true,
 } satisfies Prisma.ProductSelect;

@@ -285,9 +285,9 @@ export class AuthService {
       throw new AppException(ERRORS.auth.resetPasswordTokenIsNotExpired);
     }
     // 1. Generate a cryptographically secure random token (32 bytes → 64 hex chars)
-    const rawToken = generateRandomHex();
+    const resetPasswordToken = generateRandomHex();
     // 2. Hash it — we store only the hash, never the raw value
-    const tokenHash = hashToken(rawToken);
+    const tokenHash = hashToken(resetPasswordToken);
     // 3. Persist the reset token record
     const expiresAt = new Date(
       Date.now() + RESET_TOKEN_EXPIRY_MINUTES * 60 * 1000,
@@ -305,7 +305,7 @@ export class AuthService {
     this.logger.log(`Reset token created for user ${user.id}`);
 
     // 4. Send the email (fire-and-forget; errors handled inside MailService)
-    await this.mailService.sendResetPasswordEmail(email, rawToken);
+    await this.mailService.sendResetPasswordEmail(email, resetPasswordToken);
 
     return {
       email: forgotPasswordBodyDto.email,

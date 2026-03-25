@@ -29,16 +29,6 @@ export class CreateProductResponseDto extends OmitType(CreateProductBodyDto, [
   @ApiProperty({ example: '2026-03-10T00:00:00.000Z' })
   updatedAt: Date;
 
-  @ApiProperty({ example: '2026-03-10T00:00:00.000Z', nullable: true })
-  deletedAt: Date;
-
-  @ApiProperty({
-    example: 'clxyz9999',
-    description: 'ID of the user who deleted the product',
-    nullable: true,
-  })
-  deletedById: string;
-
   @ApiProperty({
     type: [CategoryDto],
     description: 'Associated categories',

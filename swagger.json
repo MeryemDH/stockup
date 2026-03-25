@@ -141,7 +141,7 @@
                     "message": "Validation error"
                   },
                   {
-                    "status": 401,
+                    "status": 400,
                     "code": 2000,
                     "message": "Wrong credentials"
                   },
@@ -1881,6 +1881,10 @@
           "hasPreviousPage"
         ]
       },
+      "ProductImageDto": {
+        "type": "object",
+        "properties": {}
+      },
       "CategoryDto": {
         "type": "object",
         "properties": {
@@ -1903,38 +1907,6 @@
       "GetProductDetailsResponseDto": {
         "type": "object",
         "properties": {
-          "name": {
-            "type": "string",
-            "description": "Product name",
-            "example": "iPhone 15 Pro"
-          },
-          "description": {
-            "type": "string",
-            "description": "Product description",
-            "example": "Apple smartphone with A17 chip"
-          },
-          "price": {
-            "type": "number",
-            "description": "Product price (must be >= 0)",
-            "example": 1199.99,
-            "minimum": 0
-          },
-          "stock": {
-            "type": "number",
-            "description": "Available stock quantity (must be >= 0)",
-            "example": 50,
-            "minimum": 0
-          },
-          "imageUrl": {
-            "type": "string",
-            "description": "Product image URL",
-            "example": "https://itechstore.tn/7262-thickbox_default/iphone-15-128gb-pink.jpg"
-          },
-          "isActive": {
-            "type": "boolean",
-            "description": "Whether the product is active and visible",
-            "example": true
-          },
           "id": {
             "type": "string",
             "example": "clxyz5678",
@@ -1944,6 +1916,11 @@
             "type": "string",
             "example": "IN_STOCK",
             "description": "Computed stock status based on quantity"
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether product is active"
           },
           "createdAt": {
             "format": "date-time",
@@ -1955,6 +1932,13 @@
             "type": "string",
             "example": "2026-03-10T00:00:00.000Z"
           },
+          "images": {
+            "description": "Product images with URLs",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductImageDto"
+            }
+          },
           "categories": {
             "description": "Associated categories",
             "type": "array",
@@ -1964,16 +1948,12 @@
           }
         },
         "required": [
-          "name",
-          "description",
-          "price",
-          "stock",
-          "imageUrl",
-          "isActive",
           "id",
           "stockStatus",
+          "isActive",
           "createdAt",
           "updatedAt",
+          "images",
           "categories"
         ]
       },
@@ -1998,38 +1978,6 @@
       "CreateProductResponseDto": {
         "type": "object",
         "properties": {
-          "name": {
-            "type": "string",
-            "description": "Product name",
-            "example": "iPhone 15 Pro"
-          },
-          "description": {
-            "type": "string",
-            "description": "Product description",
-            "example": "Apple smartphone with A17 chip"
-          },
-          "price": {
-            "type": "number",
-            "description": "Product price (must be >= 0)",
-            "example": 1199.99,
-            "minimum": 0
-          },
-          "stock": {
-            "type": "number",
-            "description": "Available stock quantity (must be >= 0)",
-            "example": 50,
-            "minimum": 0
-          },
-          "imageUrl": {
-            "type": "string",
-            "description": "Product image URL",
-            "example": "https://itechstore.tn/7262-thickbox_default/iphone-15-128gb-pink.jpg"
-          },
-          "isActive": {
-            "type": "boolean",
-            "description": "Whether the product is active and visible",
-            "example": true
-          },
           "id": {
             "type": "string",
             "example": "clxyz5678",
@@ -2039,6 +1987,11 @@
             "type": "string",
             "example": "IN_STOCK",
             "description": "Computed stock status based on quantity"
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether product is active"
           },
           "createdAt": {
             "format": "date-time",
@@ -2050,17 +2003,12 @@
             "type": "string",
             "example": "2026-03-10T00:00:00.000Z"
           },
-          "deletedAt": {
-            "format": "date-time",
-            "type": "string",
-            "example": "2026-03-10T00:00:00.000Z",
-            "nullable": true
-          },
-          "deletedById": {
-            "type": "string",
-            "example": "clxyz9999",
-            "description": "ID of the user who deleted the product",
-            "nullable": true
+          "images": {
+            "description": "Product images with URLs",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductImageDto"
+            }
           },
           "categories": {
             "description": "Associated categories",
@@ -2071,18 +2019,12 @@
           }
         },
         "required": [
-          "name",
-          "description",
-          "price",
-          "stock",
-          "imageUrl",
-          "isActive",
           "id",
           "stockStatus",
+          "isActive",
           "createdAt",
           "updatedAt",
-          "deletedAt",
-          "deletedById",
+          "images",
           "categories"
         ]
       },
@@ -2111,10 +2053,20 @@
             "example": 50,
             "minimum": 0
           },
-          "imageUrl": {
-            "type": "string",
-            "description": "Product image URL",
-            "example": "https://itechstore.tn/7262-thickbox_default/iphone-15-128gb-pink.jpg"
+          "images": {
+            "description": "Product images (at least one required)",
+            "minItems": 1,
+            "example": [
+              {
+                "url": "https://res.cloudinary.com/stockup/image/upload/v1234567890/products/iphone-15.jpg",
+                "alt": "iPhone 15 Pro",
+                "order": 0
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductImageDto"
+            }
           },
           "isActive": {
             "type": "boolean",
@@ -2138,7 +2090,7 @@
           "description",
           "price",
           "stock",
-          "imageUrl",
+          "images",
           "isActive",
           "categoryIds"
         ]
@@ -2146,38 +2098,6 @@
       "UpdateProductResponseDto": {
         "type": "object",
         "properties": {
-          "name": {
-            "type": "string",
-            "description": "Product name",
-            "example": "iPhone 15 Pro"
-          },
-          "description": {
-            "type": "string",
-            "description": "Product description",
-            "example": "Apple smartphone with A17 chip"
-          },
-          "price": {
-            "type": "number",
-            "description": "Product price (must be >= 0)",
-            "example": 1199.99,
-            "minimum": 0
-          },
-          "stock": {
-            "type": "number",
-            "description": "Available stock quantity (must be >= 0)",
-            "example": 50,
-            "minimum": 0
-          },
-          "imageUrl": {
-            "type": "string",
-            "description": "Product image URL",
-            "example": "https://itechstore.tn/7262-thickbox_default/iphone-15-128gb-pink.jpg"
-          },
-          "isActive": {
-            "type": "boolean",
-            "description": "Whether the product is active and visible",
-            "example": true
-          },
           "id": {
             "type": "string",
             "example": "clxyz5678",
@@ -2187,6 +2107,11 @@
             "type": "string",
             "example": "IN_STOCK",
             "description": "Computed stock status based on quantity"
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true,
+            "description": "Whether product is active"
           },
           "createdAt": {
             "format": "date-time",
@@ -2198,17 +2123,12 @@
             "type": "string",
             "example": "2026-03-10T00:00:00.000Z"
           },
-          "deletedAt": {
-            "format": "date-time",
-            "type": "string",
-            "example": "2026-03-10T00:00:00.000Z",
-            "nullable": true
-          },
-          "deletedById": {
-            "type": "string",
-            "example": "clxyz9999",
-            "description": "ID of the user who deleted the product",
-            "nullable": true
+          "images": {
+            "description": "Product images with URLs",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductImageDto"
+            }
           },
           "categories": {
             "description": "Associated categories",
@@ -2219,18 +2139,12 @@
           }
         },
         "required": [
-          "name",
-          "description",
-          "price",
-          "stock",
-          "imageUrl",
-          "isActive",
           "id",
           "stockStatus",
+          "isActive",
           "createdAt",
           "updatedAt",
-          "deletedAt",
-          "deletedById",
+          "images",
           "categories"
         ]
       },
@@ -2259,10 +2173,20 @@
             "example": 50,
             "minimum": 0
           },
-          "imageUrl": {
-            "type": "string",
-            "description": "Product image URL",
-            "example": "https://itechstore.tn/7262-thickbox_default/iphone-15-128gb-pink.jpg"
+          "images": {
+            "description": "Product images (at least one required)",
+            "minItems": 1,
+            "example": [
+              {
+                "url": "https://res.cloudinary.com/stockup/image/upload/v1234567890/products/iphone-15.jpg",
+                "alt": "iPhone 15 Pro",
+                "order": 0
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductImageDto"
+            }
           },
           "isActive": {
             "type": "boolean",

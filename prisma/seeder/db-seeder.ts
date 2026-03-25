@@ -26,13 +26,13 @@ async function main() {
   const saltRounds = parseInt(process.env.BCRYPT_SALT_ROUNDS ?? '12');
 
   const hashedPassword = await bcrypt.hash(
-    process.env.ADMIN_PASSWORD ?? 'Password123.',
+    process.env.ADMIN_PASSWORD ?? 'Password123!',
     saltRounds,
   );
 
   const admin = await prisma.user.create({
     data: {
-      email: process.env.ADMIN_EMAIL ?? 'admin@example.com',
+      email: process.env.ADMIN_EMAIL ?? 'meriamdhouib25@gmail.com',
       password: hashedPassword,
       role: Role.ADMIN,
       accountStatus: AccountStatus.ACTIVE,

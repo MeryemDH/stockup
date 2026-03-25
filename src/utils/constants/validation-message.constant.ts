@@ -92,6 +92,21 @@ export const VALIDATION_MESSAGES = {
       minSize: COMMON.minSize('productIds', 1),
       string: COMMON.string('Each productId'),
     },
+
+    productImage: {
+      url: {
+        required: COMMON.required('Image URL'),
+        url: COMMON.url('Image URL'),
+      },
+      alt: {
+        string: COMMON.string('Alt text'),
+      },
+      order: {
+        number: COMMON.number('Image order'),
+        min: COMMON.minValue('Image order', 0),
+        max: 'Image order must be at most 100',
+      },
+    },
   },
 
   /* ── pagination ──────────────────────────────────────────────────────── */

@@ -45,7 +45,7 @@ export const ERRORS = {
     wrongCredentials: {
       code: 2000,
       message: 'Wrong credentials',
-      status: HttpStatus.UNAUTHORIZED,
+      status: HttpStatus.BAD_REQUEST,
     },
     invalidCredentials: {
       code: 2001,

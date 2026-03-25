@@ -116,15 +116,13 @@ export class ProductController {
   @ResponseMessage(PRODUCT_ROUTE.DELETE.responseMessage)
   @SwaggerResponse({ ...PRODUCT_ROUTE.DELETE, type: DeleteProductsResponseDto })
   /**
-   * Soft-deletes one or more products.
+   * Hard-deletes one or more products.
    * @param deleteProductsBodyDto - Body containing productIds array.
-   * @param user - The authenticated admin user.
    * @returns The count of deleted products.
    */
   delete(
     @Body() deleteProductsBodyDto: DeleteProductsBodyDto,
-    @CurrentUser() user: SafeUser,
   ): Promise<DeleteProductsResponseDto> {
-    return this.productService.delete(deleteProductsBodyDto, user.id);
+    return this.productService.delete(deleteProductsBodyDto);
   }
 }
