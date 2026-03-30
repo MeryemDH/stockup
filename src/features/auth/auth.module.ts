@@ -17,6 +17,7 @@ import { DatabaseModule } from 'src/database/database.module';
 import { MobileAuthService } from './mobile-auth.service';
 import { BackOfficeAuthService } from './backoffice-auth.service';
 import { HashValueHelper } from 'src/utils/helpers/hash-value.helper';
+import { TwilioModule } from 'src/common/modules/twilio/twilio.module';
 
 /* ------------------------------------------------------------------------ */
 /*                                 Auth Module                              */
@@ -27,6 +28,7 @@ import { HashValueHelper } from 'src/utils/helpers/hash-value.helper';
     DatabaseModule,
     PassportModule,
     MailModule,
+    TwilioModule,
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],

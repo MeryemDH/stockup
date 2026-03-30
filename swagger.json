@@ -234,6 +234,16 @@
                     "status": 400,
                     "code": 2024,
                     "message": "User is already verified"
+                  },
+                  {
+                    "status": 429,
+                    "code": 2028,
+                    "message": "PIN was sent recently. Please wait before requesting a new PIN."
+                  },
+                  {
+                    "status": 400,
+                    "code": 2025,
+                    "message": "Invalid verification token"
                   }
                 ]
               }

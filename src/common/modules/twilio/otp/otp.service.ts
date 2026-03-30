@@ -1,9 +1,14 @@
-// src/common/modules/twilio/otp/otp.service.ts
+/* ************************************************************************** */
+/*                                Dependencies                                */
+/* ************************************************************************** */
 
 import { Injectable, Logger } from '@nestjs/common';
 import { TwilioService } from '../twilio.service';
 import { PIN_CODE_EXPIRY_MINUTES } from 'src/utils/constants';
 
+/* -------------------------------------------------------------------------- */
+/*                                  OTP Service                               */
+/* -------------------------------------------------------------------------- */
 @Injectable()
 export class OtpService {
   private readonly logger = new Logger(OtpService.name);
@@ -31,7 +36,11 @@ export class OtpService {
   }
 
   /**
-   * Formats OTP into a user-friendly message.
+   * Formats a plain text OTP into a user-friendly message
+   * to be sent via SMS or WhatsApp.
+   *
+   * @param otp - Plain text OTP (generated before hashing)
+   * @returns A formatted string containing the OTP, expiration time, and security guidelines.
    */
   private formatOtpMessage(otp: string): string {
     return [

@@ -43,6 +43,8 @@ export const AUTH_ROUTE = {
       ERRORS.nest.validation,
       ERRORS.user.userNotFound,
       ERRORS.auth.userAlreadyVerified,
+      ERRORS.auth.pinResendTooSoon,
+      ERRORS.auth.invalidVerificationToken,
     ],
   },
   /********************SIGN-IN*********************/

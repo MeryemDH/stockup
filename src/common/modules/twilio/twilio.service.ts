@@ -1,9 +1,14 @@
-// src/common/modules/twilio/twilio.service.ts
+/* ************************************************************************** */
+/*                                Dependencies                                */
+/* ************************************************************************** */
 
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import TwilioSDK from 'twilio';
 
+/* -------------------------------------------------------------------------- */
+/*                                  Twilio Service                            */
+/* -------------------------------------------------------------------------- */
 @Injectable()
 export class TwilioService {
   private readonly logger = new Logger(TwilioService.name);
@@ -21,7 +26,11 @@ export class TwilioService {
   }
 
   /**
-   * Sends an SMS message.
+   * Sends an SMS message to a user.
+   * @param to - The user's phone number.
+   * @param message - The message to be sent.
+   * @returns A Promise that resolves when the message is sent successfully.
+   * @throws Error if the message delivery fails.
    */
   async sendSms(to: string, message: string): Promise<void> {
     try {
@@ -38,8 +47,11 @@ export class TwilioService {
   }
 
   /**
-   * Sends a WhatsApp message.
-   * Twilio requires "whatsapp:" prefix on both from/to.
+   * Sends a WhatsApp message to a user.
+   * @param to - The user's phone number.
+   * @param message - The message to be sent.
+   * @returns A Promise that resolves when the message is sent successfully.
+   * @throws Error if the message delivery fails.
    */
   async sendWhatsApp(to: string, message: string): Promise<void> {
     try {
@@ -56,7 +68,12 @@ export class TwilioService {
   }
 
   /**
-   * Generic dispatcher — routes to SMS or WhatsApp based on channel.
+   * Sends a message to a user via the specified channel.
+   * @param channel - The channel to use: SMS or WHATSAPP.
+   * @param to - The user's phone number.
+   * @param message - The message to be sent.
+   * @returns A Promise that resolves when the message is sent successfully.
+   * @throws Error if the message delivery fails.
    */
   async sendMessage(
     channel: 'SMS' | 'WHATSAPP',
