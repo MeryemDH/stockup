@@ -144,17 +144,15 @@ export class CategoryController {
   })
 
   /**
-   * Deletes one or more categories.
+   * Hard-deletes one or more categories.
    *
    * @param deleteCategoriesBodyDto - The request with category IDs array.
-   * @param user - The authenticated user.
    * @returns A Promise with a DeleteCategoriesResponseDto containing deleted count.
    * @throws AppException if one or more category IDs do not exist.
    */
   delete(
     @Body() deleteCategoriesBodyDto: DeleteCategoriesBodyDto,
-    @CurrentUser() user: SafeUser,
   ): Promise<DeleteCategoriesResponseDto> {
-    return this.categoryService.delete(user.id, deleteCategoriesBodyDto);
+    return this.categoryService.delete(deleteCategoriesBodyDto);
   }
 }

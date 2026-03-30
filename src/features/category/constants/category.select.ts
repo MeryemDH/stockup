@@ -11,10 +11,4 @@ const CATEGORY_LIST_SELECT = {
   updatedAt: true,
 } satisfies Prisma.CategorySelect;
 
-const CATEGORY_FULL_SELECT = {
-  ...CATEGORY_LIST_SELECT,
-  deletedAt: true,
-  deletedById: true,
-} satisfies Prisma.CategorySelect;
-
-export { CATEGORY_LIST_SELECT, CATEGORY_FULL_SELECT };
+export { CATEGORY_LIST_SELECT };

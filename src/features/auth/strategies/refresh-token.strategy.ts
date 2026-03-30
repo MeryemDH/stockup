@@ -7,13 +7,13 @@ import { PassportStrategy } from '@nestjs/passport';
 import { Strategy } from 'passport-custom';
 import { Request } from 'express';
 import * as bcrypt from 'bcryptjs';
-import { JwtHelper } from 'src/utils/helpers/jwt.helper';
+import { JwtHelper } from 'src/utils/helpers/token.helper';
 import { DatabaseService } from 'src/database/database.service';
 import { AUTH_ROUTE, ERRORS } from 'src/utils/constants';
 import { AppException } from 'src/common/exceptions/app.exception';
 import { checkUserStatus } from 'src/utils/helpers/check-user-status.helper';
-import { AuthService } from '../auth.service';
 import { JwtRefreshPayload } from '../types';
+import { BackOfficeAuthService } from '../backoffice-auth.service';
 
 /* -------------------------------------------------------------------------- */
 /*                                 Local Strategy                            */
@@ -27,7 +27,7 @@ export class RefreshTokenStrategy extends PassportStrategy(
   constructor(
     private readonly databaseService: DatabaseService,
     private readonly jwtHelper: JwtHelper,
-    private readonly authService: AuthService,
+    private readonly backOfficeAuthService: BackOfficeAuthService,
   ) {
     super();
   }
@@ -45,9 +45,17 @@ export class RefreshTokenStrategy extends PassportStrategy(
    * @throws AppException if the token is invalid, expired, already used, or user is inactive.
    */
   async validate(req: Request): Promise<JwtRefreshPayload> {
-    // Step 1: Read the HttpOnly cookie
-    const rawToken: string | undefined =
-      req.cookies?.[AUTH_ROUTE.AUTH_COOKIES.REFRESH_TOKEN];
+    // Step 1: Read the HttpOnly cookie for web clients or Authorization header for mobile clients
+    const cookieToken = req.cookies?.[AUTH_ROUTE.AUTH_COOKIES.REFRESH_TOKEN] as
+      | string
+      | undefined;
+
+    const headerToken = req.headers['authorization']?.startsWith('Bearer ')
+      ? req.headers['authorization'].slice(7)
+      : undefined;
+
+    const rawToken = cookieToken ?? headerToken;
+
     if (!rawToken) {
       throw new AppException(ERRORS.auth.missingRefreshToken);
     }
@@ -91,12 +99,11 @@ export class RefreshTokenStrategy extends PassportStrategy(
     try {
       checkUserStatus(matchedToken.user.accountStatus);
     } catch (error) {
-      await this.authService.revokeAllUserTokens(matchedToken.userId);
+      await this.backOfficeAuthService.revokeAllUserTokens(matchedToken.userId);
       throw error;
     }
     const user = await this.databaseService.user.findUniqueOrThrow({
       where: { id: matchedToken.userId },
-      include: { profile: true },
     });
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { password: _pwd, ...userWithoutPassword } = user;

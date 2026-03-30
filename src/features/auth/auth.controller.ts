@@ -11,7 +11,7 @@ import {
   Get,
   Req,
 } from '@nestjs/common';
-import { AuthService } from './auth.service';
+import { BackOfficeAuthService } from './backoffice-auth.service';
 import { SignUpBodyDto } from './dto/requests/sign-up.dto';
 import { ResponseMessage } from 'src/common/decorators/response-message.decorator';
 import { SignUpResponseDto } from './dto/responses/sign-up.dto';
@@ -23,7 +23,7 @@ import { CurrentUser } from 'src/common/decorators/current-user.decorator';
 import { LocalAuthGuard } from 'src/common/guards/local-auth.guard';
 import { SignInBodyDto } from './dto/requests/sign-in.dto';
 import type { Response, Request } from 'express';
-import type { JwtRefreshPayload, SafeUser } from './types';
+import type { JwtRefreshPayload, MobileUser, SafeUser } from './types';
 import { RefreshTokenGuard } from 'src/common/guards/refresh-token.guard';
 import { RefreshTokensResponseDto } from './dto/responses/refresh-tokens.dto';
 import { GetMeResponseDto } from './dto/responses/me.dto';
@@ -33,12 +33,22 @@ import { ForgotPasswordBodyDto } from './dto/requests/forgot-password.dto';
 import { ForgotPasswordResponseDto } from './dto/responses/forgot-password.dto';
 import { ResetPasswordBodyDto } from './dto/requests/reset-password.dto';
 import { ResetPasswordResponseDto } from './dto/responses/reset-password';
+import { VerifyPinBodyDto } from './dto/requests/verify-pin.dto';
+import { VerifyPinResponseDto } from './dto/responses/verify-pin.dto';
+import { ResendPinBodyDto } from './dto/requests/resend-pin.dto';
+import { ResendPinResponseDto } from './dto/responses/resend-pin.dto';
+import { Roles } from 'src/common/decorators/roles.decorator';
+import { Role } from 'src/utils/enums';
+import { MobileAuthService } from './mobile-auth.service';
 /* -------------------------------------------------------------------------- */
 /*                                 Auth Controller                            */
 /* -------------------------------------------------------------------------- */
 @Controller(AUTH_ROUTE.BASE)
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly BackOfficeAuthService: BackOfficeAuthService,
+    private readonly MobileAuthService: MobileAuthService,
+  ) {}
 
   /*************************************signUp***********************************/
   @Post(AUTH_ROUTE.SIGN_UP.path)
@@ -52,10 +62,37 @@ export class AuthController {
    * @throws AppException if the email is already used.
    */
   signUp(@Body() signUpBodyDto: SignUpBodyDto): Promise<SignUpResponseDto> {
-    return this.authService.signUp(signUpBodyDto);
+    return this.MobileAuthService.signUp(signUpBodyDto);
+  }
+  /*************************************verifyPin***********************************/
+  @Post(AUTH_ROUTE.VERIFY_PIN.path)
+  @Public()
+  @ResponseMessage(AUTH_ROUTE.VERIFY_PIN.responseMessage)
+  @SwaggerResponse({
+    ...AUTH_ROUTE.VERIFY_PIN,
+    type: VerifyPinResponseDto,
+  })
+  signUpVerifyPin(
+    @Body() verifyPinBodyDto: VerifyPinBodyDto,
+  ): Promise<VerifyPinResponseDto> {
+    return this.MobileAuthService.verifyPin(verifyPinBodyDto);
   }
 
-  /*************************************signIn***********************************/
+  /*************************************resendPin***********************************/
+  @Post(AUTH_ROUTE.RESEND_PIN.path)
+  @Public()
+  @ResponseMessage(AUTH_ROUTE.RESEND_PIN.responseMessage)
+  @SwaggerResponse({
+    ...AUTH_ROUTE.RESEND_PIN,
+    type: ResendPinResponseDto,
+  })
+  resendPin(
+    @Body() resendPinBodyDto: ResendPinBodyDto,
+  ): Promise<ResendPinResponseDto> {
+    return this.MobileAuthService.resendPin(resendPinBodyDto);
+  }
+
+  /*************************************DashboardSignIn***********************************/
   @Post(AUTH_ROUTE.SIGN_IN.path)
   @Public()
   @UseGuards(LocalAuthGuard)
@@ -78,10 +115,10 @@ export class AuthController {
     @Res({ passthrough: true })
     res: Response,
   ): Promise<SignInResponseDto> {
-    return this.authService.signIn(user, res);
+    return this.BackOfficeAuthService.signIn(user, res);
   }
 
-  /*************************************refreshTokens***********************************/
+  /*******************************refreshTokens***********************************/
   @Public()
   @Post(AUTH_ROUTE.REFRESH_TOKENS.path)
   @UseGuards(RefreshTokenGuard)
@@ -94,12 +131,13 @@ export class AuthController {
     @CurrentUser() JwtRefreshPayload: JwtRefreshPayload,
     @Res({ passthrough: true }) res: Response,
   ): Promise<RefreshTokensResponseDto> {
-    return this.authService.refreshTokens(JwtRefreshPayload, res);
+    return this.BackOfficeAuthService.refreshTokens(JwtRefreshPayload, res);
   }
 
   /*************************************getMe***********************************/
   @Get(AUTH_ROUTE.ME.path)
   @ResponseMessage(AUTH_ROUTE.ME.responseMessage)
+  @Roles(Role.CUSTOMER)
   @SwaggerResponse({
     ...AUTH_ROUTE.ME,
     type: GetMeResponseDto,
@@ -109,8 +147,8 @@ export class AuthController {
    * @param user - SafeUser object containing user information
    * @returns Promise with user profile information
    */
-  getMe(@CurrentUser() user: SafeUser): Promise<GetMeResponseDto> {
-    return this.authService.getMe(user);
+  getMe(@CurrentUser() user: MobileUser): Promise<GetMeResponseDto> {
+    return this.BackOfficeAuthService.getMe(user);
   }
 
   /*************************************signOut***********************************/
@@ -127,10 +165,10 @@ export class AuthController {
   ): Promise<SignOutResponseDto> {
     const refreshToken = req.cookies?.[AUTH_ROUTE.AUTH_COOKIES.REFRESH_TOKEN];
     // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-    return this.authService.signOut(refreshToken, res);
+    return this.BackOfficeAuthService.signOut(refreshToken, res);
   }
 
-  /*************************************forgotPassword***********************************/
+  /*********************************forgotPassword*********************************/
 
   @Post(AUTH_ROUTE.FORGOT_PASSWORD.path)
   @Public()
@@ -142,10 +180,10 @@ export class AuthController {
   forgotPassword(
     @Body() forgotPasswordBodyDto: ForgotPasswordBodyDto,
   ): Promise<ForgotPasswordResponseDto> {
-    return this.authService.forgotPassword(forgotPasswordBodyDto);
+    return this.BackOfficeAuthService.forgotPassword(forgotPasswordBodyDto);
   }
 
-  /*************************************resetPassword***********************************/
+  /********************************resetPassword***********************************/
   @Post(AUTH_ROUTE.RESET_PASSWORD.path)
   @Public()
   @ResponseMessage(AUTH_ROUTE.RESET_PASSWORD.responseMessage)
@@ -156,6 +194,6 @@ export class AuthController {
   resetPassword(
     @Body() resetPasswordBodyDto: ResetPasswordBodyDto,
   ): Promise<ResetPasswordResponseDto> {
-    return this.authService.resetPassword(resetPasswordBodyDto);
+    return this.BackOfficeAuthService.resetPassword(resetPasswordBodyDto);
   }
 }

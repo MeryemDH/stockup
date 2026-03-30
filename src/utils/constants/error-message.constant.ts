@@ -45,7 +45,7 @@ export const ERRORS = {
     wrongCredentials: {
       code: 2000,
       message: 'Wrong credentials',
-      status: HttpStatus.UNAUTHORIZED,
+      status: HttpStatus.BAD_REQUEST,
     },
     invalidCredentials: {
       code: 2001,
@@ -67,6 +67,7 @@ export const ERRORS = {
       message: 'Email is already used',
       status: HttpStatus.CONFLICT,
     },
+
     missingRefreshToken: {
       code: 2005,
       message: 'Missing refresh token',
@@ -103,7 +104,7 @@ export const ERRORS = {
       status: HttpStatus.BAD_REQUEST,
     },
 
-    invalidresetCredentials: {
+    invalidResetCredentials: {
       status: HttpStatus.BAD_REQUEST,
       code: 2012,
       message: 'Invalid reset credentials',
@@ -143,6 +144,52 @@ export const ERRORS = {
       code: 2019,
       message: 'Missing required environment variable: JWT_REFRESH_SECRET',
       status: HttpStatus.INTERNAL_SERVER_ERROR,
+    },
+    usernameAlreadyTaken: {
+      code: 2020,
+      message: 'Username is already taken',
+      status: HttpStatus.CONFLICT,
+    },
+    invalidPin: {
+      code: 2021,
+      message: 'Invalid verification PIN',
+      status: HttpStatus.BAD_REQUEST,
+    },
+    pinExpired: {
+      code: 2022,
+      message: 'Verification PIN has expired',
+      status: HttpStatus.BAD_REQUEST,
+    },
+    noPinFound: {
+      code: 2023,
+      message: 'No valid PIN found. Please request a new PIN.',
+      status: HttpStatus.BAD_REQUEST,
+    },
+    userAlreadyVerified: {
+      code: 2024,
+      message: 'User is already verified',
+      status: HttpStatus.BAD_REQUEST,
+    },
+    invalidVerificationToken: {
+      code: 2025,
+      message: 'Invalid verification token',
+      status: HttpStatus.BAD_REQUEST,
+    },
+    verificationTokenExpired: {
+      code: 2027,
+      message: 'Verification token has expired',
+      status: HttpStatus.BAD_REQUEST,
+    },
+    jwtVerificationSecretMissing: {
+      code: 2026,
+      message: 'Missing required environment variable: JWT_VERIFICATION_SECRET',
+      status: HttpStatus.INTERNAL_SERVER_ERROR,
+    },
+    pinResendTooSoon: {
+      code: 2028,
+      message:
+        'PIN was sent recently. Please wait before requesting a new PIN.',
+      status: HttpStatus.TOO_MANY_REQUESTS,
     },
   },
   /* ── user (3xxx) ────────────────────────────────────────────────── */

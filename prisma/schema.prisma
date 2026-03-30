@@ -22,6 +22,7 @@ enum Role {
 
 enum AccountStatus {
   ACTIVE
+  PENDING
   INACTIVE
 }
 
@@ -30,6 +31,12 @@ enum StockStatus {
   LOW_STOCK
   OUT_OF_STOCK
 }
+
+enum NotificationChannel {
+  SMS
+  WHATSAPP
+}
+
 
 /* -------------------------------------------------------------------------- */
 /*                                   Models                                   */
@@ -44,10 +51,16 @@ enum StockStatus {
 
 model User {
   id                 String         @id @default(cuid())
-  email              String         @unique
+  email              String?        @unique
   password           String
+  username           String                
   role               Role           @default(CUSTOMER)
   accountStatus      AccountStatus  @default(ACTIVE)
+
+  isVerified         Boolean         @default(false)   
+  pinCode            String?                           
+  pinExpiresAt       DateTime?                        
+  
   createdAt          DateTime       @default(now())
   updatedAt          DateTime       @updatedAt
   refreshTokens      RefreshToken[]
@@ -58,12 +71,10 @@ model User {
    // Audit Category
   categoriesCreated Category[] @relation("CategoryCreatedBy")
   categoriesUpdated Category[] @relation("CategoryUpdatedBy")
-  categoriesDeleted Category[] @relation("CategoryDeletedBy")
 
   // Audit Product
   productsCreated   Product[]  @relation("ProductCreatedBy")
   productsUpdated   Product[]  @relation("ProductUpdatedBy")
-  productsDeleted   Product[]  @relation("ProductDeletedBy")
  
 }
 
@@ -75,18 +86,19 @@ model User {
  */
 
 model Profile {
-  id              String   @id @default(cuid())
-  firstName       String?
-  lastName        String?
-  phoneNumber     String?
-  address         String?
-  city            String?
-  country         String?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  id                   String   @id @default(cuid())
+  shopName             String  @unique   
+  phoneNumber          String  @unique              
+  address              String  
+  city                 String
+  postalCode           String
+  mapsUrl              String   
+  notificationChannel  NotificationChannel @default(SMS)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
 
-  user            User     @relation(fields: [userId], references: [id])
-  userId          String   @unique
+  user                 User     @relation(fields: [userId], references: [id])
+  userId               String   @unique
 }
 
 /**
@@ -145,17 +157,14 @@ model Category {
   isActive    Boolean   @default(true)
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
-  deletedAt   DateTime?
 
   // Audit FK
   createdById String?
   updatedById String?
-  deletedById String?
 
   // Audit relations
   createdBy   User?     @relation("CategoryCreatedBy", fields: [createdById], references: [id])
   updatedBy   User?     @relation("CategoryUpdatedBy", fields: [updatedById], references: [id])
-  deletedBy   User?     @relation("CategoryDeletedBy", fields: [deletedById], references: [id])
 
   // N:N Product
   products    Product[]
@@ -171,22 +180,37 @@ model Product {
   price       Float
   stock       Int
   stockStatus StockStatus @default(IN_STOCK)
-  imageUrl    String?
   isActive    Boolean   @default(true)
+
+   // relation 1:N
+  images      ProductImage[] 
+
+  // N:N Category
+  categories  Category[]
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
-  deletedAt   DateTime?
 
   // Audit FK
   createdById String?
   updatedById String?
-  deletedById String?
 
   // Audit relations
   createdBy   User?     @relation("ProductCreatedBy", fields: [createdById], references: [id])
   updatedBy   User?     @relation("ProductUpdatedBy", fields: [updatedById], references: [id])
-  deletedBy   User?     @relation("ProductDeletedBy", fields: [deletedById], references: [id])
 
-  // N:N Category
-  categories  Category[]
+ 
+}
+
+model ProductImage {
+  id          String   @id @default(cuid())
+  cloudinaryId String  
+  url         String   
+  order       Int     
+  createdAt   DateTime @default(now())
+
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@index([productId, order])
 }

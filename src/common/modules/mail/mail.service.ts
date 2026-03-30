@@ -14,7 +14,7 @@ import { resetPasswordTemplate } from './templates/reset-password.template';
 export const MAIL_CONSTANTS = {
   RESET_PASSWORD: {
     SUBJECT: 'Reset Your Password',
-    EXPIRES_IN_MINUTES: 15,
+    EXPIRES_IN_MINUTES: 2,
   },
 } as const;
 
@@ -32,16 +32,19 @@ export class MailService {
    * Sends a password-reset email containing a one-time link.
    *
    * @param email    - recipient address
-   * @param rawToken - un-hashed token included in the reset URL
+   * @param resetPasswordToken - un-hashed token included in the reset URL
    *
    * Security: raw token is sent to the user, only its hash lives in the DB.
    * Errors are swallowed here — SMTP failures must never affect the HTTP response
    * (prevents user enumeration via timing/error differences).
    */
-  async sendResetPasswordEmail(email: string, rawToken: string): Promise<void> {
+  async sendResetPasswordEmail(
+    email: string,
+    resetPasswordToken: string,
+  ): Promise<void> {
     const { SUBJECT, EXPIRES_IN_MINUTES } = MAIL_CONSTANTS.RESET_PASSWORD;
 
-    const resetLink = buildResetLink(rawToken, this.config);
+    const resetLink = buildResetLink(resetPasswordToken, this.config);
     const html = resetPasswordTemplate({
       resetLink,
       expiresInMinutes: EXPIRES_IN_MINUTES,

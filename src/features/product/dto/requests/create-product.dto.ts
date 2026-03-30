@@ -3,14 +3,15 @@
 /* ************************************************************************** */
 
 import {
+  ArrayMaxSize,
   ArrayMinSize,
   IsArray,
   IsBoolean,
   IsNotEmpty,
   IsNumber,
   IsString,
-  IsUrl,
   Min,
+  ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
@@ -58,15 +59,6 @@ export class CreateProductBodyDto {
   stock: number;
 
   @ApiProperty({
-    description: 'Product image URL',
-    example:
-      'https://itechstore.tn/7262-thickbox_default/iphone-15-128gb-pink.jpg',
-  })
-  @IsUrl({}, { message: VALIDATION_MESSAGES.product.imageUrl.url })
-  @IsNotEmpty({ message: VALIDATION_MESSAGES.product.imageUrl.required })
-  imageUrl: string;
-
-  @ApiProperty({
     description: 'Whether the product is active and visible',
     example: true,
   })
@@ -90,4 +82,26 @@ export class CreateProductBodyDto {
     message: VALIDATION_MESSAGES.category.categoryIds.string,
   })
   categoryIds: string[];
+
+  @ApiProperty({
+    type: 'array',
+    items: {
+      type: 'object',
+      properties: {
+        cloudinaryId: { type: 'string' },
+        url: { type: 'string' },
+        order: { type: 'number' },
+      },
+    },
+  })
+  @IsArray({ message: VALIDATION_MESSAGES.product.images.array })
+  @ArrayMinSize(1, { message: VALIDATION_MESSAGES.product.images.minSize })
+  @ArrayMaxSize(5, { message: VALIDATION_MESSAGES.product.images.maxSize })
+  @ValidateNested({ each: true })
+  @IsNotEmpty({ message: VALIDATION_MESSAGES.product.images.required })
+  images: {
+    cloudinaryId: string;
+    url: string;
+    order: number;
+  }[];
 }

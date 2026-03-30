@@ -17,6 +17,8 @@ import { CategoryModule } from 'src/features/category/category.module';
 import databaseConfig from 'src/config/database.config';
 import { DatabaseModule } from 'src/database/database.module';
 import { HealthModule } from 'src/health/health.module';
+import { TwilioModule } from 'src/common/modules/twilio/twilio.module';
+import { twilioConfig } from 'src/config/twilio.config';
 
 /* -------------------------------------------------------------------------- */
 /*                                 App Module                                  */
@@ -37,7 +39,7 @@ import { HealthModule } from 'src/health/health.module';
       cache: true,
       isGlobal: true,
       envFilePath: `.env.${process.env.NODE_ENV || 'development'}`,
-      load: [databaseConfig, authConfig],
+      load: [databaseConfig, authConfig, twilioConfig],
     }),
 
     DatabaseModule,
@@ -45,6 +47,7 @@ import { HealthModule } from 'src/health/health.module';
     ProductModule,
     CategoryModule,
     HealthModule,
+    TwilioModule,
   ],
 
   /* ------------------------------------------------------------------------ */

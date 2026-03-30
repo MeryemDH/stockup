@@ -16,10 +16,7 @@ import { GetCategoryDetailsResponseDto } from './dto/responses/get-category.dto'
 import { GetCategoriesQueryDto } from './dto/requests/get-categories.dto';
 import { GetCategoriesResponseDto } from './dto/responses/get-categories.dto';
 import { buildPageInfo } from 'src/utils/helpers/build-page-info.helper';
-import {
-  CATEGORY_FULL_SELECT,
-  CATEGORY_LIST_SELECT,
-} from './constants/category.select';
+import { CATEGORY_LIST_SELECT } from './constants/category.select';
 /* -------------------------------------------------------------------------- */
 /*                               Category Service                             */
 /* -------------------------------------------------------------------------- */
@@ -42,7 +39,6 @@ export class CategoryService {
     const skip = (page - 1) * limit;
 
     const where: Prisma.CategoryWhereInput = {
-      deletedAt: null,
       ...(name && { name: { contains: name, mode: 'insensitive' } }),
       ...(isActive !== undefined && { isActive }),
     };
@@ -53,7 +49,7 @@ export class CategoryService {
         skip,
         take: limit,
         orderBy: { createdAt: 'desc' },
-        select: CATEGORY_FULL_SELECT,
+        select: CATEGORY_LIST_SELECT,
       }),
       this.databaseService.category.count({ where }),
     ]);
@@ -75,7 +71,6 @@ export class CategoryService {
     const category = await this.databaseService.category.findFirst({
       where: {
         id: categoryId,
-        deletedAt: null,
       },
       select: CATEGORY_LIST_SELECT,
     });
@@ -111,7 +106,7 @@ export class CategoryService {
         isActive: createCategoryBodyDto.isActive ?? true,
         createdById: userId,
       },
-      select: CATEGORY_FULL_SELECT,
+      select: CATEGORY_LIST_SELECT,
     });
 
     return category as CreateCategoryResponseDto;
@@ -143,7 +138,7 @@ export class CategoryService {
         ...updateCategoryBodyDto,
         updatedById: userId,
       },
-      select: CATEGORY_FULL_SELECT,
+      select: CATEGORY_LIST_SELECT,
     });
 
     return category as UpdateCategoryResponseDto;
@@ -152,37 +147,30 @@ export class CategoryService {
   /*************************************delete***********************************/
 
   /**
-   * Removes a category by ID
-   * @param id - The ID of the category
-   * @param userId - The ID of the authenticated user
-   * @returns A Promise with a CategoryResponseDto containing category information
-   * @throws NotFoundException if the category is not found
+   * Hard-deletes one or more categories by IDs
+   * @param deleteCategoriesBodyDto - The request with category IDs array
+   * @returns A Promise with a DeleteCategoriesResponseDto containing deleted count
+   * @throws AppException if one or more category IDs do not exist
    */
   async delete(
-    userId: string,
     deleteCategoriesBodyDto: DeleteCategoriesBodyDto,
   ): Promise<DeleteCategoriesResponseDto> {
     const { categoryIds } = deleteCategoriesBodyDto;
 
     if (!categoryIds.length) return { deletedCount: 0 };
 
-    // Validate that all category IDs exist and are not already deleted
+    // Validate that all category IDs exist
     const existing = await this.databaseService.category.findMany({
-      where: { id: { in: categoryIds }, deletedAt: null },
+      where: { id: { in: categoryIds } },
       select: { id: true },
     });
 
     if (existing.length !== categoryIds.length) {
       throw new AppException(ERRORS.category.categoryIdsNotFound);
     }
-    const result = await this.databaseService.category.updateMany({
+    const result = await this.databaseService.category.deleteMany({
       where: {
         id: { in: categoryIds },
-        deletedAt: null,
-      },
-      data: {
-        deletedAt: new Date(),
-        deletedById: userId,
       },
     });
 
@@ -196,12 +184,11 @@ export class CategoryService {
   /* ---------------------- findCategoryOrThrow ----------------------------- */
 
   /**
-   * Ensures no active category shares the given name.
-   * Pass `excludeId` during updates to skip self-comparison.
+   * Ensures category exists by ID.
    */
   private async findCategoryOrThrow(id: string) {
     const category = await this.databaseService.category.findFirst({
-      where: { id, deletedAt: null },
+      where: { id },
       select: { id: true },
     });
 
@@ -225,7 +212,6 @@ export class CategoryService {
     const duplicate = await this.databaseService.category.findFirst({
       where: {
         name,
-        deletedAt: null,
         ...(excludeId && { id: { not: excludeId } }),
       },
       select: { id: true },

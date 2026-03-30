@@ -39,20 +39,19 @@ export class LocalStrategy extends PassportStrategy(Strategy, 'local') {
    * @param email    - Plain-text email extracted from the request body.
    * @param password - Plain-text password extracted from the request body.
    * @returns        The authenticated user without sensitive fields.
-   * @throws {AppException} `ERRORS.auth.invalidCredentials` if credentials are wrong.
+   * @throws {AppException} `ERRORS.auth.wrongCredentials` if credentials are wrong.
    * @throws {AppException} A status-related error if the account is not allowed to sign in.
    */
   async validate(email: string, password: string): Promise<SafeUser> {
     const user = await this.databaseService.user.findUnique({
       where: { email },
-      include: { profile: true },
     });
 
     const passwordToCheck = user?.password ?? DUMMY_HASH;
     const isPasswordValid = await bcrypt.compare(password, passwordToCheck);
 
     if (!user || !isPasswordValid) {
-      throw new AppException(ERRORS.auth.invalidCredentials);
+      throw new AppException(ERRORS.auth.wrongCredentials);
     }
 
     checkUserStatus(user.accountStatus);

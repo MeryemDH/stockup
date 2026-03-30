@@ -3,7 +3,6 @@
 /* ************************************************************************** */
 
 import { CookieOptions } from 'express';
-import { AUTH_ROUTE } from 'src/features/auth/constants/auth.routes';
 import { REFRESH_TOKEN_TTL_MS } from 'src/utils/constants/security.constant';
 
 /* -------------------------------------------------------------------------- */
@@ -18,7 +17,8 @@ const IS_PRODUCTION = process.env.NODE_ENV === 'production';
  * - `httpOnly`  – Prevents client-side JS from accessing the cookie.
  * - `secure`    – Transmitted over HTTPS only (enforced in production).
  * - `sameSite`  – Mitigates CSRF by restricting cross-site requests.
- * - `path`      – Scoped to `/auth` to limit exposure surface.
+ *   • 'lax': Required for cross-origin requests (localhost:5173 → localhost:3000)
+ * - `path`      – '/' to make cookie available across all routes.
  * Base options shared between set and clear.
  * Must be identical for clearCookie to target the right cookie.
  */
@@ -26,7 +26,7 @@ const REFRESH_TOKEN_COOKIE_BASE: CookieOptions = {
   httpOnly: true,
   secure: IS_PRODUCTION,
   sameSite: 'strict',
-  path: `/${AUTH_ROUTE.BASE}`,
+  path: '/',
 };
 
 /**

@@ -1,15 +1,12 @@
 /* ************************************************************************** */
 /*                                Dependencies                                */
 /* ************************************************************************** */
-import { ApiProperty, OmitType, PickType } from '@nestjs/swagger';
-import { CreateCategoryResponseDto } from 'src/features/category/dto/responses/create-category.dto';
+import { ApiProperty, OmitType } from '@nestjs/swagger';
 import { CreateProductBodyDto } from '../requests/create-product.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                          Create Product Response DTO                       */
 /* -------------------------------------------------------------------------- */
-
-class CategoryDto extends PickType(CreateCategoryResponseDto, ['id', 'name']) {}
 
 export class CreateProductResponseDto extends OmitType(CreateProductBodyDto, [
   'categoryIds',
@@ -29,19 +26,37 @@ export class CreateProductResponseDto extends OmitType(CreateProductBodyDto, [
   @ApiProperty({ example: '2026-03-10T00:00:00.000Z' })
   updatedAt: Date;
 
-  @ApiProperty({ example: '2026-03-10T00:00:00.000Z', nullable: true })
-  deletedAt: Date;
+  @ApiProperty({
+    type: 'array',
+    items: {
+      type: 'object',
+      properties: {
+        id: { type: 'string' },
+        name: { type: 'string' },
+      },
+    },
+  })
+  categories: {
+    id: string;
+    name: string;
+  }[];
 
   @ApiProperty({
-    example: 'clxyz9999',
-    description: 'ID of the user who deleted the product',
-    nullable: true,
+    type: 'array',
+    items: {
+      type: 'object',
+      properties: {
+        id: { type: 'string' },
+        cloudinaryId: { type: 'string' },
+        url: { type: 'string' },
+        order: { type: 'number' },
+      },
+    },
   })
-  deletedById: string;
-
-  @ApiProperty({
-    type: [CategoryDto],
-    description: 'Associated categories',
-  })
-  categories: CategoryDto[];
+  images: {
+    id: string;
+    cloudinaryId: string;
+    url: string;
+    order: number;
+  }[];
 }

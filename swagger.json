@@ -15,7 +15,7 @@
         ]
       }
     },
-    "/api/v1/auth/sign-up": {
+    "/api/v1/auth/mobile/sign-up": {
       "post": {
         "operationId": "AuthController_signUp",
         "parameters": [],
@@ -72,8 +72,178 @@
                   },
                   {
                     "status": 409,
-                    "code": 2004,
-                    "message": "Email is already used"
+                    "code": 2014,
+                    "message": "Phone number is already used"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/mobile/verify-pin": {
+      "post": {
+        "operationId": "AuthController_signUpVerifyPin",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyPinBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "PIN verified successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifyPinResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 404,
+                    "code": 3000,
+                    "message": "User not found"
+                  },
+                  {
+                    "status": 400,
+                    "code": 2021,
+                    "message": "Invalid verification PIN"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2015,
+                    "message": "Account is inactive ."
+                  },
+                  {
+                    "status": 400,
+                    "code": 2022,
+                    "message": "Verification PIN has expired"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/mobile/resend-pin": {
+      "post": {
+        "operationId": "AuthController_resendPin",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResendPinBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Verification PIN resent successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResendPinResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 404,
+                    "code": 3000,
+                    "message": "User not found"
+                  },
+                  {
+                    "status": 400,
+                    "code": 2024,
+                    "message": "User is already verified"
+                  },
+                  {
+                    "status": 429,
+                    "code": 2028,
+                    "message": "PIN was sent recently. Please wait before requesting a new PIN."
+                  },
+                  {
+                    "status": 400,
+                    "code": 2025,
+                    "message": "Invalid verification token"
                   }
                 ]
               }
@@ -141,7 +311,7 @@
                     "message": "Validation error"
                   },
                   {
-                    "status": 401,
+                    "status": 400,
                     "code": 2000,
                     "message": "Wrong credentials"
                   },
@@ -230,7 +400,7 @@
         ]
       }
     },
-    "/api/v1/auth/me": {
+    "/api/v1/auth/mobile/me": {
       "get": {
         "operationId": "AuthController_getMe",
         "parameters": [],
@@ -480,24 +650,6 @@
       "get": {
         "operationId": "ProductController_findAll",
         "parameters": [
-          {
-            "name": "page",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "example": 1,
-              "type": "number"
-            }
-          },
-          {
-            "name": "limit",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "example": 10,
-              "type": "number"
-            }
-          },
           {
             "name": "stockStatus",
             "required": false,
@@ -915,24 +1067,6 @@
       "get": {
         "operationId": "CategoryController_findAll",
         "parameters": [
-          {
-            "name": "page",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "example": 1,
-              "type": "number"
-            }
-          },
-          {
-            "name": "limit",
-            "required": true,
-            "in": "query",
-            "schema": {
-              "example": 10,
-              "type": "number"
-            }
-          },
           {
             "name": "name",
             "required": false,
@@ -1489,191 +1623,209 @@
       }
     },
     "schemas": {
-      "ProfileResponseDto": {
+      "GetMeResponseDto": {
         "type": "object",
         "properties": {
           "id": {
             "type": "string",
-            "example": "clx1a2b3c",
-            "description": "Profile unique identifier"
+            "description": "User UUID",
+            "example": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
           },
-          "userId": {
+          "username": {
             "type": "string",
-            "example": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
-            "description": "Owner user ID",
-            "format": "uuid"
+            "description": "Username",
+            "example": "meriam"
           },
-          "firstName": {
+          "isVerified": {
+            "type": "boolean",
+            "description": "Verification status",
+            "example": false
+          },
+          "profile": {
             "type": "object",
-            "example": "John",
-            "description": "First name of the user",
-            "nullable": true
-          },
-          "lastName": {
-            "type": "object",
-            "example": "Doe",
-            "description": "Last name of the user",
-            "nullable": true
-          },
-          "phoneNumber": {
-            "type": "object",
-            "example": "+1234567890",
-            "description": "Phone number",
-            "nullable": true
-          },
-          "address": {
-            "type": "object",
-            "example": "123 Main Street",
-            "description": "Street address",
-            "nullable": true
-          },
-          "city": {
-            "type": "object",
-            "example": "New York",
-            "description": "City",
-            "nullable": true
-          },
-          "country": {
-            "type": "object",
-            "example": "United States",
-            "description": "Country",
-            "nullable": true
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string",
-            "example": "2026-03-02T00:00:00.000Z",
-            "description": "Profile creation date"
-          },
-          "updatedAt": {
-            "format": "date-time",
-            "type": "string",
-            "example": "2026-03-02T00:00:00.000Z",
-            "description": "Profile last update date"
+            "description": "User profile information",
+            "properties": {
+              "phoneNumber": {
+                "type": "string",
+                "example": "+21612345678"
+              },
+              "shopName": {
+                "type": "string",
+                "example": "MaBoutique"
+              },
+              "address": {
+                "type": "string",
+                "example": "Sfax, Tunisia"
+              },
+              "city": {
+                "type": "string",
+                "example": "Sfax"
+              },
+              "postalCode": {
+                "type": "string",
+                "example": "3000"
+              },
+              "mapsUrl": {
+                "type": "string",
+                "example": "https://www.google.com/maps"
+              }
+            }
           }
         },
         "required": [
           "id",
-          "userId",
-          "createdAt",
-          "updatedAt"
+          "username",
+          "isVerified",
+          "profile"
         ]
       },
       "SignUpResponseDto": {
         "type": "object",
         "properties": {
-          "id": {
+          "verificationToken": {
             "type": "string",
-            "example": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
-            "description": "User UUID"
+            "description": "JWT verification token for PIN verification",
+            "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
           },
-          "email": {
-            "type": "string",
-            "example": "john.doe@example.com",
-            "description": "Email address"
-          },
-          "role": {
-            "type": "string",
-            "enum": [
-              "CUSTOMER",
-              "ADMIN",
-              "SUPPORT"
-            ],
-            "example": "CUSTOMER"
-          },
-          "accountStatus": {
-            "type": "string",
-            "enum": [
-              "ACTIVE",
-              "INACTIVE"
-            ],
-            "example": "ACTIVE"
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string",
-            "example": "2026-03-02T00:00:00.000Z",
-            "description": "Creation date"
-          },
-          "updatedAt": {
-            "format": "date-time",
-            "type": "string",
-            "example": "2026-03-02T00:00:00.000Z",
-            "description": "Update date"
-          },
-          "profile": {
-            "description": "User profile information",
+          "user": {
+            "description": "User object with profile information",
             "allOf": [
               {
-                "$ref": "#/components/schemas/ProfileResponseDto"
+                "$ref": "#/components/schemas/GetMeResponseDto"
               }
             ]
           }
         },
         "required": [
-          "id",
-          "email",
-          "role",
-          "accountStatus",
-          "createdAt",
-          "updatedAt",
-          "profile"
+          "verificationToken",
+          "user"
         ]
       },
       "SignUpBodyDto": {
         "type": "object",
         "properties": {
-          "email": {
+          "username": {
             "type": "string",
-            "example": "john.doe@example.com",
-            "description": "Email address (unique)"
+            "example": "John",
+            "description": "Username"
+          },
+          "shopName": {
+            "type": "string",
+            "example": "John's Shop",
+            "description": "Shop name"
+          },
+          "phoneNumber": {
+            "type": "string",
+            "example": "+1234567890",
+            "description": "Phone number",
+            "pattern": "^[+]?[0-9\\s()-.]{7,20}$"
+          },
+          "address": {
+            "type": "string",
+            "example": "123 Main Street",
+            "description": "Street address"
           },
           "password": {
             "type": "string",
             "example": "P@ssw0rd!",
             "description": "Password (8–50 chars, uppercase, lowercase, number, special)"
           },
-          "firstName": {
-            "type": "object",
-            "example": "John",
-            "description": "First name",
-            "nullable": true
-          },
-          "lastName": {
-            "type": "object",
-            "example": "Doe",
-            "description": "Last name",
-            "nullable": true
-          },
-          "phoneNumber": {
-            "type": "object",
-            "example": "+1234567890",
-            "description": "Phone number (E.164 format)",
-            "pattern": "^[+]?[0-9\\s()-.]{7,20}$",
-            "nullable": true
-          },
-          "address": {
-            "type": "object",
-            "example": "123 Main Street",
-            "description": "Street address",
-            "nullable": true
-          },
           "city": {
-            "type": "object",
+            "type": "string",
             "example": "New York",
-            "description": "City",
-            "nullable": true
+            "description": "City"
           },
-          "country": {
-            "type": "object",
-            "example": "United States",
-            "description": "Country",
-            "nullable": true
+          "postalCode": {
+            "type": "string",
+            "example": "1000",
+            "description": "Postal code"
+          },
+          "mapsUrl": {
+            "type": "string",
+            "example": "https://maps.google.com/?q=40.7128,-74.0060",
+            "description": "Google Maps URL for the shop location"
+          },
+          "notificationChannel": {
+            "type": "string",
+            "example": "SMS",
+            "description": "Notification channel: SMS or WHATSAPP",
+            "enum": [
+              "SMS",
+              "WHATSAPP"
+            ]
           }
         },
         "required": [
-          "email",
-          "password"
+          "username",
+          "shopName",
+          "phoneNumber",
+          "address",
+          "password",
+          "city",
+          "postalCode",
+          "mapsUrl",
+          "notificationChannel"
+        ]
+      },
+      "VerifyPinResponseDto": {
+        "type": "object",
+        "properties": {
+          "pinCodeIsValid": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "pinCodeIsValid"
+        ]
+      },
+      "VerifyPinBodyDto": {
+        "type": "object",
+        "properties": {
+          "verificationToken": {
+            "type": "string",
+            "example": "eyJhbGciOiJIUzI1NiJ9...",
+            "description": "Verification token received after sign-up"
+          },
+          "pin": {
+            "type": "string",
+            "example": "4930",
+            "description": "4-digit numeric PIN received by SMS"
+          }
+        },
+        "required": [
+          "verificationToken",
+          "pin"
+        ]
+      },
+      "ResendPinResponseDto": {
+        "type": "object",
+        "properties": {
+          "pinCodeIsSent": {
+            "type": "boolean",
+            "example": true
+          },
+          "verificationToken": {
+            "type": "string",
+            "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+          }
+        },
+        "required": [
+          "pinCodeIsSent",
+          "verificationToken"
+        ]
+      },
+      "ResendPinBodyDto": {
+        "type": "object",
+        "properties": {
+          "verificationToken": {
+            "type": "string",
+            "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+            "description": "Verification token received from sign-up"
+          }
+        },
+        "required": [
+          "verificationToken"
         ]
       },
       "SignInResponseDto": {
@@ -1681,15 +1833,44 @@
         "properties": {
           "accessToken": {
             "type": "string",
-            "description": "JWT Access Token — valid 60 min"
+            "description": "JWT Access Token — valid for 60 minutes",
+            "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
           },
           "user": {
-            "description": "Authenticated user information",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/SignUpResponseDto"
+            "type": "object",
+            "description": "User object with profile information",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "User UUID",
+                "example": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+              },
+              "username": {
+                "type": "string",
+                "description": "Username"
+              },
+              "isVerified": {
+                "type": "boolean",
+                "description": "Verification status",
+                "example": false
+              },
+              "email": {
+                "type": "string",
+                "description": "User email address",
+                "example": "user@example.com"
+              },
+              "accountStatus": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time"
               }
-            ]
+            }
           }
         },
         "required": [
@@ -1714,67 +1895,6 @@
         "required": [
           "email",
           "password"
-        ]
-      },
-      "GetMeResponseDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "example": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11",
-            "description": "User UUID"
-          },
-          "email": {
-            "type": "string",
-            "example": "john.doe@example.com",
-            "description": "Email address"
-          },
-          "role": {
-            "type": "string",
-            "enum": [
-              "CUSTOMER",
-              "ADMIN",
-              "SUPPORT"
-            ],
-            "example": "CUSTOMER"
-          },
-          "accountStatus": {
-            "type": "string",
-            "enum": [
-              "ACTIVE",
-              "INACTIVE"
-            ],
-            "example": "ACTIVE"
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string",
-            "example": "2026-03-02T00:00:00.000Z",
-            "description": "Creation date"
-          },
-          "updatedAt": {
-            "format": "date-time",
-            "type": "string",
-            "example": "2026-03-02T00:00:00.000Z",
-            "description": "Update date"
-          },
-          "profile": {
-            "description": "User profile information",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/ProfileResponseDto"
-              }
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "email",
-          "role",
-          "accountStatus",
-          "createdAt",
-          "updatedAt",
-          "profile"
         ]
       },
       "SignOutResponseDto": {
@@ -1881,25 +2001,6 @@
           "hasPreviousPage"
         ]
       },
-      "CategoryDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "example": "Beverages",
-            "description": "Category name"
-          },
-          "id": {
-            "type": "string",
-            "example": "clx123abc456def789ghi000",
-            "description": "Category unique identifier"
-          }
-        },
-        "required": [
-          "name",
-          "id"
-        ]
-      },
       "GetProductDetailsResponseDto": {
         "type": "object",
         "properties": {
@@ -1925,15 +2026,30 @@
             "example": 50,
             "minimum": 0
           },
-          "imageUrl": {
-            "type": "string",
-            "description": "Product image URL",
-            "example": "https://itechstore.tn/7262-thickbox_default/iphone-15-128gb-pink.jpg"
-          },
           "isActive": {
             "type": "boolean",
             "description": "Whether the product is active and visible",
             "example": true
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "cloudinaryId": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "order": {
+                  "type": "number"
+                }
+              }
+            }
           },
           "id": {
             "type": "string",
@@ -1956,10 +2072,17 @@
             "example": "2026-03-10T00:00:00.000Z"
           },
           "categories": {
-            "description": "Associated categories",
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/CategoryDto"
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
             }
           }
         },
@@ -1968,8 +2091,8 @@
           "description",
           "price",
           "stock",
-          "imageUrl",
           "isActive",
+          "images",
           "id",
           "stockStatus",
           "createdAt",
@@ -2020,15 +2143,30 @@
             "example": 50,
             "minimum": 0
           },
-          "imageUrl": {
-            "type": "string",
-            "description": "Product image URL",
-            "example": "https://itechstore.tn/7262-thickbox_default/iphone-15-128gb-pink.jpg"
-          },
           "isActive": {
             "type": "boolean",
             "description": "Whether the product is active and visible",
             "example": true
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "cloudinaryId": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "order": {
+                  "type": "number"
+                }
+              }
+            }
           },
           "id": {
             "type": "string",
@@ -2050,23 +2188,18 @@
             "type": "string",
             "example": "2026-03-10T00:00:00.000Z"
           },
-          "deletedAt": {
-            "format": "date-time",
-            "type": "string",
-            "example": "2026-03-10T00:00:00.000Z",
-            "nullable": true
-          },
-          "deletedById": {
-            "type": "string",
-            "example": "clxyz9999",
-            "description": "ID of the user who deleted the product",
-            "nullable": true
-          },
           "categories": {
-            "description": "Associated categories",
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/CategoryDto"
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
             }
           }
         },
@@ -2075,14 +2208,12 @@
           "description",
           "price",
           "stock",
-          "imageUrl",
           "isActive",
+          "images",
           "id",
           "stockStatus",
           "createdAt",
           "updatedAt",
-          "deletedAt",
-          "deletedById",
           "categories"
         ]
       },
@@ -2111,11 +2242,6 @@
             "example": 50,
             "minimum": 0
           },
-          "imageUrl": {
-            "type": "string",
-            "description": "Product image URL",
-            "example": "https://itechstore.tn/7262-thickbox_default/iphone-15-128gb-pink.jpg"
-          },
           "isActive": {
             "type": "boolean",
             "description": "Whether the product is active and visible",
@@ -2131,6 +2257,23 @@
             "items": {
               "type": "string"
             }
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cloudinaryId": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "order": {
+                  "type": "number"
+                }
+              }
+            }
           }
         },
         "required": [
@@ -2138,9 +2281,9 @@
           "description",
           "price",
           "stock",
-          "imageUrl",
           "isActive",
-          "categoryIds"
+          "categoryIds",
+          "images"
         ]
       },
       "UpdateProductResponseDto": {
@@ -2168,15 +2311,30 @@
             "example": 50,
             "minimum": 0
           },
-          "imageUrl": {
-            "type": "string",
-            "description": "Product image URL",
-            "example": "https://itechstore.tn/7262-thickbox_default/iphone-15-128gb-pink.jpg"
-          },
           "isActive": {
             "type": "boolean",
             "description": "Whether the product is active and visible",
             "example": true
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "cloudinaryId": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "order": {
+                  "type": "number"
+                }
+              }
+            }
           },
           "id": {
             "type": "string",
@@ -2198,23 +2356,18 @@
             "type": "string",
             "example": "2026-03-10T00:00:00.000Z"
           },
-          "deletedAt": {
-            "format": "date-time",
-            "type": "string",
-            "example": "2026-03-10T00:00:00.000Z",
-            "nullable": true
-          },
-          "deletedById": {
-            "type": "string",
-            "example": "clxyz9999",
-            "description": "ID of the user who deleted the product",
-            "nullable": true
-          },
           "categories": {
-            "description": "Associated categories",
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/CategoryDto"
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              }
             }
           }
         },
@@ -2223,14 +2376,12 @@
           "description",
           "price",
           "stock",
-          "imageUrl",
           "isActive",
+          "images",
           "id",
           "stockStatus",
           "createdAt",
           "updatedAt",
-          "deletedAt",
-          "deletedById",
           "categories"
         ]
       },
@@ -2259,11 +2410,6 @@
             "example": 50,
             "minimum": 0
           },
-          "imageUrl": {
-            "type": "string",
-            "description": "Product image URL",
-            "example": "https://itechstore.tn/7262-thickbox_default/iphone-15-128gb-pink.jpg"
-          },
           "isActive": {
             "type": "boolean",
             "description": "Whether the product is active and visible",
@@ -2278,6 +2424,23 @@
             "type": "array",
             "items": {
               "type": "string"
+            }
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cloudinaryId": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "order": {
+                  "type": "number"
+                }
+              }
             }
           }
         }

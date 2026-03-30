@@ -18,10 +18,7 @@ import { GetProductDetailsResponseDto } from './dto/responses/get-product.dto';
 import { GetProductsQueryDto } from './dto/requests/get-products.dto';
 import { GetProductsResponseDto } from './dto/responses/get-products.dto';
 import { buildPageInfo } from 'src/utils/helpers/build-page-info.helper';
-import {
-  PRODUCT_LIST_SELECT,
-  PRODUCT_FULL_SELECT,
-} from './constants/product.selects';
+import { PRODUCT_LIST_SELECT } from './constants/product.selects';
 /* -------------------------------------------------------------------------- */
 /*                              Product Service                               */
 /* -------------------------------------------------------------------------- */
@@ -36,7 +33,6 @@ export class ProductService {
     const skip = (page - 1) * limit;
 
     const where: Prisma.ProductWhereInput = {
-      deletedAt: null,
       ...(stockStatus !== undefined && { stockStatus }),
       ...(isActive !== undefined && { isActive }),
       ...(category && {
@@ -73,7 +69,7 @@ export class ProductService {
    */
   async findOne(productId: string): Promise<GetProductDetailsResponseDto> {
     const product = await this.databaseService.product.findFirst({
-      where: { id: productId, deletedAt: null },
+      where: { id: productId },
       select: PRODUCT_LIST_SELECT,
     });
 
@@ -83,6 +79,7 @@ export class ProductService {
 
     return product as GetProductDetailsResponseDto;
   }
+
   /*************************************create***********************************/
 
   /**
@@ -98,7 +95,7 @@ export class ProductService {
     createProductBodyDto: CreateProductBodyDto,
     userId: string,
   ): Promise<CreateProductResponseDto> {
-    const { categoryIds, ...productData } = createProductBodyDto;
+    const { categoryIds, images, ...productData } = createProductBodyDto;
 
     // ── Step 1 : Check name uniqueness ───────────────────────────────
     await this.checkNameUniqueness(productData.name);
@@ -118,10 +115,16 @@ export class ProductService {
         categories: {
           connect: categoryIds.map((id) => ({ id })),
         },
+        images: {
+          create: images.map(({ cloudinaryId, url, order }) => ({
+            cloudinaryId,
+            url,
+            order,
+          })),
+        },
       },
-      select: PRODUCT_FULL_SELECT,
+      select: PRODUCT_LIST_SELECT,
     });
-
     return product as CreateProductResponseDto;
   }
 
@@ -145,7 +148,7 @@ export class ProductService {
     updateProductBodyDto: UpdateProductBodyDto,
     userId: string,
   ): Promise<UpdateProductResponseDto> {
-    const { categoryIds, ...productData } = updateProductBodyDto;
+    const { categoryIds, images, ...productData } = updateProductBodyDto;
 
     // ── Step 1 : Check product exists ────────────────────────────────
     await this.findProductOrThrow(productId);
@@ -174,12 +177,21 @@ export class ProductService {
         ...(stockStatus !== undefined && { stockStatus }),
         updatedBy: { connect: { id: userId } },
         ...(categoryIds && {
-          categories: {
-            set: categoryIds.map((id) => ({ id })),
-          },
+          categories: { set: categoryIds.map((id) => ({ id })) },
         }),
+        ...(images &&
+          images.length > 0 && {
+            images: {
+              deleteMany: {},
+              create: images.map(({ cloudinaryId, url, order }) => ({
+                cloudinaryId,
+                url,
+                order,
+              })),
+            },
+          }),
       },
-      select: PRODUCT_FULL_SELECT,
+      select: PRODUCT_LIST_SELECT,
     });
 
     return product as UpdateProductResponseDto;
@@ -188,15 +200,13 @@ export class ProductService {
   /*************************************delete***********************************/
 
   /**
-   * Soft-deletes multiple products by their IDs.
+   * Hard-deletes multiple products by their IDs.
    *
    * @param deleteProductsBodyDto - DTO containing the product IDs to delete.
-   * @param userId                - ID of the authenticated user (audit trail).
-   * @returns                     The count of soft-deleted products.
+   * @returns                     The count of hard-deleted products.
    */
   async delete(
     deleteProductsBodyDto: DeleteProductsBodyDto,
-    userId: string,
   ): Promise<DeleteProductsResponseDto> {
     const { productIds } = deleteProductsBodyDto;
 
@@ -204,23 +214,18 @@ export class ProductService {
       return { deletedCount: 0 };
     }
 
-    // Validate that all product IDs exist and are not already deleted
+    // Validate that all product IDs exist
     const existing = await this.databaseService.product.findMany({
-      where: { id: { in: productIds }, deletedAt: null },
+      where: { id: { in: productIds } },
       select: { id: true },
     });
 
     if (existing.length !== productIds.length) {
       throw new AppException(ERRORS.product.productIdsNotFound);
     }
-    const product = await this.databaseService.product.updateMany({
+    const product = await this.databaseService.product.deleteMany({
       where: {
         id: { in: productIds },
-        deletedAt: null,
-      },
-      data: {
-        deletedAt: new Date(),
-        deletedById: userId,
       },
     });
 
@@ -234,12 +239,11 @@ export class ProductService {
   /* ---------------------- findProductOrThrow ----------------------------- */
 
   /**
-   * Ensures no active product shares the given name.
-   * Pass `excludeId` during updates to skip self-comparison.
+   * Ensures product exists by ID.
    */
   private async findProductOrThrow(id: string) {
     const product = await this.databaseService.product.findFirst({
-      where: { id, deletedAt: null },
+      where: { id },
       select: { id: true },
     });
 
@@ -263,7 +267,6 @@ export class ProductService {
     const duplicate = await this.databaseService.product.findFirst({
       where: {
         name,
-        deletedAt: null,
         ...(excludeId && { id: { not: excludeId } }),
       },
       select: { id: true },
@@ -277,13 +280,12 @@ export class ProductService {
   /* ---------------------- validateCategories ----------------------------- */
 
   /**
-   * Validates that every category ID exists and is not soft-deleted.
+   * Validates that every category ID exists.
    */
   private async validateCategories(categoryIds: string[]): Promise<void> {
     const category = await this.databaseService.category.findMany({
       where: {
         id: { in: categoryIds },
-        deletedAt: null,
       },
       select: { id: true },
     });

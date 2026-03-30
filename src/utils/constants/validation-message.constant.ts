@@ -33,24 +33,44 @@ export const VALIDATION_MESSAGES = {
     mismatch: 'Passwords do not match',
   },
 
-  /* ── firstName ───────────────────────────────────────────────────────── */
-  firstName: {
-    required: COMMON.required('First name'),
-    string: COMMON.string('First name'),
-    max: 'First name cannot exceed 50 characters',
+  /* ── username ────────────────────────────────────────────────────────── */
+  username: {
+    required: COMMON.required('Username'),
+    string: COMMON.string('Username'),
+    max: 'Username cannot exceed 50 characters',
   },
 
-  /* ── lastName ────────────────────────────────────────────────────────── */
-  lastName: {
-    required: COMMON.required('Last name'),
-    string: COMMON.string('Last name'),
-    max: 'Last name cannot exceed 50 characters',
+  /* ── shopName ────────────────────────────────────────────────────────── */
+  shopName: {
+    required: COMMON.required('Shop name'),
+    string: COMMON.string('Shop name'),
+  },
+  /* ── city ────────────────────────────────────────────────────────────── */
+  city: {
+    required: 'City is required',
+  },
+  /* ── postal code ────────────────────────────────────────────────────────────── */
+  postalCode: {
+    required: 'Postal code is required',
+    invalid: 'Postal code must contain exactly 4 digits',
+  },
+  /* ── mapsUrl ────────────────────────────────────────────────────────────── */
+  mapsUrl: {
+    required: 'Google Maps URL is required',
+    invalid: 'Invalid URL format',
   },
 
   /* ── phone ───────────────────────────────────────────────────────────── */
   phone: {
     invalid: 'Phone number is invalid',
     string: COMMON.string('Phone number'),
+    required: COMMON.required('Phone number'),
+  },
+
+  /* ── address ─────────────────────────────────────────────────────────── */
+  address: {
+    required: COMMON.required('Address'),
+    string: COMMON.string('Address'),
   },
   role: {
     invalid: 'Role must be either ADMIN or USER',
@@ -58,6 +78,16 @@ export const VALIDATION_MESSAGES = {
   accountStatus: {
     invalid: 'Account status must be either ACTIVE',
   },
+
+  pin: {
+    required: 'PIN is required',
+    length: 'PIN must be exactly 6 characters',
+    invalid: 'PIN must contain exactly 6 digits',
+  },
+  verificationToken: {
+    required: 'Verification token is required',
+  },
+
   /* ── product ─────────────────────────────────────────────────────────── */
   product: {
     name: {
@@ -92,6 +122,13 @@ export const VALIDATION_MESSAGES = {
       minSize: COMMON.minSize('productIds', 1),
       string: COMMON.string('Each productId'),
     },
+
+    images: {
+      array: 'images must be an array',
+      minSize: 'At least one image is required',
+      maxSize: 'No more than 5 images are allowed',
+      required: 'Images are required',
+    },
   },
 
   /* ── pagination ──────────────────────────────────────────────────────── */
@@ -108,7 +145,6 @@ export const VALIDATION_MESSAGES = {
 
   category: {
     /* ── name ────────────────────────────────────────────────────────────── */
-
     name: {
       required: COMMON.required('Category name'),
       string: COMMON.string('Category name'),
@@ -131,6 +167,11 @@ export const VALIDATION_MESSAGES = {
       string: COMMON.string('Each categoryId'),
     },
   },
+
+  stockStatus: {
+    invalid: 'stockStatus must be a valid StockStatus',
+  },
+
   /* ── generic fields ──────────────────────────────────────────────────── */
   field: {
     required: COMMON.required('This field'),
