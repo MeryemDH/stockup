@@ -33,19 +33,11 @@ async function main() {
   const admin = await prisma.user.create({
     data: {
       email: process.env.ADMIN_EMAIL ?? 'meriamdhouib25@gmail.com',
+      username: 'admin',
       password: hashedPassword,
       role: Role.ADMIN,
       accountStatus: AccountStatus.ACTIVE,
-      profile: {
-        create: {
-          firstName: 'Admin',
-          lastName: 'Admin',
-          phoneNumber: '1234567890',
-          address: '123 Main St',
-          city: 'New York',
-          country: 'USA',
-        },
-      },
+      isVerified: true,
     },
   });
 

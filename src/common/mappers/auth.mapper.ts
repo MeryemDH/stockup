@@ -2,31 +2,32 @@
 /*                                Dependencies                                */
 /* ************************************************************************** */
 import { Profile } from '@prisma/client';
-import { ProfileResponseDto } from '../dto/responses/profile-response.dto';
 import { SafeUser } from 'src/features/auth/types';
-import { SignUpResponseDto } from 'src/features/auth/dto/responses/sign-up.dto';
+import { UserMapperResponse } from '../dto/responses/user-response.dto';
 
-export const UserMapper = (user: SafeUser): SignUpResponseDto => {
+export const UserMapper = (user: SafeUser): UserMapperResponse => {
   return {
     id: user.id,
-    email: user.email,
+    username: user.username,
     role: user.role,
+    email: user.email || '',
+    isVerified: user.isVerified,
     accountStatus: user.accountStatus,
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
-    profile: ProfileMapper(user.profile!),
   };
 };
-export const ProfileMapper = (profile: Profile): ProfileResponseDto => {
+export const ProfileMapper = (profile: Profile): Profile => {
   return {
     id: profile.id,
     userId: profile.userId,
-    firstName: profile.firstName ?? null,
-    lastName: profile.lastName ?? null,
-    phoneNumber: profile.phoneNumber ?? null,
-    address: profile.address ?? null,
-    city: profile.city ?? null,
-    country: profile.country ?? null,
+    shopName: profile.shopName,
+    phoneNumber: profile.phoneNumber,
+    address: profile.address,
+    city: profile.city,
+    postalCode: profile.postalCode,
+    mapsUrl: profile.mapsUrl,
+    notificationChannel: profile.notificationChannel,
     createdAt: profile.createdAt,
     updatedAt: profile.updatedAt,
   };

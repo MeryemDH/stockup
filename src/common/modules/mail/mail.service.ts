@@ -14,7 +14,7 @@ import { resetPasswordTemplate } from './templates/reset-password.template';
 export const MAIL_CONSTANTS = {
   RESET_PASSWORD: {
     SUBJECT: 'Reset Your Password',
-    EXPIRES_IN_MINUTES: 15,
+    EXPIRES_IN_MINUTES: 2,
   },
 } as const;
 

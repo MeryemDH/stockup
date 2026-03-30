@@ -13,11 +13,37 @@ import { SUCCESS_MESSAGES } from 'src/utils/constants';
 export const AUTH_ROUTE = {
   BASE: 'auth',
   SIGN_UP: {
-    path: 'sign-up',
+    path: 'mobile/sign-up',
     status: HttpStatus.CREATED,
     responseMessage: SUCCESS_MESSAGES.auth.accountCreated,
     description: SUCCESS_MESSAGES.auth.accountCreated,
-    errors: [ERRORS.nest.validation, ERRORS.auth.emailIsAlreadyUsed],
+    errors: [ERRORS.nest.validation, ERRORS.auth.phoneNumberIsAlreadyUsed],
+  },
+  /*********************VERIFY-PIN*********************/
+  VERIFY_PIN: {
+    path: 'mobile/verify-pin',
+    status: HttpStatus.OK,
+    responseMessage: SUCCESS_MESSAGES.auth.pinVerified,
+    description: SUCCESS_MESSAGES.auth.pinVerified,
+    errors: [
+      ERRORS.nest.validation,
+      ERRORS.user.userNotFound,
+      ERRORS.auth.invalidPin,
+      ERRORS.auth.accountInactive,
+      ERRORS.auth.pinExpired,
+    ],
+  },
+  /*********************RESEND-PIN*********************/
+  RESEND_PIN: {
+    path: 'mobile/resend-pin',
+    status: HttpStatus.OK,
+    responseMessage: SUCCESS_MESSAGES.auth.pinResent,
+    description: SUCCESS_MESSAGES.auth.pinResent,
+    errors: [
+      ERRORS.nest.validation,
+      ERRORS.user.userNotFound,
+      ERRORS.auth.userAlreadyVerified,
+    ],
   },
   /********************SIGN-IN*********************/
   SIGN_IN: {
@@ -56,7 +82,7 @@ export const AUTH_ROUTE = {
 
   /********************GET-PROFILE*********************/
   ME: {
-    path: 'me',
+    path: 'mobile/me',
     status: HttpStatus.OK,
     responseMessage: SUCCESS_MESSAGES.auth.getMe,
     description: SUCCESS_MESSAGES.auth.getMe,
@@ -92,7 +118,7 @@ export const AUTH_ROUTE = {
       ERRORS.auth.resetPasswordTokenIsExpired,
       ERRORS.auth.accountInactive,
       ERRORS.auth.samePassword,
-      ERRORS.auth.invalidresetCredentials,
+      ERRORS.auth.invalidResetCredentials,
     ],
   },
 };

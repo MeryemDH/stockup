@@ -41,7 +41,6 @@ export function setupSwagger(app: INestApplication): void {
   SwaggerModule.setup('docs', app, document, {
     swaggerOptions: {
       persistAuthorization: true,
-      tagsSorter: 'alpha',
       docExpansion: 'none',
       filter: true,
       showRequestDuration: true,

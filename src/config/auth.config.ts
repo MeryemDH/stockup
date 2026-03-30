@@ -7,9 +7,6 @@ import { ERRORS } from 'src/utils/constants';
 
 /* -------------------------------------------------------------------------- */
 /*                            Auth Configuration                              */
-
-/* -------------------------------------------------------------------------- */
-/*                            Auth Configuration                              */
 /* -------------------------------------------------------------------------- */
 
 /**
@@ -27,10 +24,14 @@ const authConfig = registerAs('auth', () => {
     throw new Error(ERRORS.auth.jwtRefreshSecretMissing.message);
   }
 
+  if (!process.env.JWT_VERIFICATION_SECRET) {
+    throw new Error(ERRORS.auth.jwtVerificationSecretMissing.message);
+  }
   return {
     bcryptRounds: parseInt(process.env.AUTH_BCRYPT_ROUNDS || '12', 10),
     jwtAccessSecret: process.env.JWT_ACCESS_SECRET,
     jwtRefreshSecret: process.env.JWT_REFRESH_SECRET,
+    jwtVerificationSecret: process.env.JWT_VERIFICATION_SECRET,
   };
 });
 

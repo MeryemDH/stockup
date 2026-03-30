@@ -45,7 +45,6 @@ export class LocalStrategy extends PassportStrategy(Strategy, 'local') {
   async validate(email: string, password: string): Promise<SafeUser> {
     const user = await this.databaseService.user.findUnique({
       where: { email },
-      include: { profile: true },
     });
 
     const passwordToCheck = user?.password ?? DUMMY_HASH;

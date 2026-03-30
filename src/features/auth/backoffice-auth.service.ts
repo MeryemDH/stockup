@@ -4,23 +4,19 @@
 
 import { Injectable, Logger } from '@nestjs/common';
 import { DatabaseService } from 'src/database/database.service';
-import { SignUpBodyDto } from './dto/requests/sign-up.dto';
 import * as bcrypt from 'bcryptjs';
 import { AppException } from 'src/common/exceptions/app.exception';
 import { ERRORS } from 'src/utils/constants/error-message.constant';
-import { ConfigService } from '@nestjs/config';
-import { SignUpResponseDto } from './dto/responses/sign-up.dto';
 import { SignInResponseDto } from './dto/responses/sign-in.dto';
 import {
   REFRESH_TOKEN_TTL_MS,
   RESET_TOKEN_EXPIRY_MINUTES,
 } from 'src/utils/constants';
-import { JwtRefreshPayload, SafeUser } from './types';
-import { JwtHelper } from 'src/utils/helpers/jwt.helper';
+import { JwtRefreshPayload, MobileUser, SafeUser } from './types';
+import { JwtHelper } from 'src/utils/helpers/token.helper';
 import { v4 as uuid } from 'uuid';
 import { Response } from 'express';
 import { AUTH_ROUTE } from 'src/features/auth/constants/auth.routes';
-import { UserMapper } from 'src/common/mappers/auth.mapper';
 import { checkUserStatus } from 'src/utils/helpers/check-user-status.helper';
 import { RefreshTokensResponseDto } from './dto/responses/refresh-tokens.dto';
 import { SignOutResponseDto } from './dto/responses/sign-out.dto';
@@ -31,81 +27,29 @@ import {
 import { GetMeResponseDto } from './dto/responses/me.dto';
 import { ForgotPasswordBodyDto } from './dto/requests/forgot-password.dto';
 import { ForgotPasswordResponseDto } from './dto/responses/forgot-password.dto';
-import { MailService } from 'src/mail/mail.service';
+import { MailService } from 'src/common/modules/mail/mail.service';
 import { generateRandomHex, hashToken } from 'src/utils/helpers/crypto.helper';
 import { AccountStatus } from '@prisma/client';
 import { ResetPasswordBodyDto } from './dto/requests/reset-password.dto';
 import { ResetPasswordResponseDto } from './dto/responses/reset-password';
+import { UserMapper } from 'src/common/mappers/auth.mapper';
+import { HashValueHelper } from 'src/utils/helpers/hash-value.helper';
 
 /* -------------------------------------------------------------------------- */
 /*                                 Auth Service                               */
 /* -------------------------------------------------------------------------- */
 
 @Injectable()
-export class AuthService {
-  private readonly logger = new Logger(AuthService.name);
+export class BackOfficeAuthService {
+  private readonly logger = new Logger(BackOfficeAuthService.name);
   constructor(
     private readonly databaseService: DatabaseService,
-    private readonly configService: ConfigService,
     private readonly mailService: MailService,
     private readonly jwtHelper: JwtHelper,
+    private readonly hashValueHelper: HashValueHelper,
   ) {}
 
-  /*************************************signUp***********************************/
-
-  /**
-   * Sign up a user.
-   * @param signUpBodyDto - The signup request with email, password, firstName, lastName, and optional fields
-   * @returns A SignUpResponseDto with complete user and profile information
-   * @throws AppException if the email is already used
-   */
-  async signUp(signUpBodyDto: SignUpBodyDto): Promise<SignUpResponseDto> {
-    const {
-      email,
-      password,
-      firstName,
-      lastName,
-      phoneNumber,
-      address,
-      city,
-      country,
-    } = signUpBodyDto;
-
-    const existingUser = await this.databaseService.user.findUnique({
-      where: { email },
-    });
-
-    if (existingUser) {
-      throw new AppException(ERRORS.auth.emailIsAlreadyUsed);
-    }
-
-    const hashedPassword = await bcrypt.hash(
-      password,
-      this.configService.get<number>('auth.bcryptRounds') ?? 12,
-    );
-
-    const user = await this.databaseService.user.create({
-      data: {
-        email,
-        password: hashedPassword,
-        profile: {
-          create: {
-            firstName: firstName ?? null,
-            lastName: lastName ?? null,
-            phoneNumber: phoneNumber ?? null,
-            address: address ?? null,
-            city: city ?? null,
-            country: country ?? null,
-          },
-        },
-      },
-      include: { profile: true },
-    });
-
-    return UserMapper(user);
-  }
-
-  /*************************************signIn***********************************/
+  /* ************************************signIn***********************************/
   /**
    * Signs in a user and returns an access token along with
    * user information and a refresh token.
@@ -127,10 +71,8 @@ export class AuthService {
       jti,
     });
 
-    const hashedRefreshToken = await bcrypt.hash(
-      refreshToken,
-      this.configService.get<number>('auth.bcryptRounds') ?? 12,
-    );
+    const hashedRefreshToken =
+      await this.hashValueHelper.hashValue(refreshToken);
 
     await this.databaseService.refreshToken.create({
       data: {
@@ -191,10 +133,7 @@ export class AuthService {
       this.databaseService.refreshToken.create({
         data: {
           id: newJti,
-          token: await bcrypt.hash(
-            newRefreshToken,
-            this.configService.get<number>('auth.bcryptRounds') ?? 12,
-          ),
+          token: await this.hashValueHelper.hashValue(newRefreshToken),
           userId: user!.id,
           isRevoked: false,
           expiresAt: new Date(Date.now() + REFRESH_TOKEN_TTL_MS),
@@ -217,11 +156,23 @@ export class AuthService {
 
   /**
    * Retrieves the current authenticated user's profile information.
-   * @param user - SafeUser object containing user information
+   * @param user - MobileUser object containing user information
    * @returns Promise with GetMeResponseDto containing user profile information
    */
-  async getMe(user: SafeUser): Promise<GetMeResponseDto> {
-    return UserMapper(user);
+  async getMe(user: MobileUser): Promise<GetMeResponseDto> {
+    return {
+      id: user.id,
+      username: user.username,
+      isVerified: user.isVerified,
+      profile: {
+        phoneNumber: user.profile?.phoneNumber || '',
+        shopName: user.profile?.shopName || '',
+        address: user.profile?.address || '',
+        city: user.profile?.city || '',
+        postalCode: user.profile?.postalCode || '',
+        mapsUrl: user.profile?.mapsUrl || '',
+      },
+    };
   }
 
   /*************************************signOut***********************************/
@@ -336,7 +287,7 @@ export class AuthService {
       throw new AppException(ERRORS.auth.invalidResetPasswordToken);
 
     if (resetToken.used)
-      throw new AppException(ERRORS.auth.invalidresetCredentials);
+      throw new AppException(ERRORS.auth.invalidResetCredentials);
 
     if (resetToken.expiresAt < new Date()) {
       const rawToken = generateRandomHex();
@@ -360,10 +311,12 @@ export class AuthService {
         }),
       ]);
 
-      await this.mailService.sendResetPasswordEmail(
-        resetToken.user.email,
-        rawToken,
-      );
+      if (resetToken.user.email) {
+        await this.mailService.sendResetPasswordEmail(
+          resetToken.user.email,
+          rawToken,
+        );
+      }
 
       throw new AppException(ERRORS.auth.resetPasswordTokenIsExpired);
     }
@@ -377,10 +330,7 @@ export class AuthService {
       throw new AppException(ERRORS.auth.samePassword);
     }
 
-    const hashedPassword = await bcrypt.hash(
-      newPassword,
-      this.configService.get<number>('auth.bcryptRounds') ?? 12,
-    );
+    const hashedPassword = await this.hashValueHelper.hashValue(newPassword);
 
     await this.databaseService.$transaction([
       this.databaseService.user.update({
