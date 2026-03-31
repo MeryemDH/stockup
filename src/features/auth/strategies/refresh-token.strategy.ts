@@ -16,7 +16,7 @@ import { JwtRefreshPayload } from '../types';
 import { BackOfficeAuthService } from '../backoffice-auth.service';
 
 /* -------------------------------------------------------------------------- */
-/*                                 Local Strategy                            */
+/*                               Refresh token Strategy                      */
 /* -------------------------------------------------------------------------- */
 
 @Injectable()
@@ -46,15 +46,28 @@ export class RefreshTokenStrategy extends PassportStrategy(
    */
   async validate(req: Request): Promise<JwtRefreshPayload> {
     // Step 1: Read the HttpOnly cookie for web clients or Authorization header for mobile clients
-    const cookieToken = req.cookies?.[AUTH_ROUTE.AUTH_COOKIES.REFRESH_TOKEN] as
-      | string
-      | undefined;
+    const isMobile = req['isMobile'] === true;
+
+    // Web → cookie | Mobile → Authorization header
+    const cookieToken = !isMobile
+      ? (req.cookies?.[AUTH_ROUTE.AUTH_COOKIES.REFRESH_TOKEN] as
+          | string
+          | undefined)
+      : undefined;
 
     const headerToken = req.headers['authorization']?.startsWith('Bearer ')
       ? req.headers['authorization'].slice(7)
       : undefined;
 
-    const rawToken = cookieToken ?? headerToken;
+    const rawToken = cookieToken || headerToken;
+
+    console.log('🔍 rawToken source:', cookieToken ? 'cookie' : 'header');
+    console.log('🔍 rawToken value:', rawToken?.substring(0, 30));
+    console.log(
+      '🔍 authorization header raw:',
+      JSON.stringify(req.headers['authorization']),
+    );
+    console.log('🔍 all headers:', JSON.stringify(req.headers, null, 2));
 
     if (!rawToken) {
       throw new AppException(ERRORS.auth.missingRefreshToken);
@@ -104,13 +117,17 @@ export class RefreshTokenStrategy extends PassportStrategy(
     }
     const user = await this.databaseService.user.findUniqueOrThrow({
       where: { id: matchedToken.userId },
+      include: { profile: true },
     });
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { password: _pwd, ...userWithoutPassword } = user;
 
     // Step 5: Valid token → rotation is handled in auth.service
     return {
-      user: userWithoutPassword,
+      user: {
+        ...userWithoutPassword,
+        profile: user.profile ?? null,
+      },
       oldTokenId: matchedToken.id,
     };
   }

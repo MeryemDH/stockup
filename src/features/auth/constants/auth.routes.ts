@@ -49,7 +49,8 @@ export const AUTH_ROUTE = {
   },
   /********************SIGN-IN*********************/
   SIGN_IN: {
-    path: 'sign-in',
+    dashboardPath: 'sign-in',
+    mobilePath: 'mobile/sign-in',
     status: HttpStatus.OK,
     responseMessage: SUCCESS_MESSAGES.auth.signIn,
     description: SUCCESS_MESSAGES.auth.signIn,
@@ -62,7 +63,8 @@ export const AUTH_ROUTE = {
 
   /********************REFRESH-TOKENS*********************/
   REFRESH_TOKENS: {
-    path: 'refresh-tokens',
+    dashboardPath: 'refresh-tokens',
+    mobilePath: 'mobile/refresh-tokens',
     status: HttpStatus.OK,
     responseMessage: SUCCESS_MESSAGES.auth.tokensRefreshed,
     description: SUCCESS_MESSAGES.auth.tokensRefreshed,
@@ -75,7 +77,8 @@ export const AUTH_ROUTE = {
   },
   /********************SIGN-OUT*********************/
   SIGN_OUT: {
-    path: 'sign-out',
+    dashboardPath: 'sign-out',
+    mobilePath: 'mobile/sign-out',
     status: HttpStatus.OK,
     responseMessage: SUCCESS_MESSAGES.auth.signOut,
     description: SUCCESS_MESSAGES.auth.signOut,

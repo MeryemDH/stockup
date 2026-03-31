@@ -18,6 +18,7 @@ import { MobileAuthService } from './mobile-auth.service';
 import { BackOfficeAuthService } from './backoffice-auth.service';
 import { HashValueHelper } from 'src/utils/helpers/hash-value.helper';
 import { TwilioModule } from 'src/common/modules/twilio/twilio.module';
+import { MobileLocalStrategy } from './strategies/mobile-local.strategy';
 
 /* ------------------------------------------------------------------------ */
 /*                                 Auth Module                              */
@@ -50,6 +51,7 @@ import { TwilioModule } from 'src/common/modules/twilio/twilio.module';
     RefreshTokenStrategy,
     JwtStrategy,
     HashValueHelper,
+    MobileLocalStrategy,
   ],
   controllers: [AuthController],
   exports: [MobileAuthService, BackOfficeAuthService, HashValueHelper],

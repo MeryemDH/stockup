@@ -15,6 +15,342 @@
         ]
       }
     },
+    "/api/v1/auth/sign-in": {
+      "post": {
+        "operationId": "AuthController_signIn",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignInBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Signed in successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignInResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 400,
+                    "code": 2000,
+                    "message": "Wrong credentials"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2015,
+                    "message": "Account is inactive ."
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/refresh-tokens": {
+      "post": {
+        "operationId": "AuthController_refreshTokens",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Tokens refreshed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignInResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2005,
+                    "message": "Missing refresh token"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2006,
+                    "message": "Invalid refresh token"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2015,
+                    "message": "Account is inactive ."
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/sign-out": {
+      "post": {
+        "operationId": "AuthController_signOut",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Signed out successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignOutResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/forgot-password": {
+      "post": {
+        "operationId": "AuthController_forgotPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ForgotPasswordBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Password reset email sent successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForgotPasswordResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 404,
+                    "code": 3000,
+                    "message": "User not found"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2015,
+                    "message": "Account is inactive ."
+                  },
+                  {
+                    "status": 400,
+                    "code": 2009,
+                    "message": "Reset password token hasn't expired yet"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/reset-password": {
+      "post": {
+        "operationId": "AuthController_resetPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResetPasswordBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Your password has been reset successfully. Please log in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResetPasswordResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 400,
+                    "code": 2010,
+                    "message": "Invalid reset password token"
+                  },
+                  {
+                    "status": 400,
+                    "code": 2011,
+                    "message": "Reset password token has expired"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2015,
+                    "message": "Account is inactive ."
+                  },
+                  {
+                    "status": 400,
+                    "code": 2013,
+                    "message": "New password must be different from old password"
+                  },
+                  {
+                    "status": 400,
+                    "code": 2012,
+                    "message": "Invalid reset credentials"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
     "/api/v1/auth/mobile/sign-up": {
       "post": {
         "operationId": "AuthController_signUp",
@@ -255,16 +591,16 @@
         ]
       }
     },
-    "/api/v1/auth/sign-in": {
+    "/api/v1/auth/mobile/sign-in": {
       "post": {
-        "operationId": "AuthController_signIn",
+        "operationId": "AuthController_mobileSignIn",
         "parameters": [],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SignInBodyDto"
+                "$ref": "#/components/schemas/MobileSignInBodyDto"
               }
             }
           }
@@ -275,7 +611,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SignInResponseDto"
+                  "$ref": "#/components/schemas/MobileSignInResponseDto"
                 }
               }
             }
@@ -330,9 +666,9 @@
         ]
       }
     },
-    "/api/v1/auth/refresh-tokens": {
+    "/api/v1/auth/mobile/refresh-tokens": {
       "post": {
-        "operationId": "AuthController_refreshTokens",
+        "operationId": "AuthController_mobileRefreshTokens",
         "parameters": [],
         "responses": {
           "200": {
@@ -340,7 +676,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SignInResponseDto"
+                  "$ref": "#/components/schemas/MobileSignInResponseDto"
                 }
               }
             }
@@ -455,10 +791,20 @@
         ]
       }
     },
-    "/api/v1/auth/sign-out": {
+    "/api/v1/auth/mobile/sign-out": {
       "post": {
-        "operationId": "AuthController_signOut",
+        "operationId": "AuthController_mobileSignOut",
         "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MobileSignOutDto"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Signed out successfully",
@@ -467,176 +813,6 @@
                 "schema": {
                   "$ref": "#/components/schemas/SignOutResponseDto"
                 }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Auth"
-        ]
-      }
-    },
-    "/api/v1/auth/forgot-password": {
-      "post": {
-        "operationId": "AuthController_forgotPassword",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ForgotPasswordBodyDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Password reset email sent successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ForgotPasswordResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Possible client errors",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "status": {
-                        "type": "number",
-                        "example": 400
-                      },
-                      "code": {
-                        "type": "number",
-                        "example": 1003
-                      },
-                      "message": {
-                        "type": "string",
-                        "example": "Validation error"
-                      }
-                    }
-                  }
-                },
-                "example": [
-                  {
-                    "status": 400,
-                    "code": 1003,
-                    "message": "Validation error"
-                  },
-                  {
-                    "status": 404,
-                    "code": 3000,
-                    "message": "User not found"
-                  },
-                  {
-                    "status": 403,
-                    "code": 2015,
-                    "message": "Account is inactive ."
-                  },
-                  {
-                    "status": 400,
-                    "code": 2009,
-                    "message": "Reset password token hasn't expired yet"
-                  }
-                ]
-              }
-            }
-          }
-        },
-        "tags": [
-          "Auth"
-        ]
-      }
-    },
-    "/api/v1/auth/reset-password": {
-      "post": {
-        "operationId": "AuthController_resetPassword",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ResetPasswordBodyDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Your password has been reset successfully. Please log in.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ResetPasswordResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Possible client errors",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "status": {
-                        "type": "number",
-                        "example": 400
-                      },
-                      "code": {
-                        "type": "number",
-                        "example": 1003
-                      },
-                      "message": {
-                        "type": "string",
-                        "example": "Validation error"
-                      }
-                    }
-                  }
-                },
-                "example": [
-                  {
-                    "status": 400,
-                    "code": 1003,
-                    "message": "Validation error"
-                  },
-                  {
-                    "status": 400,
-                    "code": 2010,
-                    "message": "Invalid reset password token"
-                  },
-                  {
-                    "status": 400,
-                    "code": 2011,
-                    "message": "Reset password token has expired"
-                  },
-                  {
-                    "status": 403,
-                    "code": 2015,
-                    "message": "Account is inactive ."
-                  },
-                  {
-                    "status": 400,
-                    "code": 2013,
-                    "message": "New password must be different from old password"
-                  },
-                  {
-                    "status": 400,
-                    "code": 2012,
-                    "message": "Invalid reset credentials"
-                  }
-                ]
               }
             }
           }
@@ -1623,6 +1799,147 @@
       }
     },
     "schemas": {
+      "SignInResponseDto": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string",
+            "description": "JWT Access Token — valid for 60 minutes",
+            "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+          },
+          "user": {
+            "type": "object",
+            "description": "User object with profile information",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "User UUID",
+                "example": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+              },
+              "username": {
+                "type": "string",
+                "description": "Username"
+              },
+              "isVerified": {
+                "type": "boolean",
+                "description": "Verification status",
+                "example": false
+              },
+              "email": {
+                "type": "string",
+                "description": "User email address",
+                "example": "user@example.com"
+              },
+              "accountStatus": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "updatedAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        },
+        "required": [
+          "accessToken",
+          "user"
+        ]
+      },
+      "SignInBodyDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "john.doe@example.com",
+            "description": "Email address"
+          },
+          "password": {
+            "type": "string",
+            "example": "P@ssw0rd!",
+            "description": "Password (8–50 chars)"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "SignOutResponseDto": {
+        "type": "object",
+        "properties": {
+          "refreshTokenIsCleared": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "refreshTokenIsCleared"
+        ]
+      },
+      "ForgotPasswordResponseDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "user@example.com"
+          },
+          "isEmailSent": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "email",
+          "isEmailSent"
+        ]
+      },
+      "ForgotPasswordBodyDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "example": "user@example.com"
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "ResetPasswordResponseDto": {
+        "type": "object",
+        "properties": {
+          "passwordIsReset": {
+            "type": "boolean",
+            "example": true
+          }
+        },
+        "required": [
+          "passwordIsReset"
+        ]
+      },
+      "ResetPasswordBodyDto": {
+        "type": "object",
+        "properties": {
+          "resetPasswordToken": {
+            "type": "string",
+            "description": "The raw reset token received in the email link (query param).",
+            "example": "a3f2c1..."
+          },
+          "newPassword": {
+            "type": "string",
+            "description": "The new password. Minimum 8 characters.",
+            "example": "Sup3rS3cur3!"
+          }
+        },
+        "required": [
+          "resetPasswordToken",
+          "newPassword"
+        ]
+      },
       "GetMeResponseDto": {
         "type": "object",
         "properties": {
@@ -1828,63 +2145,31 @@
           "verificationToken"
         ]
       },
-      "SignInResponseDto": {
+      "MobileSignInResponseDto": {
         "type": "object",
         "properties": {
           "accessToken": {
-            "type": "string",
-            "description": "JWT Access Token — valid for 60 minutes",
-            "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+            "type": "string"
+          },
+          "refreshToken": {
+            "type": "string"
           },
           "user": {
-            "type": "object",
-            "description": "User object with profile information",
-            "properties": {
-              "id": {
-                "type": "string",
-                "description": "User UUID",
-                "example": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
-              },
-              "username": {
-                "type": "string",
-                "description": "Username"
-              },
-              "isVerified": {
-                "type": "boolean",
-                "description": "Verification status",
-                "example": false
-              },
-              "email": {
-                "type": "string",
-                "description": "User email address",
-                "example": "user@example.com"
-              },
-              "accountStatus": {
-                "type": "string"
-              },
-              "createdAt": {
-                "type": "string",
-                "format": "date-time"
-              },
-              "updatedAt": {
-                "type": "string",
-                "format": "date-time"
-              }
-            }
+            "$ref": "#/components/schemas/GetMeResponseDto"
           }
         },
         "required": [
           "accessToken",
+          "refreshToken",
           "user"
         ]
       },
-      "SignInBodyDto": {
+      "MobileSignInBodyDto": {
         "type": "object",
         "properties": {
-          "email": {
+          "phoneNumber": {
             "type": "string",
-            "example": "john.doe@example.com",
-            "description": "Email address"
+            "example": "+21612345678"
           },
           "password": {
             "type": "string",
@@ -1893,80 +2178,21 @@
           }
         },
         "required": [
-          "email",
+          "phoneNumber",
           "password"
         ]
       },
-      "SignOutResponseDto": {
+      "MobileSignOutDto": {
         "type": "object",
         "properties": {
-          "refreshTokenIsCleared": {
-            "type": "boolean",
-            "example": true
-          }
-        },
-        "required": [
-          "refreshTokenIsCleared"
-        ]
-      },
-      "ForgotPasswordResponseDto": {
-        "type": "object",
-        "properties": {
-          "email": {
+          "refreshToken": {
             "type": "string",
-            "example": "user@example.com"
-          },
-          "isEmailSent": {
-            "type": "boolean",
-            "example": true
+            "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+            "description": "Refresh token to revoke"
           }
         },
         "required": [
-          "email",
-          "isEmailSent"
-        ]
-      },
-      "ForgotPasswordBodyDto": {
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": "string",
-            "example": "user@example.com"
-          }
-        },
-        "required": [
-          "email"
-        ]
-      },
-      "ResetPasswordResponseDto": {
-        "type": "object",
-        "properties": {
-          "passwordIsReset": {
-            "type": "boolean",
-            "example": true
-          }
-        },
-        "required": [
-          "passwordIsReset"
-        ]
-      },
-      "ResetPasswordBodyDto": {
-        "type": "object",
-        "properties": {
-          "resetPasswordToken": {
-            "type": "string",
-            "description": "The raw reset token received in the email link (query param).",
-            "example": "a3f2c1..."
-          },
-          "newPassword": {
-            "type": "string",
-            "description": "The new password. Minimum 8 characters.",
-            "example": "Sup3rS3cur3!"
-          }
-        },
-        "required": [
-          "resetPasswordToken",
-          "newPassword"
+          "refreshToken"
         ]
       },
       "PageInfoDto": {

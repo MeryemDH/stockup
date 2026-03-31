@@ -191,6 +191,11 @@ export const ERRORS = {
         'PIN was sent recently. Please wait before requesting a new PIN.',
       status: HttpStatus.TOO_MANY_REQUESTS,
     },
+    accountNotVerified: {
+      code: 2029,
+      message: 'Account is not verified',
+      status: HttpStatus.FORBIDDEN,
+    },
   },
   /* ── user (3xxx) ────────────────────────────────────────────────── */
   user: {

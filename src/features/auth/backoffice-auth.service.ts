@@ -12,7 +12,7 @@ import {
   REFRESH_TOKEN_TTL_MS,
   RESET_TOKEN_EXPIRY_MINUTES,
 } from 'src/utils/constants';
-import { JwtRefreshPayload, MobileUser, SafeUser } from './types';
+import { JwtRefreshPayload, SafeUser } from './types';
 import { JwtHelper } from 'src/utils/helpers/token.helper';
 import { v4 as uuid } from 'uuid';
 import { Response } from 'express';
@@ -24,7 +24,6 @@ import {
   REFRESH_TOKEN_COOKIE_CLEAR_OPTIONS,
   REFRESH_TOKEN_COOKIE_SET_OPTIONS,
 } from 'src/config/cookie.config';
-import { GetMeResponseDto } from './dto/responses/me.dto';
 import { ForgotPasswordBodyDto } from './dto/requests/forgot-password.dto';
 import { ForgotPasswordResponseDto } from './dto/responses/forgot-password.dto';
 import { MailService } from 'src/common/modules/mail/mail.service';
@@ -150,29 +149,6 @@ export class BackOfficeAuthService {
       where: { userId, isRevoked: false },
       data: { isRevoked: true },
     });
-  }
-
-  /*************************************getMe***********************************/
-
-  /**
-   * Retrieves the current authenticated user's profile information.
-   * @param user - MobileUser object containing user information
-   * @returns Promise with GetMeResponseDto containing user profile information
-   */
-  async getMe(user: MobileUser): Promise<GetMeResponseDto> {
-    return {
-      id: user.id,
-      username: user.username,
-      isVerified: user.isVerified,
-      profile: {
-        phoneNumber: user.profile?.phoneNumber || '',
-        shopName: user.profile?.shopName || '',
-        address: user.profile?.address || '',
-        city: user.profile?.city || '',
-        postalCode: user.profile?.postalCode || '',
-        mapsUrl: user.profile?.mapsUrl || '',
-      },
-    };
   }
 
   /*************************************signOut***********************************/

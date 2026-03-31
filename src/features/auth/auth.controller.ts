@@ -40,6 +40,11 @@ import { ResendPinResponseDto } from './dto/responses/resend-pin.dto';
 import { Roles } from 'src/common/decorators/roles.decorator';
 import { Role } from 'src/utils/enums';
 import { MobileAuthService } from './mobile-auth.service';
+import { MobileSignInResponseDto } from './dto/responses/sign-in-mobile.dto';
+import { MobileLocalGuard } from 'src/common/guards/mobile-local-auth.guard';
+import { MobileSignInBodyDto } from './dto/requests/sign-in-mobile.dto';
+import { MobileRefreshTokenGuard } from 'src/common/guards/mobile-refresh-token.guard';
+import { MobileSignOutDto } from './dto/requests/sign-out-mobile.dto';
 /* -------------------------------------------------------------------------- */
 /*                                 Auth Controller                            */
 /* -------------------------------------------------------------------------- */
@@ -49,6 +54,93 @@ export class AuthController {
     private readonly BackOfficeAuthService: BackOfficeAuthService,
     private readonly MobileAuthService: MobileAuthService,
   ) {}
+
+  /*************************************DashboardSignIn***********************************/
+  @Post(AUTH_ROUTE.SIGN_IN.dashboardPath)
+  @Public()
+  @UseGuards(LocalAuthGuard)
+  @ResponseMessage(AUTH_ROUTE.SIGN_IN.responseMessage)
+  @ApiBody({ type: SignInBodyDto })
+  @SwaggerResponse({
+    ...AUTH_ROUTE.SIGN_IN,
+    type: SignInResponseDto,
+  })
+  /**
+   * Signs in a user and returns an access token along with
+   * user information and a refresh token.
+   *
+   * @param user - SafeUser object containing user information
+   * @param res - Express Response object to set cookies
+   * @returns Promise with SignInResponseDto containing access token and user information
+   */
+  async signIn(
+    @CurrentUser() user: SafeUser,
+    @Res({ passthrough: true })
+    res: Response,
+  ): Promise<SignInResponseDto> {
+    return this.BackOfficeAuthService.signIn(user, res);
+  }
+
+  /*******************************refreshTokens***********************************/
+  @Public()
+  @Post(AUTH_ROUTE.REFRESH_TOKENS.dashboardPath)
+  @UseGuards(RefreshTokenGuard)
+  @ResponseMessage(AUTH_ROUTE.REFRESH_TOKENS.responseMessage)
+  @SwaggerResponse({
+    ...AUTH_ROUTE.REFRESH_TOKENS,
+    type: RefreshTokensResponseDto,
+  })
+  async refreshTokens(
+    @CurrentUser() JwtRefreshPayload: JwtRefreshPayload,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<RefreshTokensResponseDto> {
+    return this.BackOfficeAuthService.refreshTokens(JwtRefreshPayload, res);
+  }
+
+  /*************************************signOut***********************************/
+  @Post(AUTH_ROUTE.SIGN_OUT.dashboardPath)
+  @ResponseMessage(AUTH_ROUTE.SIGN_OUT.responseMessage)
+  @SwaggerResponse({
+    ...AUTH_ROUTE.SIGN_OUT,
+    type: SignOutResponseDto,
+  })
+  async signOut(
+    @Req() req: Request,
+    @Res({ passthrough: true }) res: Response,
+  ): Promise<SignOutResponseDto> {
+    const refreshToken = req.cookies?.[AUTH_ROUTE.AUTH_COOKIES.REFRESH_TOKEN];
+    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+    return this.BackOfficeAuthService.signOut(refreshToken, res);
+  }
+
+  /*********************************forgotPassword*********************************/
+
+  @Post(AUTH_ROUTE.FORGOT_PASSWORD.path)
+  @Public()
+  @ResponseMessage(AUTH_ROUTE.FORGOT_PASSWORD.responseMessage)
+  @SwaggerResponse({
+    ...AUTH_ROUTE.FORGOT_PASSWORD,
+    type: ForgotPasswordResponseDto,
+  })
+  forgotPassword(
+    @Body() forgotPasswordBodyDto: ForgotPasswordBodyDto,
+  ): Promise<ForgotPasswordResponseDto> {
+    return this.BackOfficeAuthService.forgotPassword(forgotPasswordBodyDto);
+  }
+
+  /********************************resetPassword***********************************/
+  @Post(AUTH_ROUTE.RESET_PASSWORD.path)
+  @Public()
+  @ResponseMessage(AUTH_ROUTE.RESET_PASSWORD.responseMessage)
+  @SwaggerResponse({
+    ...AUTH_ROUTE.RESET_PASSWORD,
+    type: ResetPasswordResponseDto,
+  })
+  resetPassword(
+    @Body() resetPasswordBodyDto: ResetPasswordBodyDto,
+  ): Promise<ResetPasswordResponseDto> {
+    return this.BackOfficeAuthService.resetPassword(resetPasswordBodyDto);
+  }
 
   /*************************************signUp***********************************/
   @Post(AUTH_ROUTE.SIGN_UP.path)
@@ -92,49 +184,39 @@ export class AuthController {
     return this.MobileAuthService.resendPin(resendPinBodyDto);
   }
 
-  /*************************************DashboardSignIn***********************************/
-  @Post(AUTH_ROUTE.SIGN_IN.path)
+  /*************************************MobileSignIn***********************************/
+  @Post(AUTH_ROUTE.SIGN_IN.mobilePath)
   @Public()
-  @UseGuards(LocalAuthGuard)
+  @UseGuards(MobileLocalGuard)
   @ResponseMessage(AUTH_ROUTE.SIGN_IN.responseMessage)
-  @ApiBody({ type: SignInBodyDto })
+  @ApiBody({ type: MobileSignInBodyDto })
   @SwaggerResponse({
     ...AUTH_ROUTE.SIGN_IN,
-    type: SignInResponseDto,
+    type: MobileSignInResponseDto,
   })
-  /**
-   * Signs in a user and returns an access token along with
-   * user information and a refresh token.
-   *
-   * @param user - SafeUser object containing user information
-   * @param res - Express Response object to set cookies
-   * @returns Promise with SignInResponseDto containing access token and user information
-   */
-  async signIn(
-    @CurrentUser() user: SafeUser,
-    @Res({ passthrough: true })
-    res: Response,
-  ): Promise<SignInResponseDto> {
-    return this.BackOfficeAuthService.signIn(user, res);
+  async mobileSignIn(
+    @CurrentUser() user: MobileUser,
+  ): Promise<MobileSignInResponseDto> {
+    return this.MobileAuthService.signIn(user);
   }
 
-  /*******************************refreshTokens***********************************/
+  /*******************************MobileRefreshTokens***********************************/
+  @Post(AUTH_ROUTE.REFRESH_TOKENS.mobilePath)
   @Public()
-  @Post(AUTH_ROUTE.REFRESH_TOKENS.path)
-  @UseGuards(RefreshTokenGuard)
+  @Roles(Role.CUSTOMER)
+  @UseGuards(MobileRefreshTokenGuard)
   @ResponseMessage(AUTH_ROUTE.REFRESH_TOKENS.responseMessage)
   @SwaggerResponse({
     ...AUTH_ROUTE.REFRESH_TOKENS,
-    type: RefreshTokensResponseDto,
+    type: MobileSignInResponseDto,
   })
-  async refreshTokens(
+  async mobileRefreshTokens(
     @CurrentUser() JwtRefreshPayload: JwtRefreshPayload,
-    @Res({ passthrough: true }) res: Response,
-  ): Promise<RefreshTokensResponseDto> {
-    return this.BackOfficeAuthService.refreshTokens(JwtRefreshPayload, res);
+  ): Promise<MobileSignInResponseDto> {
+    return this.MobileAuthService.mobileRefreshTokens(JwtRefreshPayload);
   }
 
-  /*************************************getMe***********************************/
+  /*************************************MobileGetMe***********************************/
   @Get(AUTH_ROUTE.ME.path)
   @ResponseMessage(AUTH_ROUTE.ME.responseMessage)
   @Roles(Role.CUSTOMER)
@@ -148,52 +230,18 @@ export class AuthController {
    * @returns Promise with user profile information
    */
   getMe(@CurrentUser() user: MobileUser): Promise<GetMeResponseDto> {
-    return this.BackOfficeAuthService.getMe(user);
+    return this.MobileAuthService.getMe(user);
   }
-
-  /*************************************signOut***********************************/
-  @Post(AUTH_ROUTE.SIGN_OUT.path)
+  /*************************************MobileSignOut***********************************/
+  @Post(AUTH_ROUTE.SIGN_OUT.mobilePath)
   @ResponseMessage(AUTH_ROUTE.SIGN_OUT.responseMessage)
   @SwaggerResponse({
     ...AUTH_ROUTE.SIGN_OUT,
     type: SignOutResponseDto,
   })
-  async signOut(
-    @CurrentUser() user: SafeUser,
-    @Req() req: Request,
-    @Res({ passthrough: true }) res: Response,
+  async mobileSignOut(
+    @Body() dto: MobileSignOutDto,
   ): Promise<SignOutResponseDto> {
-    const refreshToken = req.cookies?.[AUTH_ROUTE.AUTH_COOKIES.REFRESH_TOKEN];
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
-    return this.BackOfficeAuthService.signOut(refreshToken, res);
-  }
-
-  /*********************************forgotPassword*********************************/
-
-  @Post(AUTH_ROUTE.FORGOT_PASSWORD.path)
-  @Public()
-  @ResponseMessage(AUTH_ROUTE.FORGOT_PASSWORD.responseMessage)
-  @SwaggerResponse({
-    ...AUTH_ROUTE.FORGOT_PASSWORD,
-    type: ForgotPasswordResponseDto,
-  })
-  forgotPassword(
-    @Body() forgotPasswordBodyDto: ForgotPasswordBodyDto,
-  ): Promise<ForgotPasswordResponseDto> {
-    return this.BackOfficeAuthService.forgotPassword(forgotPasswordBodyDto);
-  }
-
-  /********************************resetPassword***********************************/
-  @Post(AUTH_ROUTE.RESET_PASSWORD.path)
-  @Public()
-  @ResponseMessage(AUTH_ROUTE.RESET_PASSWORD.responseMessage)
-  @SwaggerResponse({
-    ...AUTH_ROUTE.RESET_PASSWORD,
-    type: ResetPasswordResponseDto,
-  })
-  resetPassword(
-    @Body() resetPasswordBodyDto: ResetPasswordBodyDto,
-  ): Promise<ResetPasswordResponseDto> {
-    return this.BackOfficeAuthService.resetPassword(resetPasswordBodyDto);
+    return this.MobileAuthService.mobileSignOut(dto.refreshToken);
   }
 }

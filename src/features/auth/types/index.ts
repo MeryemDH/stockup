@@ -11,7 +11,7 @@ type UserWithProfile = User & { profile: Profile | null };
 type UserCredentials = Pick<UserWithProfile, 'email' | 'password'>;
 type MobileUser = Omit<UserWithProfile, 'password'>;
 type SafeUser = Omit<User, 'password'>;
-type JwtRefreshPayload = { user: SafeUser; oldTokenId: string };
+type JwtRefreshPayload = { user: MobileUser; oldTokenId: string };
 
 type JwtPayload = {
   sub: string;
