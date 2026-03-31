@@ -19,8 +19,15 @@ import { VerifyPinResponseDto } from './dto/responses/verify-pin.dto';
 import { ResendPinBodyDto } from './dto/requests/resend-pin.dto';
 import { ResendPinResponseDto } from './dto/responses/resend-pin.dto';
 import { HashValueHelper } from 'src/utils/helpers/hash-value.helper';
+import { v4 as uuid } from 'uuid';
+import { JwtRefreshPayload, MobileUser } from './types';
+import { REFRESH_TOKEN_TTL_MS } from 'src/utils/constants';
+import { MobileSignInResponseDto } from './dto/responses/sign-in-mobile.dto';
+import { GetMeResponseDto } from './dto/responses/me.dto';
+import { SignOutResponseDto } from './dto/responses/sign-out.dto';
+
 /* -------------------------------------------------------------------------- */
-/*                                 Auth Service                               */
+/*                             Mobile Auth Service                            */
 /* -------------------------------------------------------------------------- */
 
 @Injectable()
@@ -258,4 +265,131 @@ export class MobileAuthService {
     return { pinCodeIsSent: true, verificationToken: newVerificationToken };
   }
   /*************************************signIn***********************************/
+  async signIn(user: MobileUser): Promise<MobileSignInResponseDto> {
+    const jti = uuid();
+
+    const accessToken = this.jwtHelper.generateAccessToken({
+      sub: user.id,
+      role: user.role,
+    });
+    const refreshToken = this.jwtHelper.generateRefreshToken({
+      sub: user.id,
+      jti,
+    });
+
+    await this.databaseService.refreshToken.create({
+      data: {
+        id: jti,
+        token: await this.hashValueHelper.hashValue(refreshToken),
+        userId: user.id,
+        isRevoked: false,
+        expiresAt: new Date(Date.now() + REFRESH_TOKEN_TTL_MS),
+      },
+    });
+
+    return {
+      accessToken,
+      refreshToken,
+      user: {
+        id: user.id,
+        username: user.username,
+        isVerified: user.isVerified,
+        profile: {
+          phoneNumber: user.profile?.phoneNumber || '',
+          shopName: user.profile?.shopName || '',
+          address: user.profile?.address || '',
+          city: user.profile?.city || '',
+          postalCode: user.profile?.postalCode || '',
+          mapsUrl: user.profile?.mapsUrl || '',
+        },
+      },
+    };
+  }
+  /*************************************refreshTokens***********************************/
+  async mobileRefreshTokens(
+    payload: JwtRefreshPayload,
+  ): Promise<MobileSignInResponseDto> {
+    const { user, oldTokenId } = payload;
+    const newJti = uuid();
+
+    const newAccessToken = this.jwtHelper.generateAccessToken({
+      sub: user.id,
+      role: user.role,
+    });
+    const newRefreshToken = this.jwtHelper.generateRefreshToken({
+      sub: user.id,
+      jti: newJti,
+    });
+
+    await this.databaseService.$transaction([
+      this.databaseService.refreshToken.update({
+        where: { id: oldTokenId },
+        data: { isRevoked: true },
+      }),
+      this.databaseService.refreshToken.create({
+        data: {
+          id: newJti,
+          token: await this.hashValueHelper.hashValue(newRefreshToken),
+          userId: user.id,
+          isRevoked: false,
+          expiresAt: new Date(Date.now() + REFRESH_TOKEN_TTL_MS),
+        },
+      }),
+    ]);
+
+    return {
+      accessToken: newAccessToken,
+      refreshToken: newRefreshToken,
+      user: {
+        id: user.id,
+        username: user.username,
+        isVerified: user.isVerified,
+        profile: {
+          phoneNumber: user.profile?.phoneNumber || '',
+          shopName: user.profile?.shopName || '',
+          address: user.profile?.address || '',
+          city: user.profile?.city || '',
+          postalCode: user.profile?.postalCode || '',
+          mapsUrl: user.profile?.mapsUrl || '',
+        },
+      },
+    };
+  }
+  /*************************************getMe***********************************/
+
+  /**
+   * Retrieves the current authenticated user's profile information.
+   * @param user - MobileUser object containing user information
+   * @returns Promise with GetMeResponseDto containing user profile information
+   */
+  async getMe(user: MobileUser): Promise<GetMeResponseDto> {
+    return {
+      id: user.id,
+      username: user.username,
+      isVerified: user.isVerified,
+      profile: {
+        phoneNumber: user.profile?.phoneNumber || '',
+        shopName: user.profile?.shopName || '',
+        address: user.profile?.address || '',
+        city: user.profile?.city || '',
+        postalCode: user.profile?.postalCode || '',
+        mapsUrl: user.profile?.mapsUrl || '',
+      },
+    };
+  }
+  /*************************************signOut***********************************/
+  async mobileSignOut(
+    refreshToken: string | undefined,
+  ): Promise<SignOutResponseDto> {
+    if (refreshToken) {
+      const payload = this.jwtHelper.verifyRefreshToken(refreshToken);
+      if (payload) {
+        await this.databaseService.refreshToken.updateMany({
+          where: { userId: payload.sub, isRevoked: false },
+          data: { isRevoked: true },
+        });
+      }
+    }
+    return { refreshTokenIsCleared: true };
+  }
 }

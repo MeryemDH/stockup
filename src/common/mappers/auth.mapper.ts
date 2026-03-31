@@ -2,7 +2,7 @@
 /*                                Dependencies                                */
 /* ************************************************************************** */
 import { Profile } from '@prisma/client';
-import { SafeUser } from 'src/features/auth/types';
+import { MobileUser, SafeUser } from 'src/features/auth/types';
 import { UserMapperResponse } from '../dto/responses/user-response.dto';
 
 export const UserMapper = (user: SafeUser): UserMapperResponse => {
@@ -30,5 +30,15 @@ export const ProfileMapper = (profile: Profile): Profile => {
     notificationChannel: profile.notificationChannel,
     createdAt: profile.createdAt,
     updatedAt: profile.updatedAt,
+  };
+};
+
+export const UserWithProfileMapper = (
+  user: MobileUser,
+  profile: Profile | null,
+) => {
+  return {
+    ...UserMapper(user),
+    profile: profile ? ProfileMapper(profile) : null,
   };
 };
