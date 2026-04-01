@@ -10,6 +10,7 @@ import {
   UseGuards,
   Get,
   Req,
+  Patch,
 } from '@nestjs/common';
 import { BackOfficeAuthService } from './backoffice-auth.service';
 import { SignUpBodyDto } from './dto/requests/sign-up.dto';
@@ -45,6 +46,10 @@ import { MobileLocalGuard } from 'src/common/guards/mobile-local-auth.guard';
 import { MobileSignInBodyDto } from './dto/requests/sign-in-mobile.dto';
 import { MobileRefreshTokenGuard } from 'src/common/guards/mobile-refresh-token.guard';
 import { MobileSignOutDto } from './dto/requests/sign-out-mobile.dto';
+import { MobileForgotPasswordDto } from './dto/requests/forget-password-mobile.dto';
+import { MobileForgotPasswordResponseDto } from './dto/responses/forgot-password-mobile.dto';
+import { MobileResetPasswordDto } from './dto/requests/reset-password-mobile.dto';
+import { CompleteProfileBodyDto } from './dto/requests/complete-profile.dto';
 /* -------------------------------------------------------------------------- */
 /*                                 Auth Controller                            */
 /* -------------------------------------------------------------------------- */
@@ -54,8 +59,11 @@ export class AuthController {
     private readonly BackOfficeAuthService: BackOfficeAuthService,
     private readonly MobileAuthService: MobileAuthService,
   ) {}
+  /*=============================================================================*/
+  /*                              Dashboard Routes                               */
+  /*=============================================================================*/
 
-  /*************************************DashboardSignIn***********************************/
+  /*************************************SignIn***********************************/
   @Post(AUTH_ROUTE.SIGN_IN.dashboardPath)
   @Public()
   @UseGuards(LocalAuthGuard)
@@ -115,7 +123,7 @@ export class AuthController {
 
   /*********************************forgotPassword*********************************/
 
-  @Post(AUTH_ROUTE.FORGOT_PASSWORD.path)
+  @Post(AUTH_ROUTE.FORGOT_PASSWORD.dashboardPath)
   @Public()
   @ResponseMessage(AUTH_ROUTE.FORGOT_PASSWORD.responseMessage)
   @SwaggerResponse({
@@ -129,7 +137,7 @@ export class AuthController {
   }
 
   /********************************resetPassword***********************************/
-  @Post(AUTH_ROUTE.RESET_PASSWORD.path)
+  @Post(AUTH_ROUTE.RESET_PASSWORD.dashboardPath)
   @Public()
   @ResponseMessage(AUTH_ROUTE.RESET_PASSWORD.responseMessage)
   @SwaggerResponse({
@@ -141,6 +149,10 @@ export class AuthController {
   ): Promise<ResetPasswordResponseDto> {
     return this.BackOfficeAuthService.resetPassword(resetPasswordBodyDto);
   }
+
+  /*=============================================================================*/
+  /*                              Mobile Routes                                  */
+  /*=============================================================================*/
 
   /*************************************signUp***********************************/
   @Post(AUTH_ROUTE.SIGN_UP.path)
@@ -157,7 +169,7 @@ export class AuthController {
     return this.MobileAuthService.signUp(signUpBodyDto);
   }
   /*************************************verifyPin***********************************/
-  @Post(AUTH_ROUTE.VERIFY_PIN.path)
+  @Post(AUTH_ROUTE.VERIFY_PIN.signUpPath)
   @Public()
   @ResponseMessage(AUTH_ROUTE.VERIFY_PIN.responseMessage)
   @SwaggerResponse({
@@ -184,16 +196,26 @@ export class AuthController {
     return this.MobileAuthService.resendPin(resendPinBodyDto);
   }
 
+  /************************************completeSignUp********************************** */
+
+  @Patch(AUTH_ROUTE.COMPLETE_SIGN_UP.path)
+  @Public()
+  @ResponseMessage(AUTH_ROUTE.COMPLETE_SIGN_UP.responseMessage)
+  @SwaggerResponse({
+    ...AUTH_ROUTE.COMPLETE_SIGN_UP,
+    type: GetMeResponseDto,
+  })
+  completeSignUp(
+    @Body() completeProfileBodyDto: CompleteProfileBodyDto,
+  ): Promise<GetMeResponseDto> {
+    return this.MobileAuthService.completeSignUp(completeProfileBodyDto);
+  }
   /*************************************MobileSignIn***********************************/
   @Post(AUTH_ROUTE.SIGN_IN.mobilePath)
   @Public()
   @UseGuards(MobileLocalGuard)
   @ResponseMessage(AUTH_ROUTE.SIGN_IN.responseMessage)
   @ApiBody({ type: MobileSignInBodyDto })
-  @SwaggerResponse({
-    ...AUTH_ROUTE.SIGN_IN,
-    type: MobileSignInResponseDto,
-  })
   async mobileSignIn(
     @CurrentUser() user: MobileUser,
   ): Promise<MobileSignInResponseDto> {
@@ -243,5 +265,47 @@ export class AuthController {
     @Body() dto: MobileSignOutDto,
   ): Promise<SignOutResponseDto> {
     return this.MobileAuthService.mobileSignOut(dto.refreshToken);
+  }
+
+  /*********************************MobileForgotPassword*********************************/
+  @Public()
+  @Post(AUTH_ROUTE.FORGOT_PASSWORD.mobilePath)
+  @ResponseMessage(AUTH_ROUTE.FORGOT_PASSWORD.responseMessage)
+  @SwaggerResponse({
+    ...AUTH_ROUTE.FORGOT_PASSWORD,
+    type: MobileForgotPasswordResponseDto,
+  })
+  async mobileForgotPassword(
+    @Body() mobileForgotPasswordDto: MobileForgotPasswordDto,
+  ): Promise<MobileForgotPasswordResponseDto> {
+    return this.MobileAuthService.mobileForgotPassword(mobileForgotPasswordDto);
+  }
+
+  /*************************************verifyResetPin***********************************/
+  @Public()
+  @Post(AUTH_ROUTE.VERIFY_PIN.resetPinPath)
+  @ResponseMessage(AUTH_ROUTE.VERIFY_PIN.responseMessage)
+  @SwaggerResponse({
+    ...AUTH_ROUTE.VERIFY_PIN,
+    type: VerifyPinBodyDto,
+  })
+  async mobileVerifyResetPin(
+    @Body() verifyPinBodyDto: VerifyPinBodyDto,
+  ): Promise<{ resetToken: string }> {
+    return this.MobileAuthService.mobileVerifyResetPin(verifyPinBodyDto);
+  }
+
+  /*************************************resetPassword***********************************/
+  @Public()
+  @Post(AUTH_ROUTE.RESET_PASSWORD.mobilePath)
+  @ResponseMessage(AUTH_ROUTE.RESET_PASSWORD.responseMessage)
+  @SwaggerResponse({
+    ...AUTH_ROUTE.RESET_PASSWORD,
+    type: ResetPasswordResponseDto,
+  })
+  async mobileResetPassword(
+    @Body() dto: MobileResetPasswordDto,
+  ): Promise<ResetPasswordResponseDto> {
+    return this.MobileAuthService.mobileResetPassword(dto);
   }
 }

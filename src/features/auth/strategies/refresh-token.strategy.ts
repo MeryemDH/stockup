@@ -61,14 +61,6 @@ export class RefreshTokenStrategy extends PassportStrategy(
 
     const rawToken = cookieToken || headerToken;
 
-    console.log('🔍 rawToken source:', cookieToken ? 'cookie' : 'header');
-    console.log('🔍 rawToken value:', rawToken?.substring(0, 30));
-    console.log(
-      '🔍 authorization header raw:',
-      JSON.stringify(req.headers['authorization']),
-    );
-    console.log('🔍 all headers:', JSON.stringify(req.headers, null, 2));
-
     if (!rawToken) {
       throw new AppException(ERRORS.auth.missingRefreshToken);
     }
@@ -79,30 +71,28 @@ export class RefreshTokenStrategy extends PassportStrategy(
       throw new AppException(ERRORS.auth.invalidRefreshToken);
     }
 
-    // Step 3: Load active tokens for the user from database
-    const activeTokens = await this.databaseService.refreshToken.findMany({
+    // Step 3: Load the exact token record by jti (O(1)), then compare hash
+    const matchedToken = await this.databaseService.refreshToken.findFirst({
       where: {
+        id: payload.jti,
         userId: payload.sub,
         isRevoked: false,
         expiresAt: { gt: new Date() },
       },
-      include: {
-        user: true,
-      },
+      include: { user: true },
     });
-
-    // Step 4: Compare raw token with stored hashes using bcrypt.compare
-    let matchedToken: (typeof activeTokens)[0] | null = null;
-    for (const dbToken of activeTokens) {
-      const isMatch = await bcrypt.compare(rawToken, dbToken.token);
-      if (isMatch) {
-        matchedToken = dbToken;
-        break;
-      }
-    }
 
     // REUSE DETECTION: revoked or unknown token → possible compromise
     if (!matchedToken) {
+      await this.databaseService.refreshToken.updateMany({
+        where: { userId: payload.sub, isRevoked: false },
+        data: { isRevoked: true },
+      });
+      throw new AppException(ERRORS.auth.invalidRefreshToken);
+    }
+
+    const isMatch = await bcrypt.compare(rawToken, matchedToken.token);
+    if (!isMatch) {
       await this.databaseService.refreshToken.updateMany({
         where: { userId: payload.sub, isRevoked: false },
         data: { isRevoked: true },

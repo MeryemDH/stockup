@@ -12,6 +12,7 @@ export const SUCCESS_MESSAGES = {
     resetPassword: 'Your password has been reset successfully. Please log in.',
     pinVerified: 'PIN verified successfully',
     pinResent: 'Verification PIN resent successfully',
+    profileCompleted: 'Profile completed successfully',
   },
   product: {
     created: 'Product created successfully',

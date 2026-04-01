@@ -591,27 +591,27 @@
         ]
       }
     },
-    "/api/v1/auth/mobile/sign-in": {
-      "post": {
-        "operationId": "AuthController_mobileSignIn",
+    "/api/v1/auth/mobile/complete-profile": {
+      "patch": {
+        "operationId": "AuthController_completeSignUp",
         "parameters": [],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/MobileSignInBodyDto"
+                "$ref": "#/components/schemas/CompleteProfileBodyDto"
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Signed in successfully",
+            "description": "Profile completed successfully",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MobileSignInResponseDto"
+                  "$ref": "#/components/schemas/GetMeResponseDto"
                 }
               }
             }
@@ -648,8 +648,13 @@
                   },
                   {
                     "status": 400,
-                    "code": 2000,
-                    "message": "Wrong credentials"
+                    "code": 2025,
+                    "message": "Invalid verification token"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2029,
+                    "message": "Account is not verified"
                   },
                   {
                     "status": 403,
@@ -659,6 +664,30 @@
                 ]
               }
             }
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/mobile/sign-in": {
+      "post": {
+        "operationId": "AuthController_mobileSignIn",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MobileSignInBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
           }
         },
         "tags": [
@@ -813,6 +842,261 @@
                 "schema": {
                   "$ref": "#/components/schemas/SignOutResponseDto"
                 }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/mobile/forgot-password": {
+      "post": {
+        "operationId": "AuthController_mobileForgotPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MobileForgotPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Password reset email sent successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MobileForgotPasswordResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 404,
+                    "code": 3000,
+                    "message": "User not found"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2015,
+                    "message": "Account is inactive ."
+                  },
+                  {
+                    "status": 400,
+                    "code": 2009,
+                    "message": "Reset password token hasn't expired yet"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/mobile/verify-reset-pin": {
+      "post": {
+        "operationId": "AuthController_mobileVerifyResetPin",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyPinBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "PIN verified successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifyPinBodyDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 404,
+                    "code": 3000,
+                    "message": "User not found"
+                  },
+                  {
+                    "status": 400,
+                    "code": 2021,
+                    "message": "Invalid verification PIN"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2015,
+                    "message": "Account is inactive ."
+                  },
+                  {
+                    "status": 400,
+                    "code": 2022,
+                    "message": "Verification PIN has expired"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/v1/auth/mobile/reset-password": {
+      "post": {
+        "operationId": "AuthController_mobileResetPassword",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MobileResetPasswordDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Your password has been reset successfully. Please log in.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResetPasswordResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 400,
+                    "code": 2010,
+                    "message": "Invalid reset password token"
+                  },
+                  {
+                    "status": 400,
+                    "code": 2011,
+                    "message": "Reset password token has expired"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2015,
+                    "message": "Account is inactive ."
+                  },
+                  {
+                    "status": 400,
+                    "code": 2013,
+                    "message": "New password must be different from old password"
+                  },
+                  {
+                    "status": 400,
+                    "code": 2012,
+                    "message": "Invalid reset credentials"
+                  }
+                ]
               }
             }
           }
@@ -1940,62 +2224,6 @@
           "newPassword"
         ]
       },
-      "GetMeResponseDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "description": "User UUID",
-            "example": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
-          },
-          "username": {
-            "type": "string",
-            "description": "Username",
-            "example": "meriam"
-          },
-          "isVerified": {
-            "type": "boolean",
-            "description": "Verification status",
-            "example": false
-          },
-          "profile": {
-            "type": "object",
-            "description": "User profile information",
-            "properties": {
-              "phoneNumber": {
-                "type": "string",
-                "example": "+21612345678"
-              },
-              "shopName": {
-                "type": "string",
-                "example": "MaBoutique"
-              },
-              "address": {
-                "type": "string",
-                "example": "Sfax, Tunisia"
-              },
-              "city": {
-                "type": "string",
-                "example": "Sfax"
-              },
-              "postalCode": {
-                "type": "string",
-                "example": "3000"
-              },
-              "mapsUrl": {
-                "type": "string",
-                "example": "https://www.google.com/maps"
-              }
-            }
-          }
-        },
-        "required": [
-          "id",
-          "username",
-          "isVerified",
-          "profile"
-        ]
-      },
       "SignUpResponseDto": {
         "type": "object",
         "properties": {
@@ -2005,12 +2233,30 @@
             "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
           },
           "user": {
-            "description": "User object with profile information",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/GetMeResponseDto"
+            "type": "object",
+            "description": "User profile information",
+            "properties": {
+              "id": {
+                "type": "string",
+                "example": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
+              },
+              "username": {
+                "type": "string",
+                "example": "meriam"
+              },
+              "phoneNumber": {
+                "type": "string",
+                "example": "+21612345678"
+              },
+              "shopName": {
+                "type": "string",
+                "example": "MaBoutique"
+              },
+              "isVerified": {
+                "type": "boolean",
+                "example": false
               }
-            ]
+            }
           }
         },
         "required": [
@@ -2037,30 +2283,10 @@
             "description": "Phone number",
             "pattern": "^[+]?[0-9\\s()-.]{7,20}$"
           },
-          "address": {
-            "type": "string",
-            "example": "123 Main Street",
-            "description": "Street address"
-          },
           "password": {
             "type": "string",
             "example": "P@ssw0rd!",
             "description": "Password (8–50 chars, uppercase, lowercase, number, special)"
-          },
-          "city": {
-            "type": "string",
-            "example": "New York",
-            "description": "City"
-          },
-          "postalCode": {
-            "type": "string",
-            "example": "1000",
-            "description": "Postal code"
-          },
-          "mapsUrl": {
-            "type": "string",
-            "example": "https://maps.google.com/?q=40.7128,-74.0060",
-            "description": "Google Maps URL for the shop location"
           },
           "notificationChannel": {
             "type": "string",
@@ -2076,11 +2302,7 @@
           "username",
           "shopName",
           "phoneNumber",
-          "address",
           "password",
-          "city",
-          "postalCode",
-          "mapsUrl",
           "notificationChannel"
         ]
       },
@@ -2145,23 +2367,97 @@
           "verificationToken"
         ]
       },
-      "MobileSignInResponseDto": {
+      "GetMeResponseDto": {
         "type": "object",
         "properties": {
-          "accessToken": {
-            "type": "string"
+          "id": {
+            "type": "string",
+            "description": "User UUID",
+            "example": "a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11"
           },
-          "refreshToken": {
-            "type": "string"
+          "username": {
+            "type": "string",
+            "description": "Username",
+            "example": "meriam"
           },
-          "user": {
-            "$ref": "#/components/schemas/GetMeResponseDto"
+          "isVerified": {
+            "type": "boolean",
+            "description": "Verification status",
+            "example": false
+          },
+          "profile": {
+            "type": "object",
+            "description": "User profile information",
+            "properties": {
+              "phoneNumber": {
+                "type": "string",
+                "example": "+21612345678"
+              },
+              "shopName": {
+                "type": "string",
+                "example": "MaBoutique"
+              },
+              "address": {
+                "type": "string",
+                "example": "Sfax, Tunisia"
+              },
+              "city": {
+                "type": "string",
+                "example": "Sfax"
+              },
+              "postalCode": {
+                "type": "string",
+                "example": "3000"
+              },
+              "mapsUrl": {
+                "type": "string",
+                "example": "https://www.google.com/maps"
+              }
+            }
           }
         },
         "required": [
-          "accessToken",
-          "refreshToken",
-          "user"
+          "id",
+          "username",
+          "isVerified",
+          "profile"
+        ]
+      },
+      "CompleteProfileBodyDto": {
+        "type": "object",
+        "properties": {
+          "verificationToken": {
+            "type": "string",
+            "example": "eyJhbGciOiJIUzI1NiJ9...",
+            "description": "Verification token received after sign-up"
+          },
+          "address": {
+            "type": "string",
+            "example": "123 Main Street",
+            "description": "Street address"
+          },
+          "city": {
+            "type": "string",
+            "example": "New York",
+            "description": "City"
+          },
+          "postalCode": {
+            "type": "string",
+            "example": "1000",
+            "description": "Postal code"
+          },
+          "mapsUrl": {
+            "type": "string",
+            "example": "https://maps.google.com/?q=40.7128,-74.0060",
+            "description": "Google Maps URL for the shop location"
+          }
+        },
+        "required": [
+          "verificationToken",
+          "address",
+          "city",
+          "postalCode",
+          "mapsUrl"
         ]
       },
       "MobileSignInBodyDto": {
@@ -2182,6 +2478,25 @@
           "password"
         ]
       },
+      "MobileSignInResponseDto": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          },
+          "refreshToken": {
+            "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/GetMeResponseDto"
+          }
+        },
+        "required": [
+          "accessToken",
+          "refreshToken",
+          "user"
+        ]
+      },
       "MobileSignOutDto": {
         "type": "object",
         "properties": {
@@ -2193,6 +2508,52 @@
         },
         "required": [
           "refreshToken"
+        ]
+      },
+      "MobileForgotPasswordResponseDto": {
+        "type": "object",
+        "properties": {
+          "pinCodeIsSent": {
+            "type": "boolean",
+            "example": true
+          },
+          "verificationToken": {
+            "type": "string",
+            "example": "verification_token_example"
+          }
+        },
+        "required": [
+          "pinCodeIsSent",
+          "verificationToken"
+        ]
+      },
+      "MobileForgotPasswordDto": {
+        "type": "object",
+        "properties": {
+          "phoneNumber": {
+            "type": "string",
+            "example": "+21612345678"
+          }
+        },
+        "required": [
+          "phoneNumber"
+        ]
+      },
+      "MobileResetPasswordDto": {
+        "type": "object",
+        "properties": {
+          "resetToken": {
+            "type": "string",
+            "example": "a1b2c3d4e5f6..."
+          },
+          "newPassword": {
+            "type": "string",
+            "example": "NewPassword123!"
+          }
+        },
+        "required": [
+          "resetToken",
+          "newPassword"
         ]
       },
       "PageInfoDto": {
