@@ -56,6 +56,10 @@ export class LocalStrategy extends PassportStrategy(Strategy, 'local') {
 
     checkUserStatus(user.accountStatus);
 
+    if (!user.isVerified) {
+      throw new AppException(ERRORS.auth.accountNotVerified);
+    }
+
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { password: _pwd, ...userWithoutPassword } = user;
     return userWithoutPassword;

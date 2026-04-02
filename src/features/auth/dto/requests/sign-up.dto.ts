@@ -10,13 +10,11 @@ import {
   MaxLength,
   MinLength,
   IsEnum,
-  IsUrl,
 } from 'class-validator';
 import {
   PASSWORD_REGEX,
   VALIDATION_MESSAGES,
   PHONE_NUMBER_REGEX,
-  POSTAL_CODE_REGEX,
 } from 'src/utils/constants';
 import { NotificationChannel } from 'src/utils/enums';
 
@@ -52,14 +50,6 @@ export class SignUpBodyDto {
   phoneNumber: string;
 
   @ApiProperty({
-    example: '123 Main Street',
-    description: 'Street address',
-  })
-  @IsNotEmpty({ message: VALIDATION_MESSAGES.address.required })
-  @IsString()
-  address: string;
-
-  @ApiProperty({
     example: 'P@ssw0rd!',
     description: 'Password (8–50 chars, uppercase, lowercase, number, special)',
   })
@@ -71,37 +61,11 @@ export class SignUpBodyDto {
   password: string;
 
   @ApiProperty({
-    example: 'New York',
-    description: 'City',
-  })
-  @IsString()
-  @IsNotEmpty({ message: VALIDATION_MESSAGES.city.required })
-  city: string;
-  @ApiProperty({
-    example: '1000',
-    description: 'Postal code',
-  })
-  @IsString()
-  @IsNotEmpty({ message: VALIDATION_MESSAGES.postalCode.required })
-  @Matches(POSTAL_CODE_REGEX, {
-    message: VALIDATION_MESSAGES.postalCode.invalid,
-  })
-  postalCode: string;
-
-  @ApiProperty({
-    example: 'https://maps.google.com/?q=40.7128,-74.0060',
-    description: 'Google Maps URL for the shop location',
-  })
-  @IsString()
-  @IsNotEmpty({ message: VALIDATION_MESSAGES.mapsUrl.required })
-  @IsUrl({}, { message: VALIDATION_MESSAGES.mapsUrl.invalid })
-  mapsUrl: string;
-  @ApiProperty({
     example: 'SMS',
     description: 'Notification channel: SMS or WHATSAPP',
     enum: ['SMS', 'WHATSAPP'],
   })
-  @IsEnum(['SMS', 'WHATSAPP'], {
+  @IsEnum(NotificationChannel, {
     message: 'Notification channel must be either SMS or WHATSAPP',
   })
   @IsNotEmpty({ message: 'Notification channel is required' })

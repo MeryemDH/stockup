@@ -2,7 +2,6 @@
 /*                                Dependencies                                */
 /* ************************************************************************** */
 import { ApiProperty } from '@nestjs/swagger';
-import { GetMeResponseDto as User } from './me.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                            Sign Up Response DTO                            */
@@ -15,8 +14,23 @@ export class SignUpResponseDto {
   })
   verificationToken: string;
   @ApiProperty({
-    type: User,
-    description: 'User object with profile information',
+    type: 'object',
+    description: 'User profile information',
+    properties: {
+      id: { type: 'string', example: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11' },
+      username: { type: 'string', example: 'meriam' },
+      phoneNumber: { type: 'string', example: '+21612345678' },
+      shopName: { type: 'string', example: 'MaBoutique' },
+      isVerified: { type: 'boolean', example: false },
+    },
   })
-  user: User;
+  user: {
+    id: string;
+    username: string;
+    isVerified: boolean;
+    profile: {
+      phoneNumber: string;
+      shopName: string;
+    };
+  };
 }

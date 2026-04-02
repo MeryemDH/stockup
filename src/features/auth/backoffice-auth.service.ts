@@ -11,6 +11,7 @@ import { SignInResponseDto } from './dto/responses/sign-in.dto';
 import {
   REFRESH_TOKEN_TTL_MS,
   RESET_TOKEN_EXPIRY_MINUTES,
+  RESET_TOKEN_TTL_MS,
 } from 'src/utils/constants';
 import { JwtRefreshPayload, SafeUser } from './types';
 import { JwtHelper } from 'src/utils/helpers/token.helper';
@@ -31,7 +32,6 @@ import { generateRandomHex, hashToken } from 'src/utils/helpers/crypto.helper';
 import { AccountStatus } from '@prisma/client';
 import { ResetPasswordBodyDto } from './dto/requests/reset-password.dto';
 import { ResetPasswordResponseDto } from './dto/responses/reset-password';
-import { UserMapper } from 'src/common/mappers/auth.mapper';
 import { HashValueHelper } from 'src/utils/helpers/hash-value.helper';
 
 /* -------------------------------------------------------------------------- */
@@ -87,7 +87,7 @@ export class BackOfficeAuthService {
 
     return {
       accessToken,
-      user: UserMapper(user),
+      user: this.daschboardUser(user),
     };
   }
 
@@ -142,7 +142,7 @@ export class BackOfficeAuthService {
 
     this.setRefreshTokenCookie(res, newRefreshToken);
 
-    return { accessToken: newAccessToken, user: UserMapper(user) };
+    return { accessToken: newAccessToken, user: this.daschboardUser(user) };
   }
   async revokeAllUserTokens(userId: string): Promise<void> {
     await this.databaseService.refreshToken.updateMany({
@@ -268,9 +268,7 @@ export class BackOfficeAuthService {
     if (resetToken.expiresAt < new Date()) {
       const rawToken = generateRandomHex();
       const newTokenHash = hashToken(rawToken);
-      const expiresAt = new Date(
-        Date.now() + RESET_TOKEN_EXPIRY_MINUTES * 60 * 1000,
-      );
+      const expiresAt = new Date(Date.now() + RESET_TOKEN_TTL_MS);
 
       await this.databaseService.$transaction([
         this.databaseService.resetToken.update({
@@ -325,5 +323,17 @@ export class BackOfficeAuthService {
     this.logger.log(`Password successfully reset for user ${user.id}`);
 
     return { passwordIsReset: true };
+  }
+  private daschboardUser(user: SafeUser) {
+    return {
+      id: user.id,
+      username: user.username,
+      role: user.role,
+      email: user.email || '',
+      isVerified: user.isVerified,
+      accountStatus: user.accountStatus,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt,
+    };
   }
 }

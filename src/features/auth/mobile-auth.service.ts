@@ -12,7 +12,11 @@ import { SignUpResponseDto } from './dto/responses/sign-up.dto';
 
 import { JwtHelper } from 'src/utils/helpers/token.helper';
 import { OtpService } from 'src/common/modules/twilio/otp/otp.service';
-import { generatePin } from 'src/utils/helpers/crypto.helper';
+import {
+  generatePin,
+  generateRandomHex,
+  hashToken,
+} from 'src/utils/helpers/crypto.helper';
 import { getPinExpiry } from 'src/utils/helpers/auth.helper';
 import { VerifyPinBodyDto } from './dto/requests/verify-pin.dto';
 import { VerifyPinResponseDto } from './dto/responses/verify-pin.dto';
@@ -21,10 +25,16 @@ import { ResendPinResponseDto } from './dto/responses/resend-pin.dto';
 import { HashValueHelper } from 'src/utils/helpers/hash-value.helper';
 import { v4 as uuid } from 'uuid';
 import { JwtRefreshPayload, MobileUser } from './types';
-import { REFRESH_TOKEN_TTL_MS } from 'src/utils/constants';
+import { REFRESH_TOKEN_TTL_MS, RESET_TOKEN_TTL_MS } from 'src/utils/constants';
 import { MobileSignInResponseDto } from './dto/responses/sign-in-mobile.dto';
 import { GetMeResponseDto } from './dto/responses/me.dto';
 import { SignOutResponseDto } from './dto/responses/sign-out.dto';
+import { MobileForgotPasswordDto } from './dto/requests/forget-password-mobile.dto';
+import { checkUserStatus } from 'src/utils/helpers/check-user-status.helper';
+import { MobileForgotPasswordResponseDto } from './dto/responses/forgot-password-mobile.dto';
+import { MobileResetPasswordDto } from './dto/requests/reset-password-mobile.dto';
+import { ResetPasswordResponseDto } from './dto/responses/reset-password';
+import { CompleteProfileBodyDto } from './dto/requests/complete-profile.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                             Mobile Auth Service                            */
@@ -49,17 +59,8 @@ export class MobileAuthService {
    * @throws AppException if the phone number is already used.
    */
   async signUp(signUpBodyDto: SignUpBodyDto): Promise<SignUpResponseDto> {
-    const {
-      password,
-      username,
-      phoneNumber,
-      address,
-      shopName,
-      city,
-      postalCode,
-      mapsUrl,
-      notificationChannel,
-    } = signUpBodyDto;
+    const { password, username, phoneNumber, shopName, notificationChannel } =
+      signUpBodyDto;
 
     const existingUser = await this.databaseService.profile.findUnique({
       where: { phoneNumber },
@@ -83,10 +84,6 @@ export class MobileAuthService {
           create: {
             shopName,
             phoneNumber,
-            address,
-            city,
-            postalCode,
-            mapsUrl,
             notificationChannel,
           },
         },
@@ -113,13 +110,62 @@ export class MobileAuthService {
         profile: {
           phoneNumber: user.profile?.phoneNumber || '',
           shopName: user.profile?.shopName || '',
-          address: user.profile?.address || '',
-          city: user.profile?.city || '',
-          postalCode: user.profile?.postalCode || '',
-          mapsUrl: user.profile?.mapsUrl || '',
         },
       },
     };
+  }
+  /*************************************completeProfile***********************************/
+
+  /**
+   * Completes a user's profile information.
+   * @param dto - CompleteProfileBodyDto containing the verification token and profile information.
+   * @returns A Promise with a GetMeResponseDto containing the user's profile information.
+   * @throws AppException if the verification token is invalid/expired or the user is not found/not verified.
+   */
+  async completeSignUp(
+    completeProfileBodyDto: CompleteProfileBodyDto,
+  ): Promise<GetMeResponseDto> {
+    const { verificationToken, address, city, postalCode, mapsUrl } =
+      completeProfileBodyDto;
+
+    const tokenResult =
+      this.jwtHelper.verifyVerificationTokenDetailed(verificationToken);
+
+    let phoneNumber: string;
+    if (tokenResult.success) {
+      phoneNumber = tokenResult.payload.phoneNumber;
+    } else if (tokenResult.isExpired && tokenResult.phoneNumber) {
+      phoneNumber = tokenResult.phoneNumber;
+    } else {
+      throw new AppException(ERRORS.auth.invalidVerificationToken);
+    }
+
+    const profile = await this.databaseService.profile.findUnique({
+      where: { phoneNumber },
+      include: { user: true },
+    });
+
+    if (!profile || !profile.user) {
+      throw new AppException(ERRORS.user.userNotFound);
+    }
+
+    if (!profile.user.isVerified) {
+      throw new AppException(ERRORS.auth.accountNotVerified);
+    }
+
+    const updatedProfile = await this.databaseService.profile.update({
+      where: { phoneNumber },
+      data: { address, city, postalCode, mapsUrl },
+      include: { user: true },
+    });
+
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { password: _pwd, ...userWithoutPassword } = updatedProfile.user;
+
+    return this.formatUser({
+      ...userWithoutPassword,
+      profile: updatedProfile,
+    });
   }
 
   /* *************************************verifyPin***********************************/
@@ -139,65 +185,43 @@ export class MobileAuthService {
    * no PIN is found, the PIN has expired, the verification token is expired/invalid,
    * or the PIN is invalid.
    */
+
   async verifyPin(
     verifyPinBodyDto: VerifyPinBodyDto,
   ): Promise<VerifyPinResponseDto> {
-    const { pin, verificationToken } = verifyPinBodyDto;
-
-    const tokenResult =
-      this.jwtHelper.verifyVerificationTokenDetailed(verificationToken);
-
+    const tokenResult = this.jwtHelper.verifyVerificationTokenDetailed(
+      verifyPinBodyDto.verificationToken,
+    );
     if (!tokenResult.success) {
-      if (tokenResult.isExpired) {
-        throw new AppException(ERRORS.auth.verificationTokenExpired);
-      }
-      throw new AppException(ERRORS.auth.invalidVerificationToken);
+      throw tokenResult.isExpired
+        ? new AppException(ERRORS.auth.verificationTokenExpired)
+        : new AppException(ERRORS.auth.invalidVerificationToken);
     }
 
     const profile = await this.databaseService.profile.findUnique({
-      where: {
-        phoneNumber: tokenResult.payload.phoneNumber,
-      },
+      where: { phoneNumber: tokenResult.payload.phoneNumber },
       include: { user: true },
     });
-
     if (!profile) {
       throw new AppException(ERRORS.user.userNotFound);
     }
-
-    if (profile.user.isVerified) {
+    if (profile?.user.isVerified) {
       throw new AppException(ERRORS.auth.userAlreadyVerified);
     }
 
-    if (!profile.user.pinCode || !profile.user.pinExpiresAt) {
-      throw new AppException(ERRORS.auth.noPinFound);
-    }
-
-    if (new Date() > profile.user.pinExpiresAt) {
-      throw new AppException(ERRORS.auth.pinExpired);
-    }
-
-    const isPinValid = await bcrypt.compare(pin, profile.user.pinCode);
-    if (!isPinValid) {
-      throw new AppException(ERRORS.auth.invalidPin);
-    }
+    await this.validatePin(profile, verifyPinBodyDto.pin);
 
     await this.databaseService.user.update({
       where: { id: profile.user.id },
-      data: {
-        isVerified: true,
-        pinCode: null,
-        pinExpiresAt: null,
-      },
+      data: { isVerified: true },
     });
 
     return { pinCodeIsValid: true };
   }
-
   /* **********************************resendPin***********************************/
 
   /**
-   * Resends a user's PIN.
+   * Resend a user's PIN.
    * Called by AuthController after receiving a PIN resend request.
    * Returns a Promise with a ResendPinResponseDto containing a boolean indicating
    * whether the PIN was resent successfully.
@@ -264,6 +288,7 @@ export class MobileAuthService {
 
     return { pinCodeIsSent: true, verificationToken: newVerificationToken };
   }
+
   /*************************************signIn***********************************/
   async signIn(user: MobileUser): Promise<MobileSignInResponseDto> {
     const jti = uuid();
@@ -290,19 +315,7 @@ export class MobileAuthService {
     return {
       accessToken,
       refreshToken,
-      user: {
-        id: user.id,
-        username: user.username,
-        isVerified: user.isVerified,
-        profile: {
-          phoneNumber: user.profile?.phoneNumber || '',
-          shopName: user.profile?.shopName || '',
-          address: user.profile?.address || '',
-          city: user.profile?.city || '',
-          postalCode: user.profile?.postalCode || '',
-          mapsUrl: user.profile?.mapsUrl || '',
-        },
-      },
+      user: this.formatUser(user),
     };
   }
   /*************************************refreshTokens***********************************/
@@ -340,19 +353,7 @@ export class MobileAuthService {
     return {
       accessToken: newAccessToken,
       refreshToken: newRefreshToken,
-      user: {
-        id: user.id,
-        username: user.username,
-        isVerified: user.isVerified,
-        profile: {
-          phoneNumber: user.profile?.phoneNumber || '',
-          shopName: user.profile?.shopName || '',
-          address: user.profile?.address || '',
-          city: user.profile?.city || '',
-          postalCode: user.profile?.postalCode || '',
-          mapsUrl: user.profile?.mapsUrl || '',
-        },
-      },
+      user: this.formatUser(user),
     };
   }
   /*************************************getMe***********************************/
@@ -363,19 +364,7 @@ export class MobileAuthService {
    * @returns Promise with GetMeResponseDto containing user profile information
    */
   async getMe(user: MobileUser): Promise<GetMeResponseDto> {
-    return {
-      id: user.id,
-      username: user.username,
-      isVerified: user.isVerified,
-      profile: {
-        phoneNumber: user.profile?.phoneNumber || '',
-        shopName: user.profile?.shopName || '',
-        address: user.profile?.address || '',
-        city: user.profile?.city || '',
-        postalCode: user.profile?.postalCode || '',
-        mapsUrl: user.profile?.mapsUrl || '',
-      },
-    };
+    return this.formatUser(user);
   }
   /*************************************signOut***********************************/
   async mobileSignOut(
@@ -391,5 +380,181 @@ export class MobileAuthService {
       }
     }
     return { refreshTokenIsCleared: true };
+  }
+
+  /*************************************forgotPassword***********************************/
+  async mobileForgotPassword(
+    mobileForgotPasswordDto: MobileForgotPasswordDto,
+  ): Promise<MobileForgotPasswordResponseDto> {
+    const profile = await this.databaseService.profile.findUnique({
+      where: { phoneNumber: mobileForgotPasswordDto.phoneNumber },
+      include: { user: true },
+    });
+
+    if (!profile) {
+      return { pinCodeIsSent: true, verificationToken: '' };
+    }
+
+    checkUserStatus(profile.user.accountStatus);
+
+    if (!profile.user.isVerified) {
+      throw new AppException(ERRORS.auth.accountNotVerified);
+    }
+
+    const pin = generatePin();
+    const hashedPin = await this.hashValueHelper.hashValue(pin);
+
+    await this.databaseService.user.update({
+      where: { id: profile.user.id },
+      data: {
+        pinCode: hashedPin,
+        pinExpiresAt: getPinExpiry(),
+      },
+    });
+
+    const verificationToken = this.jwtHelper.generateVerificationToken({
+      phoneNumber: mobileForgotPasswordDto.phoneNumber,
+    });
+
+    await this.otpService.sendOtp(
+      mobileForgotPasswordDto.phoneNumber,
+      pin,
+      profile.notificationChannel,
+    );
+
+    return { pinCodeIsSent: true, verificationToken };
+  }
+  /*************************************verifyResetPin***********************************/
+
+  async mobileVerifyResetPin(
+    mobileVerifyResetPinDto: VerifyPinBodyDto,
+  ): Promise<{ resetToken: string }> {
+    const tokenResult = this.jwtHelper.verifyVerificationTokenDetailed(
+      mobileVerifyResetPinDto.verificationToken,
+    );
+    if (!tokenResult.success) {
+      throw tokenResult.isExpired
+        ? new AppException(ERRORS.auth.verificationTokenExpired)
+        : new AppException(ERRORS.auth.invalidVerificationToken);
+    }
+
+    const profile = await this.databaseService.profile.findUnique({
+      where: { phoneNumber: tokenResult.payload.phoneNumber },
+      include: { user: true },
+    });
+
+    if (!profile) {
+      throw new AppException(ERRORS.user.userNotFound);
+    }
+
+    await this.validatePin(profile, mobileVerifyResetPinDto.pin);
+
+    const resetToken = generateRandomHex();
+    const tokenHash = hashToken(resetToken);
+
+    await this.databaseService.resetToken.create({
+      data: {
+        tokenHash,
+        userId: profile.user.id,
+        expiresAt: new Date(Date.now() + RESET_TOKEN_TTL_MS),
+      },
+    });
+
+    return { resetToken };
+  }
+
+  /*************************************resetPassword***********************************/
+  async mobileResetPassword(
+    mobileResetPasswordDto: MobileResetPasswordDto,
+  ): Promise<ResetPasswordResponseDto> {
+    const tokenHash = hashToken(mobileResetPasswordDto.resetToken);
+
+    const resetToken = await this.databaseService.resetToken.findUnique({
+      where: { tokenHash },
+      include: { user: true },
+    });
+
+    if (!resetToken)
+      throw new AppException(ERRORS.auth.invalidResetPasswordToken);
+    if (resetToken.used)
+      throw new AppException(ERRORS.auth.invalidResetCredentials);
+    if (resetToken.expiresAt < new Date()) {
+      throw new AppException(ERRORS.auth.resetPasswordTokenIsExpired);
+    }
+
+    const user = resetToken.user;
+    checkUserStatus(user!.accountStatus);
+
+    const hashedPassword = await this.hashValueHelper.hashValue(
+      mobileResetPasswordDto.newPassword,
+    );
+
+    await this.databaseService.$transaction([
+      this.databaseService.user.update({
+        where: { id: resetToken.userId },
+        data: {
+          password: hashedPassword,
+          passwordChangedAt: new Date(),
+        },
+      }),
+
+      this.databaseService.resetToken.update({
+        where: { id: resetToken.id },
+        data: { used: true },
+      }),
+      this.databaseService.refreshToken.updateMany({
+        where: { userId: resetToken.userId, isRevoked: false },
+        data: { isRevoked: true },
+      }),
+    ]);
+
+    return { passwordIsReset: true };
+  }
+
+  /*=============================================================================*/
+  /*                              Private methods                                */
+  /*=============================================================================*/
+
+  /*********************************validatePin***********************************/
+  private async validatePin(
+    profile: {
+      user: { id: string; pinCode: string | null; pinExpiresAt: Date | null };
+    },
+    pin: string,
+  ): Promise<void> {
+    if (!profile.user.pinCode || !profile.user.pinExpiresAt) {
+      throw new AppException(ERRORS.auth.noPinFound);
+    }
+
+    if (new Date() > profile.user.pinExpiresAt) {
+      throw new AppException(ERRORS.auth.pinExpired);
+    }
+
+    const isPinValid = await bcrypt.compare(pin, profile.user.pinCode);
+    if (!isPinValid) {
+      throw new AppException(ERRORS.auth.invalidPin);
+    }
+
+    await this.databaseService.user.update({
+      where: { id: profile.user.id },
+      data: { pinCode: null, pinExpiresAt: null },
+    });
+  }
+
+  /*************************************formatUser***********************************/
+  private formatUser(user: MobileUser) {
+    return {
+      id: user.id,
+      username: user.username,
+      isVerified: user.isVerified,
+      profile: {
+        phoneNumber: user.profile?.phoneNumber || '',
+        shopName: user.profile?.shopName || '',
+        address: user.profile?.address || '',
+        city: user.profile?.city || '',
+        postalCode: user.profile?.postalCode || '',
+        mapsUrl: user.profile?.mapsUrl || '',
+      },
+    };
   }
 }

@@ -21,7 +21,8 @@ export const AUTH_ROUTE = {
   },
   /*********************VERIFY-PIN*********************/
   VERIFY_PIN: {
-    path: 'mobile/verify-pin',
+    signUpPath: 'mobile/verify-pin',
+    resetPinPath: 'mobile/verify-reset-pin',
     status: HttpStatus.OK,
     responseMessage: SUCCESS_MESSAGES.auth.pinVerified,
     description: SUCCESS_MESSAGES.auth.pinVerified,
@@ -99,7 +100,8 @@ export const AUTH_ROUTE = {
   },
   /********************FORGOT-PASSWORD*********************/
   FORGOT_PASSWORD: {
-    path: 'forgot-password',
+    dashboardPath: 'forgot-password',
+    mobilePath: 'mobile/forgot-password',
     status: HttpStatus.OK,
     responseMessage: SUCCESS_MESSAGES.auth.forgotPassword,
     description: SUCCESS_MESSAGES.auth.forgotPassword,
@@ -113,7 +115,8 @@ export const AUTH_ROUTE = {
 
   /********************RESET-PASSWORD*********************/
   RESET_PASSWORD: {
-    path: 'reset-password',
+    dashboardPath: 'reset-password',
+    mobilePath: 'mobile/reset-password',
     status: HttpStatus.OK,
     responseMessage: SUCCESS_MESSAGES.auth.resetPassword,
     description: SUCCESS_MESSAGES.auth.resetPassword,
@@ -124,6 +127,19 @@ export const AUTH_ROUTE = {
       ERRORS.auth.accountInactive,
       ERRORS.auth.samePassword,
       ERRORS.auth.invalidResetCredentials,
+    ],
+  },
+  /********************COMPLETE-SIGN-UP*********************/
+  COMPLETE_SIGN_UP: {
+    path: 'mobile/complete-profile',
+    status: HttpStatus.OK,
+    responseMessage: SUCCESS_MESSAGES.auth.profileCompleted,
+    description: SUCCESS_MESSAGES.auth.profileCompleted,
+    errors: [
+      ERRORS.nest.validation,
+      ERRORS.auth.invalidVerificationToken,
+      ERRORS.auth.accountNotVerified,
+      ERRORS.auth.accountInactive,
     ],
   },
 };

@@ -16,19 +16,19 @@ import {
 /*                                 Types                                     */
 /*-------------------------------------------------------------------------- */
 
-export interface AccessTokenPayload {
+export type AccessTokenPayload = {
   sub: string;
   role: Role;
-}
+};
 
-export interface RefreshTokenPayload {
+export type RefreshTokenPayload = {
   sub: string;
   jti: string;
-}
+};
 
-export interface VerificationTokenPayload {
+export type VerificationTokenPayload = {
   phoneNumber: string;
-}
+};
 
 /*-------------------------------------------------------------------------- */
 /*                                 JWT Helper                                */

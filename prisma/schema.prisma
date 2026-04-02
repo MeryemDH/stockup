@@ -89,10 +89,10 @@ model Profile {
   id                   String   @id @default(cuid())
   shopName             String  @unique   
   phoneNumber          String  @unique              
-  address              String  
-  city                 String
-  postalCode           String
-  mapsUrl              String   
+  address              String?  
+  city                 String?
+  postalCode           String?
+  mapsUrl              String?  
   notificationChannel  NotificationChannel @default(SMS)
   createdAt            DateTime @default(now())
   updatedAt            DateTime @updatedAt
