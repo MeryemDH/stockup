@@ -8,12 +8,12 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 /*                                 interfaces                                */
 /* -------------------------------------------------------------------------- */
 
-interface UseCountdownOptions {
+type UseCountdownOptions = {
   duration: number;
   autoStart?: boolean;
 }
 
-interface UseCountdownReturn {
+type UseCountdownReturn ={
   remaining: number;
   isRunning: boolean;
   start: () => void;

@@ -129,11 +129,12 @@ export const createAuthSlice: StateCreator<
   },
 
   signOut: async () => {
-    set({ authenticatedUser: null });
     try {
       await apiClient.post('/auth/sign-out');
     } catch (error) {
       console.error('Error during logout:', error);
+    } finally {
+      set({ authenticatedUser: null });
     }
   },
 

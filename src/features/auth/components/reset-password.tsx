@@ -113,10 +113,7 @@ const ResetPasswordForm = ({ onSuccess }: ResetPasswordFormProps) => {
                       {...field}
                       type={showPassword ? 'text' : 'password'}
                       placeholder={i18n.t('auth.resetPassword.placeholder')}
-                      className=" h-10 border border-amber-400/30 bg-amber-400/10"
-                      style={{
-                        backgroundColor: 'hsl(228 23% 12%)'
-                      }}
+                      className=" h-10 border border-amber-400/30 bg-[#1a1e346f]"
                       aria-invalid={!!fieldState.error}
                       disabled={isPending}
                     />
@@ -142,7 +139,7 @@ const ResetPasswordForm = ({ onSuccess }: ResetPasswordFormProps) => {
 
           <Button
             type="submit"
-            className="w-full btn-gradient-primary"
+            className="btn-gradient-primary shadow-amber "
             disabled={isPending}
           >
             {isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}

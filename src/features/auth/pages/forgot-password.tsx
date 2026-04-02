@@ -11,11 +11,11 @@ import CheckEmailInbox from '../components/check-email-inbox';
 import { useCountdown } from '@shared/hooks/use-countdown';
 import ForgotPasswordForm from '../components/forgot-password';
 import { COUNT_DOWN_DURATION } from '@shared/constants/count-down-duration';
+import { Button } from '@shared/components/ui';
 
 /* -------------------------------------------------------------------------- */
 /*                                Types                                      */
 /* ------------------------------------------------------------------------- */
-
 
 type ForgotPasswordStep = 'form' | 'sent';
 
@@ -28,14 +28,13 @@ function ForgotPasswordPage() {
   const [step, setStep] = useState<ForgotPasswordStep>('form');
   const [sentEmail, setSentEmail] = useState('');
 
-
-/* ********************************** HOOKS ********************************* */
+  /* ********************************** HOOKS ********************************* */
 
   const { remaining, start: startCountdown } = useCountdown({
     duration: COUNT_DOWN_DURATION
   });
 
-/* ******************************** CALLBACKS ******************************* */
+  /* ******************************** CALLBACKS ******************************* */
   const handleFormSuccess = useCallback(
     (email: string) => {
       setSentEmail(email);
@@ -45,9 +44,12 @@ function ForgotPasswordPage() {
     [startCountdown]
   );
 
-  const handleResendSuccess = useCallback(() => startCountdown(), [startCountdown]);
+  const handleResendSuccess = useCallback(
+    () => startCountdown(),
+    [startCountdown]
+  );
 
-/* ******************************** RENDERING ******************************* */
+  /* ******************************** RENDERING ******************************* */
 
   return (
     <div className="min-h-screen flex items-center justify-center">
@@ -60,7 +62,11 @@ function ForgotPasswordPage() {
         <div className="glass-card p-8 flex flex-col items-center">
           {step === 'form' && (
             <div className="flex items-center justify-center h-14 w-14 mb-8 rounded-xl border border-amber-400/30 bg-amber-400/10">
-              <img src={stockUpLogo} alt="StockUp" className="h-10 w-10 object-contain" />
+              <img
+                src={stockUpLogo}
+                alt="StockUp"
+                className="h-10 w-10 object-contain"
+              />
             </div>
           )}
 
@@ -86,13 +92,12 @@ function ForgotPasswordPage() {
             </AnimatePresence>
           </div>
 
-          <button
+          <Button
             onClick={() => router.navigate({ to: '/sign-in' })}
             className="w-full text-center text-[13px] text-gray-400 hover:text-amber-400 cursor-pointer transition-colors mt-6"
-            style={{ fontFamily: 'var(--font)', fontWeight: 500 }}
           >
             {i18n.t('auth.backToLogin')}
-          </button>
+          </Button>
         </div>
       </motion.div>
     </div>

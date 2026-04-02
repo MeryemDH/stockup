@@ -10,11 +10,9 @@ import { Loader2 } from 'lucide-react';
 /* -------------------------------------------------------------------------- */
 function Loading() {
   const { i18n } = useTranslation();
-/* ******************************** RENDERING ******************************* */
+  /* ******************************** RENDERING ******************************* */
   return (
-    <div
-      className="min-h-screen flex items-center justify-center px-4 bg-background"
-    >
+    <div className="min-h-screen flex items-center justify-center px-4 bg-background">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -23,16 +21,13 @@ function Loading() {
         <motion.div
           animate={{ rotate: [0, 360] }}
           transition={{ duration: 1.2, repeat: Infinity, ease: 'linear' }}
-          className="h-20 w-20 rounded-2xl flex items-center justify-center"
-          style={{ background: 'hsla(217 91% 60% / 0.1)' }}
+          className="h-20 w-20 rounded-2xl flex items-center justify-center bg-[#3c83f61a]"
         >
-          <Loader2 className="h-9 w-9" style={{ color: 'hsl(217 91% 60%)' }} />
+          <Loader2 className="h-9 w-9 text-[#3c83f6]" />
         </motion.div>
 
         <div className="flex flex-col gap-2">
-          <h1
-            className="text-2xl font-extrabold text-foreground"
-          >
+          <h1 className="text-2xl font-extrabold text-foreground">
             {i18n.t('errors.loading')}
           </h1>
           <p className="max-w-sm text-muted-foreground">

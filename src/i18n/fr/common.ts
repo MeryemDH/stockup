@@ -164,5 +164,53 @@ export const TRANSLATIONS_FR = {
   toast: {
     successTitle: 'Connexion réussie',
     successDesc: 'Bienvenue sur StockUp ! Redirection en cours…'
+  },
+  nav: {
+    overview: 'Aperçu',
+    dashboard: 'Tableau de bord',
+    commerce: 'Commerce',
+    orders: 'Commandes',
+    products: 'Produits',
+    categories: 'Catégories',
+    users: 'Utilisateurs',
+    customers: 'Clients',
+    internalUsers: 'Utilisateurs internes',
+    analytics: 'Analytique',
+    reports: 'Rapports',
+    logout: 'Déconnexion',
+    calendar: 'Calendrier'
+  },
+  common: {
+    search: 'Rechercher…',
+    create: 'Créer',
+    edit: 'Modifier',
+    delete: 'Supprimer',
+    cancel: 'Annuler',
+    save: 'Enregistrer',
+    confirm: 'Confirmer',
+    actions: 'Actions',
+    status: 'Statut',
+    active: 'Actif',
+    inactive: 'Inactif',
+    blocked: 'Bloqué',
+    loading: 'Chargement…',
+    noResults: 'Aucun résultat trouvé',
+    export: 'Exporter CSV',
+    showing: 'Affichage de',
+    of: 'sur',
+    results: 'résultats',
+    previous: 'Précédent',
+    next: 'Suivant'
+  },
+  logout: {
+    title: 'Déconnexion',
+    confirm: 'Êtes-vous sûr de vouloir vous déconnecter ?',
+    button: 'Se déconnecter',
+    goodbye: 'À bientôt !'
+  },
+  theme: {
+    light: 'Clair',
+    dark: 'Sombre',
+    toggle: 'Changer le thème'
   }
 };

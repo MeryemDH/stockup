@@ -127,7 +127,7 @@ export const TRANSLATIONS_EN = {
       resetPasswordTitle: 'Reset password',
       resetPasswordSubtitle: 'Choose a secure password.',
       newPassword: 'New password',
-      placeholder:'••••••••',
+      placeholder: '••••••••',
       resetButton: 'Reset password',
       resetting: 'Resetting...',
       resetSuccessDesc: 'Your password has been successfully changed.'
@@ -149,5 +149,53 @@ export const TRANSLATIONS_EN = {
       number: 'Number',
       special: 'Special char'
     }
-  }
+  },
+  nav: {
+    overview: 'Overview',
+    dashboard: 'Dashboard',
+    commerce: 'Commerce',
+    orders: 'Orders',
+    products: 'Products',
+    categories: 'Categories',
+    users: 'Users',
+    customers: 'Customers',
+    internalUsers: 'Internal Users',
+    analytics: 'Analytics',
+    reports: 'Reports',
+    logout: 'Log out',
+    calendar: 'Calendar'
+  },
+  common: {
+    search: 'Search…',
+    create: 'Create',
+    edit: 'Edit',
+    delete: 'Delete',
+    cancel: 'Cancel',
+    save: 'Save',
+    confirm: 'Confirm',
+    actions: 'Actions',
+    status: 'Status',
+    active: 'Active',
+    inactive: 'Inactive',
+    blocked: 'Blocked',
+    loading: 'Loading…',
+    noResults: 'No results found',
+    export: 'Export CSV',
+    showing: 'Showing',
+    of: 'of',
+    results: 'results',
+    previous: 'Previous',
+    next: 'Next'
+  },
+  logout: {
+    title: 'Logout',
+    confirm: 'Are you sure you want to log out?',
+    button: 'Log out',
+    goodbye: 'See you soon!'
+  },
+  theme: {
+    light: 'Light',
+    dark: 'Dark',
+    toggle: 'Toggle theme',
+  },
 };

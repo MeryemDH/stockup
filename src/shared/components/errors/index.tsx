@@ -31,12 +31,10 @@ function MainErrorFallback() {
         <motion.div
           animate={{ y: [0, -8, 0] }}
           transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-          className="h-20 w-20 rounded-2xl flex items-center justify-center"
-          style={{ background: 'hsla(38 92% 50% / 0.1)' }}
+          className="h-20 w-20 rounded-2xl flex items-center justify-center bg-[#f59f0a1a]"
         >
           <AlertTriangle
-            className="h-9 w-9"
-            style={{ color: 'hsl(38 92% 50%)' }}
+            className="h-9 w-9 text-[#f59f0a]"
           />
         </motion.div>
 
@@ -57,18 +55,14 @@ function MainErrorFallback() {
         {/* Buttons */}
         <div className="flex items-center gap-3">
           <Button
-            className="btn-gradient-primary rounded-full font-bold h-10"
-            style={{ color: '#0a0d1a' }}
+            className="gradient-primary rounded-full font-bold h-10 text-[#0a0d1a]"
             onClick={() => window.location.reload()}
           >
             {i18n.t('errors.refresh')}
           </Button>
           <Button
             variant="ghost"
-            className="w-50 h-10 text-muted-foreground"
-            style={{
-              background: 'hsla(0 0% 100% / 0.06)',
-            }}
+            className="w-50 h-10 text-muted-foreground bg-[#ffffff0f]"
             onClick={handleDashboard}
           >
             {i18n.t('errors.backHome')}

@@ -22,7 +22,7 @@
     /* Semantic (HSL) */
     --background: hsl(228 26% 7%);
     --foreground: hsl(228 33% 96%);
-    --card: hsl(228 26% 10%);
+    --card: hsl(226, 25%, 10%);
     --card-foreground: hsl(228 33% 96%);
     --popover: hsl(228 26% 10%);
     --popover-foreground: hsl(228 33% 96%);
@@ -72,7 +72,7 @@
     --muted-foreground: hsl(220 9% 46%);
     --accent: hsl(220 14% 96%);
     --accent-foreground: hsl(220 14% 10%);
-    --destructive: hsl(0 84% 60%);
+    --destructive: lch(54.83% 76.08 31.31);
     --destructive-foreground: hsl(0 0% 100%);
     --success: hsl(142 71% 45%);
     --success-foreground: hsl(0 0% 100%);
@@ -83,6 +83,7 @@
     --border: hsl(220 13% 91%);
     --input: hsl(220 13% 83%);
     --ring: hsl(33 100% 47%);
+    --radius: #3c83f61a;
 
     --sidebar-background: hsl(228 43% 7%);
     --sidebar-foreground: hsla(0 0% 100% / 0.45);
@@ -100,28 +101,61 @@
     border-color: var(--border);
   }
 
-  body {
-    background-color: var(--background);
-    color: var(--foreground);
-    @apply antialiased;
-    font-family: var(--font);
+  /* Discrete scrollbar for sidebar */
+  .sidebar-nav::-webkit-scrollbar {
+    width: 4px;
   }
 
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
-    font-family: var(--font);
+  .sidebar-nav::-webkit-scrollbar-track {
+    background: transparent;
   }
 
-  input,
-  textarea,
-  select,
-  button {
-    font-family: var(--font);
+  .sidebar-nav::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
   }
+
+  .sidebar-nav::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  /* Firefox */
+  .sidebar-nav {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+  }
+
+  /* Active nav link text and icon color */
+  .nav-link-active {
+    color: #F08C00;
+  }
+
+  .nav-link-active svg {
+    color: #F08C00;
+  }
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  @apply antialiased;
+  font-family: var(--font);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font);
+}
+
+input,
+textarea,
+select,
+button {
+  font-family: var(--font);
 }
 
 @layer components {

@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom';
 import { useStore } from '@shared/store';
-import ToastCard from './ToastCard';
+import ToastCard from './toast-card';
 
 export function ToastContainer() {
   const toasts = useStore((s) => s.toasts);

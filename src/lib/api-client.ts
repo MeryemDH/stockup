@@ -91,10 +91,7 @@ apiClient.interceptors.response.use(
           });
       }
 
-      const authRoutes = [
-        '/sign-in',
-        '/auth/refresh-tokens'
-      ];
+      const authRoutes = ['/sign-in', '/auth/refresh-tokens', '/auth/sign-out'];
       const isAuthRoute = authRoutes.some((route) =>
         originalRequest.url.includes(route)
       );
