@@ -23,6 +23,13 @@ export class GetProductsQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsString({ message: VALIDATION_MESSAGES.field.string })
   category?: string;
+  @ApiPropertyOptional({
+    required: false,
+    description: 'Filter by product name (any language)',
+  })
+  @IsOptional()
+  @IsString({ message: VALIDATION_MESSAGES.field.string })
+  name?: string;
 
   @ApiPropertyOptional({ required: false })
   @IsOptional()
@@ -33,4 +40,8 @@ export class GetProductsQueryDto extends PaginationQueryDto {
   })
   @IsBoolean({ message: VALIDATION_MESSAGES.product.isActive.boolean })
   isActive?: boolean;
+
+  @IsOptional()
+  @IsString()
+  search?: string;
 }

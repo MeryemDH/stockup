@@ -71,32 +71,31 @@ export class RefreshTokenStrategy extends PassportStrategy(
       throw new AppException(ERRORS.auth.invalidRefreshToken);
     }
 
-    // Step 3: Load the exact token record by jti (O(1)), then compare hash
-    const matchedToken = await this.databaseService.refreshToken.findFirst({
+    // Step 3: Load active tokens for the user from database
+    const activeTokens = await this.databaseService.refreshToken.findMany({
       where: {
-        id: payload.jti,
         userId: payload.sub,
         isRevoked: false,
         expiresAt: { gt: new Date() },
       },
-      include: { user: true },
+      include: {
+        user: true,
+      },
     });
+
+    // Step 4: Compare raw token with stored hashes using bcrypt.compare
+    let matchedToken: (typeof activeTokens)[0] | null = null;
+    for (const dbToken of activeTokens) {
+      const isMatch = await bcrypt.compare(rawToken, dbToken.token);
+      if (isMatch) {
+        matchedToken = dbToken;
+        break;
+      }
+    }
 
     // REUSE DETECTION: revoked or unknown token → possible compromise
     if (!matchedToken) {
-      await this.databaseService.refreshToken.updateMany({
-        where: { userId: payload.sub, isRevoked: false },
-        data: { isRevoked: true },
-      });
-      throw new AppException(ERRORS.auth.invalidRefreshToken);
-    }
-
-    const isMatch = await bcrypt.compare(rawToken, matchedToken.token);
-    if (!isMatch) {
-      await this.databaseService.refreshToken.updateMany({
-        where: { userId: payload.sub, isRevoked: false },
-        data: { isRevoked: true },
-      });
+      await this.backOfficeAuthService.revokeAllUserTokens(payload.sub);
       throw new AppException(ERRORS.auth.invalidRefreshToken);
     }
     try {

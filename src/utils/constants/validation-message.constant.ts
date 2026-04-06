@@ -93,10 +93,12 @@ export const VALIDATION_MESSAGES = {
     name: {
       required: COMMON.required('Product name'),
       string: COMMON.string('Product name'),
+      max: 'Product name cannot exceed 100 characters',
     },
     description: {
       string: COMMON.string('Product description'),
       required: COMMON.required('Product description'),
+      max: 'Product description cannot exceed 255 characters',
     },
     price: {
       required: COMMON.required('Price'),

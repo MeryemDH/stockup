@@ -9,6 +9,7 @@ export const SUCCESS_MESSAGES = {
     signOut: 'Signed out successfully',
     getMe: 'Profile retrieved successfully',
     forgotPassword: 'Password reset email sent successfully',
+    mobileForgotPassword: 'Password reset pin sent successfully',
     resetPassword: 'Your password has been reset successfully. Please log in.',
     pinVerified: 'PIN verified successfully',
     pinResent: 'Verification PIN resent successfully',
