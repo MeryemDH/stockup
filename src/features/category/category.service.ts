@@ -302,33 +302,61 @@ export class CategoryService {
 
     if (!categoryIds.length) return { deletedCount: 0 };
 
-    const existing = await this.databaseService.category.findMany({
-      where: { id: { in: categoryIds } },
-      select: {
-        id: true,
-        _count: {
-          select: { products: true },
+    const deletedCount = await this.databaseService.$transaction(async (tx) => {
+      const existing = await tx.category.findMany({
+        where: { id: { in: categoryIds } },
+        select: {
+          id: true,
+          displayNameId: true,
+          descriptionId: true,
+          _count: {
+            select: { products: true },
+          },
         },
-      },
+      });
+
+      if (existing.length !== categoryIds.length) {
+        throw new AppException(ERRORS.category.categoryIdsNotFound);
+      }
+
+      const categoriesWithProducts = existing.filter(
+        (c) => c._count.products > 0,
+      );
+
+      if (categoriesWithProducts.length > 0) {
+        throw new AppException(ERRORS.category.categoryHasProducts);
+      }
+
+      const translationKeyIds = Array.from(
+        new Set(
+          existing
+            .flatMap((c) => [c.displayNameId, c.descriptionId])
+            .filter((id): id is string => Boolean(id)),
+        ),
+      );
+
+      const result = await tx.category.deleteMany({
+        where: { id: { in: categoryIds } },
+      });
+
+      if (translationKeyIds.length) {
+        await tx.translationKey.deleteMany({
+          where: {
+            id: { in: translationKeyIds },
+            AND: [
+              { productDisplayNames: { none: {} } },
+              { productDescriptions: { none: {} } },
+              { categoryDisplayNames: { none: {} } },
+              { categoryDescriptions: { none: {} } },
+            ],
+          },
+        });
+      }
+
+      return result.count;
     });
 
-    if (existing.length !== categoryIds.length) {
-      throw new AppException(ERRORS.category.categoryIdsNotFound);
-    }
-
-    const categoriesWithProducts = existing.filter(
-      (c) => c._count.products > 0,
-    );
-
-    if (categoriesWithProducts.length > 0) {
-      throw new AppException(ERRORS.category.categoryHasProducts);
-    }
-
-    const result = await this.databaseService.category.deleteMany({
-      where: { id: { in: categoryIds } },
-    });
-
-    return { deletedCount: result.count };
+    return { deletedCount };
   }
 
   /* ======================================================================= */

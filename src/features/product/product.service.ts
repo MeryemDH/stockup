@@ -380,10 +380,10 @@ export class ProductService {
   /*************************************delete***********************************/
 
   /**
-   * Hard-deletes multiple products by their IDs.
-   *
-   * @param deleteProductsBodyDto - DTO containing the product IDs to delete.
-   * @returns                     The count of hard-deleted products.
+   * Hard-deletes one or more products.
+   * @param deleteProductsBodyDto - Body containing productIds array.
+   * @returns A Promise with a DeleteProductsResponseDto containing deleted count.
+   * @throws AppException if one or more product IDs do not exist.
    */
   async delete(
     deleteProductsBodyDto: DeleteProductsBodyDto,
@@ -394,22 +394,48 @@ export class ProductService {
       return { deletedCount: 0 };
     }
 
-    // Validate that all product IDs exist
-    const existing = await this.databaseService.product.findMany({
-      where: { id: { in: productIds } },
-      select: { id: true },
+    const deletedCount = await this.databaseService.$transaction(async (tx) => {
+      const products = await tx.product.findMany({
+        where: { id: { in: productIds } },
+        select: { id: true, displayNameId: true, descriptionId: true },
+      });
+
+      if (products.length !== productIds.length) {
+        throw new AppException(ERRORS.product.productIdsNotFound);
+      }
+
+      const translationKeyIds = Array.from(
+        new Set(
+          products
+            .flatMap((p) => [p.displayNameId, p.descriptionId])
+            .filter((id): id is string => Boolean(id)),
+        ),
+      );
+
+      // Delete products first to avoid FK restriction from Product -> TranslationKey.
+      const deletedProducts = await tx.product.deleteMany({
+        where: { id: { in: productIds } },
+      });
+
+      // Cleanup orphaned translation keys (and their translations via cascade).
+      if (translationKeyIds.length) {
+        await tx.translationKey.deleteMany({
+          where: {
+            id: { in: translationKeyIds },
+            AND: [
+              { productDisplayNames: { none: {} } },
+              { productDescriptions: { none: {} } },
+              { categoryDisplayNames: { none: {} } },
+              { categoryDescriptions: { none: {} } },
+            ],
+          },
+        });
+      }
+
+      return deletedProducts.count;
     });
 
-    if (existing.length !== productIds.length) {
-      throw new AppException(ERRORS.product.productIdsNotFound);
-    }
-    const product = await this.databaseService.product.deleteMany({
-      where: {
-        id: { in: productIds },
-      },
-    });
-
-    return { deletedCount: product.count };
+    return { deletedCount };
   }
 
   /* ======================================================================= */
