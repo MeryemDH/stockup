@@ -1,7 +1,7 @@
 import * as dotenv from 'dotenv';
 dotenv.config({ path: `.env.${process.env.NODE_ENV || 'development'}` });
 
-import { PrismaClient, Role, AccountStatus } from '@prisma/client';
+import { PrismaClient, Role, AccountStatus, StockStatus } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { Pool } from 'pg';
 import * as bcrypt from 'bcryptjs';
@@ -44,57 +44,145 @@ async function main() {
   console.log(`✅ Admin created — id: ${admin.id}`);
 
   /* ── Seed Categories ──────────────────────────────────────────────── */
-  await seedCategories(admin.id);
-}
+  /* ── Categories (10) ───────────────────────────────────── */
 
-async function seedCategories(adminId: string) {
-  const existingCount = await prisma.category.count();
-  if (existingCount > 0) {
-    console.log(`✅ Categories already seeded (${existingCount} found)`);
-    return;
+  const categoriesData = Array.from({ length: 10 }).map((_, i) => ({
+    displayNames: {
+      FR: `Catégorie ${i + 1}`,
+      EN: `Category ${i + 1}`,
+      AR: `الفئة ${i + 1}`,
+    },
+    descriptions: {
+      FR: `Description catégorie ${i + 1}`,
+      EN: `Category description ${i + 1}`,
+      AR: `وصف الفئة ${i + 1}`,
+    },
+  }));
+
+  const createdCategories: { id: string }[] = [];
+
+  for (const cat of categoriesData) {
+    const displayNameKey = await prisma.translationKey.create({
+      data: {
+        translations: {
+          create: [
+            { language: 'FR', text: cat.displayNames.FR },
+            { language: 'EN', text: cat.displayNames.EN },
+            { language: 'AR', text: cat.displayNames.AR },
+          ],
+        },
+      },
+    });
+
+    const descriptionKey = await prisma.translationKey.create({
+      data: {
+        translations: {
+          create: [
+            { language: 'FR', text: cat.descriptions.FR },
+            { language: 'EN', text: cat.descriptions.EN },
+            { language: 'AR', text: cat.descriptions.AR },
+          ],
+        },
+      },
+    });
+
+    const category = await prisma.category.create({
+      data: {
+        displayNameId: displayNameKey.id,
+        descriptionId: descriptionKey.id,
+        createdById: admin.id,
+        updatedById: admin.id,
+      },
+    });
+
+    createdCategories.push(category);
+    console.log(`✅ Category created — id: ${category.id}`);
   }
 
-  const categories = [
-    {
-      name: 'Electronics',
-      description: 'Smartphones, laptops, tablets and other electronic devices',
-    },
-    {
-      name: 'Clothing',
-      description: 'Men and women apparel, shoes and accessories',
-    },
-    {
-      name: 'Home & Kitchen',
-      description: 'Furniture, appliances and kitchen essentials',
-    },
-    {
-      name: 'Sports & Outdoors',
-      description: 'Sporting goods, fitness equipment and outdoor gear',
-    },
-    {
-      name: 'Books',
-      description: 'Fiction, non-fiction, textbooks and e-books',
-    },
-    {
-      name: 'Beauty & Health',
-      description: 'Skincare, makeup, supplements and personal care',
-    },
-    {
-      name: 'Toys & Games',
-      description: 'Toys, board games and puzzles for all ages',
-    },
-    { name: 'Food & Beverages', description: 'Groceries, snacks and drinks' },
-  ];
+  /* ── Products (15) ─────────────────────────────────────── */
 
-  const created = await prisma.category.createMany({
-    data: categories.map((cat) => ({
-      ...cat,
-      isActive: true,
-      createdById: adminId,
-    })),
-  });
+  const productsData = Array.from({ length: 15 }).map((_, i) => ({
+    price: Math.floor(Math.random() * 500) + 10,
+    stock: Math.floor(Math.random() * 100),
 
-  console.log(`✅ ${created.count} categories seeded`);
+    stockStatus:
+      i % 3 === 0
+        ? StockStatus.OUT_OF_STOCK
+        : i % 2 === 0
+          ? StockStatus.LOW_STOCK
+          : StockStatus.IN_STOCK,
+    categoryIndex: i % 10,
+
+    displayNames: {
+      FR: `Produit ${i + 1}`,
+      EN: `Product ${i + 1}`,
+      AR: `منتج ${i + 1}`,
+    },
+
+    descriptions: {
+      FR: `Description produit ${i + 1}`,
+      EN: `Product description ${i + 1}`,
+      AR: `وصف المنتج ${i + 1}`,
+    },
+
+    images: [
+      {
+        cloudinaryId: `products/product_${i + 1}`,
+        url: `https://res.cloudinary.com/demo/image/upload/products/product_${i + 1}.jpg`,
+        order: 1,
+      },
+    ],
+  }));
+
+  for (const prod of productsData) {
+    const displayNameKey = await prisma.translationKey.create({
+      data: {
+        translations: {
+          create: [
+            { language: 'FR', text: prod.displayNames.FR },
+            { language: 'EN', text: prod.displayNames.EN },
+            { language: 'AR', text: prod.displayNames.AR },
+          ],
+        },
+      },
+    });
+
+    const descriptionKey = await prisma.translationKey.create({
+      data: {
+        translations: {
+          create: [
+            { language: 'FR', text: prod.descriptions.FR },
+            { language: 'EN', text: prod.descriptions.EN },
+            { language: 'AR', text: prod.descriptions.AR },
+          ],
+        },
+      },
+    });
+
+    const product = await prisma.product.create({
+      data: {
+        price: prod.price,
+        stock: prod.stock,
+        stockStatus: prod.stockStatus,
+        displayNameId: displayNameKey.id,
+        descriptionId: descriptionKey.id,
+        createdById: admin.id,
+        updatedById: admin.id,
+        categories: {
+          connect: {
+            id: createdCategories[prod.categoryIndex].id,
+          },
+        },
+        images: {
+          create: prod.images,
+        },
+      },
+    });
+
+    console.log(`✅ Product created — id: ${product.id}`);
+  }
+
+  console.log('🎉 Seeding completed!');
 }
 
 main()

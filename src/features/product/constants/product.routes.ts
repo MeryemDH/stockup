@@ -21,7 +21,6 @@ export const PRODUCT_ROUTE = {
     errors: [
       ERRORS.nest.validation,
       ERRORS.category.categoryNotFound,
-      ERRORS.product.productAlreadyExists,
       ERRORS.auth.authRequired,
       ERRORS.auth.accessDenied,
     ],
@@ -59,7 +58,8 @@ export const PRODUCT_ROUTE = {
 
   /********************FIND-ALL*********************/
   FIND_ALL: {
-    path: '',
+    dashboardPath: 'dashboard',
+    mobilePath: 'mobile',
     status: HttpStatus.OK,
     responseMessage: SUCCESS_MESSAGES.product.foundAll,
     description: SUCCESS_MESSAGES.product.foundAll,

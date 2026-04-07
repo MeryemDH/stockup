@@ -1106,7 +1106,7 @@
         ]
       }
     },
-    "/api/v1/products": {
+    "/api/v1/products/dashboard": {
       "get": {
         "operationId": "ProductController_findAll",
         "parameters": [
@@ -1132,11 +1132,28 @@
             }
           },
           {
+            "name": "name",
+            "required": false,
+            "in": "query",
+            "description": "Filter by product name (any language)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "isActive",
             "required": false,
             "in": "query",
             "schema": {
               "type": "boolean"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -1194,110 +1211,61 @@
         "tags": [
           "Product"
         ]
-      },
-      "post": {
-        "operationId": "ProductController_create",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateProductBodyDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Product created successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CreateProductResponseDto"
-                }
-              }
+      }
+    },
+    "/api/v1/products/mobile": {
+      "get": {
+        "operationId": "ProductController_findAllMobile",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "507f1f77bcf86cd799439011",
+              "type": "string"
             }
           },
-          "400": {
-            "description": "Possible client errors",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "status": {
-                        "type": "number",
-                        "example": 400
-                      },
-                      "code": {
-                        "type": "number",
-                        "example": 1003
-                      },
-                      "message": {
-                        "type": "string",
-                        "example": "Validation error"
-                      }
-                    }
-                  }
-                },
-                "example": [
-                  {
-                    "status": 400,
-                    "code": 1003,
-                    "message": "Validation error"
-                  },
-                  {
-                    "status": 404,
-                    "code": 5000,
-                    "message": "Category not found"
-                  },
-                  {
-                    "status": 409,
-                    "code": 4000,
-                    "message": "A product with this name already exists"
-                  },
-                  {
-                    "status": 401,
-                    "code": 2002,
-                    "message": "Authorization is required"
-                  },
-                  {
-                    "status": 403,
-                    "code": 2007,
-                    "message": "Access denied permissions required"
-                  }
-                ]
-              }
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "élec",
+              "type": "string"
+            }
+          },
+          {
+            "name": "lang",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "FR",
+              "type": "string",
+              "enum": [
+                "FR",
+                "EN",
+                "AR"
+              ]
             }
           }
-        },
-        "tags": [
-          "Product"
-        ]
-      },
-      "delete": {
-        "operationId": "ProductController_delete",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DeleteProductsBodyDto"
-              }
-            }
-          }
-        },
+        ],
         "responses": {
           "200": {
-            "description": "Products deleted successfully",
+            "description": "Products retrieved successfully",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DeleteProductsResponseDto"
+                  "$ref": "#/components/schemas/GetMobileProductsResponseDto"
                 }
               }
             }
@@ -1336,16 +1304,6 @@
                     "status": 401,
                     "code": 2002,
                     "message": "Authorization is required"
-                  },
-                  {
-                    "status": 403,
-                    "code": 2007,
-                    "message": "Access denied permissions required"
-                  },
-                  {
-                    "status": 404,
-                    "code": 4002,
-                    "message": "some product IDs do not exist"
                   }
                 ]
               }
@@ -1453,7 +1411,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UpdateProductResponseDto"
+                  "$ref": "#/components/schemas/GetProductDetailsResponseDto"
                 }
               }
             }
@@ -1523,7 +1481,165 @@
         ]
       }
     },
-    "/api/v1/categories": {
+    "/api/v1/products": {
+      "post": {
+        "operationId": "ProductController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProductBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Product created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateProductResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 404,
+                    "code": 5000,
+                    "message": "Category not found"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Product"
+        ]
+      },
+      "delete": {
+        "operationId": "ProductController_delete",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteProductsBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Products deleted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteProductsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  },
+                  {
+                    "status": 404,
+                    "code": 4002,
+                    "message": "some product IDs do not exist"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Product"
+        ]
+      }
+    },
+    "/api/v1/categories/dashboard": {
       "get": {
         "operationId": "CategoryController_findAll",
         "parameters": [
@@ -1561,7 +1677,243 @@
         "tags": [
           "Category"
         ]
+      }
+    },
+    "/api/v1/categories/mobile": {
+      "get": {
+        "operationId": "CategoryController_findAllMobile",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "507f1f77bcf86cd799439011",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "élec",
+              "type": "string"
+            }
+          },
+          {
+            "name": "lang",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "FR",
+              "type": "string",
+              "enum": [
+                "FR",
+                "EN",
+                "AR"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Categories retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetMobileCategoriesResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Category"
+        ]
+      }
+    },
+    "/api/v1/categories/{categoryId}": {
+      "get": {
+        "operationId": "CategoryController_findOne",
+        "parameters": [
+          {
+            "name": "categoryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Category retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetCategoryDetailsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 404,
+                    "code": 5000,
+                    "message": "Category not found"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  },
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Category"
+        ]
       },
+      "patch": {
+        "operationId": "CategoryController_update",
+        "parameters": [
+          {
+            "name": "categoryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCategoryBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Category updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetCategoryDetailsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 404,
+                    "code": 5000,
+                    "message": "Category not found"
+                  },
+                  {
+                    "status": 409,
+                    "code": 5001,
+                    "message": "Category name is already used"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Category"
+        ]
+      }
+    },
+    "/api/v1/categories": {
       "post": {
         "operationId": "CategoryController_create",
         "parameters": [],
@@ -1708,177 +2060,6 @@
                     "status": 404,
                     "code": 5002,
                     "message": "some category IDs do not exist"
-                  }
-                ]
-              }
-            }
-          }
-        },
-        "tags": [
-          "Category"
-        ]
-      }
-    },
-    "/api/v1/categories/{categoryId}": {
-      "get": {
-        "operationId": "CategoryController_findOne",
-        "parameters": [
-          {
-            "name": "categoryId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Category retrieved successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GetCategoryDetailsResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Possible client errors",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "status": {
-                        "type": "number",
-                        "example": 400
-                      },
-                      "code": {
-                        "type": "number",
-                        "example": 1003
-                      },
-                      "message": {
-                        "type": "string",
-                        "example": "Validation error"
-                      }
-                    }
-                  }
-                },
-                "example": [
-                  {
-                    "status": 404,
-                    "code": 5000,
-                    "message": "Category not found"
-                  },
-                  {
-                    "status": 401,
-                    "code": 2002,
-                    "message": "Authorization is required"
-                  },
-                  {
-                    "status": 403,
-                    "code": 2007,
-                    "message": "Access denied permissions required"
-                  },
-                  {
-                    "status": 400,
-                    "code": 1003,
-                    "message": "Validation error"
-                  }
-                ]
-              }
-            }
-          }
-        },
-        "tags": [
-          "Category"
-        ]
-      },
-      "patch": {
-        "operationId": "CategoryController_update",
-        "parameters": [
-          {
-            "name": "categoryId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateCategoryBodyDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Category updated successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UpdateCategoryResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Possible client errors",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "status": {
-                        "type": "number",
-                        "example": 400
-                      },
-                      "code": {
-                        "type": "number",
-                        "example": 1003
-                      },
-                      "message": {
-                        "type": "string",
-                        "example": "Validation error"
-                      }
-                    }
-                  }
-                },
-                "example": [
-                  {
-                    "status": 400,
-                    "code": 1003,
-                    "message": "Validation error"
-                  },
-                  {
-                    "status": 404,
-                    "code": 5000,
-                    "message": "Category not found"
-                  },
-                  {
-                    "status": 409,
-                    "code": 5001,
-                    "message": "Category name is already used"
-                  },
-                  {
-                    "status": 401,
-                    "code": 2002,
-                    "message": "Authorization is required"
-                  },
-                  {
-                    "status": 403,
-                    "code": 2007,
-                    "message": "Access denied permissions required"
                   }
                 ]
               }
@@ -2588,18 +2769,110 @@
           "hasPreviousPage"
         ]
       },
+      "LanguageDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "FR",
+              "EN",
+              "AR"
+            ],
+            "example": "FR",
+            "description": "Code de la langue (enum)"
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "TranslationItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "uuid-translation-id",
+            "description": "Identifiant unique de la traduction"
+          },
+          "text": {
+            "type": "string",
+            "example": "Électronique",
+            "description": "Texte traduit"
+          },
+          "language": {
+            "description": "Langue de la traduction",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LanguageDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "language"
+        ]
+      },
+      "LocalizedTextDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "uuid-localized-text-id",
+            "description": "Identifiant du texte localisé"
+          },
+          "originalText": {
+            "type": "string",
+            "example": "Electronics",
+            "description": "Texte original"
+          },
+          "originalLanguage": {
+            "description": "Langue originale",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LanguageDto"
+              }
+            ]
+          },
+          "translations": {
+            "description": "Liste des traductions disponibles",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TranslationItemDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "originalText",
+          "originalLanguage",
+          "translations"
+        ]
+      },
       "GetProductDetailsResponseDto": {
         "type": "object",
         "properties": {
-          "name": {
+          "id": {
             "type": "string",
-            "description": "Product name",
-            "example": "iPhone 15 Pro"
+            "example": "clxyz5678",
+            "description": "Product ID"
           },
-          "description": {
+          "displayNameId": {
             "type": "string",
-            "description": "Product description",
-            "example": "Apple smartphone with A17 chip"
+            "example": "uuid-display-name-id",
+            "description": "ID du nom affiché (i18n)"
+          },
+          "descriptionId": {
+            "type": "string",
+            "example": "uuid-description-id",
+            "description": "ID de la description (i18n)"
+          },
+          "stockStatus": {
+            "type": "string",
+            "example": "IN_STOCK",
+            "description": "Computed stock status based on quantity"
           },
           "price": {
             "type": "number",
@@ -2612,41 +2885,6 @@
             "description": "Available stock quantity (must be >= 0)",
             "example": 50,
             "minimum": 0
-          },
-          "isActive": {
-            "type": "boolean",
-            "description": "Whether the product is active and visible",
-            "example": true
-          },
-          "images": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "cloudinaryId": {
-                  "type": "string"
-                },
-                "url": {
-                  "type": "string"
-                },
-                "order": {
-                  "type": "number"
-                }
-              }
-            }
-          },
-          "id": {
-            "type": "string",
-            "example": "clxyz5678",
-            "description": "Product ID"
-          },
-          "stockStatus": {
-            "type": "string",
-            "example": "IN_STOCK",
-            "description": "Computed stock status based on quantity"
           },
           "createdAt": {
             "format": "date-time",
@@ -2671,20 +2909,58 @@
                 }
               }
             }
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true,
+            "description": "Indique si le produit est actif ou non"
+          },
+          "productDisplayName": {
+            "description": "Nom de produit avec traductions",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextDto"
+              }
+            ]
+          },
+          "description": {
+            "description": "Description avec traductions",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextDto"
+              }
+            ]
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cloudinaryId": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "order": {
+                  "type": "number"
+                }
+              }
+            }
           }
         },
         "required": [
-          "name",
-          "description",
+          "id",
+          "displayNameId",
+          "stockStatus",
           "price",
           "stock",
-          "isActive",
-          "images",
-          "id",
-          "stockStatus",
           "createdAt",
           "updatedAt",
-          "categories"
+          "categories",
+          "isActive",
+          "productDisplayName",
+          "images"
         ]
       },
       "GetProductsResponseDto": {
@@ -2705,18 +2981,56 @@
           "nodes"
         ]
       },
+      "MobilePageInfoDto": {
+        "type": "object",
+        "properties": {
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "example": "cmmlvw4ku0002wgv1ymbgds61",
+            "description": "Cursor (id) to pass as ?cursor=... for the next page, or null if none."
+          },
+          "hasNextPage": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "nextCursor",
+          "hasNextPage"
+        ]
+      },
+      "GetMobileProductsResponseDto": {
+        "type": "object",
+        "properties": {
+          "pageInfo": {
+            "$ref": "#/components/schemas/MobilePageInfoDto"
+          },
+          "nodes": {
+            "description": "List of items for the current page.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetProductDetailsResponseDto"
+            }
+          }
+        },
+        "required": [
+          "pageInfo",
+          "nodes"
+        ]
+      },
       "CreateProductResponseDto": {
         "type": "object",
         "properties": {
-          "name": {
+          "id": {
             "type": "string",
-            "description": "Product name",
-            "example": "iPhone 15 Pro"
+            "example": "clxyz5678",
+            "description": "Product ID"
           },
-          "description": {
-            "type": "string",
-            "description": "Product description",
-            "example": "Apple smartphone with A17 chip"
+          "displayNameId": {
+            "type": "string"
+          },
+          "descriptionId": {
+            "type": "string"
           },
           "price": {
             "type": "number",
@@ -2732,33 +3046,7 @@
           },
           "isActive": {
             "type": "boolean",
-            "description": "Whether the product is active and visible",
             "example": true
-          },
-          "images": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "cloudinaryId": {
-                  "type": "string"
-                },
-                "url": {
-                  "type": "string"
-                },
-                "order": {
-                  "type": "number"
-                }
-              }
-            }
-          },
-          "id": {
-            "type": "string",
-            "example": "clxyz5678",
-            "description": "Product ID"
           },
           "stockStatus": {
             "type": "string",
@@ -2788,34 +3076,58 @@
                 }
               }
             }
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cloudinaryId": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "order": {
+                  "type": "number"
+                }
+              }
+            }
           }
         },
         "required": [
-          "name",
-          "description",
+          "id",
+          "displayNameId",
           "price",
           "stock",
           "isActive",
-          "images",
-          "id",
           "stockStatus",
           "createdAt",
           "updatedAt",
-          "categories"
+          "categories",
+          "images"
         ]
       },
       "CreateProductBodyDto": {
         "type": "object",
         "properties": {
-          "name": {
-            "type": "string",
-            "description": "Product name",
-            "example": "iPhone 15 Pro"
+          "displayNameInFr": {
+            "type": "string"
           },
-          "description": {
-            "type": "string",
-            "description": "Product description",
-            "example": "Apple smartphone with A17 chip"
+          "displayNameInAr": {
+            "type": "string"
+          },
+          "displayNameInEn": {
+            "type": "string"
+          },
+          "descriptionInFr": {
+            "type": "string"
+          },
+          "descriptionInAr": {
+            "type": "string"
+          },
+          "descriptionInEn": {
+            "type": "string"
           },
           "price": {
             "type": "number",
@@ -2864,8 +3176,9 @@
           }
         },
         "required": [
-          "name",
-          "description",
+          "displayNameInFr",
+          "displayNameInAr",
+          "displayNameInEn",
           "price",
           "stock",
           "isActive",
@@ -2873,117 +3186,26 @@
           "images"
         ]
       },
-      "UpdateProductResponseDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "description": "Product name",
-            "example": "iPhone 15 Pro"
-          },
-          "description": {
-            "type": "string",
-            "description": "Product description",
-            "example": "Apple smartphone with A17 chip"
-          },
-          "price": {
-            "type": "number",
-            "description": "Product price (must be >= 0)",
-            "example": 1199.99,
-            "minimum": 0
-          },
-          "stock": {
-            "type": "number",
-            "description": "Available stock quantity (must be >= 0)",
-            "example": 50,
-            "minimum": 0
-          },
-          "isActive": {
-            "type": "boolean",
-            "description": "Whether the product is active and visible",
-            "example": true
-          },
-          "images": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "cloudinaryId": {
-                  "type": "string"
-                },
-                "url": {
-                  "type": "string"
-                },
-                "order": {
-                  "type": "number"
-                }
-              }
-            }
-          },
-          "id": {
-            "type": "string",
-            "example": "clxyz5678",
-            "description": "Product ID"
-          },
-          "stockStatus": {
-            "type": "string",
-            "example": "IN_STOCK",
-            "description": "Computed stock status based on quantity"
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string",
-            "example": "2026-03-10T00:00:00.000Z"
-          },
-          "updatedAt": {
-            "format": "date-time",
-            "type": "string",
-            "example": "2026-03-10T00:00:00.000Z"
-          },
-          "categories": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "name": {
-                  "type": "string"
-                }
-              }
-            }
-          }
-        },
-        "required": [
-          "name",
-          "description",
-          "price",
-          "stock",
-          "isActive",
-          "images",
-          "id",
-          "stockStatus",
-          "createdAt",
-          "updatedAt",
-          "categories"
-        ]
-      },
       "UpdateProductBodyDto": {
         "type": "object",
         "properties": {
-          "name": {
-            "type": "string",
-            "description": "Product name",
-            "example": "iPhone 15 Pro"
+          "displayNameInFr": {
+            "type": "string"
           },
-          "description": {
-            "type": "string",
-            "description": "Product description",
-            "example": "Apple smartphone with A17 chip"
+          "displayNameInAr": {
+            "type": "string"
+          },
+          "displayNameInEn": {
+            "type": "string"
+          },
+          "descriptionInFr": {
+            "type": "string"
+          },
+          "descriptionInAr": {
+            "type": "string"
+          },
+          "descriptionInEn": {
+            "type": "string"
           },
           "price": {
             "type": "number",
@@ -3066,62 +3288,62 @@
       "GetCategoryDetailsResponseDto": {
         "type": "object",
         "properties": {
-          "name": {
+          "id": {
             "type": "string",
-            "example": "Beverages",
-            "description": "Category name"
+            "example": "uuid-category-id",
+            "description": "Identifiant de la catégorie"
           },
-          "description": {
+          "displayNameId": {
             "type": "string",
-            "example": "All drinks and beverages",
-            "description": "Category description"
+            "example": "uuid-display-name-id",
+            "description": "ID du nom affiché (i18n)"
+          },
+          "descriptionId": {
+            "type": "string",
+            "example": "uuid-description-id",
+            "description": "ID de la description (i18n)"
           },
           "isActive": {
             "type": "boolean",
             "example": true,
-            "description": "Category active status",
-            "default": true
-          },
-          "id": {
-            "type": "string",
-            "example": "clx123abc456def789ghi000",
-            "description": "Category unique identifier"
+            "description": "Indique si la catégorie est active"
           },
           "createdAt": {
             "format": "date-time",
             "type": "string",
-            "example": "2026-03-02T00:00:00.000Z",
-            "description": "Creation date"
+            "example": "2026-01-01T10:00:00.000Z",
+            "description": "Date de création"
           },
           "updatedAt": {
             "format": "date-time",
             "type": "string",
-            "example": "2026-03-02T00:00:00.000Z",
-            "description": "Last update date",
-            "nullable": true
+            "example": "2026-01-02T10:00:00.000Z",
+            "description": "Date de mise à jour"
           },
-          "deletedAt": {
-            "format": "date-time",
-            "type": "string",
-            "example": "2026-03-02T00:00:00.000Z",
-            "description": "Last delete date",
-            "nullable": true
+          "categoryDisplayName": {
+            "description": "Nom de la catégorie avec traductions",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextDto"
+              }
+            ]
           },
-          "deletedById": {
-            "type": "string",
-            "example": null,
-            "description": "ID of the user who last updated the category",
-            "nullable": true
+          "description": {
+            "description": "Description avec traductions",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextDto"
+              }
+            ]
           }
         },
         "required": [
-          "name",
-          "description",
           "id",
+          "displayNameId",
+          "isActive",
           "createdAt",
           "updatedAt",
-          "deletedAt",
-          "deletedById"
+          "categoryDisplayName"
         ]
       },
       "GetCategoriesResponseDto": {
@@ -3142,29 +3364,43 @@
           "nodes"
         ]
       },
+      "GetMobileCategoriesResponseDto": {
+        "type": "object",
+        "properties": {
+          "pageInfo": {
+            "$ref": "#/components/schemas/MobilePageInfoDto"
+          },
+          "nodes": {
+            "description": "List of items for the current page.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetCategoryDetailsResponseDto"
+            }
+          }
+        },
+        "required": [
+          "pageInfo",
+          "nodes"
+        ]
+      },
       "CreateCategoryResponseDto": {
         "type": "object",
         "properties": {
-          "name": {
-            "type": "string",
-            "example": "Beverages",
-            "description": "Category name"
-          },
-          "description": {
-            "type": "string",
-            "example": "All drinks and beverages",
-            "description": "Category description"
-          },
-          "isActive": {
-            "type": "boolean",
-            "example": true,
-            "description": "Category active status",
-            "default": true
-          },
           "id": {
             "type": "string",
             "example": "clx123abc456def789ghi000",
             "description": "Category unique identifier"
+          },
+          "displayNameId": {
+            "type": "string"
+          },
+          "descriptionId": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true,
+            "description": "Category status"
           },
           "createdAt": {
             "format": "date-time",
@@ -3178,43 +3414,36 @@
             "example": "2026-03-02T00:00:00.000Z",
             "description": "Last update date",
             "nullable": true
-          },
-          "deletedAt": {
-            "format": "date-time",
-            "type": "string",
-            "example": "2026-03-02T00:00:00.000Z",
-            "description": "Last delete date",
-            "nullable": true
-          },
-          "deletedById": {
-            "type": "string",
-            "example": null,
-            "description": "ID of the user who last updated the category",
-            "nullable": true
           }
         },
         "required": [
-          "name",
-          "description",
           "id",
+          "displayNameId",
+          "isActive",
           "createdAt",
-          "updatedAt",
-          "deletedAt",
-          "deletedById"
+          "updatedAt"
         ]
       },
       "CreateCategoryBodyDto": {
         "type": "object",
         "properties": {
-          "name": {
-            "type": "string",
-            "example": "Beverages",
-            "description": "Category name"
+          "displayNameInFr": {
+            "type": "string"
           },
-          "description": {
-            "type": "string",
-            "example": "All drinks and beverages",
-            "description": "Category description"
+          "displayNameInAr": {
+            "type": "string"
+          },
+          "displayNameInEn": {
+            "type": "string"
+          },
+          "descriptionInFr": {
+            "type": "string"
+          },
+          "descriptionInAr": {
+            "type": "string"
+          },
+          "descriptionInEn": {
+            "type": "string"
           },
           "isActive": {
             "type": "boolean",
@@ -3224,83 +3453,31 @@
           }
         },
         "required": [
-          "name",
-          "description"
-        ]
-      },
-      "UpdateCategoryResponseDto": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "example": "Beverages",
-            "description": "Category name"
-          },
-          "description": {
-            "type": "string",
-            "example": "All drinks and beverages",
-            "description": "Category description"
-          },
-          "isActive": {
-            "type": "boolean",
-            "example": true,
-            "description": "Category active status",
-            "default": true
-          },
-          "id": {
-            "type": "string",
-            "example": "clx123abc456def789ghi000",
-            "description": "Category unique identifier"
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string",
-            "example": "2026-03-02T00:00:00.000Z",
-            "description": "Creation date"
-          },
-          "updatedAt": {
-            "format": "date-time",
-            "type": "string",
-            "example": "2026-03-02T00:00:00.000Z",
-            "description": "Last update date",
-            "nullable": true
-          },
-          "deletedAt": {
-            "format": "date-time",
-            "type": "string",
-            "example": "2026-03-02T00:00:00.000Z",
-            "description": "Last delete date",
-            "nullable": true
-          },
-          "deletedById": {
-            "type": "string",
-            "example": null,
-            "description": "ID of the user who last updated the category",
-            "nullable": true
-          }
-        },
-        "required": [
-          "name",
-          "description",
-          "id",
-          "createdAt",
-          "updatedAt",
-          "deletedAt",
-          "deletedById"
+          "displayNameInFr",
+          "displayNameInAr",
+          "displayNameInEn"
         ]
       },
       "UpdateCategoryBodyDto": {
         "type": "object",
         "properties": {
-          "name": {
-            "type": "string",
-            "example": "Beverages",
-            "description": "Category name"
+          "displayNameInFr": {
+            "type": "string"
           },
-          "description": {
-            "type": "string",
-            "example": "All drinks and beverages",
-            "description": "Category description"
+          "displayNameInAr": {
+            "type": "string"
+          },
+          "displayNameInEn": {
+            "type": "string"
+          },
+          "descriptionInFr": {
+            "type": "string"
+          },
+          "descriptionInAr": {
+            "type": "string"
+          },
+          "descriptionInEn": {
+            "type": "string"
           },
           "isActive": {
             "type": "boolean",

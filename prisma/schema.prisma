@@ -37,7 +37,44 @@ enum NotificationChannel {
   WHATSAPP
 }
 
+enum LanguageCode {
+  FR
+  EN
+  AR
+}
 
+
+/* -------------------------------------------------------------------------- */
+/*                              i18n Models                                   */
+/* -------------------------------------------------------------------------- */
+
+model TranslationKey {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  translations  Translation[]
+
+  categoryDisplayNames Category[] @relation("CategoryDisplayName")
+  categoryDescriptions Category[] @relation("CategoryDescription")
+  productDisplayNames  Product[]  @relation("ProductDisplayName")
+  productDescriptions  Product[]  @relation("ProductDescription")
+}
+
+model Translation {
+  id               String       @id @default(cuid())
+  text             String       @db.Text
+  language         LanguageCode
+
+  translationKeyId String
+  translationKey   TranslationKey @relation(fields: [translationKeyId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([translationKeyId, language])
+  @@index([language])
+}
 /* -------------------------------------------------------------------------- */
 /*                                   Models                                   */
 /* -------------------------------------------------------------------------- */
@@ -147,16 +184,26 @@ model ResetToken {
   createdAt DateTime @default(now())
 }
 
+
+
+
+
+
 /**
  * Category Model
  */
 model Category {
   id          String    @id @default(cuid())
-  name        String    @unique
-  description String?
   isActive    Boolean   @default(true)
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
+
+  displayNameId String
+  descriptionId String?
+
+  displayNameKey TranslationKey  @relation("CategoryDisplayName", fields: [displayNameId], references: [id])
+  descriptionKey TranslationKey? @relation("CategoryDescription", fields: [descriptionId], references: [id])
+
 
   // Audit FK
   createdById String?
@@ -168,6 +215,8 @@ model Category {
 
   // N:N Product
   products    Product[]
+
+  @@index([displayNameId])
 }
 
 /**
@@ -175,8 +224,6 @@ model Category {
  */
 model Product {
   id          String    @id @default(cuid())
-  name        String    @unique
-  description String?
   price       Float
   stock       Int
   stockStatus StockStatus @default(IN_STOCK)
@@ -184,6 +231,14 @@ model Product {
 
    // relation 1:N
   images      ProductImage[] 
+
+
+  displayNameId   String
+  descriptionId   String?
+
+  displayNameKey  TranslationKey  @relation("ProductDisplayName",  fields: [displayNameId],  references: [id])
+  descriptionKey  TranslationKey? @relation("ProductDescription",  fields: [descriptionId],  references: [id])
+
 
   // N:N Category
   categories  Category[]
@@ -198,7 +253,8 @@ model Product {
   createdBy   User?     @relation("ProductCreatedBy", fields: [createdById], references: [id])
   updatedBy   User?     @relation("ProductUpdatedBy", fields: [updatedById], references: [id])
 
- 
+  @@index([displayNameId])
+
 }
 
 model ProductImage {

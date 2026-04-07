@@ -17,7 +17,6 @@ import { UpdateProductBodyDto } from './dto/requests/update-product.dto';
 import { DeleteProductsBodyDto } from './dto/requests/delete-products.dto';
 import { GetProductsQueryDto } from './dto/requests/get-products.dto';
 import { CreateProductResponseDto } from './dto/responses/create-product.dto';
-import { UpdateProductResponseDto } from './dto/responses/update-product.dto';
 import { DeleteProductsResponseDto } from './dto/responses/delete-products.dto';
 import { GetProductDetailsResponseDto } from './dto/responses/get-product.dto';
 import { GetProductsResponseDto } from './dto/responses/get-products.dto';
@@ -26,8 +25,11 @@ import { SwaggerResponse } from 'src/common/decorators/swagger-response.decorato
 import { PRODUCT_ROUTE } from 'src/features/product/constants/product.routes';
 import { CurrentUser } from 'src/common/decorators/current-user.decorator';
 import { Roles } from 'src/common/decorators/roles.decorator';
-import { Role } from 'src/utils/enums';
+import { LanguageCode, Role } from 'src/utils/enums';
 import type { SafeUser } from 'src/features/auth/types';
+import { CurrentLang } from 'src/common/decorators/i18n.decorator';
+import { GetMobileProductsResponseDto } from './dto/responses/get-products-mobile.dto';
+import { GetMobileQueryDto } from 'src/common/dto/requests/get-mobile-querry.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                             Product Controller                             */
@@ -36,8 +38,8 @@ import type { SafeUser } from 'src/features/auth/types';
 export class ProductController {
   constructor(private readonly productService: ProductService) {}
 
-  /*************************************findAll***********************************/
-  @Get(PRODUCT_ROUTE.FIND_ALL.path)
+  /*************************************findAllDashboard***********************************/
+  @Get(PRODUCT_ROUTE.FIND_ALL.dashboardPath)
   @ResponseMessage(PRODUCT_ROUTE.FIND_ALL.responseMessage)
   @SwaggerResponse({
     ...PRODUCT_ROUTE.FIND_ALL,
@@ -52,6 +54,20 @@ export class ProductController {
     @Query() query: GetProductsQueryDto,
   ): Promise<GetProductsResponseDto> {
     return this.productService.findAll(query);
+  }
+  /*************************************findAllMobile***********************************/
+
+  @Get(PRODUCT_ROUTE.FIND_ALL.mobilePath)
+  @ResponseMessage(PRODUCT_ROUTE.FIND_ALL.responseMessage)
+  @SwaggerResponse({
+    ...PRODUCT_ROUTE.FIND_ALL,
+    type: GetMobileProductsResponseDto,
+  })
+  findAllMobile(
+    @Query() query: GetMobileQueryDto,
+    @CurrentLang() lang: LanguageCode,
+  ): Promise<GetMobileProductsResponseDto> {
+    return this.productService.findAllMobile(query, lang);
   }
 
   /*************************************findOne***********************************/
@@ -94,7 +110,10 @@ export class ProductController {
   @Patch(PRODUCT_ROUTE.UPDATE.path)
   @Roles(Role.ADMIN)
   @ResponseMessage(PRODUCT_ROUTE.UPDATE.responseMessage)
-  @SwaggerResponse({ ...PRODUCT_ROUTE.UPDATE, type: UpdateProductResponseDto })
+  @SwaggerResponse({
+    ...PRODUCT_ROUTE.UPDATE,
+    type: GetProductDetailsResponseDto,
+  })
   /**
    * Updates an existing product.
    * @param id - Product ID from URL.
@@ -106,7 +125,7 @@ export class ProductController {
     @Param('productId') productId: string,
     @Body() updateProductBodyDto: UpdateProductBodyDto,
     @CurrentUser() user: SafeUser,
-  ): Promise<UpdateProductResponseDto> {
+  ): Promise<GetProductDetailsResponseDto> {
     return this.productService.update(productId, updateProductBodyDto, user.id);
   }
 

@@ -104,6 +104,7 @@ export const AUTH_ROUTE = {
     mobilePath: 'mobile/forgot-password',
     status: HttpStatus.OK,
     responseMessage: SUCCESS_MESSAGES.auth.forgotPassword,
+    mobileResponseMessage: SUCCESS_MESSAGES.auth.forgotPassword,
     description: SUCCESS_MESSAGES.auth.forgotPassword,
     errors: [
       ERRORS.nest.validation,

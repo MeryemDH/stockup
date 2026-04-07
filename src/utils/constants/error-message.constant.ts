@@ -240,5 +240,10 @@ export const ERRORS = {
       message: 'some category IDs do not exist',
       status: HttpStatus.NOT_FOUND,
     },
+    categoryHasProducts: {
+      code: 5003,
+      message: 'Cannot delete category with associated products',
+      status: HttpStatus.CONFLICT,
+    },
   },
 } as const satisfies Record<string, Record<string, Error>>;

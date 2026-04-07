@@ -225,7 +225,6 @@ export class AuthController {
   /*******************************MobileRefreshTokens***********************************/
   @Post(AUTH_ROUTE.REFRESH_TOKENS.mobilePath)
   @Public()
-  @Roles(Role.CUSTOMER)
   @UseGuards(MobileRefreshTokenGuard)
   @ResponseMessage(AUTH_ROUTE.REFRESH_TOKENS.responseMessage)
   @SwaggerResponse({
