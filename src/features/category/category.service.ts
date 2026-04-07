@@ -20,8 +20,10 @@ import {
 } from 'src/utils/helpers/build-page-info.helper';
 import {
   CATEGORY_DETAILS_SELECT,
+  CATEGORY_DETAILS_WITH_PRODUCT_COUNT_SELECT,
   CATEGORY_LIST_SELECT,
   CategoryDetailsPayload,
+  CategoryDetailsWithProductCountPayload,
 } from './constants/category.select';
 import { I18nService } from 'src/common/modules/i18n/i18n.service';
 import { GetMobileQueryDto } from 'src/common/dto/requests/get-mobile-querry.dto';
@@ -69,7 +71,7 @@ export class CategoryService {
         skip,
         take: limit,
         orderBy: { createdAt: 'desc' },
-        select: CATEGORY_DETAILS_SELECT,
+        select: CATEGORY_DETAILS_WITH_PRODUCT_COUNT_SELECT,
       }),
       this.databaseService.category.count({ where }),
     ]);
@@ -410,7 +412,7 @@ export class CategoryService {
   }
 
   private format(
-    category: CategoryDetailsPayload,
+    category: CategoryDetailsPayload | CategoryDetailsWithProductCountPayload,
     lang?: LanguageCode,
   ): GetCategoryDetailsResponseDto {
     return {
@@ -427,6 +429,8 @@ export class CategoryService {
       description:
         this.i18nService.buildDisplayName(category.descriptionKey, lang) ??
         undefined,
+      productsCount:
+        '_count' in category ? category._count.products : undefined,
     };
   }
 }

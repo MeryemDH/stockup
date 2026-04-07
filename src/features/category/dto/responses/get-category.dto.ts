@@ -118,4 +118,10 @@ export class GetCategoryDetailsResponseDto {
     description: 'Description avec traductions',
   })
   description?: LocalizedTextDto;
+
+  @ApiPropertyOptional({
+    example: 12,
+    description: 'Nombre de produits associés à cette catégorie',
+  })
+  productsCount?: number;
 }
