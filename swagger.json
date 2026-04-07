@@ -1147,6 +1147,14 @@
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -2905,9 +2913,9 @@
           "isActive": {
             "type": "boolean",
             "example": true,
-            "description": "Indique si la catégorie est active"
+            "description": "Indique si le produit est actif ou non"
           },
-          "ProductDisplayName": {
+          "productDisplayName": {
             "description": "Nom de produit avec traductions",
             "allOf": [
               {
@@ -2951,7 +2959,7 @@
           "updatedAt",
           "categories",
           "isActive",
-          "ProductDisplayName",
+          "productDisplayName",
           "images"
         ]
       },
@@ -3019,9 +3027,7 @@
             "description": "Product ID"
           },
           "displayNameId": {
-            "type": "string",
-            "example": "IN_STOCK",
-            "description": "Computed stock status based on quantity"
+            "type": "string"
           },
           "descriptionId": {
             "type": "string"
@@ -3040,8 +3046,7 @@
           },
           "isActive": {
             "type": "boolean",
-            "example": true,
-            "description": "Category status"
+            "example": true
           },
           "stockStatus": {
             "type": "string",
@@ -3174,7 +3179,6 @@
           "displayNameInFr",
           "displayNameInAr",
           "displayNameInEn",
-          "descriptionInFr",
           "price",
           "stock",
           "isActive",
@@ -3451,8 +3455,7 @@
         "required": [
           "displayNameInFr",
           "displayNameInAr",
-          "displayNameInEn",
-          "descriptionInFr"
+          "displayNameInEn"
         ]
       },
       "UpdateCategoryBodyDto": {

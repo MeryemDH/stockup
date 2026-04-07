@@ -66,7 +66,7 @@ export class GetProductDetailsResponseDto {
 
   @ApiProperty({
     example: true,
-    description: 'Indique si la catégorie est active',
+    description: 'Indique si le produit est actif ou non',
   })
   isActive: boolean;
 
@@ -74,7 +74,7 @@ export class GetProductDetailsResponseDto {
     type: LocalizedTextDto,
     description: 'Nom de produit avec traductions',
   })
-  ProductDisplayName: LocalizedTextDto;
+  productDisplayName: LocalizedTextDto;
 
   @ApiPropertyOptional({
     type: LocalizedTextDto,

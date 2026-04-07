@@ -35,17 +35,20 @@ export class CreateCategoryBodyDto {
   @MaxLength(100, { message: VALIDATION_MESSAGES.category.name.max })
   displayNameInEn: string;
 
-  @ApiProperty({})
+  @ApiPropertyOptional({})
+  @IsOptional()
   @IsString({ message: VALIDATION_MESSAGES.category.description.string })
   @MaxLength(255, { message: VALIDATION_MESSAGES.category.description.max })
   descriptionInFr?: string;
 
   @ApiPropertyOptional({})
+  @IsOptional()
   @IsString({ message: VALIDATION_MESSAGES.category.description.string })
   @MaxLength(255, { message: VALIDATION_MESSAGES.category.description.max })
   descriptionInAr?: string;
 
   @ApiPropertyOptional({})
+  @IsOptional()
   @IsString({ message: VALIDATION_MESSAGES.category.description.string })
   @MaxLength(255, { message: VALIDATION_MESSAGES.category.description.max })
   descriptionInEn?: string;

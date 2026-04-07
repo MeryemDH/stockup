@@ -11,10 +11,6 @@ export class CreateProductResponseDto {
   @ApiProperty({ example: 'clxyz5678', description: 'Product ID' })
   id: string;
 
-  @ApiProperty({
-    example: 'IN_STOCK',
-    description: 'Computed stock status based on quantity',
-  })
   @ApiProperty({})
   displayNameId: string;
 
@@ -35,10 +31,7 @@ export class CreateProductResponseDto {
   })
   stock: number;
 
-  @ApiProperty({
-    example: true,
-    description: 'Category status',
-  })
+  @ApiProperty({ example: true })
   isActive: boolean;
 
   @ApiProperty({

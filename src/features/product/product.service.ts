@@ -475,7 +475,7 @@ export class ProductService {
       isActive: product.isActive,
       createdAt: product.createdAt,
       updatedAt: product.updatedAt,
-      ProductDisplayName: this.i18nService.buildDisplayName(
+      productDisplayName: this.i18nService.buildDisplayName(
         product.displayNameKey,
         lang,
       )!,
