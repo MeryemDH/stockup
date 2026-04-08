@@ -261,10 +261,6 @@ export class MobileAuthService {
       throw new AppException(ERRORS.user.userNotFound);
     }
 
-    if (profile.user.isVerified) {
-      throw new AppException(ERRORS.auth.userAlreadyVerified);
-    }
-
     const pin = generatePin();
     const hashedPin = await this.hashValueHelper.hashValue(pin);
 
