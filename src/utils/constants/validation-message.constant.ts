@@ -81,8 +81,8 @@ export const VALIDATION_MESSAGES = {
 
   pin: {
     required: 'PIN is required',
-    length: 'PIN must be exactly 6 characters',
-    invalid: 'PIN must contain exactly 6 digits',
+    length: 'PIN must be exactly 4 characters',
+    invalid: 'PIN must contain exactly 4 digits',
   },
   verificationToken: {
     required: 'Verification token is required',
@@ -93,10 +93,12 @@ export const VALIDATION_MESSAGES = {
     name: {
       required: COMMON.required('Product name'),
       string: COMMON.string('Product name'),
+      max: 'Product name cannot exceed 100 characters',
     },
     description: {
       string: COMMON.string('Product description'),
       required: COMMON.required('Product description'),
+      max: 'Product description cannot exceed 255 characters',
     },
     price: {
       required: COMMON.required('Price'),

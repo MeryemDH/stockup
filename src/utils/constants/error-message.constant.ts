@@ -145,38 +145,33 @@ export const ERRORS = {
       message: 'Missing required environment variable: JWT_REFRESH_SECRET',
       status: HttpStatus.INTERNAL_SERVER_ERROR,
     },
-    usernameAlreadyTaken: {
-      code: 2020,
-      message: 'Username is already taken',
-      status: HttpStatus.CONFLICT,
-    },
     invalidPin: {
-      code: 2021,
+      code: 2020,
       message: 'Invalid verification PIN',
       status: HttpStatus.BAD_REQUEST,
     },
     pinExpired: {
-      code: 2022,
+      code: 2021,
       message: 'Verification PIN has expired',
       status: HttpStatus.BAD_REQUEST,
     },
     noPinFound: {
-      code: 2023,
+      code: 2022,
       message: 'No valid PIN found. Please request a new PIN.',
       status: HttpStatus.BAD_REQUEST,
     },
     userAlreadyVerified: {
-      code: 2024,
+      code: 2023,
       message: 'User is already verified',
       status: HttpStatus.BAD_REQUEST,
     },
     invalidVerificationToken: {
-      code: 2025,
+      code: 2024,
       message: 'Invalid verification token',
       status: HttpStatus.BAD_REQUEST,
     },
     verificationTokenExpired: {
-      code: 2027,
+      code: 2025,
       message: 'Verification token has expired',
       status: HttpStatus.BAD_REQUEST,
     },
@@ -186,13 +181,13 @@ export const ERRORS = {
       status: HttpStatus.INTERNAL_SERVER_ERROR,
     },
     pinResendTooSoon: {
-      code: 2028,
+      code: 2027,
       message:
         'PIN was sent recently. Please wait before requesting a new PIN.',
       status: HttpStatus.TOO_MANY_REQUESTS,
     },
     accountNotVerified: {
-      code: 2029,
+      code: 2028,
       message: 'Account is not verified',
       status: HttpStatus.FORBIDDEN,
     },
@@ -239,6 +234,11 @@ export const ERRORS = {
       code: 5002,
       message: 'some category IDs do not exist',
       status: HttpStatus.NOT_FOUND,
+    },
+    categoryHasProducts: {
+      code: 5003,
+      message: 'Cannot delete category with associated products',
+      status: HttpStatus.CONFLICT,
     },
   },
 } as const satisfies Record<string, Record<string, Error>>;

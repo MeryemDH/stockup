@@ -1,8 +1,12 @@
-// src/features/auth/guards/mobile-refresh-token.guard.ts
-
+/* ************************************************************************** */
+/*                                Dependencies                                */
+/* ************************************************************************** */
 import { ExecutionContext, Injectable } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 
+/* ------------------------------------------------------------------------ */
+/*                            Mobile Refresh Token Guard                    */
+/* ------------------------------------------------------------------------ */
 @Injectable()
 export class MobileRefreshTokenGuard extends AuthGuard('refresh-token') {
   canActivate(context: ExecutionContext) {

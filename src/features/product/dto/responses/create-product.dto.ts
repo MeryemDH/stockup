@@ -1,18 +1,38 @@
 /* ************************************************************************** */
 /*                                Dependencies                                */
 /* ************************************************************************** */
-import { ApiProperty, OmitType } from '@nestjs/swagger';
-import { CreateProductBodyDto } from '../requests/create-product.dto';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 /* -------------------------------------------------------------------------- */
 /*                          Create Product Response DTO                       */
 /* -------------------------------------------------------------------------- */
 
-export class CreateProductResponseDto extends OmitType(CreateProductBodyDto, [
-  'categoryIds',
-]) {
+export class CreateProductResponseDto {
   @ApiProperty({ example: 'clxyz5678', description: 'Product ID' })
   id: string;
+
+  @ApiProperty({})
+  displayNameId: string;
+
+  @ApiPropertyOptional({})
+  descriptionId?: string;
+
+  @ApiProperty({
+    description: 'Product price (must be >= 0)',
+    example: 1199.99,
+    minimum: 0,
+  })
+  price: number;
+
+  @ApiProperty({
+    description: 'Available stock quantity (must be >= 0)',
+    example: 50,
+    minimum: 0,
+  })
+  stock: number;
+
+  @ApiProperty({ example: true })
+  isActive: boolean;
 
   @ApiProperty({
     example: 'IN_STOCK',
@@ -46,7 +66,6 @@ export class CreateProductResponseDto extends OmitType(CreateProductBodyDto, [
     items: {
       type: 'object',
       properties: {
-        id: { type: 'string' },
         cloudinaryId: { type: 'string' },
         url: { type: 'string' },
         order: { type: 'number' },
@@ -54,7 +73,6 @@ export class CreateProductResponseDto extends OmitType(CreateProductBodyDto, [
     },
   })
   images: {
-    id: string;
     cloudinaryId: string;
     url: string;
     order: number;

@@ -1,10 +1,13 @@
 /* ************************************************************************** */
 /*                                Dependencies                                */
 /* ************************************************************************** */
-import { CreateCategoryResponseDto } from './create-category.dto';
+import { LanguageCode } from 'src/utils/enums';
 
 /* -------------------------------------------------------------------------- */
-/*                          Update Category Response DTO                       */
+/*                         Translatable Flat DTO                              */
 /* -------------------------------------------------------------------------- */
-
-export class UpdateCategoryResponseDto extends CreateCategoryResponseDto {}
+export class FlatTranslationInput {
+  [LanguageCode.FR]?: string;
+  [LanguageCode.EN]?: string;
+  [LanguageCode.AR]?: string;
+}

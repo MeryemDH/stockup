@@ -20,14 +20,16 @@ import { SwaggerResponse } from 'src/common/decorators/swagger-response.decorato
 import { CurrentUser } from 'src/common/decorators/current-user.decorator';
 import type { SafeUser } from 'src/features/auth/types';
 import { Roles } from 'src/common/decorators/roles.decorator';
-import { Role } from 'src/utils/enums';
+import { LanguageCode, Role } from 'src/utils/enums';
 import { GetCategoryDetailsResponseDto } from './dto/responses/get-category.dto';
-import { UpdateCategoryResponseDto } from './dto/responses/update-category.dto';
 import { DeleteCategoriesResponseDto } from './dto/responses/delete-category.dto';
 import { DeleteCategoriesBodyDto } from './dto/requests/delete-category.dto';
 import { CreateCategoryResponseDto } from './dto/responses/create-category.dto';
 import { GetCategoriesQueryDto } from './dto/requests/get-categories.dto';
 import { GetCategoriesResponseDto } from './dto/responses/get-categories.dto';
+import { GetMobileQueryDto } from 'src/common/dto/requests/get-mobile-querry.dto';
+import { CurrentLang } from 'src/common/decorators/i18n.decorator';
+import { GetMobileCategoriesResponseDto } from './dto/responses/get-categories-mobile.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                             Category Controller                            */
@@ -37,8 +39,9 @@ import { GetCategoriesResponseDto } from './dto/responses/get-categories.dto';
 export class CategoryController {
   constructor(private readonly categoryService: CategoryService) {}
 
-  /*************************************findAll***********************************/
-  @Get(CATEGORY_ROUTE.FIND_ALL.path)
+  /*************************************findAllDashboard***********************************/
+  @Get(CATEGORY_ROUTE.FIND_ALL.dashboardPath)
+  @Roles(Role.ADMIN)
   @ResponseMessage(CATEGORY_ROUTE.FIND_ALL.responseMessage)
   @SwaggerResponse({
     ...CATEGORY_ROUTE.FIND_ALL,
@@ -54,6 +57,29 @@ export class CategoryController {
   ): Promise<GetCategoriesResponseDto> {
     return this.categoryService.findAll(query);
   }
+
+  /*************************************findAllMobile***********************************/
+
+  @Get(CATEGORY_ROUTE.FIND_ALL.mobilePath)
+  @Roles(Role.CUSTOMER)
+  @ResponseMessage(CATEGORY_ROUTE.FIND_ALL.responseMessage)
+  @SwaggerResponse({
+    ...CATEGORY_ROUTE.FIND_ALL,
+    type: GetMobileCategoriesResponseDto,
+  })
+  /**
+   * Retrieves all categories matching the given query.
+   * @param query - Query to filter categories (cursor, search, limit).
+   * @param lang - Language code.
+   * @returns Paginated list of categories.
+   */
+  findAllMobile(
+    @Query() query: GetMobileQueryDto,
+    @CurrentLang() lang: LanguageCode,
+  ): Promise<GetMobileCategoriesResponseDto> {
+    return this.categoryService.findAllMobile(query, lang);
+  }
+
   /*************************************findOne***********************************/
 
   @Get(CATEGORY_ROUTE.FIND_ONE.path)
@@ -99,7 +125,7 @@ export class CategoryController {
     @Body() createCategoryBodyDto: CreateCategoryBodyDto,
     @CurrentUser() user: SafeUser,
   ): Promise<CreateCategoryResponseDto> {
-    return this.categoryService.create(createCategoryBodyDto, user.id);
+    return this.categoryService.create(user.id, createCategoryBodyDto);
   }
 
   /*************************************update***********************************/
@@ -109,7 +135,7 @@ export class CategoryController {
   @ResponseMessage(CATEGORY_ROUTE.UPDATE.responseMessage)
   @SwaggerResponse({
     ...CATEGORY_ROUTE.UPDATE,
-    type: UpdateCategoryResponseDto,
+    type: GetCategoryDetailsResponseDto,
   })
 
   /**
@@ -126,14 +152,14 @@ export class CategoryController {
     @Param('categoryId') categoryId: string,
     @Body() updateCategoryBodyDto: UpdateCategoryBodyDto,
     @CurrentUser() user: SafeUser,
-  ): Promise<UpdateCategoryResponseDto> {
+  ): Promise<GetCategoryDetailsResponseDto> {
     return this.categoryService.update(
+      user.id,
       categoryId,
       updateCategoryBodyDto,
-      user.id,
     );
   }
-  /*************************************update***********************************/
+  /*************************************delete***********************************/
 
   @Roles(Role.ADMIN)
   @Delete(CATEGORY_ROUTE.DELETE.path)

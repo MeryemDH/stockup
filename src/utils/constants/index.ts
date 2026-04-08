@@ -6,3 +6,4 @@ export * from '../../features/auth/constants/auth.routes';
 export * from './security.constant';
 export * from '../../features/product/constants/product.routes';
 export * from '../../features/category/constants/category.routes';
+export * from './pagination.constant';

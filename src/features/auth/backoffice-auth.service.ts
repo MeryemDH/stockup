@@ -146,7 +146,7 @@ export class BackOfficeAuthService {
   }
   async revokeAllUserTokens(userId: string): Promise<void> {
     await this.databaseService.refreshToken.updateMany({
-      where: { userId, isRevoked: false },
+      where: { userId },
       data: { isRevoked: true },
     });
   }
