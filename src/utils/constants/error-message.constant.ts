@@ -191,6 +191,16 @@ export const ERRORS = {
       message: 'Account is not verified',
       status: HttpStatus.FORBIDDEN,
     },
+    shopNameAlreadyExists: {
+      code: 2029,
+      message: 'Shop name is already used',
+      status: HttpStatus.CONFLICT,
+    },
+    usernameAlreadyExists: {
+      code: 2030,
+      message: 'Username is already used',
+      status: HttpStatus.CONFLICT,
+    },
   },
   /* ── user (3xxx) ────────────────────────────────────────────────── */
   user: {

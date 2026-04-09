@@ -2428,8 +2428,8 @@
           },
           "newPassword": {
             "type": "string",
-            "description": "The new password. Minimum 8 characters.",
-            "example": "Sup3rS3cur3!"
+            "example": "Sup3rS3cur3!",
+            "description": "The new password. Minimum 8 characters."
           }
         },
         "required": [
@@ -2574,10 +2574,16 @@
             "type": "string",
             "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
             "description": "Verification token received from sign-up"
+          },
+          "flow": {
+            "type": "string",
+            "example": "signup",
+            "description": "Flow for which the pin is being resent, either 'signup' or 'forgot-password'"
           }
         },
         "required": [
-          "verificationToken"
+          "verificationToken",
+          "flow"
         ]
       },
       "GetMeResponseDto": {
@@ -2755,7 +2761,7 @@
       "MobileResetPasswordDto": {
         "type": "object",
         "properties": {
-          "resetToken": {
+          "resetPasswordToken": {
             "type": "string",
             "example": "a1b2c3d4e5f6..."
           },
@@ -2765,7 +2771,7 @@
           }
         },
         "required": [
-          "resetToken",
+          "resetPasswordToken",
           "newPassword"
         ]
       },

@@ -88,6 +88,9 @@ export const VALIDATION_MESSAGES = {
     required: 'Verification token is required',
   },
 
+  resetToken: {
+    required: 'Reset token is required',
+  },
   /* ── product ─────────────────────────────────────────────────────────── */
   product: {
     name: {
