@@ -55,11 +55,16 @@ export class RefreshTokenStrategy extends PassportStrategy(
           | undefined)
       : undefined;
 
-    const headerToken = req.headers['authorization']?.startsWith('Bearer ')
-      ? req.headers['authorization'].slice(7)
-      : undefined;
+    const authHeader = req.headers['authorization'];
+    const headerToken =
+      isMobile && authHeader?.startsWith('Bearer ')
+        ? authHeader.slice(7)
+        : undefined;
 
-    const rawToken = cookieToken || headerToken;
+    // Enforce strict separation:
+    // - Web flows must use the HttpOnly cookie
+    // - Mobile flows must use the Authorization header
+    const rawToken = isMobile ? headerToken : cookieToken;
 
     if (!rawToken) {
       throw new AppException(ERRORS.auth.missingRefreshToken);

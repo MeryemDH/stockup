@@ -69,6 +69,8 @@ export class MobileAuthService {
       throw new AppException(ERRORS.auth.phoneNumberIsAlreadyUsed);
     }
 
+    await this.checkShopAndUsernameUniqueness(shopName, username);
+
     const hashedPassword = await this.hashValueHelper.hashValue(password);
     const pin = generatePin();
     const hashedPin = await this.hashValueHelper.hashValue(pin);
@@ -220,24 +222,10 @@ export class MobileAuthService {
   }
   /* **********************************resendPin***********************************/
 
-  /**
-   * Resend a user's PIN.
-   * Called by AuthController after receiving a PIN resend request.
-   * Returns a Promise with a ResendPinResponseDto containing a boolean indicating
-   * whether the PIN was resent successfully.
-   * Throws an AppException if the user is not found, the account is already
-   *  verified, no PIN is found, the PIN has expired, or the PIN is invalid.
-   * @param ResendPinBodyDto - Contains the verification token.
-   * @returns A Promise with a ResendPinResponseDto containing a boolean indicating
-   * whether the PIN was resent successfully.
-   * @throws AppException if the user is not found, the account is already verified,
-   * no PIN is found, the PIN has expired, the verification token is expired/invalid,
-   * or the PIN is invalid.
-   */
   async resendPin(
     resendPinBodyDto: ResendPinBodyDto,
   ): Promise<ResendPinResponseDto> {
-    const { verificationToken } = resendPinBodyDto;
+    const { verificationToken, flow } = resendPinBodyDto;
 
     const tokenResult =
       this.jwtHelper.verifyVerificationTokenDetailed(verificationToken);
@@ -245,7 +233,6 @@ export class MobileAuthService {
     if (tokenResult.success) {
       throw new AppException(ERRORS.auth.pinResendTooSoon);
     }
-
     if (!tokenResult.isExpired) {
       throw new AppException(ERRORS.auth.invalidVerificationToken);
     }
@@ -261,15 +248,19 @@ export class MobileAuthService {
       throw new AppException(ERRORS.user.userNotFound);
     }
 
+    if (flow === 'signup' && profile.user.isVerified) {
+      throw new AppException(ERRORS.auth.userAlreadyVerified);
+    }
+    if (flow === 'forgot-password' && !profile.user.isVerified) {
+      throw new AppException(ERRORS.auth.accountNotVerified);
+    }
+
     const pin = generatePin();
     const hashedPin = await this.hashValueHelper.hashValue(pin);
 
     await this.databaseService.user.update({
       where: { id: profile.user.id },
-      data: {
-        pinCode: hashedPin,
-        pinExpiresAt: getPinExpiry(),
-      },
+      data: { pinCode: hashedPin, pinExpiresAt: getPinExpiry() },
     });
 
     const newVerificationToken = this.jwtHelper.generateVerificationToken({
@@ -284,7 +275,6 @@ export class MobileAuthService {
 
     return { pinCodeIsSent: true, verificationToken: newVerificationToken };
   }
-
   /*************************************signIn***********************************/
   async signIn(user: MobileUser): Promise<MobileSignInResponseDto> {
     const jti = uuid();
@@ -463,7 +453,7 @@ export class MobileAuthService {
   async mobileResetPassword(
     mobileResetPasswordDto: MobileResetPasswordDto,
   ): Promise<ResetPasswordResponseDto> {
-    const tokenHash = hashToken(mobileResetPasswordDto.resetToken);
+    const tokenHash = hashToken(mobileResetPasswordDto.resetPasswordToken);
 
     const resetToken = await this.databaseService.resetToken.findUnique({
       where: { tokenHash },
@@ -535,6 +525,26 @@ export class MobileAuthService {
       where: { id: profile.user.id },
       data: { pinCode: null, pinExpiresAt: null },
     });
+  }
+  /*****************************ckeckShopAndUsernameUniqueness***********************/
+
+  private async checkShopAndUsernameUniqueness(
+    shopName: string,
+    username: string,
+  ): Promise<void> {
+    const existingProfile = await this.databaseService.profile.findFirst({
+      where: {
+        OR: [{ shopName }, { user: { username } }],
+      },
+      include: { user: true },
+    });
+
+    if (existingProfile?.shopName === shopName) {
+      throw new AppException(ERRORS.auth.shopNameAlreadyExists);
+    }
+    if (existingProfile?.user.username === username) {
+      throw new AppException(ERRORS.auth.usernameAlreadyExists);
+    }
   }
 
   /*************************************formatUser***********************************/

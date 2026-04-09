@@ -191,6 +191,16 @@ export const ERRORS = {
       message: 'Account is not verified',
       status: HttpStatus.FORBIDDEN,
     },
+    shopNameAlreadyExists: {
+      code: 2029,
+      message: 'Shop name is already used',
+      status: HttpStatus.CONFLICT,
+    },
+    usernameAlreadyExists: {
+      code: 2030,
+      message: 'Username is already used',
+      status: HttpStatus.CONFLICT,
+    },
   },
   /* ── user (3xxx) ────────────────────────────────────────────────── */
   user: {
@@ -238,6 +248,11 @@ export const ERRORS = {
     categoryHasProducts: {
       code: 5003,
       message: 'Cannot delete category with associated products',
+      status: HttpStatus.CONFLICT,
+    },
+    categoryDesactivatedHasProducts: {
+      code: 5004,
+      message: 'Cannot deactivate category with associated products',
       status: HttpStatus.CONFLICT,
     },
   },
