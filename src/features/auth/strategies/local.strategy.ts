@@ -10,6 +10,7 @@ import { DatabaseService } from 'src/database/database.service';
 import * as bcrypt from 'bcryptjs';
 import { DUMMY_HASH, ERRORS } from 'src/utils/constants';
 import { checkUserStatus } from 'src/utils/helpers/check-user-status.helper';
+import { Role } from '@prisma/client';
 
 /* -------------------------------------------------------------------------- */
 /*                                Local Strategy                              */
@@ -55,6 +56,10 @@ export class LocalStrategy extends PassportStrategy(Strategy, 'local') {
     }
 
     checkUserStatus(user.accountStatus);
+
+    if (user.role !== Role.ADMIN && user.role !== Role.SUPPORT) {
+      throw new AppException(ERRORS.auth.accessDenied);
+    }
 
     if (!user.isVerified) {
       throw new AppException(ERRORS.auth.accountNotVerified);

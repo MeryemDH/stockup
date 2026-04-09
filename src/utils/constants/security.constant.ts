@@ -1,5 +1,5 @@
 /* -------------------------------------------------------------------------- */
-/*                                 Security Constants                                */
+/*                             Security Constants                             */
 /* -------------------------------------------------------------------------- */
 
 //VALIDATE USER DUMMY HASH TO PREVENT TIMING ATTACKS ON USER ENUMERATION
