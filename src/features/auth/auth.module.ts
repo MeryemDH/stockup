@@ -47,7 +47,6 @@ import { MobileLocalStrategy } from './strategies/mobile-local.strategy';
     BackOfficeAuthService,
     JwtHelper,
     LocalStrategy,
-    JwtStrategy,
     RefreshTokenStrategy,
     JwtStrategy,
     HashValueHelper,

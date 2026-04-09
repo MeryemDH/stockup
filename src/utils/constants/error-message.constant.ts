@@ -240,5 +240,10 @@ export const ERRORS = {
       message: 'Cannot delete category with associated products',
       status: HttpStatus.CONFLICT,
     },
+    categoryDesactivatedHasProducts: {
+      code: 5004,
+      message: 'Cannot deactivate category with associated products',
+      status: HttpStatus.CONFLICT,
+    },
   },
 } as const satisfies Record<string, Record<string, Error>>;

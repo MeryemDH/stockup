@@ -218,7 +218,7 @@ export class CategoryService {
       updateCategoryBodyDto.isActive === false &&
       existingCategory._count.products > 0
     ) {
-      throw new AppException(ERRORS.category.categoryHasProducts);
+      throw new AppException(ERRORS.category.categoryDesactivatedHasProducts);
     }
     const hasNewName =
       updateCategoryBodyDto.displayNameInFr ||
