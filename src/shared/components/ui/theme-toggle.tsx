@@ -1,12 +1,19 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
+
 import { Sun, Moon } from 'lucide-react';
 import { Button } from '@shared/components/ui/button';
 import {
   Tooltip,
-  TooltipContent,
   TooltipTrigger
 } from '@shared/components/ui/tooltip';
 import { useTranslation } from 'react-i18next';
 import { useStore } from '@shared/store';
+
+/* -------------------------------------------------------------------------- */
+/*                                Component                                  */
+/* -------------------------------------------------------------------------- */
 
 export function ThemeToggle({
   variant = 'compact'
@@ -38,7 +45,7 @@ export function ThemeToggle({
       </div>
     );
   }
-
+/*******************************RENDERING*********************************** */
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -55,7 +62,6 @@ export function ThemeToggle({
           )}
         </Button>
       </TooltipTrigger>
-      <TooltipContent>{i18n.t('theme.toggle')}</TooltipContent>
     </Tooltip>
   );
 }

@@ -1,11 +1,22 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
+
 import * as React from 'react';
 import { type VariantProps } from 'class-variance-authority';
 import { cn } from '@lib/utils';
 import { Slot } from '@radix-ui/react-slot';
 import { buttonVariants } from './button-variants';
 
+/* -------------------------------------------------------------------------- */
+/*                                   Types                                    */
+/* -------------------------------------------------------------------------- */
 type ButtonVariants = VariantProps<typeof buttonVariants>;
 
+
+/* -------------------------------------------------------------------------- */
+/*                                   Button                                   */
+/* -------------------------------------------------------------------------- */
 const Button = React.forwardRef<
   HTMLButtonElement,
   React.ComponentProps<'button'> &

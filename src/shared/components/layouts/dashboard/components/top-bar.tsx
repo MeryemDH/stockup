@@ -27,7 +27,7 @@ export function TopBar() {
   };
   /* ******************************** RENDERING ******************************* */
   return (
-    <header className="h-16 flex items-center gap-4 px-4 lg:px-6 sticky top-0 z-20 bg-background border-b border-border">
+    <header className="h-16 flex items-center gap-4 px-4 lg:px-6 z-20 border-b border-border">
       <Button
         variant="ghost"
         size="icon"
@@ -38,9 +38,7 @@ export function TopBar() {
       </Button>
 
       <div className="relative flex-1 max-w-md">
-        <Search
-          className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500"
-        />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
         <Input
           placeholder={i18n.t('common.search')}
           className="pl-9 h-9 text-sm"
@@ -59,16 +57,13 @@ export function TopBar() {
             variant="ghost"
           >
             <Avatar className="h-8 w-8">
-              <AvatarFallback
-                className="gradient-primary text-xs font-bold text-[#0a0d1a]"
-              >
-                {user.profile?.firstName?.[0]}
-                {user.profile?.lastName?.[0]}
+              <AvatarFallback className="gradient-primary text-xs font-bold text-[#0a0d1a]">
+                {user.username.charAt(0).toUpperCase()}
               </AvatarFallback>
             </Avatar>
             <div className="hidden md:block text-left">
               <p className="text-sm font-semibold leading-none text-foreground">
-                {user.profile?.firstName} {user.profile?.lastName}
+                {user.username}
               </p>
               <p className="text-[11px] text-gray-400">{user.role}</p>
             </div>

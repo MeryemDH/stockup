@@ -1,14 +1,25 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
+
 import { StateCreator } from 'zustand';
 import { TStore } from '.';
 
-export type ModalKey = 'signOut';
+/* -------------------------------------------------------------------------- */
+/*                                   Types                                    */
+/* -------------------------------------------------------------------------- */
+export type ModalKey = `deleteCategory-${string}` | 'signOut';
 
-export interface TModalSlice {
+export type TModalSlice = {
   modal: ModalKey | null;
   openModal: (key: ModalKey) => void;
   closeModal: () => void;
   isModalOpen: (key: ModalKey) => boolean;
 }
+
+/* -------------------------------------------------------------------------- */
+/*                                   Slice                                    */  
+/* -------------------------------------------------------------------------- */
 
 export const createModalSlice: StateCreator<TStore, [], [], TModalSlice> = (
   set,

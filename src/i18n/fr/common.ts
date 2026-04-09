@@ -96,7 +96,11 @@ export const TRANSLATIONS_FR = {
     category: {
       categoryNotFound: 'Catégorie non trouvée',
       categoryNameAlreadyUsed: 'Le nom de la catégorie est déjà utilisé',
-      categoryIdsNotFound: "Certains identifiants de catégories n'existent pas"
+      categoryIdsNotFound: "Certains identifiants de catégories n'existent pas",
+      categoryHasProducts:
+        'Impossible de supprimer une catégorie avec des produits associés',
+      categoryHasProductsdesactivated:
+        'Impossible de désactiver une catégorie avec des produits associés'
     }
   },
 
@@ -186,6 +190,7 @@ export const TRANSLATIONS_FR = {
     edit: 'Modifier',
     delete: 'Supprimer',
     cancel: 'Annuler',
+    close: 'Fermer',
     save: 'Enregistrer',
     confirm: 'Confirmer',
     actions: 'Actions',
@@ -200,7 +205,8 @@ export const TRANSLATIONS_FR = {
     of: 'sur',
     results: 'résultats',
     previous: 'Précédent',
-    next: 'Suivant'
+    next: 'Suivant',
+    deleteBlocked: 'Impossible de supprimer : {{count}} {{label}}.'
   },
   logout: {
     title: 'Déconnexion',
@@ -212,5 +218,92 @@ export const TRANSLATIONS_FR = {
     light: 'Clair',
     dark: 'Sombre',
     toggle: 'Changer le thème'
+  },
+  categories: {
+    title: 'Catégories',
+    name: 'Nom',
+    description: 'Description',
+    statusTitle: 'État de la catégorie',
+    statusHint:
+      'Activez cette option pour rendre la catégorie visible et utilisable',
+    productCount: 'Produits',
+    products: 'produit(s)',
+    createCategory: 'Nouvelle catégorie',
+    editCategory: 'Modifier la catégorie',
+    cannotDelete: 'Impossible de supprimer une catégorie liée à des produits',
+    linkedProducts: 'Produits liés',
+    noLinkedProducts: 'Aucun produit dans cette catégorie',
+    noDescription: 'Aucune description',
+    noResults: 'Aucun résultat',
+    noResultsDesc: 'Essayez de modifier vos filtres',
+    noCategories: 'Aucune catégorie',
+    noCategoriesDesc: 'Créez votre première catégorie',
+    clickToActivate: 'Cliquer pour activer',
+    clickToDeactivate: 'Cliquer pour désactiver',
+    deleteDescription: 'La catégorie {name} sera définitivement supprimée.',
+    moveFirst: 'Veuillez d’abord les transférer vers une autre catégorie'
+  },
+  pagination: {
+    show: 'Afficher',
+    results: 'résultats',
+    of: 'sur',
+    perPage: 'par page'
+  },
+  filters: {
+    search: 'Rechercher...',
+    reset: 'Réinitialiser les filtres',
+    active: 'Actif',
+    inactive: 'Inactif',
+    allStatuses: 'Tous les statuts',
+    allCategories: 'Toutes les catégories',
+    stockStatus: {
+      all: 'Tous les stocks',
+      inStock: 'En stock',
+      lowStock: 'Stock faible',
+      outOfStock: 'Rupture'
+    }
+  },
+  forms: {
+    save: 'Enregistrer',
+    cancel: 'Annuler',
+    create: 'Créer',
+    delete: 'Supprimer',
+    edit: 'Modifier',
+    confirm: 'Confirmer',
+    validation: {
+      required: 'Ce champ est requis',
+      maxChars: 'Ne doit pas dépasser {{max}} caractères'
+    },
+    unsavedTitle: 'Modifications non sauvegardées',
+    unsavedBody:
+      'Vous avez des modifications non enregistrées. Voulez-vous vraiment fermer ?',
+    stayButton: 'Rester',
+    discardButton: 'Fermer sans sauvegarder',
+    deleteConfirmTitle: 'Confirmer la suppression',
+    irreversible: 'Cette action est irréversible.',
+    success: {
+      created: 'Créé avec succès',
+      updated: 'Mis à jour avec succès',
+      deleted: 'Supprimé avec succès'
+    }
+  },
+  languages: {
+    fr: 'Français',
+    en: 'English',
+    ar: 'العربية',
+    fillCount: '{{n}} / 3 langues',
+    atLeastOne: 'Remplissez au moins FR ou EN'
+  },
+  editor: {
+    bold: 'Gras',
+    italic: 'Italique',
+    underline: 'Souligné',
+    h2: 'Titre 2',
+    h3: 'Titre 3',
+    bulletList: 'Liste à puces',
+    orderedList: 'Liste numérotée',
+    blockquote: 'Citation',
+    undo: 'Annuler',
+    redo: 'Rétablir'
   }
 };

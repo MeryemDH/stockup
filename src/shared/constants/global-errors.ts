@@ -67,7 +67,16 @@ const GLOBAL_ERRORS = [
     code: 5001,
     message: () => i18n.t('errors.category.categoryNameAlreadyUsed')
   },
-  { code: 5002, message: () => i18n.t('errors.category.categoryIdsNotFound') }
+  { code: 5002, message: () => i18n.t('errors.category.categoryIdsNotFound') },
+  {
+    code: 5003,
+    message: () => i18n.t('errors.category.categoryHasProducts')
+  },
+  {
+    code: 5004,
+    message: () => i18n.t('errors.category.categoryHasProductsdesactivated')
+  }
+   
 ];
 
 export default GLOBAL_ERRORS;

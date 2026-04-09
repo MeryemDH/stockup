@@ -42,7 +42,7 @@
     --warning-foreground: hsl(0 0% 0%);
     --info: hsl(217 91% 60%);
     --info-foreground: hsl(0 0% 100%);
-    --border: hsla(0 0% 100% / 0.07);
+    --border: hsla(0 0% 100% / 0.12);
     --input: hsla(0 0% 100% / 0.1);
     --ring: hsl(33 100% 47%);
     --radius: 0.75rem;
@@ -55,12 +55,27 @@
     --sidebar-accent-foreground: hsl(0 0% 100%);
     --sidebar-border: hsla(0 0% 100% / 0.06);
     --sidebar-ring: hsl(33 100% 47%);
+
+    /* Extra tokens */
+    --overlay-bg: hsla(0 0% 0% / 0.7);
+    --unread-row-bg: hsla(33 100% 47% / 0.06);
+    --success-subtle: hsla(142 71% 45% / 0.12);
+    --destructive-subtle: hsla(0 84% 60% / 0.12);
+    --warning-subtle: hsla(38 92% 50% / 0.12);
+    --info-subtle: hsla(217 91% 60% / 0.12);
+    --badge-active-bg: hsla(33 100% 47% / 0.15);
+    --badge-active-border: hsla(33 100% 47% / 0.3);
+    --badge-inactive-bg: hsla(0 0% 40% / 0.12);
+    --badge-inactive-border: hsla(0 0% 40% / 0.2);
+
+    --toast-shadow: 0 16px 48px rgba(0, 0, 0, 0.5),
+      0 4px 16px rgba(0, 0, 0, 0.3);
   }
 
   .light {
     --background: hsl(225 29% 97%);
     --foreground: hsl(220 14% 10%);
-    --card: hsl(0 0% 100%);
+    --card: hsl(0, 0%, 100%);
     --card-foreground: hsl(220 14% 10%);
     --popover: hsl(0 0% 100%);
     --popover-foreground: hsl(220 14% 10%);
@@ -80,10 +95,10 @@
     --warning-foreground: hsl(0 0% 0%);
     --info: hsl(217 91% 60%);
     --info-foreground: hsl(0 0% 100%);
-    --border: hsl(220 13% 91%);
-    --input: hsl(220 13% 83%);
+    --border: hsl(220 13% 86%);
+    --input: hsl(220 13% 94%);
     --ring: hsl(33 100% 47%);
-    --radius: #3c83f61a;
+    --radius: 0.75rem;
 
     --sidebar-background: hsl(228 43% 7%);
     --sidebar-foreground: hsla(0 0% 100% / 0.45);
@@ -93,6 +108,21 @@
     --sidebar-accent-foreground: hsl(0 0% 100%);
     --sidebar-border: hsla(0 0% 100% / 0.06);
     --sidebar-ring: hsl(33 100% 47%);
+
+    /* Light overrides for extra tokens */
+    --overlay-bg: hsla(220 14% 10% / 0.5);
+    --unread-row-bg: hsla(33 100% 47% / 0.05);
+    --success-subtle: hsla(142 71% 45% / 0.1);
+    --destructive-subtle: hsla(0 84% 60% / 0.1);
+    --warning-subtle: hsla(38 92% 50% / 0.1);
+    --info-subtle: hsla(217 91% 60% / 0.1);
+    --badge-active-bg: hsla(33 100% 47% / 0.12);
+    --badge-active-border: hsla(33 100% 47% / 0.35);
+    --badge-inactive-bg: hsla(0 0% 40% / 0.08);
+    --badge-inactive-border: hsla(0 0% 40% / 0.2);
+
+    --toast-shadow: 0 10px 30px rgba(0, 0, 0, 0.12),
+      0 2px 8px rgba(0, 0, 0, 0.08);
   }
 }
 
@@ -127,11 +157,11 @@
 
   /* Active nav link text and icon color */
   .nav-link-active {
-    color: #F08C00;
+    color: #f08c00;
   }
 
   .nav-link-active svg {
-    color: #F08C00;
+    color: #f08c00;
   }
 }
 
@@ -214,6 +244,147 @@ button {
 
   .shadow-navy {
     box-shadow: 0 4px 20px rgba(14, 32, 88, 0.5);
+  }
+
+  .gradient-primary {
+    background: linear-gradient(
+      135deg,
+      hsl(33 100% 47%) 0%,
+      hsl(40 100% 62%) 100%
+    );
+  }
+
+  .gradient-navy {
+    background: linear-gradient(
+      135deg,
+      hsl(222 62% 21%) 0%,
+      hsl(220 57% 42%) 100%
+    );
+  }
+
+  .gradient-warm {
+    background: linear-gradient(
+      135deg,
+      hsl(30 100% 28%) 0%,
+      hsl(40 100% 54%) 60%,
+      hsl(40 100% 62%) 100%
+    );
+  }
+
+  .text-gradient {
+    background: linear-gradient(
+      135deg,
+      hsl(33 100% 47%) 0%,
+      hsl(40 100% 62%) 100%
+    );
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .shadow-amber {
+    box-shadow: 0 4px 20px hsla(33 100% 47% / 0.35);
+  }
+
+  .shadow-navy {
+    box-shadow: 0 4px 20px hsla(222 62% 21% / 0.5);
+  }
+
+  .drag-hint {
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .sortable-image-card:hover .drag-hint {
+    opacity: 1;
+  }
+
+  /* TipTap editor styles */
+  .tiptap-editor {
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--foreground);
+    min-height: 120px;
+    padding: 0;
+    outline: none;
+  }
+
+  .tiptap-editor:focus,
+  .tiptap-editor:focus-visible {
+    outline: none;
+  }
+
+  .tiptap-editor p {
+    margin: 0 0 8px 0;
+  }
+
+  .tiptap-editor h2 {
+    font-family: var(--font);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--foreground);
+    margin: 12px 0 6px;
+  }
+
+  .tiptap-editor h3 {
+    font-family: var(--font);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--foreground);
+    margin: 10px 0 4px;
+  }
+
+  .tiptap-editor ul,
+  .tiptap-editor ol {
+    padding-left: 20px;
+    margin: 6px 0;
+  }
+
+  .tiptap-editor li {
+    margin: 2px 0;
+  }
+
+  .tiptap-editor blockquote {
+    border-left: 3px solid var(--primary);
+    padding-left: 12px;
+    color: var(--muted-foreground);
+    font-style: italic;
+    margin: 8px 0;
+  }
+
+  .tiptap-editor strong {
+    font-weight: 700;
+  }
+
+  .tiptap-editor em {
+    font-style: italic;
+  }
+
+  .tiptap-editor u {
+    text-decoration: underline;
+  }
+
+  .tiptap-editor a {
+    color: var(--primary);
+    text-decoration: underline;
+  }
+
+  .tiptap-editor p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    color: var(--muted-foreground);
+    pointer-events: none;
+    float: left;
+    height: 0;
+  }
+
+  .tiptap-editor[dir='rtl'] p.is-editor-empty:first-child::before {
+    float: right;
+    text-align: right;
+  }
+
+  [data-invalid='true'] .tiptap-editor p.is-editor-empty:first-child::before {
+    color: var(--destructive);
   }
 }
 
@@ -309,10 +480,25 @@ button {
     width: 0%;
   }
 }
-input:-webkit-autofill,
-input:-webkit-autofill:hover,
-input:-webkit-autofill:focus {
-  -webkit-box-shadow: 0 0 0px 1000px hsl(228 23% 12%) inset !important;
-  -webkit-text-fill-color: white !important;
-  transition: background-color 5000s ease-in-out 0s;
+
+/* Autofill styles for dark mode (default) */
+:root {
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0px 1000px hsl(228 26% 10%) inset !important;
+    -webkit-text-fill-color: hsl(228 33% 96%) !important;
+    transition: background-color 5000s ease-in-out 0s;
+  }
+}
+
+/* Autofill styles for light mode */
+.light {
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0px 1000px hsl(220 13% 94%) inset !important;
+    -webkit-text-fill-color: hsl(220 14% 10%) !important;
+    transition: background-color 5000s ease-in-out 0s;
+  }
 }

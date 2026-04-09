@@ -120,7 +120,7 @@ export function Sidebar() {
       </nav>
 
       {/* Bottom : logout */}
-      <div className="p-3 space-y-2  border border-[rgba(255,255,255,0.06]  ">
+      <div className="p-3 space-y-2  border-t border-white/6  ">
         <LogoutButton collapsed={sidebarCollapsed} />
       </div>
     </motion.aside>

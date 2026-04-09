@@ -19,6 +19,7 @@ import { Route as IndexImport } from './routes/index'
 import { Route as PublicUnauthorizedIndexImport } from './routes/_public/unauthorized/index'
 import { Route as PublicNotFoundIndexImport } from './routes/_public/not-found/index'
 import { Route as PrivateDashboardIndexImport } from './routes/_private/dashboard/index'
+import { Route as PrivateCategoriesIndexImport } from './routes/_private/categories/index'
 import { Route as PublicAuthSignInIndexImport } from './routes/_public/_auth/sign-in/index'
 import { Route as PublicAuthResetPasswordIndexImport } from './routes/_public/_auth/reset-password/index'
 
@@ -64,6 +65,14 @@ const PrivateDashboardIndexRoute = PrivateDashboardIndexImport.update({
   getParentRoute: () => PrivateRoute,
 } as any).lazy(() =>
   import('./routes/_private/dashboard/index.lazy').then((d) => d.Route),
+)
+
+const PrivateCategoriesIndexRoute = PrivateCategoriesIndexImport.update({
+  id: '/categories/',
+  path: '/categories/',
+  getParentRoute: () => PrivateRoute,
+} as any).lazy(() =>
+  import('./routes/_private/categories/index.lazy').then((d) => d.Route),
 )
 
 const PublicAuthForgotPasswordIndexLazyRoute =
@@ -121,6 +130,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicImport
       parentRoute: typeof rootRoute
     }
+    '/_private/categories/': {
+      id: '/_private/categories/'
+      path: '/categories'
+      fullPath: '/categories'
+      preLoaderRoute: typeof PrivateCategoriesIndexImport
+      parentRoute: typeof PrivateImport
+    }
     '/_private/dashboard/': {
       id: '/_private/dashboard/'
       path: '/dashboard'
@@ -169,10 +185,12 @@ declare module '@tanstack/react-router' {
 // Create and export the route tree
 
 interface PrivateRouteChildren {
+  PrivateCategoriesIndexRoute: typeof PrivateCategoriesIndexRoute
   PrivateDashboardIndexRoute: typeof PrivateDashboardIndexRoute
 }
 
 const PrivateRouteChildren: PrivateRouteChildren = {
+  PrivateCategoriesIndexRoute: PrivateCategoriesIndexRoute,
   PrivateDashboardIndexRoute: PrivateDashboardIndexRoute,
 }
 
@@ -202,6 +220,7 @@ const PublicRouteWithChildren =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '': typeof PublicRouteWithChildren
+  '/categories': typeof PrivateCategoriesIndexRoute
   '/dashboard': typeof PrivateDashboardIndexRoute
   '/not-found': typeof PublicNotFoundIndexRoute
   '/unauthorized': typeof PublicUnauthorizedIndexRoute
@@ -213,6 +232,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '': typeof PublicRouteWithChildren
+  '/categories': typeof PrivateCategoriesIndexRoute
   '/dashboard': typeof PrivateDashboardIndexRoute
   '/not-found': typeof PublicNotFoundIndexRoute
   '/unauthorized': typeof PublicUnauthorizedIndexRoute
@@ -226,6 +246,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_private': typeof PrivateRouteWithChildren
   '/_public': typeof PublicRouteWithChildren
+  '/_private/categories/': typeof PrivateCategoriesIndexRoute
   '/_private/dashboard/': typeof PrivateDashboardIndexRoute
   '/_public/not-found/': typeof PublicNotFoundIndexRoute
   '/_public/unauthorized/': typeof PublicUnauthorizedIndexRoute
@@ -239,6 +260,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | ''
+    | '/categories'
     | '/dashboard'
     | '/not-found'
     | '/unauthorized'
@@ -249,6 +271,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | ''
+    | '/categories'
     | '/dashboard'
     | '/not-found'
     | '/unauthorized'
@@ -260,6 +283,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_private'
     | '/_public'
+    | '/_private/categories/'
     | '/_private/dashboard/'
     | '/_public/not-found/'
     | '/_public/unauthorized/'
@@ -302,6 +326,7 @@ export const routeTree = rootRoute
     "/_private": {
       "filePath": "_private.tsx",
       "children": [
+        "/_private/categories/",
         "/_private/dashboard/"
       ]
     },
@@ -314,6 +339,10 @@ export const routeTree = rootRoute
         "/_public/_auth/sign-in/",
         "/_public/_auth/forgot-password/"
       ]
+    },
+    "/_private/categories/": {
+      "filePath": "_private/categories/index.tsx",
+      "parent": "/_private"
     },
     "/_private/dashboard/": {
       "filePath": "_private/dashboard/index.tsx",

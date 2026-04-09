@@ -1,24 +1,17 @@
-/* -------------------------------------------------------------------------- */
-/*                                Dependencies                                */
-/* -------------------------------------------------------------------------- */
 import { env } from '@configs/env';
-import Axios, { AxiosError } from 'axios';
+import Axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import { useStore } from '@shared/store';
-
-// Types
 import { User } from '@shared/types/user';
-
-// Helpers
 import { handleApiError } from '@shared/helpers/error-message.helper';
 
-/* -------------------------------------------------------------------------- */
-/*                                    Lib                                     */
-/* -------------------------------------------------------------------------- */
+type RefreshTokensResponse = {
+  success: boolean;
+  statusCode: number;
+  data: { accessToken: string; user: Omit<User, 'id'> };
+};
 
-// Track if a token refresh is in progress
 let isRefreshing = false;
 
-// Queue of failed requests to retry after token refresh
 let failedRequestsQueue: {
   resolve: (token: string) => void;
   reject: (error: unknown) => void;
@@ -29,131 +22,124 @@ export const apiClient = Axios.create({
   withCredentials: true
 });
 
-// Process the queue of failed requests with the new token
 const processQueue = (error: unknown, token: string | null = null) => {
-  failedRequestsQueue.forEach((promise) => {
-    if (error) {
-      promise.reject(error);
-    } else if (token) {
-      promise.resolve(token);
-    }
+  failedRequestsQueue.forEach((p) => {
+    if (error) p.reject(error);
+    else if (token) p.resolve(token);
   });
-
   failedRequestsQueue = [];
 };
 
+const AUTH_ROUTES = ['/sign-in', '/auth/refresh-tokens', '/auth/sign-out'];
+const isAuthRoute = (url?: string) =>
+  AUTH_ROUTES.some((route) => url?.includes(route));
+
+const REFRESH_ROUTE = '/auth/refresh-tokens';
+const isRefreshRoute = (url?: string) => url?.includes(REFRESH_ROUTE);
+
+// ─── Request interceptor ──────────────────────────────────────────────────────
 apiClient.interceptors.request.use(
   async (config) => {
     const accessToken = await useStore.getState().getAuthAccessToken();
 
-    if (accessToken) {
+    // Keep refresh strictly cookie-based (web). Some backends accept a refresh token
+    // from the Authorization header for mobile; we avoid sending any bearer header
+    // during refresh unless explicitly doing a mobile flow.
+    if (accessToken && !isRefreshRoute(config.url)) {
       config.headers['Authorization'] = `Bearer ${accessToken}`;
     }
 
-    if (config.data instanceof FormData) {
-      config.headers['Content-Type'] = 'multipart/form-data';
-    } else {
-      config.headers['Content-Type'] = 'application/json';
-    }
+    config.headers['Content-Type'] =
+      config.data instanceof FormData
+        ? 'multipart/form-data'
+        : 'application/json';
 
     return config;
   },
-  (error) => {
-    return Promise.reject(error);
-  }
+  (error) => Promise.reject(error)
 );
 
+// ─── Response interceptor ─────────────────────────────────────────────────────
 apiClient.interceptors.response.use(
-  (response) => {
-    return response.data;
-  },
+  (response) => response.data,
+
   async (error) => {
-    const originalRequest = error.config;
+    const originalRequest: InternalAxiosRequestConfig & { _retry?: boolean } =
+      error.config;
 
     if (error.code === 'ERR_NETWORK') {
-      return Promise.reject({
-        status: 'ERR_NETWORK',
-        type: 'ERR_NETWORK'
-      });
+      return Promise.reject({ status: 'ERR_NETWORK', type: 'ERR_NETWORK' });
+    }
+
+    if (isAuthRoute(originalRequest?.url)) {
+      return Promise.reject(error.response?.data ?? error);
     }
 
     if (error.response?.status === 401 && !originalRequest._retry) {
       if (isRefreshing) {
-        return new Promise((resolve, reject) => {
+        return new Promise<string>((resolve, reject) => {
           failedRequestsQueue.push({ resolve, reject });
         })
           .then((token) => {
             originalRequest.headers['Authorization'] = `Bearer ${token}`;
             return apiClient(originalRequest);
           })
-          .catch((err) => {
-            return Promise.reject(err);
-          });
-      }
-
-      const authRoutes = ['/sign-in', '/auth/refresh-tokens', '/auth/sign-out'];
-      const isAuthRoute = authRoutes.some((route) =>
-        originalRequest.url.includes(route)
-      );
-
-      if (isAuthRoute) {
-        return Promise.reject(error.response?.data || error);
+          .catch((err) => Promise.reject(err));
       }
 
       originalRequest._retry = true;
       isRefreshing = true;
 
       try {
-        const response = await apiClient.post('/auth/refresh-tokens', {});
+        const refreshed = (await apiClient.post(
+          '/auth/refresh-tokens',
+          {}
+        )) as RefreshTokensResponse;
 
-        const { data } = response;
-        const accessToken = data.accessToken;
+        //console.log('[REFRESH] response:', refreshed);
+        //console.log('[REFRESH] accessToken:', refreshed?.data?.accessToken);
+        const { accessToken } = refreshed.data;
 
-        const userData = await useStore.getState().getUser();
-
-        if (userData) {
-          await useStore.getState().signIn({
-            accessToken,
-            data: userData as Omit<User, 'id'>
-          });
+        // update store
+        const currentUser = await useStore.getState().getUser();
+        if (currentUser) {
+          await useStore.getState().signIn({ accessToken, data: currentUser });
         } else {
           await useStore.getState().setAuthAccessToken(accessToken);
         }
 
         originalRequest.headers['Authorization'] = `Bearer ${accessToken}`;
-
         processQueue(null, accessToken);
 
         return apiClient(originalRequest);
       } catch (refreshError) {
-        processQueue(refreshError);
+        processQueue(refreshError, null);
         await useStore.getState().signOut();
 
         if (
-          window.location.pathname !== '/auth' &&
+          window.location.pathname !== '/sign-in' &&
           window.location.pathname !== '/auth/update_password'
         ) {
           localStorage.removeItem('user');
-          window.location.href = '/auth';
+          window.location.href = '/sign-in';
         }
 
-        const errorToReject =
+        return Promise.reject(
           refreshError instanceof AxiosError
-            ? refreshError.response?.data || refreshError
-            : refreshError;
-
-        return Promise.reject(errorToReject);
+            ? (refreshError.response?.data ?? refreshError)
+            : refreshError
+        );
       } finally {
         isRefreshing = false;
       }
     }
 
     const data = error.response?.data;
-    if (data && data.error) {
+    if (data?.error) {
       handleApiError(data);
-      return Promise.reject(error.response?.data);
+      return Promise.reject(data);
     }
 
-    return Promise.reject(error.response?.data || error);
+    return Promise.reject(data ?? error);
   }
 );

@@ -113,7 +113,7 @@ const ResetPasswordForm = ({ onSuccess }: ResetPasswordFormProps) => {
                       {...field}
                       type={showPassword ? 'text' : 'password'}
                       placeholder={i18n.t('auth.resetPassword.placeholder')}
-                      className=" h-10 border border-amber-400/30 bg-[#1a1e346f]"
+                      className=" h-10 border border-amber-400/30"
                       aria-invalid={!!fieldState.error}
                       disabled={isPending}
                     />

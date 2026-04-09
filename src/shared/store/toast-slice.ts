@@ -10,7 +10,7 @@ import { TStore } from '.';
 /* -------------------------------------------------------------------------- */
 export type ToastType = 'success' | 'error' | 'warning' | 'info';
 
-export interface ToastItem {
+export type ToastItem = {
   id: string;
   type: ToastType;
   title: string;

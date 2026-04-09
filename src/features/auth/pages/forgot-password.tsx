@@ -28,7 +28,7 @@ function ForgotPasswordPage() {
   const [step, setStep] = useState<ForgotPasswordStep>('form');
   const [sentEmail, setSentEmail] = useState('');
 
-  /* ********************************** HOOKS ********************************* */
+  /*********************************** HOOKS ********************************* */
 
   const { remaining, start: startCountdown } = useCountdown({
     duration: COUNT_DOWN_DURATION

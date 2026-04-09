@@ -5,7 +5,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 
 /* -------------------------------------------------------------------------- */
-/*                                 interfaces                                */
+/*                                 Types                                     */
 /* -------------------------------------------------------------------------- */
 
 type UseCountdownOptions = {

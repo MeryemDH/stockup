@@ -85,7 +85,10 @@ export const TRANSLATIONS_EN = {
     category: {
       categoryNotFound: 'Category not found',
       categoryNameAlreadyUsed: 'Category name is already used',
-      categoryIdsNotFound: 'Some category IDs do not exist'
+      categoryIdsNotFound: 'Some category IDs do not exist',
+      categoryHasProducts: 'Cannot delete category with associated products',
+      categoryHasProductsdesactivated:
+        'Cannot deactivate category with associated products'
     }
   },
   auth: {
@@ -171,6 +174,7 @@ export const TRANSLATIONS_EN = {
     edit: 'Edit',
     delete: 'Delete',
     cancel: 'Cancel',
+    close: 'Close',
     save: 'Save',
     confirm: 'Confirm',
     actions: 'Actions',
@@ -185,7 +189,8 @@ export const TRANSLATIONS_EN = {
     of: 'of',
     results: 'results',
     previous: 'Previous',
-    next: 'Next'
+    next: 'Next',
+    deleteBlocked: 'Cannot delete: {{count}} {{label}}.'
   },
   logout: {
     title: 'Logout',
@@ -196,6 +201,92 @@ export const TRANSLATIONS_EN = {
   theme: {
     light: 'Light',
     dark: 'Dark',
-    toggle: 'Toggle theme',
+    toggle: 'Toggle theme'
   },
+  categories: {
+    title: 'Categories',
+    name: 'Name',
+    description: 'Description',
+    statusTitle: 'Category status',
+    statusHint: 'Enable this option to make the category visible and usable',
+    productCount: 'Products',
+    products: 'product(s)',
+    createCategory: 'New Category',
+    editCategory: 'Edit Category',
+    cannotDelete: 'Cannot delete category with linked products',
+    linkedProducts: 'Linked products',
+    noLinkedProducts: 'No products in this category',
+    noDescription: 'No description',
+    noResults: 'No results',
+    noResultsDesc: 'Try adjusting your filters',
+    noCategories: 'No categories yet',
+    noCategoriesDesc: 'Create your first category',
+    clickToActivate: 'Click to activate',
+    clickToDeactivate: 'Click to deactivate',
+    moveFirst: 'Move them to another category first',
+    deleteDescription: 'The category {name} will be permanently deleted.',
+
+  },
+  pagination: {
+    show: 'Show',
+    results: 'results',
+    of: 'of',
+    perPage: 'per page'
+  },
+  filters: {
+    search: 'Search...',
+    reset: 'Reset filters',
+    active: 'Active',
+    inactive: 'Inactive',
+    allStatuses: 'All statuses',
+    allCategories: 'All categories',
+    stockStatus: {
+      all: 'All stock',
+      inStock: 'In stock',
+      lowStock: 'Low stock',
+      outOfStock: 'Out of stock'
+    }
+  },
+  forms: {
+    save: 'Save',
+    cancel: 'Cancel',
+    create: 'Create',
+    delete: 'Delete',
+    edit: 'Edit',
+    confirm: 'Confirm',
+    validation: {
+      required: 'This field is required',
+      maxChars: 'Must not exceed {{max}} characters'
+    },
+    unsavedTitle: 'Unsaved Changes',
+    unsavedBody: 'Are you sure you want to close? You have unsaved changes.',
+    stayButton: 'Stay',
+    discardButton: 'Discard changes',
+    deleteConfirmTitle: 'Confirm Deletion',
+    irreversible: 'This action cannot be undone.',
+    success: {
+      created: 'Created successfully',
+      updated: 'Updated successfully',
+      deleted: 'Deleted successfully'
+    }
+  },
+  languages: {
+    fr: 'French',
+    en: 'English',
+    ar: 'Arabic',
+    fillCount: '{{n}} / 3 languages',
+    atLeastOne: 'Fill at least FR or EN'
+  },
+  editor: {
+    bold: 'Bold',
+    italic: 'Italic',
+    underline: 'Underline',
+    h2: 'Heading 2',
+    h3: 'Heading 3',
+    bulletList: 'Bullet list',
+    orderedList: 'Ordered list',
+    blockquote: 'Blockquote',
+    undo: 'Undo',
+    redo: 'Redo'
+  }
 };
