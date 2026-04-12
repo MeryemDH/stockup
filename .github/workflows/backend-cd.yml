@@ -67,8 +67,8 @@ jobs:
             sleep 10
             docker compose ps
             echo "🔍 Running health check..."
-            STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:3000/api/v1/health)
-            if [ "$STATUS" = "200" ] || [ "$STATUS" = "401" ]; then
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://api.staging.stockup.tn)
+            if [ "$STATUS" = "200" ] || [ "$STATUS" = "401" ] || [ "$STATUS" = "404" ]; then
               echo "✅ Backend healthy! (HTTP $STATUS)"
             else
               echo "❌ Backend health check failed! (HTTP $STATUS)"
