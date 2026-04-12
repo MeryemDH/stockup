@@ -67,7 +67,7 @@ jobs:
             sleep 10
             docker compose ps
             echo "🔍 Running health check..."
-            STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:80)
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://staging.stockup.tn)
             if [ "$STATUS" = "200" ]; then
               echo "✅ Frontend healthy! (HTTP $STATUS)"
             else
