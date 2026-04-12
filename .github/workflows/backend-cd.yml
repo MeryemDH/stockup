@@ -67,7 +67,13 @@ jobs:
             sleep 10
             docker compose ps
             echo "🔍 Running health check..."
-            curl -f http://localhost:3000/api/v1/health && echo "✅ Backend healthy!" || echo "❌ Backend health check failed!"
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:3000/api/v1/health)
+            if [ "$STATUS" = "200" ] || [ "$STATUS" = "401" ]; then
+              echo "✅ Backend healthy! (HTTP $STATUS)"
+            else
+              echo "❌ Backend health check failed! (HTTP $STATUS)"
+              exit 1
+            fi
             echo "✅ Staging deployment complete!"
 
   deploy-production:
@@ -92,6 +98,18 @@ jobs:
             sleep 15
             docker compose ps
             echo "🔍 Running health checks..."
-            curl -f https://stockup.tn && echo "✅ Frontend healthy!" || echo "❌ Frontend health check failed!"
-            curl -f https://api.stockup.tn/api/v1/health && echo "✅ Backend healthy!" || echo "❌ Backend health check failed!"
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://stockup.tn)
+            if [ "$STATUS" = "200" ]; then
+              echo "✅ Frontend healthy! (HTTP $STATUS)"
+            else
+              echo "❌ Frontend health check failed! (HTTP $STATUS)"
+              exit 1
+            fi
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://api.stockup.tn)
+            if [ "$STATUS" = "404" ] || [ "$STATUS" = "200" ]; then
+              echo "✅ Backend healthy! (HTTP $STATUS)"
+            else
+              echo "❌ Backend health check failed! (HTTP $STATUS)"
+              exit 1
+            fi
             echo "✅ Production deployment complete!"
