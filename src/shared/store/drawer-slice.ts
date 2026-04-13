@@ -8,7 +8,13 @@ import { TStore } from './';
 /* -------------------------------------------------------------------------- */
 /*                                   Types                                    */
 /* -------------------------------------------------------------------------- */
-export type DrawerKey = `categoryDrawer-${string}` | 'categoryDrawer-new';
+
+export type ProductDrawerKey = `productDrawer-${string}` | 'productDrawer-new';
+export type CategoryDrawerKey =
+  | `categoryDrawer-${string}`
+  | 'categoryDrawer-new';
+
+export type DrawerKey = CategoryDrawerKey | ProductDrawerKey;
 
 export type TDrawerSlice = {
   drawer: DrawerKey | null;

@@ -36,6 +36,9 @@ export const getCategoriesQueryParamsSchema = z.object({
     .optional()
 });
 
+/* -------------------------------------------------------------------------- */
+/*                                     Types                                            */
+/* -------------------------------------------------------------------------- */
 export type GetCategoriesQueryParamsInput = z.infer<
   typeof getCategoriesQueryParamsSchema
 >;
@@ -53,7 +56,7 @@ export const getCategories = (
 };
 
 /* -------------------------------------------------------------------------- */
-/*                                    Types                                   */
+/*                                     Mutation Options                       */
 /* -------------------------------------------------------------------------- */
 
 type GetCategoriesQueryOptionsParams = {

@@ -37,7 +37,7 @@ type ApiCreateCategory = {
 type ApiUpdateCategory = ApiCreateCategory;
 
 type ApiDeleteCategory = {
-  date: {
+  data: {
     deletedCount: number;
   };
 };

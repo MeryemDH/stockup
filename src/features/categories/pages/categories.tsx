@@ -1,20 +1,21 @@
 /* -------------------------------------------------------------------------- */
 /*                                Dependencies                                */
 /* -------------------------------------------------------------------------- */
-import { useCallback, useMemo, useState } from 'react';
+
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
-import { Loader2, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { PageHeader } from '@shared/components/ui/page-header';
 import { Button } from '@shared/components/ui/button';
 import { FilterBar } from '@shared/components/ui/filter-bar';
-import { CategoryEmptyState } from '../components/categories-empty-state';
+import { EmptyState } from '../../../shared/components/ui/empty-state';
 import { PaginationBar } from '@shared/components/ui/pagination-bar';
 import { useFilters } from '@shared/hooks/use-filters';
 import { CategoryCardGrid } from '../components/categories-grid';
 import { useGetCategories } from '../api/get-categories';
 import { PAGE_SIZES } from '@shared/constants/page-sizes';
-import { useUserFilterConfigs } from '../constants/filter-configs';
+import { useCategoryFilterConfigs } from '../constants/filter-configs';
 import { getLocalizedText } from '@shared/helpers/translate-to-local-language';
 import { CategoryDrawer } from '../components/categories-drawer';
 import { CategoryNode } from '../types';
@@ -22,36 +23,26 @@ import { useStore } from '@shared/store';
 import { DeleteModal } from '@shared/components/ui/delete-model';
 import { useDeleteCategoriesMutation } from '../api/delete-categories';
 import { showSuccessNotification } from '@shared/helpers/show-notification.helper';
+import { parseIsActive } from '@shared/helpers/parse-isActive.helper';
+import { Loader } from '@shared/components/ui/loader';
+import { buildDeleteCategoryMeta } from '@shared/helpers/category-delete.helper';
 
 /* -------------------------------------------------------------------------- */
-/*                                  Constants                                 */
+/*                                Constants                                  */
 /* -------------------------------------------------------------------------- */
 
 const INITIAL_FILTERS = { name: '', isActive: '' };
-const INITIAL_PAGE = 1;
-const INITIAL_PAGE_SIZE = 10;
+export const INITIAL_PAGE = 1;
 
 /* -------------------------------------------------------------------------- */
-/*                                  Helpers                                   */
+/*                               Component                                    */
 /* -------------------------------------------------------------------------- */
-
-function parseIsActive(value: string): boolean | undefined {
-  if (value === 'true') return true;
-  if (value === 'false') return false;
-  return undefined;
-}
-
-/* -------------------------------------------------------------------------- */
-/*                                   Component                                */
-/* -------------------------------------------------------------------------- */
-
 export default function CategoriesPage() {
   const { i18n } = useTranslation();
-
   const [page, setPage] = useState(INITIAL_PAGE);
-  const [pageSize, setPageSize] = useState(INITIAL_PAGE_SIZE);
-  const [editingCat, setEditingCat] = useState<CategoryNode | null>(null);
-  const [deletingCat, setDeletingCat] = useState<CategoryNode | null>(null);
+  const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
+  const [editingCategory, setEditingCategory] = useState<CategoryNode | null>(null);
+  const [deletingCategory, setDeletingCategory] = useState<CategoryNode | null>(null);
 
   const { filters, setFilter, resetFilters, activeCount } =
     useFilters(INITIAL_FILTERS);
@@ -64,21 +55,19 @@ export default function CategoriesPage() {
     isModalOpen
   } = useStore();
 
-  /* --------------------------------- Query -------------------------------- */
-
-  const queryParams = useMemo(
-    () => ({
-      page,
-      limit: pageSize,
-      name: filters.name || undefined,
-      isActive: parseIsActive(filters.isActive)
-    }),
-    [page, pageSize, filters.name, filters.isActive]
-  );
-
+  // Get delete modal data (name + blocking info)
+  const { name: deletingCategoryName, blockedBy: deleteBlockedBy } =
+    buildDeleteCategoryMeta(deletingCategory, i18n.language, i18n.t);
+  
+    /*************************************HOOKS*********************************** */
   const { data: categories, isPending: isPendingCategories } = useGetCategories(
     {
-      queryParamsInput: queryParams
+      queryParamsInput: {
+        page,
+        limit: pageSize,
+        name: filters.name || undefined,
+        isActive: parseIsActive(filters.isActive)
+      }
     }
   );
 
@@ -88,114 +77,78 @@ export default function CategoriesPage() {
         onSuccess: () => {
           closeModal();
           showSuccessNotification(i18n.t('forms.success.deleted'));
-          setDeletingCat(null);
+          setDeletingCategory(null);
         }
       }
     });
 
-  /* -------------------------------- Memo ------------------------------- */
-
-  const records = useMemo(() => categories?.data.nodes ?? [], [categories]);
-  const totalRecords = useMemo(
-    () => categories?.data.pageInfo?.totalCount ?? 0,
-    [categories]
+  const records = categories?.data.nodes ?? [];
+  const totalRecords = categories?.data.pageInfo?.totalCount ?? 0;
+  const filterConfigs = useCategoryFilterConfigs(
+    records
+      .map((cat) => {
+        const label =
+          getLocalizedText({
+            text: cat.categoryDisplayName,
+            language: i18n.language
+          }) ?? '';
+        return label.trim() ? { label, value: label.trim() } : null;
+      })
+      .filter(
+        (options): options is { label: string; value: string } =>
+          options !== null
+      )
+      .filter(
+        (options, idx, arr) =>
+          arr.findIndex((o) => o.value === options.value) === idx
+      )
+      .sort((a, b) => a.label.localeCompare(b.label, i18n.language))
   );
 
-  const categoryNameOptions = useMemo(() => {
-    const uniqueByValue = new Map<string, { label: string; value: string }>();
+  /***************************************Handlers************************************** */
+  const handleFilterChange = (
+    key: keyof typeof INITIAL_FILTERS,
+    value: string
+  ) => {
+    setFilter(key, value);
+    setPage(INITIAL_PAGE);
+  };
 
-    for (const category of records) {
-      const label =
-        getLocalizedText({
-          text: category.categoryDisplayName,
-          language: i18n.language
-        }) ?? '';
-      const value = label.trim();
-      if (!value || uniqueByValue.has(value)) continue;
-      uniqueByValue.set(value, { label: value, value });
-    }
-
-    return Array.from(uniqueByValue.values()).sort((a, b) =>
-      a.label.localeCompare(b.label, i18n.language)
-    );
-  }, [records, i18n.language]);
-
-  const filterConfigs = useUserFilterConfigs(categoryNameOptions);
-
-  /* ------------------------------- Callbacks ------------------------------ */
-
-  const resetToFirstPage = useCallback(() => setPage(INITIAL_PAGE), []);
-
-  const handleFilterChange = useCallback(
-    (key: keyof typeof INITIAL_FILTERS, value: string) => {
-      setFilter(key, value);
-      resetToFirstPage();
-    },
-    [setFilter, resetToFirstPage]
-  );
-
-  const handleReset = useCallback(() => {
+  const handleReset = () => {
     resetFilters();
-    resetToFirstPage();
-  }, [resetFilters, resetToFirstPage]);
+    setPage(INITIAL_PAGE);
+  };
 
-  const handlePageSizeChange = useCallback(
-    (size: number) => {
-      setPageSize(size);
-      resetToFirstPage();
-    },
-    [resetToFirstPage]
-  );
+  const handlePageSizeChange = (size: number) => {
+    setPageSize(size);
+    setPage(INITIAL_PAGE);
+  };
 
-  const openCreate = useCallback(() => {
-    setEditingCat(null);
+  const openCreate = () => {
+    setEditingCategory(null);
     openDrawer('categoryDrawer-new');
-  }, [openDrawer]);
+  };
 
-  const openEdit = useCallback(
-    (cat: CategoryNode) => {
-      setEditingCat(cat);
-      openDrawer(`categoryDrawer-${cat.id}`);
-    },
-    [openDrawer]
-  );
+  const openEdit = (cat: CategoryNode) => {
+    setEditingCategory(cat);
+    openDrawer(`categoryDrawer-${cat.id}`);
+  };
 
-  const openDelete = useCallback(
-    (cat: CategoryNode) => {
-      setDeletingCat(cat);
-      openModal(`deleteCategory-${cat.id}`);
-    },
-    [openModal]
-  );
+  const openDelete = (cat: CategoryNode) => {
+    setDeletingCategory(cat);
+    openModal(`deleteCategory-${cat.id}`);
+  };
 
-  const handleCloseDelete = useCallback(() => {
+  const handleCloseDelete = () => {
     closeModal();
-    setDeletingCat(null);
-  }, [closeModal]);
+    setDeletingCategory(null);
+  };
 
-  const handleConfirmDelete = useCallback(() => {
-    if (!deletingCat) return;
-    deleteCategoryMutate({ body: { categoryIds: [deletingCat.id] } });
-  }, [deletingCat, deleteCategoryMutate]);
-
-  /* -------------------------------- Render -------------------------------- */
-
-  const deletingCatName = deletingCat
-    ? (getLocalizedText({
-        text: deletingCat.categoryDisplayName,
-        language: i18n.language
-      }) ?? deletingCat.categoryDisplayName)
-    : undefined;
-
-  const deleteBlockedBy =
-    (deletingCat?.productsCount ?? 0) > 0
-      ? {
-          count: deletingCat!.productsCount!,
-          label: i18n.t('categories.linkedProducts'),
-          hint: i18n.t('categories.moveFirst')
-        }
-      : undefined;
-
+  const handleConfirmDelete = () => {
+    if (!deletingCategory) return;
+    deleteCategoryMutate({ body: { categoryIds: [deletingCategory.id] } });
+  };
+  /******************************** RENDERING ******************************* */
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       <PageHeader
@@ -225,12 +178,7 @@ export default function CategoriesPage() {
         />
 
         {isPendingCategories ? (
-          <div className="flex items-center justify-center py-12">
-            <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-            <span className="ml-2 text-sm text-muted-foreground">
-              {i18n.t('errors.loading')}
-            </span>
-          </div>
+          <Loader />
         ) : (
           <>
             <p className="text-xs text-muted-foreground">
@@ -238,10 +186,7 @@ export default function CategoriesPage() {
             </p>
 
             {records.length === 0 ? (
-              <CategoryEmptyState
-                hasFilters={activeCount > 0}
-                onReset={resetFilters}
-              />
+              <EmptyState hasFilters={activeCount > 0} onReset={resetFilters} />
             ) : (
               <CategoryCardGrid
                 categories={records}
@@ -265,11 +210,11 @@ export default function CategoriesPage() {
       <CategoryDrawer
         opened={!!drawer}
         onClose={closeDrawer}
-        category={editingCat}
+        category={editingCategory}
       />
 
       <DeleteModal
-        open={isModalOpen(`deleteCategory-${deletingCat?.id ?? ''}`)}
+        open={isModalOpen(`deleteCategory-${deletingCategory?.id ?? ''}`)}
         onClose={handleCloseDelete}
         onConfirm={handleConfirmDelete}
         isDeleting={isPendingDelete}
@@ -277,7 +222,7 @@ export default function CategoriesPage() {
         description={i18n.t('categories.deleteDescription', {
           defaultValue: 'La catégorie {name} sera définitivement supprimée.'
         })}
-        itemName={deletingCatName}
+        itemName={deletingCategoryName}
         blockedBy={deleteBlockedBy}
       />
     </motion.div>

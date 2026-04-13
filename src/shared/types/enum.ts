@@ -14,4 +14,12 @@ enum UserRole {
   CUSTOMER = 'CUSTOMER'
 }
 
-export { UserAccountStatus, UserRole };
+//*******************************PRODUCT************************************* */
+
+enum StockStatus {
+  IN_STOCK = "IN_STOCK",
+  LOW_STOCK = "LOW_STOCK",
+  OUT_OF_STOCK = "OUT_OF_STOCK",
+}
+
+export { UserAccountStatus, UserRole, StockStatus };

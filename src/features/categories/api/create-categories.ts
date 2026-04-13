@@ -21,6 +21,10 @@ export const CreateCategoryBodyInputSchema = z.object({
   isActive: z.boolean()
 });
 
+/* -------------------------------------------------------------------------- */
+/*                                     Types                                  */
+/* -------------------------------------------------------------------------- */
+
 export type CreateCategoryBodyInput = z.infer<
   typeof CreateCategoryBodyInputSchema
 >;
@@ -37,7 +41,7 @@ export const createCategory = ({
 };
 
 /* -------------------------------------------------------------------------- */
-/*                                     Types                                  */
+/*                                     Mutation Options                       */
 /* -------------------------------------------------------------------------- */
 
 type UseCreateCategoriesOptions = {

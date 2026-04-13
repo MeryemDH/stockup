@@ -305,5 +305,39 @@ export const TRANSLATIONS_FR = {
     blockquote: 'Citation',
     undo: 'Annuler',
     redo: 'Rétablir'
+  },
+  products: {
+    title: 'Produits',
+    name: 'Nom',
+    category: 'Catégorie',
+    price: 'Prix',
+    stock: 'Stock',
+    image: 'Image',
+    description: 'Description',
+    createProduct: 'Nouveau produit',
+    editProduct: 'Modifier le produit',
+    deleteDescription: 'Le produit {name} sera définitivement supprimé.',
+    deleteSelectedDescription:
+      'Les produits sélectionnés seront définitivement supprimés.',
+    stockWarning: 'Attention : ce produit a encore {{count}} en stock.',
+    inStock: 'En stock',
+    lowStock: 'Stock bas',
+    outOfStock: 'Rupture de stock',
+    deselect: 'Désélectionner',
+    deleteSelected: 'Supprimer sélectionnés',
+    selected: 'produit(s) sélectionné(s)',
+    details: 'Détails du produit',
+    active:'Produit actif',
+    inactive:'Produit inactif'
+  },
+  images: {
+    dropZone: 'Glissez vos images ici',
+    choose: 'Choisir des images',
+    formats: 'PNG, JPG, WEBP',
+    max: 'Max {{n}} images',
+    added: 'image(s) ajoutée(s)',
+    limitWarning: 'Seulement {{n}} image(s) ajoutée(s). Maximum {{max}}.',
+    principal: 'Principal',
+    dragToReorder: 'Glissez pour réorganiser'
   }
 };

@@ -7,5 +7,10 @@ export const queryKeys = {
     getCategories: {
       key: 'categories'
     }
+  },
+  products:{
+    getProducts: {
+      key: 'products'
+    }
   }
 } as const;

@@ -131,6 +131,30 @@
     border-color: var(--border);
   }
 
+  /* Discrete scrollbars (tables, panels) */
+  .scrollbar-discrete {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .scrollbar-discrete::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .scrollbar-discrete::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .scrollbar-discrete::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 999px;
+  }
+
+  .scrollbar-discrete::-webkit-scrollbar-thumb:hover {
+    background: var(--muted-foreground);
+  }
+
   /* Discrete scrollbar for sidebar */
   .sidebar-nav::-webkit-scrollbar {
     width: 4px;

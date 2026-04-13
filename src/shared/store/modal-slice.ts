@@ -8,7 +8,15 @@ import { TStore } from '.';
 /* -------------------------------------------------------------------------- */
 /*                                   Types                                    */
 /* -------------------------------------------------------------------------- */
-export type ModalKey = `deleteCategory-${string}` | 'signOut';
+// Products
+// - deleteProduct-<id>: confirm deletion for a single product
+// - deleteProducts: confirm deletion for multiple selected products
+export type ProductModalKey = `deleteProduct-${string}` | 'deleteProducts';
+
+export type ModalKey =
+  | `deleteCategory-${string}`
+  | 'signOut'
+  | ProductModalKey;
 
 export type TModalSlice = {
   modal: ModalKey | null;

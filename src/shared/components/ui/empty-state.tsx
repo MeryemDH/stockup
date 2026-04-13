@@ -10,7 +10,7 @@ import { Button } from '@shared/components/ui/button';
 /*                                  Types                                     */
 /* -------------------------------------------------------------------------- */
 
-type CategoryEmptyStateProps = {
+type EmptyStateProps = {
   hasFilters: boolean;
   onReset: () => void;
 };
@@ -19,10 +19,10 @@ type CategoryEmptyStateProps = {
 /* -------------------------------------------------------------------------- */
 /*                                Component                                  */
 /* -------------------------------------------------------------------------- */
-export function CategoryEmptyState({
+export function EmptyState({
   hasFilters,
   onReset
-}: CategoryEmptyStateProps) {
+}: EmptyStateProps) {
   const { i18n } = useTranslation();
 /******************************** RENDERING ******************************* */
   return (

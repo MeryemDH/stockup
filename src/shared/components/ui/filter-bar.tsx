@@ -57,17 +57,17 @@ export function FilterBar({
           const val = (values[f.key] as string) || '';
           return (
             <div key={f.key} className="relative flex-1 min-w-50 max-w-xs">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-(--muted-foreground)" />
               <Input
                 placeholder={f.placeholder || i18n.t('filters.search')}
-                className="pl-9 pr-8 h-9"
+                className="pl-9 pr-8 h-9 bg-(--background) text-sm"
                 value={val}
                 onChange={(e) => onChange(f.key, e.target.value)}
               />
               {val && (
                 <Button
                   onClick={() => onChange(f.key, '')}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-(--muted-foreground) hover:text-(--foreground)"
                 >
                   <X className="h-3.5 w-3.5" />
                 </Button>
@@ -88,7 +88,7 @@ export function FilterBar({
               <SelectTrigger className="w-40 h-9 text-sm ">
                 <SelectValue placeholder={f.label} />
               </SelectTrigger>
-              <SelectContent className="bg-(--card) border border-var(--border)">
+              <SelectContent className="bg-(--card) border-(--border)">
                 <SelectItem value="all">{f.label}</SelectItem>
                 {f.options?.map((opt) => (
                   <SelectItem key={opt.value} value={opt.value}>

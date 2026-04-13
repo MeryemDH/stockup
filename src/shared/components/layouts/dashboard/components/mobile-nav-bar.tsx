@@ -16,17 +16,22 @@ export function MobileNav() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const allItems = buildSideBarItems(i18n.t, 0).flatMap((g) => g.items);
   const MOBILE_NAV_PATHS = useMemo(
-  () => ['/dashboard', '/orders', '/products', '/customers', '/reports'],
-  []
-);
+    () => [
+      '/dashboard',
+      '/orders',
+      '/products',
+      '/categories',
+      '/customers',
+      '/reports',
+    ],
+    []
+  );
   const items = MOBILE_NAV_PATHS.map(
     (path) => allItems.find((i) => i.path === path)!
   ).filter(Boolean);
-/* ******************************** RENDERING ******************************* */
+  /* ******************************** RENDERING ******************************* */
   return (
-    <nav
-      className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#0A0D1A] border-t border-gray-800"
-    >
+    <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#0A0D1A] border-t border-gray-800">
       <div className="flex items-center justify-around h-16 px-2">
         {items.map((item) => {
           const isActive =

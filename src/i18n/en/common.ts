@@ -224,8 +224,7 @@ export const TRANSLATIONS_EN = {
     clickToActivate: 'Click to activate',
     clickToDeactivate: 'Click to deactivate',
     moveFirst: 'Move them to another category first',
-    deleteDescription: 'The category {name} will be permanently deleted.',
-
+    deleteDescription: 'The category {name} will be permanently deleted.'
   },
   pagination: {
     show: 'Show',
@@ -288,5 +287,39 @@ export const TRANSLATIONS_EN = {
     blockquote: 'Blockquote',
     undo: 'Undo',
     redo: 'Redo'
+  },
+  products: {
+    title: 'Products',
+    name: 'Name',
+    category: 'Category',
+    price: 'Price',
+    stock: 'Stock',
+    image: 'Image',
+    description: 'Description',
+    createProduct: 'New Product',
+    editProduct: 'Edit Product',
+    deleteDescription: 'The product {name} will be permanently deleted.',
+    deleteSelectedDescription:
+      'Selected products will be permanently deleted.',
+    stockWarning: 'Warning: this product still has {{count}} in stock.',
+    inStock: 'In Stock',
+    lowStock: 'Low Stock',
+    outOfStock: 'Out of Stock',
+    deselect: 'Deselect',
+    deleteSelected: 'Delete selected',
+    selected: 'selected product(s)',
+    details: 'Product details',
+    active:'Active product',
+    inactive:'Inactive product',
+  },
+  images: {
+    dropZone: 'Drop your images here',
+    choose: 'Choose images',
+    formats: 'PNG, JPG, WEBP',
+    max: 'Max {{n}} images',
+    added: 'image(s) added',
+    limitWarning: 'Only {{n}} image(s) added. Maximum {{max}}.',
+    principal: 'Main',
+    dragToReorder: 'Drag to reorder'
   }
 };

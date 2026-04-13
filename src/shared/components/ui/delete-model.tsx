@@ -16,13 +16,17 @@ import { Button } from './button';
 /* -------------------------------------------------------------------------- */
 /*                                   Types                                    */
 /* -------------------------------------------------------------------------- */
-type BlockedByDependency ={
+type BlockedByDependency = {
   count: number;
   label: string;
   hint?: string;
-}
+};
 
-type DeleteModalProps = {
+type Warning = {
+  message: string;
+};
+
+export type DeleteModalProps = {
   open: boolean;
   onClose: () => void;
   onConfirm: () => void;
@@ -31,8 +35,9 @@ type DeleteModalProps = {
   description: string;
   itemName?: string;
   blockedBy?: BlockedByDependency;
+  warning?: Warning;
   children?: React.ReactNode;
-}
+};
 
 /* -------------------------------------------------------------------------- */
 /*                                  Component                                 */
@@ -46,10 +51,12 @@ export function DeleteModal({
   description,
   itemName,
   blockedBy,
+  warning,
   children
 }: DeleteModalProps) {
   const { i18n } = useTranslation();
   const isBlocked = (blockedBy?.count ?? 0) > 0;
+
   const renderDescription = () => {
     if (!itemName || !description.includes('{name}')) return description;
     const [before, after = ''] = description.split('{name}');
@@ -61,8 +68,8 @@ export function DeleteModal({
       </>
     );
   };
-/*******************************RENDERING*********************************** */
 
+  /* -------------------------------- Render -------------------------------- */
   return (
     <AlertDialog open={open} onOpenChange={(o) => !o && onClose()}>
       <AlertDialogContent className="glass-card-solid max-w-110">
@@ -73,12 +80,12 @@ export function DeleteModal({
           <AlertDialogTitle className="text-(--foreground)">
             {title}
           </AlertDialogTitle>
-          <AlertDialogDescription className="text-(--muted-foreground)">
+          <AlertDialogDescription className="text-(--muted-foreground) justify-center">
             {renderDescription()}
           </AlertDialogDescription>
         </AlertDialogHeader>
 
-        {/* Warning dependency */}
+        {/* Blocked by dependency */}
         {isBlocked && blockedBy && (
           <div className="flex items-center gap-2 mx-4 p-2.5 rounded-lg bg-(--destructive-subtle) border border-(--destructive) text-(--destructive) text-xs">
             <AlertTriangle className="h-4 w-4 shrink-0" />
@@ -89,6 +96,14 @@ export function DeleteModal({
               })}
               {blockedBy.hint && <> {blockedBy.hint}</>}
             </span>
+          </div>
+        )}
+
+        {/* Generic warning (ex: stock restant) */}
+        {warning && (
+          <div className="flex items-center gap-2 mx-4 p-2.5 rounded-lg bg-(--warning)/10 border border-(--warning)/20 text-(--warning) text-xs">
+            <AlertTriangle className="h-4 w-4 shrink-0" />
+            {warning.message}
           </div>
         )}
 

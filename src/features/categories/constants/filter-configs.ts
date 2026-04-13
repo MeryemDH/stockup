@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 /* -------------------------------------------------------------------------- */
 /*                                  Filter configs                            */
 /* -------------------------------------------------------------------------- */
-export const useUserFilterConfigs = (
+export const useCategoryFilterConfigs = (
   categoryOptions: { label: string; value: string }[] = []
 ): FilterConfig[] => {
   const { i18n } = useTranslation();

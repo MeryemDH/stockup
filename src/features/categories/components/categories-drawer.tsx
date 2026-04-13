@@ -1,8 +1,6 @@
 /* -------------------------------------------------------------------------- */
-/*                                    Dependencies                                   */
+/*                                Dependencies                                */
 /* -------------------------------------------------------------------------- */
-
-import { useCallback, useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
@@ -19,17 +17,20 @@ import {
 import { useCreateCategories } from '../api/create-categories';
 import { useUpdateCategories } from '../api/update-categories';
 import { CategoryNode } from '../types';
-import { showSuccessNotification } from '@shared/helpers/show-notification.helper';
+import {
+  showErrorNotification,
+  showSuccessNotification
+} from '@shared/helpers/show-notification.helper';
 import {
   CATEGORY_EMPTY_DEFAULTS,
   buildCategoryEditDefaults,
   buildCategoryPayload
 } from '@shared/helpers/category-drawer.helper';
+import { useDrawerFormReset } from '@shared/hooks/use-drawer-form-rest';
 
 /* -------------------------------------------------------------------------- */
-/*                                    Types                                   */
+/*                                Types                                       */
 /* -------------------------------------------------------------------------- */
-
 type CategoryDrawerProps = {
   opened: boolean;
   onClose: () => void;
@@ -37,31 +38,29 @@ type CategoryDrawerProps = {
 };
 
 /* -------------------------------------------------------------------------- */
-/*                                 Component                                  */
+/*                               Component                                    */
 /* -------------------------------------------------------------------------- */
-
 export function CategoryDrawer({
   opened,
   onClose,
   category
 }: CategoryDrawerProps) {
   const { i18n } = useTranslation();
-  const isEdit = !!category;
 
-  const schema = useMemo(() => createCategorySchema(i18n.t), [i18n]);
+  const isEdit = !!category;
+  const form = useForm<CategoryFormValues>({
+    resolver: zodResolver(createCategorySchema(i18n.t)),
+    defaultValues: CATEGORY_EMPTY_DEFAULTS
+  });
 
   const {
     handleSubmit,
     formState: { errors, isDirty, isSubmitting },
-    reset,
     watch,
     setValue
-  } = useForm<CategoryFormValues>({
-    resolver: zodResolver(schema),
-    defaultValues: CATEGORY_EMPTY_DEFAULTS
-  });
+  } = form;
 
-  /************************************HOOKS****************************************/
+  /*************************************HOOKS************************************* */
   const { mutateAsync: createCategory, isPending: isCreating } =
     useCreateCategories({
       mutationConfig: {
@@ -78,31 +77,27 @@ export function CategoryDrawer({
       }
     });
 
+  useDrawerFormReset({
+    open: opened,
+    form,
+    defaultValues: CATEGORY_EMPTY_DEFAULTS,
+    editValues: category ? buildCategoryEditDefaults(category) : null,
+    resetKey: category?.id ?? null
+  });
+
   const isSaving = isSubmitting || isCreating || isUpdating;
-
-  useEffect(() => {
-    if (!opened) {
-      const timer = setTimeout(() => reset(CATEGORY_EMPTY_DEFAULTS), 300);
-      return () => clearTimeout(timer);
-    }
-    if (category) {
-      reset(buildCategoryEditDefaults(category));
-    }
-  }, [opened, category, reset]);
-
   const watchActive = watch('isActive');
   const watchNames = watch('names');
   const watchDescriptions = watch('descriptions');
 
-  /************************************CALLBACKS****************************************/
-  const guardedClose = useCallback(() => {
+  /*********************************HANDLERS************************************ */
+  const handleOnClose = () => {
     if (!isSaving) onClose();
-  }, [isSaving, onClose]);
+  };
 
-  const onSubmit = useCallback(
-    async (data: CategoryFormValues) => {
+  const onSubmit = async (data: CategoryFormValues) => {
+    try {
       const payload = buildCategoryPayload(data);
-
       if (isEdit && category) {
         await updateCategory({
           params: { categoryId: category.id },
@@ -111,28 +106,28 @@ export function CategoryDrawer({
       } else {
         await createCategory({ body: payload });
       }
+      handleOnClose();
+    } catch (err) {
+      showErrorNotification(
+        err instanceof Error ? err.message : i18n.t('errors.genericError')
+      );
+    }
+  };
 
-      guardedClose();
-    },
-    [isEdit, category, createCategory, updateCategory, guardedClose]
-  );
-  /************************************RENDERING****************************************/
   return (
+    /******************************** RENDERING ******************************* */
+
     <FormDrawer
       open={opened}
-      onClose={guardedClose}
-      title={
-        isEdit
-          ? i18n.t('categories.editCategory')
-          : i18n.t('categories.createCategory')
-      }
+      onClose={handleOnClose}
+      title={i18n.t(
+        isEdit ? 'categories.editCategory' : 'categories.createCategory'
+      )}
       width="lg"
       isSubmitting={isSaving}
       isDirty={isEdit ? isDirty : undefined}
       onSubmit={handleSubmit(onSubmit)}
-      submitLabel={
-        isEdit ? i18n.t('common.save') : i18n.t('categories.createCategory')
-      }
+      submitLabel={i18n.t(isEdit ? 'common.save' : 'categories.createCategory')}
     >
       <div className="space-y-4">
         <MultiLangInput
@@ -160,7 +155,6 @@ export function CategoryDrawer({
 
         <MultiLangRichEditor
           label={i18n.t('categories.description')}
-          required
           value={{
             fr: watchDescriptions?.fr ?? '',
             en: watchDescriptions?.en ?? '',
@@ -178,11 +172,6 @@ export function CategoryDrawer({
             ar: 'وصف الفئة...'
           }}
           maxLength={255}
-          error={{
-            fr: errors.descriptions?.fr?.message,
-            en: errors.descriptions?.en?.message,
-            ar: errors.descriptions?.ar?.message
-          }}
         />
 
         <div className="flex items-center justify-between gap-4 rounded-xl border border-(--border) bg-(--background) px-4 py-3">
