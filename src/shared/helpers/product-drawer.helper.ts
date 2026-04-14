@@ -1,9 +1,15 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
 import type { ProductNode } from '@features/products/types';
 import type { UploadedImage } from '@lib/cloudinary';
 import { toMultiLang } from '@shared/helpers/convert-to-multiLang.helper';
-import { stripHtmlAll } from '@shared/helpers/strip-html-helper';
 import type { ProductFormValues } from '@shared/schemas/product-form-values.schema';
+import { cleanOptional } from './clean-optional.helper';
 
+/*-------------------------------------------------------------------------- */
+/*                                Types                                       */  
+/*-------------------------------------------------------------------------- */
 export type ProductBasePayload = {
   displayNameInFr: string;
   displayNameInEn: string;
@@ -17,46 +23,76 @@ export type ProductBasePayload = {
   categoryIds: string[];
 };
 
+/* -------------------------------------------------------------------------- */
+/*                                Constants                                   */
+/* -------------------------------------------------------------------------- */
+
 export const PRODUCT_EMPTY_DEFAULTS: ProductFormValues = {
   names: { fr: '', en: '', ar: '' },
   descriptions: { fr: '', en: '', ar: '' },
-  price: undefined as unknown as number,
-  stock: undefined as unknown as number,
-  imageUrls: [],
+  price: NaN,
+  stock: NaN,
+  images: [],
   isActive: true,
   categoryIds: []
 };
 
-export function buildProductEditDefaults(product: ProductNode): ProductFormValues {
-  const sortedImageUrls = (product.images ?? [])
-    .slice()
-    .sort((a, b) => a.order - b.order)
-    .map((img) => img.url);
+/* -------------------------------------------------------------------------- */
+/*                                Helpers                                     */
+/* -------------------------------------------------------------------------- */
 
+/**
+ * Builds a ProductFormValues object from a ProductNode object.
+ *
+ * This function takes a ProductNode object and returns a ProductFormValues
+ * object with the following properties:
+ * - names: the multi-lingual display name of the product
+ * - descriptions: the multi-lingual description of the product
+ * - price: the price of the product
+ * - stock: the stock quantity of the product
+ * - images: the sorted list of image urls of the product
+ * - isActive: the active status of the product
+ * - categoryIds: the list of category ids of the product
+ *
+ * @param product - the ProductNode object to build the defaults from
+ * @returns a ProductFormValues object
+ */
+export function buildProductEditDefaults(product: ProductNode): ProductFormValues {
   const names = toMultiLang(product.productDisplayName);
   const descriptions = toMultiLang(product.description);
 
   return {
-    names: { fr: names.fr ?? '', en: names.en ?? '', ar: names.ar ?? '' },
-    descriptions: {
-      fr: descriptions.fr ?? '',
-      en: descriptions.en ?? '',
-      ar: descriptions.ar ?? ''
-    },
-    price: product.price,
-    stock: product.stock,
-    imageUrls: sortedImageUrls,
-    isActive: product.isActive,
-    categoryIds: product.categories.map((c) => c.id)
+    names:        { fr: names.fr ?? '',        en: names.en ?? '',        ar: names.ar ?? '' },
+    descriptions: { fr: descriptions.fr ?? '', en: descriptions.en ?? '', ar: descriptions.ar ?? '' },
+    price:       product.price,
+    stock:       product.stock,
+    images:      [...(product.images ?? [])].sort((a, b) => a.order - b.order).map(img => img.url),
+    isActive:    product.isActive,
+    categoryIds: product.categories.map(c => c.id)
   };
 }
 
-export function buildProductBasePayload(values: ProductFormValues): ProductBasePayload {
-  const cleanOptional = (html: string): string | undefined => {
-    const cleaned = stripHtmlAll(html ?? '').trim();
-    return cleaned ? cleaned : undefined;
-  };
 
+/**
+ * Builds a ProductBasePayload object from a ProductFormValues object.
+ *
+ * This function takes a ProductFormValues object and returns a ProductBasePayload
+ * object with the following properties:
+ * - displayNameInFr: the french display name of the product
+ * - displayNameInEn: the english display name of the product
+ * - displayNameInAr: the arabic display name of the product
+ * - descriptionInFr: the french description of the product (cleaned from HTML)
+ * - descriptionInEn: the english description of the product (cleaned from HTML)
+ * - descriptionInAr: the arabic description of the product (cleaned from HTML)
+ * - price: the price of the product
+ * - stock: the stock quantity of the product
+ * - isActive: the active status of the product
+ * - categoryIds: the list of category ids of the product
+ *
+ * @param values - the ProductFormValues object to build the payload from
+ * @returns a ProductBasePayload object
+ */
+export function buildProductBasePayload(values: ProductFormValues): ProductBasePayload {
   return {
     displayNameInFr: values.names.fr,
     displayNameInEn: values.names.en,
@@ -64,12 +100,29 @@ export function buildProductBasePayload(values: ProductFormValues): ProductBaseP
     descriptionInFr: cleanOptional(values.descriptions.fr),
     descriptionInEn: cleanOptional(values.descriptions.en),
     descriptionInAr: cleanOptional(values.descriptions.ar),
-    price: values.price,
-    stock: values.stock,
-    isActive: values.isActive,
+    price:       values.price,
+    stock:       values.stock,
+    isActive:    values.isActive,
     categoryIds: values.categoryIds
   };
 }
+
+
+
+
+/**
+ * Builds an array of UploadedImage objects from the given parameters.
+ *
+ * This function takes a ProductNode object, a list of image URLs, a list of
+ * uploaded images, and a generic error message string. It returns an array of
+ * UploadedImage objects, where each object contains the cloudinaryId, url, and order
+ * of the image.
+ *
+ * The function first normalizes the image URLs by replacing data URLs with the
+ * corresponding URLs of the uploaded images. It then maps the normalized URLs to their
+ * respective UploadedImage objects. If an image URL does not exist in the uploaded images,
+ * the function throws an error.
+ */
 
 export function buildProductImagesPayload({
   product,

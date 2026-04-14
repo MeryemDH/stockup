@@ -27,6 +27,7 @@ import {
   buildCategoryPayload
 } from '@shared/helpers/category-drawer.helper';
 import { useDrawerFormReset } from '@shared/hooks/use-drawer-form-rest';
+import { MAX_DESCRIPTION_LENGTH } from '@features/products/components/product-drawer';
 
 /* -------------------------------------------------------------------------- */
 /*                                Types                                       */
@@ -50,7 +51,8 @@ export function CategoryDrawer({
   const isEdit = !!category;
   const form = useForm<CategoryFormValues>({
     resolver: zodResolver(createCategorySchema(i18n.t)),
-    defaultValues: CATEGORY_EMPTY_DEFAULTS
+    defaultValues: CATEGORY_EMPTY_DEFAULTS,
+    mode: 'onChange'
   });
 
   const {
@@ -89,6 +91,15 @@ export function CategoryDrawer({
   const watchActive = watch('isActive');
   const watchNames = watch('names');
   const watchDescriptions = watch('descriptions');
+   const nameError =
+    errors.names?.fr?.message ??
+    errors.names?.en?.message ??
+    errors.names?.ar?.message;
+
+  const descriptionsError =
+    errors.descriptions?.fr?.message ??
+    errors.descriptions?.en?.message ??
+    errors.descriptions?.ar?.message;
 
   /*********************************HANDLERS************************************ */
   const handleOnClose = () => {
@@ -139,18 +150,17 @@ export function CategoryDrawer({
             ar: watchNames?.ar ?? ''
           }}
           onChange={(val) =>
-            setValue('names', val, { shouldDirty: true, shouldValidate: true })
+            setValue('names', val, { 
+              shouldDirty: true, 
+              shouldTouch: true,
+              shouldValidate: true})
           }
           placeholder={{
             fr: 'Ex: Accessoires, Électronique...',
             en: 'Ex: Accessories, Electronics...',
             ar: 'مثال: إكسسوارات، إلكترونيات...'
           }}
-          error={{
-            fr: errors.names?.fr?.message,
-            en: errors.names?.en?.message,
-            ar: errors.names?.ar?.message
-          }}
+          error={nameError}
         />
 
         <MultiLangRichEditor
@@ -171,7 +181,8 @@ export function CategoryDrawer({
             en: 'Category description...',
             ar: 'وصف الفئة...'
           }}
-          maxLength={255}
+          maxLength={MAX_DESCRIPTION_LENGTH}
+          error={descriptionsError}
         />
 
         <div className="flex items-center justify-between gap-4 rounded-xl border border-(--border) bg-(--background) px-4 py-3">

@@ -1,9 +1,16 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
 import { env } from '@configs/env';
 import Axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import { useStore } from '@shared/store';
 import { User } from '@shared/types/user';
 import { handleApiError } from '@shared/helpers/error-message.helper';
 
+
+/* -------------------------------------------------------------------------- */
+/*                                  Types                                     */
+/* -------------------------------------------------------------------------- */
 type RefreshTokensResponse = {
   success: boolean;
   statusCode: number;
@@ -118,7 +125,7 @@ apiClient.interceptors.response.use(
 
         if (
           window.location.pathname !== '/sign-in' &&
-          window.location.pathname !== '/auth/update_password'
+          window.location.pathname !== '/forgot-password'
         ) {
           localStorage.removeItem('user');
           window.location.href = '/sign-in';

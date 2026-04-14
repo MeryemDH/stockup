@@ -46,8 +46,9 @@ import { useDrawerFormReset } from '@shared/hooks/use-drawer-form-rest';
 /* -------------------------------------------------------------------------- */
 const STOCK_LOW_THRESHOLD = 10;
 const PRICE_STEP = '0.01';
-const CATEGORIES_LIMIT = 1000;
+const CATEGORIES_LIMIT = 10000;
 const MAX_IMAGES = 5;
+export const MAX_DESCRIPTION_LENGTH = 255;
 
 function getStockStatus(stock: number): StockStatus {
   return stock <= STOCK_LOW_THRESHOLD
@@ -73,7 +74,8 @@ export function ProductDrawer({ product }: ProductDrawerProps) {
   const [imageFiles, setImageFiles] = useState<File[]>([]);
   const form = useForm<ProductFormValues>({
     resolver: zodResolver(createProductSchema(i18n.t)),
-    defaultValues: PRODUCT_EMPTY_DEFAULTS
+    defaultValues: PRODUCT_EMPTY_DEFAULTS,
+    mode: 'onChange'
   });
 
   /**
@@ -124,17 +126,16 @@ export function ProductDrawer({ product }: ProductDrawerProps) {
     });
 
   const { data: categoriesData } = useGetCategories({
-    queryParamsInput: { page: 1, limit: CATEGORIES_LIMIT, isActive: true }
+    queryParamsInput: { page: 1, limit: CATEGORIES_LIMIT }
   });
 
   const categories = categoriesData?.data.nodes ?? [];
-
 
   /* ---------------------------------------------------------------------- */
   /* Reactive form values (live UI sync)                                  */
   /* ---------------------------------------------------------------------- */
   const watchStock = watch('stock');
-  const watchImages = watch('imageUrls');
+  const watchImages = watch('images');
   const watchCats = watch('categoryIds');
   const watchActive = watch('isActive');
   const watchNames = watch('names');
@@ -144,6 +145,12 @@ export function ProductDrawer({ product }: ProductDrawerProps) {
     errors.names?.fr?.message ??
     errors.names?.en?.message ??
     errors.names?.ar?.message;
+  
+  const descriptionsError =
+    errors.descriptions?.fr?.message ??
+    errors.descriptions?.en?.message ??
+    errors.descriptions?.ar?.message;
+
 
   const showStockBadge = Number.isFinite(watchStock) && watchStock >= 1;
   const isSaving = isSubmitting || isCreating || isUpdating;
@@ -162,7 +169,7 @@ export function ProductDrawer({ product }: ProductDrawerProps) {
 
         const images = buildProductImagesPayload({
           product,
-          imageUrls: values.imageUrls ?? [],
+          imageUrls: values.images ?? [],
           uploaded,
           genericErrorMessage: i18n.t('errors.genericError')
         });
@@ -218,7 +225,13 @@ export function ProductDrawer({ product }: ProductDrawerProps) {
             en: watchNames?.en ?? '',
             ar: watchNames?.ar ?? ''
           }}
-          onChange={(val) => setValue('names', val, { shouldDirty: true })}
+          onChange={(val) =>
+            setValue('names', val, {
+              shouldDirty: true,
+              shouldValidate: true,
+              shouldTouch: true
+            })
+          }
           placeholder={{
             fr: 'Ex: Chargeur USB-C 65W...',
             en: 'Ex: USB-C Charger 65W...',
@@ -235,14 +248,19 @@ export function ProductDrawer({ product }: ProductDrawerProps) {
             ar: watchDescs?.ar ?? ''
           }}
           onChange={(val) =>
-            setValue('descriptions', val, { shouldDirty: true })
+            setValue('descriptions', val, {
+              shouldDirty: true,
+              shouldTouch: true,
+              shouldValidate: true
+            })
           }
           placeholder={{
             fr: 'Décrivez le produit en français...',
             en: 'Describe the product in English...',
             ar: 'صف المنتج بالعربية...'
           }}
-          maxLength={2000}
+          maxLength={MAX_DESCRIPTION_LENGTH}
+          error={descriptionsError}
         />
 
         <div className="flex items-center justify-between">
@@ -337,15 +355,19 @@ export function ProductDrawer({ product }: ProductDrawerProps) {
         <FormFieldWrapper
           label="Images"
           required
-          error={errors.imageUrls?.message}
+          error={errors.images?.message}
         >
           <MultiImageUploader
             value={watchImages || []}
             onChange={(urls) =>
-              setValue('imageUrls', urls, { shouldDirty: true })
+              setValue('images', urls, {
+                shouldDirty: true,
+                shouldValidate: true,
+                shouldTouch: true
+              })
             }
             onFilesChange={setImageFiles}
-            invalid={Boolean(errors.imageUrls)}
+            invalid={Boolean(errors.images)}
             maxImages={MAX_IMAGES}
           />
         </FormFieldWrapper>

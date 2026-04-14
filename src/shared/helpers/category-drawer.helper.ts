@@ -3,8 +3,8 @@
 /* -------------------------------------------------------------------------- */
 import { CategoryFormValues } from '@shared/schemas/category-form-values.schema';
 import { CategoryNode } from '@features/categories/types';
-import { stripHtmlAll } from '@shared/helpers/strip-html-helper';
 import { toMultiLang } from '@shared/helpers/convert-to-multiLang.helper';
+import { cleanOptional } from './clean-optional.helper';
 
 /* -------------------------------------------------------------------------- */
 /*                                Types                                       */
@@ -32,18 +32,19 @@ export const CATEGORY_EMPTY_DEFAULTS: CategoryFormValues = {
 /*                                Helpers                                     */
 /* -------------------------------------------------------------------------- */
 
+
 /**
- * Clean HTML and return undefined if empty
+ * Builds a category edit defaults from a CategoryNode object.
+ *
+ * This function takes a CategoryNode object and returns a CategoryFormValues
+ * object with the following properties:
+ * - names: the multi-lingual display name of the category
+ * - descriptions: the multi-lingual description of the category
+ * - isActive: the active status of the category
+ *
+ * @param category - the CategoryNode object to build the defaults from
+ * @returns a CategoryFormValues object
  */
-function cleanOptional(value: string): string | undefined {
-  const cleaned = stripHtmlAll(value)?.trim();
-  return cleaned ? cleaned : undefined;
-}
-
-/* -------------------------------------------------------------------------- */
-/*                                Builders                                    */
-/* -------------------------------------------------------------------------- */
-
 export function buildCategoryEditDefaults(
   category: CategoryNode
 ): CategoryFormValues {
