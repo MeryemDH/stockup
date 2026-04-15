@@ -4,6 +4,12 @@ on:
   push:
     branches: [ main ]
   workflow_dispatch:
+    inputs:
+      deploy_to_production:
+        description: 'Deploy to production?'
+        required: true
+        type: boolean
+        default: false
 
 jobs:
   build-and-push:
@@ -13,15 +19,18 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-      - uses: docker/login-action@v3
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - id: meta
+      - name: Extract metadata
+        id: meta
         uses: docker/metadata-action@v5
         with:
           images: ghcr.io/stockup-tn-2026/stockup-frontend
@@ -29,13 +38,20 @@ jobs:
             type=raw,value=latest
             type=sha,prefix=main-
 
-      - uses: docker/build-push-action@v5
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v5
         with:
           context: .
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
 
+  deploy-staging:
+    name: Deploy to Staging
+    runs-on: ubuntu-latest
+    needs: build-and-push
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    steps:
       - name: Deploy to staging VPS
         uses: appleboy/ssh-action@v1.0.3
         with:
@@ -43,7 +59,7 @@ jobs:
           username: ${{ secrets.VPS_USER }}
           key: ${{ secrets.VPS_SSH_KEY }}
           script: |
-            echo "🚀 Starting frontend deployment to staging..."
+            echo "🚀 Starting deployment to staging..."
             cd /opt/stockup/infra
             docker compose pull
             docker compose up -d --remove-orphans
@@ -51,5 +67,54 @@ jobs:
             sleep 10
             docker compose ps
             echo "🔍 Running health check..."
-            curl -f http://localhost:80 && echo "✅ Frontend healthy!" || echo "❌ Frontend health check failed!"
-            echo "✅ Frontend staging deployment complete!"
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://staging.stockup.tn)
+            if [ "$STATUS" = "200" ]; then
+              echo "✅ Frontend healthy! (HTTP $STATUS)"
+            else
+              echo "❌ Frontend health check failed! (HTTP $STATUS)"
+              exit 1
+            fi
+            echo "✅ Staging deployment complete!"
+
+  deploy-production:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    needs: deploy-staging
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy_to_production == true && github.ref == 'refs/heads/main'
+    environment: production
+    steps:
+      - name: Verify branch is main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "❌ Production deployments are only allowed from main branch"
+          exit 1
+      - name: Deploy to production VPS
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.PROD_VPS_HOST }}
+          username: ${{ secrets.PROD_VPS_USER }}
+          key: ${{ secrets.PROD_VPS_SSH_KEY }}
+          script: |
+            echo "🚀 Starting deployment to production..."
+            cd /opt/stockup/infra/environments/prod
+            docker compose pull
+            docker compose up -d --remove-orphans
+            echo "⏳ Waiting for containers to be healthy..."
+            sleep 15
+            docker compose ps
+            echo "🔍 Running health checks..."
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://stockup.tn)
+            if [ "$STATUS" = "200" ]; then
+              echo "✅ Frontend healthy! (HTTP $STATUS)"
+            else
+              echo "❌ Frontend health check failed! (HTTP $STATUS)"
+              exit 1
+            fi
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://api.stockup.tn)
+            if [ "$STATUS" = "404" ] || [ "$STATUS" = "200" ]; then
+              echo "✅ Backend healthy! (HTTP $STATUS)"
+            else
+              echo "❌ Backend health check failed! (HTTP $STATUS)"
+              exit 1
+            fi
+            echo "✅ Production deployment complete!"
