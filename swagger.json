@@ -1261,6 +1261,16 @@
             }
           },
           {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "description": "Filtrer par nom de catégorie",
+            "schema": {
+              "example": "Informatique",
+              "type": "string"
+            }
+          },
+          {
             "name": "lang",
             "required": false,
             "in": "query",
@@ -1427,7 +1437,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GetProductDetailsResponseDto"
+                  "$ref": "#/components/schemas/UpdateProductsResponseDto"
                 }
               }
             }
@@ -1739,6 +1749,16 @@
             "in": "query",
             "schema": {
               "example": "élec",
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "description": "Filtrer par nom de catégorie",
+            "schema": {
+              "example": "Informatique",
               "type": "string"
             }
           },
@@ -2268,6 +2288,44 @@
         },
         "tags": [
           "Health"
+        ]
+      }
+    },
+    "/api/v1/upload/signature": {
+      "get": {
+        "operationId": "UploadController_getSignature",
+        "parameters": [
+          {
+            "name": "upload_preset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "folder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Signature generated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignatureResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Upload"
         ]
       }
     }
@@ -2889,85 +2947,70 @@
           "translations"
         ]
       },
-      "GetProductDetailsResponseDto": {
+      "Categories": {
         "type": "object",
         "properties": {
           "id": {
             "type": "string",
-            "example": "clxyz5678",
-            "description": "Product ID"
+            "example": "uuid-category-id",
+            "description": "Identifiant de la catégorie"
+          },
+          "categoryDisplayName": {
+            "description": "Nom de catégorie avec traductions",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "categoryDisplayName"
+        ]
+      },
+      "UpdateProductsResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
           },
           "displayNameId": {
-            "type": "string",
-            "example": "uuid-display-name-id",
-            "description": "ID du nom affiché (i18n)"
+            "type": "string"
           },
           "descriptionId": {
-            "type": "string",
-            "example": "uuid-description-id",
-            "description": "ID de la description (i18n)"
-          },
-          "stockStatus": {
-            "type": "string",
-            "example": "IN_STOCK",
-            "description": "Computed stock status based on quantity"
+            "type": "string"
           },
           "price": {
-            "type": "number",
-            "description": "Product price (must be >= 0)",
-            "example": 1199.99,
-            "minimum": 0
+            "type": "number"
           },
           "stock": {
-            "type": "number",
-            "description": "Available stock quantity (must be >= 0)",
-            "example": 50,
-            "minimum": 0
+            "type": "number"
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true
+          },
+          "stockStatus": {
+            "type": "string"
+          },
+          "maxQuantityPerOrder": {
+            "type": "object",
+            "nullable": true
           },
           "createdAt": {
             "format": "date-time",
-            "type": "string",
-            "example": "2026-03-10T00:00:00.000Z"
+            "type": "string"
           },
           "updatedAt": {
             "format": "date-time",
-            "type": "string",
-            "example": "2026-03-10T00:00:00.000Z"
+            "type": "string"
           },
           "categories": {
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "name": {
-                  "type": "string"
-                }
-              }
+              "$ref": "#/components/schemas/Categories"
             }
-          },
-          "isActive": {
-            "type": "boolean",
-            "example": true,
-            "description": "Indique si le produit est actif ou non"
-          },
-          "productDisplayName": {
-            "description": "Nom de produit avec traductions",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LocalizedTextDto"
-              }
-            ]
-          },
-          "description": {
-            "description": "Description avec traductions",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LocalizedTextDto"
-              }
-            ]
           },
           "images": {
             "type": "array",
@@ -2985,20 +3028,36 @@
                 }
               }
             }
+          },
+          "productDisplayName": {
+            "description": "Nom de produit avec traductions",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextDto"
+              }
+            ]
+          },
+          "description": {
+            "description": "Description avec traductions",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextDto"
+              }
+            ]
           }
         },
         "required": [
           "id",
           "displayNameId",
-          "stockStatus",
           "price",
           "stock",
+          "isActive",
+          "stockStatus",
           "createdAt",
           "updatedAt",
           "categories",
-          "isActive",
-          "productDisplayName",
-          "images"
+          "images",
+          "productDisplayName"
         ]
       },
       "GetProductsResponseDto": {
@@ -3010,7 +3069,7 @@
           "nodes": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/GetProductDetailsResponseDto"
+              "$ref": "#/components/schemas/UpdateProductsResponseDto"
             }
           }
         },
@@ -3037,6 +3096,60 @@
           "hasNextPage"
         ]
       },
+      "GetProductDetailsResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "clxyz5678",
+            "description": "Product ID"
+          },
+          "productDisplayName": {
+            "description": "Nom de produit avec traductions",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextDto"
+              }
+            ]
+          },
+          "description": {
+            "description": "Description avec traductions",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextDto"
+              }
+            ]
+          },
+          "price": {
+            "type": "number",
+            "example": 99.99,
+            "description": "Prix du produit"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cloudinaryId": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "order": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        "required": [
+          "id",
+          "productDisplayName",
+          "price",
+          "images"
+        ]
+      },
       "GetMobileProductsResponseDto": {
         "type": "object",
         "properties": {
@@ -3060,9 +3173,7 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string",
-            "example": "clxyz5678",
-            "description": "Product ID"
+            "type": "string"
           },
           "displayNameId": {
             "type": "string"
@@ -3071,48 +3182,34 @@
             "type": "string"
           },
           "price": {
-            "type": "number",
-            "description": "Product price (must be >= 0)",
-            "example": 1199.99,
-            "minimum": 0
+            "type": "number"
           },
           "stock": {
-            "type": "number",
-            "description": "Available stock quantity (must be >= 0)",
-            "example": 50,
-            "minimum": 0
+            "type": "number"
           },
           "isActive": {
             "type": "boolean",
             "example": true
           },
           "stockStatus": {
-            "type": "string",
-            "example": "IN_STOCK",
-            "description": "Computed stock status based on quantity"
+            "type": "string"
+          },
+          "maxQuantityPerOrder": {
+            "type": "object",
+            "nullable": true
           },
           "createdAt": {
             "format": "date-time",
-            "type": "string",
-            "example": "2026-03-10T00:00:00.000Z"
+            "type": "string"
           },
           "updatedAt": {
             "format": "date-time",
-            "type": "string",
-            "example": "2026-03-10T00:00:00.000Z"
+            "type": "string"
           },
           "categories": {
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string"
-                },
-                "name": {
-                  "type": "string"
-                }
-              }
+              "$ref": "#/components/schemas/Categories"
             }
           },
           "images": {
@@ -3177,6 +3274,12 @@
             "type": "number",
             "description": "Available stock quantity (must be >= 0)",
             "example": 50,
+            "minimum": 0
+          },
+          "maxQuantityPerOrder": {
+            "type": "number",
+            "description": "Quantité maximale autorisée par commande (must be >= 0)",
+            "example": 5,
             "minimum": 0
           },
           "isActive": {
@@ -3255,6 +3358,12 @@
             "type": "number",
             "description": "Available stock quantity (must be >= 0)",
             "example": 50,
+            "minimum": 0
+          },
+          "maxQuantityPerOrder": {
+            "type": "number",
+            "description": "Quantité maximale autorisée par commande (must be >= 0)",
+            "example": 5,
             "minimum": 0
           },
           "isActive": {
@@ -3559,6 +3668,24 @@
         },
         "required": [
           "categoryIds"
+        ]
+      },
+      "SignatureResponseDto": {
+        "type": "object",
+        "properties": {
+          "signature": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "number"
+          },
+          "upload_preset": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "signature",
+          "timestamp"
         ]
       }
     }

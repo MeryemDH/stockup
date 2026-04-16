@@ -28,6 +28,7 @@ import {
 import { GetMobileProductsResponseDto } from './dto/responses/get-products-mobile.dto';
 import { GetMobileQueryDto } from 'src/common/dto/requests/get-mobile-querry.dto';
 import { buildCursorResult } from 'src/utils/helpers/build-cursor-result.helper';
+import { UpdateProductsResponseDto } from './dto/responses/update-product.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                              Product Service                               */
@@ -116,10 +117,27 @@ export class ProductService {
     query: GetMobileQueryDto,
     lang: LanguageCode,
   ): Promise<GetMobileProductsResponseDto> {
-    const { cursor, search, limit } = query;
+    const { cursor, search, limit, category } = query;
 
     const where: Prisma.ProductWhereInput = {
       isActive: true,
+      ...(category && {
+        categories: {
+          some: {
+            displayNameKey: {
+              translations: {
+                some: {
+                  text: {
+                    contains: category,
+                    mode: Prisma.QueryMode.insensitive,
+                  },
+                  language: lang,
+                },
+              },
+            },
+          },
+        },
+      }),
       ...(search && {
         OR: [
           {
@@ -170,7 +188,7 @@ export class ProductService {
     );
     return {
       pageInfo: buildCursorPageInfo(nextCursor, hasNextPage),
-      nodes: nodes.map((product) => this.format(product, lang)),
+      nodes: nodes.map((product) => this.formatMobile(product, lang)),
     };
   }
 
@@ -183,7 +201,10 @@ export class ProductService {
    * @returns         The product with its categories and audit info.
    * @throws AppException if product not found or soft-deleted.
    */
-  async findOne(productId: string): Promise<GetProductDetailsResponseDto> {
+  async findOne(
+    productId: string,
+    lang: LanguageCode,
+  ): Promise<GetProductDetailsResponseDto> {
     const product = await this.databaseService.product.findFirst({
       where: { id: productId },
       select: PRODUCT_DETAILS_SELECT,
@@ -193,7 +214,7 @@ export class ProductService {
       throw new AppException(ERRORS.product.productNotFound);
     }
 
-    return this.format(product);
+    return this.formatMobile(product, lang);
   }
 
   /*************************************create***********************************/
@@ -242,6 +263,7 @@ export class ProductService {
         price: productData.price,
         stock: productData.stock,
         stockStatus,
+        maxQuantityPerOrder: productData.maxQuantityPerOrder,
         isActive: productData.isActive ?? true,
         createdById: userId,
         categories: {
@@ -265,14 +287,15 @@ export class ProductService {
       price: product.price,
       stock: product.stock,
       stockStatus: product.stockStatus,
+      maxQuantityPerOrder: product.maxQuantityPerOrder,
       isActive: product.isActive,
       createdAt: product.createdAt,
       updatedAt: product.updatedAt,
       categories: product.categories.map((c) => ({
         id: c.id,
-        name:
-          this.i18nService.buildDisplayName(c.displayNameKey)?.originalText ??
-          '',
+        categoryDisplayName: this.i18nService.buildDisplayName(
+          c.displayNameKey,
+        )!,
       })),
       images: product.images.map(({ cloudinaryId, url, order }) => ({
         cloudinaryId,
@@ -300,8 +323,8 @@ export class ProductService {
     productId: string,
     updateProductBodyDto: UpdateProductBodyDto,
     userId: string,
-  ): Promise<GetProductDetailsResponseDto> {
-    const { categoryIds, images, price, stock, isActive } =
+  ): Promise<UpdateProductsResponseDto> {
+    const { categoryIds, images, price, stock, isActive, maxQuantityPerOrder } =
       updateProductBodyDto;
 
     // ── Step 1 : Check product exists ────────────────────────────────
@@ -312,7 +335,7 @@ export class ProductService {
       await this.validateCategories(categoryIds);
     }
 
-    // ── Step 4 : Mettre à jour les traductions displayName ───────────
+    // ── Step 4 : update traductions displayName ───────────
     const nameInput = this.i18nService.extractFromFlat(
       updateProductBodyDto,
       'displayName',
@@ -324,7 +347,7 @@ export class ProductService {
       );
     }
 
-    // ── Step 5 : Mettre à jour les traductions description ───────────
+    // ── Step 5 : update traductions description ───────────
     const descInput = this.i18nService.extractFromFlat(
       updateProductBodyDto,
       'description',
@@ -355,6 +378,7 @@ export class ProductService {
         ...(stock !== undefined && { stock }),
         ...(isActive !== undefined && { isActive }),
         ...(stockStatus !== undefined && { stockStatus }),
+        ...(maxQuantityPerOrder !== undefined && { maxQuantityPerOrder }),
         updatedById: userId,
         ...(categoryIds && {
           categories: { set: categoryIds.map((id) => ({ id })) },
@@ -374,7 +398,7 @@ export class ProductService {
       select: PRODUCT_DETAILS_SELECT,
     });
 
-    return this.format(product) as GetProductDetailsResponseDto;
+    return this.format(product) as UpdateProductsResponseDto;
   }
 
   /*************************************delete***********************************/
@@ -484,13 +508,10 @@ export class ProductService {
       throw new AppException(ERRORS.category.categoryIdsNotFound);
     }
   }
-  /**
-   * Formate un produit brut Prisma en DTO de réponse.
-   */
-  private format(
-    product: ProductDetailsPayload,
-    lang?: LanguageCode,
-  ): GetProductDetailsResponseDto {
+
+  /* ---------------------- format ----------------------------- */
+
+  private format(product: ProductDetailsPayload): UpdateProductsResponseDto {
     return {
       id: product.id,
       displayNameId: product.displayNameId,
@@ -498,9 +519,32 @@ export class ProductService {
       price: product.price,
       stock: product.stock,
       stockStatus: product.stockStatus,
+      maxQuantityPerOrder: product.maxQuantityPerOrder,
       isActive: product.isActive,
       createdAt: product.createdAt,
       updatedAt: product.updatedAt,
+      productDisplayName: this.i18nService.buildDisplayName(
+        product.displayNameKey,
+      )!,
+      description:
+        this.i18nService.buildDisplayName(product.descriptionKey) ?? undefined,
+      images: product.images ?? [],
+      categories:
+        product.categories?.map((c) => ({
+          id: c.id,
+          categoryDisplayName: this.i18nService.buildDisplayName(
+            c.displayNameKey,
+          )!,
+        })) ?? [],
+    };
+  }
+  private formatMobile(
+    product: ProductDetailsPayload,
+    lang?: LanguageCode,
+  ): GetProductDetailsResponseDto {
+    return {
+      id: product.id,
+      price: product.price,
       productDisplayName: this.i18nService.buildDisplayName(
         product.displayNameKey,
         lang,
@@ -509,13 +553,6 @@ export class ProductService {
         this.i18nService.buildDisplayName(product.descriptionKey, lang) ??
         undefined,
       images: product.images ?? [],
-      categories:
-        product.categories?.map((c) => ({
-          id: c.id,
-          name:
-            this.i18nService.buildDisplayName(c.displayNameKey)?.originalText ??
-            '',
-        })) ?? [],
     };
   }
 }

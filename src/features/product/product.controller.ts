@@ -20,6 +20,7 @@ import { CreateProductResponseDto } from './dto/responses/create-product.dto';
 import { DeleteProductsResponseDto } from './dto/responses/delete-products.dto';
 import { GetProductDetailsResponseDto } from './dto/responses/get-product.dto';
 import { GetProductsResponseDto } from './dto/responses/get-products.dto';
+import { UpdateProductsResponseDto } from './dto/responses/update-product.dto';
 import { ResponseMessage } from 'src/common/decorators/response-message.decorator';
 import { SwaggerResponse } from 'src/common/decorators/swagger-response.decorator';
 import { PRODUCT_ROUTE } from 'src/features/product/constants/product.routes';
@@ -30,6 +31,7 @@ import type { SafeUser } from 'src/features/auth/types';
 import { CurrentLang } from 'src/common/decorators/i18n.decorator';
 import { GetMobileProductsResponseDto } from './dto/responses/get-products-mobile.dto';
 import { GetMobileQueryDto } from 'src/common/dto/requests/get-mobile-querry.dto';
+import { Public } from 'src/common/decorators/public.decorator';
 
 /* -------------------------------------------------------------------------- */
 /*                             Product Controller                             */
@@ -45,6 +47,7 @@ export class ProductController {
     ...PRODUCT_ROUTE.FIND_ALL,
     type: GetProductsResponseDto,
   })
+  @Roles(Role.ADMIN, Role.SUPPORT)
   /**
    * Retrieves all products matching the given query.
    * @param query - Query to filter products (page, limit, stockStatus, category, isActive).
@@ -57,6 +60,7 @@ export class ProductController {
   }
   /*************************************findAllMobile***********************************/
 
+  @Roles(Role.CUSTOMER)
   @Get(PRODUCT_ROUTE.FIND_ALL.mobilePath)
   @ResponseMessage(PRODUCT_ROUTE.FIND_ALL.responseMessage)
   @SwaggerResponse({
@@ -71,6 +75,7 @@ export class ProductController {
   }
 
   /*************************************findOne***********************************/
+  @Public()
   @Get(PRODUCT_ROUTE.FIND_ONE.path)
   @ResponseMessage(PRODUCT_ROUTE.FIND_ONE.responseMessage)
   @SwaggerResponse({
@@ -84,13 +89,14 @@ export class ProductController {
    */
   findOne(
     @Param('productId') productId: string,
+    @CurrentLang() lang: LanguageCode,
   ): Promise<GetProductDetailsResponseDto> {
-    return this.productService.findOne(productId);
+    return this.productService.findOne(productId, lang);
   }
 
   /*************************************create***********************************/
   @Post(PRODUCT_ROUTE.CREATE.path)
-  @Roles(Role.ADMIN)
+  @Roles(Role.ADMIN, Role.SUPPORT)
   @ResponseMessage(PRODUCT_ROUTE.CREATE.responseMessage)
   @SwaggerResponse({ ...PRODUCT_ROUTE.CREATE, type: CreateProductResponseDto })
   /**
@@ -108,11 +114,11 @@ export class ProductController {
 
   /*************************************update***********************************/
   @Patch(PRODUCT_ROUTE.UPDATE.path)
-  @Roles(Role.ADMIN)
+  @Roles(Role.ADMIN, Role.SUPPORT)
   @ResponseMessage(PRODUCT_ROUTE.UPDATE.responseMessage)
   @SwaggerResponse({
     ...PRODUCT_ROUTE.UPDATE,
-    type: GetProductDetailsResponseDto,
+    type: UpdateProductsResponseDto,
   })
   /**
    * Updates an existing product.
@@ -125,13 +131,13 @@ export class ProductController {
     @Param('productId') productId: string,
     @Body() updateProductBodyDto: UpdateProductBodyDto,
     @CurrentUser() user: SafeUser,
-  ): Promise<GetProductDetailsResponseDto> {
+  ): Promise<UpdateProductsResponseDto> {
     return this.productService.update(productId, updateProductBodyDto, user.id);
   }
 
   /*************************************delete***********************************/
   @Delete(PRODUCT_ROUTE.DELETE.path)
-  @Roles(Role.ADMIN)
+  @Roles(Role.ADMIN, Role.SUPPORT)
   @ResponseMessage(PRODUCT_ROUTE.DELETE.responseMessage)
   @SwaggerResponse({ ...PRODUCT_ROUTE.DELETE, type: DeleteProductsResponseDto })
   /**

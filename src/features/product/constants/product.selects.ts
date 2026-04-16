@@ -48,6 +48,7 @@ const PRODUCT_DETAILS_SELECT = {
   ...PRODUCT_LIST_SELECT,
   price: true,
   stock: true,
+  maxQuantityPerOrder: true,
   displayNameKey: TRANSLATION_SELECT,
   descriptionKey: TRANSLATION_SELECT,
 } satisfies Prisma.ProductSelect;

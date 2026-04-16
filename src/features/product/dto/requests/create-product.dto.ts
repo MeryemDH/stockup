@@ -38,6 +38,7 @@ export class ProductImageDto {
   @IsNumber()
   order: number;
 }
+
 export class CreateProductBodyDto {
   @ApiProperty({})
   @IsString({ message: VALIDATION_MESSAGES.product.name.string })
@@ -93,6 +94,20 @@ export class CreateProductBodyDto {
   @Min(0, { message: VALIDATION_MESSAGES.product.stock.min })
   @Type(() => Number)
   stock: number;
+
+  @ApiPropertyOptional({
+    description: 'Quantité maximale autorisée par commande (must be >= 0)',
+    example: 5,
+    minimum: 0,
+  })
+  @IsOptional()
+  @IsNumber(
+    {},
+    { message: VALIDATION_MESSAGES.product.maxQuantityPerOrder.number },
+  )
+  @Min(0, { message: VALIDATION_MESSAGES.product.maxQuantityPerOrder.min })
+  @Type(() => Number)
+  maxQuantityPerOrder?: number;
 
   @ApiProperty({
     description: 'Whether the product is active and visible',
