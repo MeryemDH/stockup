@@ -43,22 +43,12 @@ export class ProductService {
 
   /*************************************findAllDashboard***********************************/
   async findAll(query: GetProductsQueryDto): Promise<GetProductsResponseDto> {
-    const { page, limit, stockStatus, category, isActive, name, search } =
-      query;
+    const { page, limit, stockStatus, category, isActive, search } = query;
     const skip = (page - 1) * limit;
 
     const where: Prisma.ProductWhereInput = {
       ...(stockStatus !== undefined && { stockStatus }),
       ...(isActive !== undefined && { isActive }),
-
-      ...(name && {
-        displayNameKey: {
-          translations: {
-            some: { text: { contains: name, mode: 'insensitive' } },
-          },
-        },
-      }),
-
       ...(category && {
         categories: {
           some: {
