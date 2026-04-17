@@ -19,6 +19,7 @@ import { DatabaseModule } from 'src/database/database.module';
 import { HealthModule } from 'src/health/health.module';
 import { TwilioModule } from 'src/common/modules/twilio/twilio.module';
 import { twilioConfig } from 'src/config/twilio.config';
+import { UploadModule } from 'src/common/modules/upload/upload.module';
 
 /* -------------------------------------------------------------------------- */
 /*                                 App Module                                  */
@@ -48,6 +49,7 @@ import { twilioConfig } from 'src/config/twilio.config';
     CategoryModule,
     HealthModule,
     TwilioModule,
+    UploadModule,
   ],
 
   /* ------------------------------------------------------------------------ */

@@ -134,6 +134,10 @@ export const VALIDATION_MESSAGES = {
       maxSize: 'No more than 5 images are allowed',
       required: 'Images are required',
     },
+    maxQuantityPerOrder: {
+      number: COMMON.number('maxQuantityPerOrder'),
+      min: COMMON.minValue('maxQuantityPerOrder', 1),
+    },
   },
 
   /* ── pagination ──────────────────────────────────────────────────────── */

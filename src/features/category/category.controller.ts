@@ -41,7 +41,7 @@ export class CategoryController {
 
   /*************************************findAllDashboard***********************************/
   @Get(CATEGORY_ROUTE.FIND_ALL.dashboardPath)
-  @Roles(Role.ADMIN)
+  @Roles(Role.ADMIN, Role.SUPPORT)
   @ResponseMessage(CATEGORY_ROUTE.FIND_ALL.responseMessage)
   @SwaggerResponse({
     ...CATEGORY_ROUTE.FIND_ALL,
@@ -98,13 +98,14 @@ export class CategoryController {
    */
   findOne(
     @Param('categoryId') categoryId: string,
+    @CurrentLang() lang: LanguageCode,
   ): Promise<GetCategoryDetailsResponseDto> {
-    return this.categoryService.findOne(categoryId);
+    return this.categoryService.findOne(categoryId, lang);
   }
 
   /*************************************create***********************************/
 
-  @Roles(Role.ADMIN)
+  @Roles(Role.ADMIN, Role.SUPPORT)
   @Post(CATEGORY_ROUTE.CREATE.path)
   @ResponseMessage(CATEGORY_ROUTE.CREATE.responseMessage)
   @SwaggerResponse({
@@ -130,7 +131,7 @@ export class CategoryController {
 
   /*************************************update***********************************/
 
-  @Roles(Role.ADMIN)
+  @Roles(Role.ADMIN, Role.SUPPORT)
   @Patch(CATEGORY_ROUTE.UPDATE.path)
   @ResponseMessage(CATEGORY_ROUTE.UPDATE.responseMessage)
   @SwaggerResponse({
@@ -161,7 +162,7 @@ export class CategoryController {
   }
   /*************************************delete***********************************/
 
-  @Roles(Role.ADMIN)
+  @Roles(Role.ADMIN, Role.SUPPORT)
   @Delete(CATEGORY_ROUTE.DELETE.path)
   @ResponseMessage(CATEGORY_ROUTE.DELETE.responseMessage)
   @SwaggerResponse({

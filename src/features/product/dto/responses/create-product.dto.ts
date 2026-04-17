@@ -2,13 +2,31 @@
 /*                                Dependencies                                */
 /* ************************************************************************** */
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { LocalizedTextDto } from 'src/common/dto/responses/localized-text.dto';
+
+/* -------------------------------------------------------------------------- */
+/*                         Product Category DTO                               */
+/* -------------------------------------------------------------------------- */
+
+export class Categories {
+  @ApiProperty({
+    example: 'uuid-category-id',
+    description: 'Identifiant de la catégorie',
+  })
+  id: string;
+  @ApiProperty({
+    type: LocalizedTextDto,
+    description: 'Nom de catégorie avec traductions',
+  })
+  categoryDisplayName: LocalizedTextDto;
+}
 
 /* -------------------------------------------------------------------------- */
 /*                          Create Product Response DTO                       */
 /* -------------------------------------------------------------------------- */
 
 export class CreateProductResponseDto {
-  @ApiProperty({ example: 'clxyz5678', description: 'Product ID' })
+  @ApiProperty({})
   id: string;
 
   @ApiProperty({})
@@ -17,49 +35,29 @@ export class CreateProductResponseDto {
   @ApiPropertyOptional({})
   descriptionId?: string;
 
-  @ApiProperty({
-    description: 'Product price (must be >= 0)',
-    example: 1199.99,
-    minimum: 0,
-  })
+  @ApiProperty({})
   price: number;
 
-  @ApiProperty({
-    description: 'Available stock quantity (must be >= 0)',
-    example: 50,
-    minimum: 0,
-  })
+  @ApiProperty({})
   stock: number;
 
   @ApiProperty({ example: true })
   isActive: boolean;
 
-  @ApiProperty({
-    example: 'IN_STOCK',
-    description: 'Computed stock status based on quantity',
-  })
+  @ApiProperty({})
   stockStatus: string;
 
-  @ApiProperty({ example: '2026-03-10T00:00:00.000Z' })
+  @ApiPropertyOptional({ nullable: true })
+  maxQuantityPerOrder?: number | null;
+
+  @ApiProperty({})
   createdAt: Date;
 
-  @ApiProperty({ example: '2026-03-10T00:00:00.000Z' })
+  @ApiProperty({})
   updatedAt: Date;
 
-  @ApiProperty({
-    type: 'array',
-    items: {
-      type: 'object',
-      properties: {
-        id: { type: 'string' },
-        name: { type: 'string' },
-      },
-    },
-  })
-  categories: {
-    id: string;
-    name: string;
-  }[];
+  @ApiProperty({ type: [Categories] })
+  categories: Categories[];
 
   @ApiProperty({
     type: 'array',

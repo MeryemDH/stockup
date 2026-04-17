@@ -131,7 +131,10 @@ export class CategoryService {
    * @returns A Promise with a CategoryResponseDto containing category information
    * @throws NotFoundException if the category is not found
    */
-  async findOne(categoryId: string): Promise<GetCategoryDetailsResponseDto> {
+  async findOne(
+    categoryId: string,
+    lang: LanguageCode,
+  ): Promise<GetCategoryDetailsResponseDto> {
     const category = await this.databaseService.category.findFirst({
       where: {
         id: categoryId,
@@ -143,7 +146,7 @@ export class CategoryService {
       throw new AppException(ERRORS.category.categoryNotFound);
     }
 
-    return this.format(category) as GetCategoryDetailsResponseDto;
+    return this.format(category, lang) as GetCategoryDetailsResponseDto;
   }
 
   /*************************************create***********************************/
