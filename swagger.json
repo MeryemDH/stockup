@@ -1148,15 +1148,6 @@
             }
           },
           {
-            "name": "name",
-            "required": false,
-            "in": "query",
-            "description": "Filter by product name (any language)",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
             "name": "isActive",
             "required": false,
             "in": "query",
