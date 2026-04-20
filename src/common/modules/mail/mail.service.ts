@@ -18,7 +18,7 @@ export const MAIL_CONSTANTS = {
     EXPIRES_IN_MINUTES: 5,
   },
   CREATE_INTERNAL_USER: {
-    SUBJECT: 'YOUR DASHBOARD CREATED',
+    SUBJECT: 'Your Dashboard Account',
   },
 } as const;
 
