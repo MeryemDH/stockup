@@ -89,6 +89,15 @@ export const TRANSLATIONS_EN = {
       categoryHasProducts: 'Cannot delete category with associated products',
       categoryHasProductsdesactivated:
         'Cannot deactivate category with associated products'
+    },
+    internalUser: {
+      notFound: 'Internal user not found',
+      alreadyExists: 'A user already exists with this email or username',
+      idsNotFound: 'One or more user IDs were not found',
+      invalidRole: 'Invalid user role provided',
+      invalidStatus: 'Invalid account status provided',
+      adminModificationForbidden: 'Cannot modify or delete an ADMIN user'
+
     }
   },
   auth: {
@@ -176,11 +185,16 @@ export const TRANSLATIONS_EN = {
     cancel: 'Cancel',
     close: 'Close',
     save: 'Save',
+    desactiver: 'Inactivate',
+    'deactivate-account': 'Deactivate account',
+    'deactivate-confirm': ' will be deactivated. Continue?',
     confirm: 'Confirm',
     actions: 'Actions',
     status: 'Status',
     active: 'Active',
     inactive: 'Inactive',
+    verified: 'Verified',
+    unverified: 'Unverified',
     blocked: 'Blocked',
     loading: 'Loading…',
     noResults: 'No results found',
@@ -190,7 +204,14 @@ export const TRANSLATIONS_EN = {
     results: 'results',
     previous: 'Previous',
     next: 'Next',
-    deleteBlocked: 'Cannot delete: {{count}} {{label}}.'
+    deleteBlocked: 'Cannot delete: {{count}} {{label}}.',
+    back: 'Back',
+    deselect: 'Deselect',
+    deleteSelected: 'Delete selected',
+    selected: 'selected item(s)',
+    statusTitle: 'Status',
+    statusHint: 'Enable this option to make it visible and usable',
+   
   },
   logout: {
     title: 'Logout',
@@ -207,8 +228,6 @@ export const TRANSLATIONS_EN = {
     title: 'Categories',
     name: 'Name',
     description: 'Description',
-    statusTitle: 'Category status',
-    statusHint: 'Enable this option to make the category visible and usable',
     productCount: 'Products',
     products: 'product(s)',
     createCategory: 'New Category',
@@ -299,18 +318,23 @@ export const TRANSLATIONS_EN = {
     createProduct: 'New Product',
     editProduct: 'Edit Product',
     deleteDescription: 'The product {name} will be permanently deleted.',
-    deleteSelectedDescription:
-      'Selected products will be permanently deleted.',
+    deleteSelectedDescription: 'Selected products will be permanently deleted.',
     stockWarning: 'Warning: this product still has {{count}} in stock.',
     inStock: 'In Stock',
     lowStock: 'Low Stock',
     outOfStock: 'Out of Stock',
-    deselect: 'Deselect',
-    deleteSelected: 'Delete selected',
-    selected: 'selected product(s)',
     details: 'Product details',
-    active:'Active product',
-    inactive:'Inactive product',
+    active: 'Active product',
+    inactive: 'Inactive product',
+    info: 'Product information',
+    thresholds: {
+      section: 'Order thresholds',
+      maxQty: 'Max qty per order',
+      maxQtyHint: 'Leave empty = no limit',
+      minPrice: 'Minimum order price',
+      minPriceHint: 'Order cannot be placed below this amount',
+      unitLabel: 'units'
+    }
   },
   images: {
     dropZone: 'Drop your images here',
@@ -321,5 +345,78 @@ export const TRANSLATIONS_EN = {
     limitWarning: 'Only {{n}} image(s) added. Maximum {{max}}.',
     principal: 'Main',
     dragToReorder: 'Drag to reorder'
+  },
+  profile: {
+    title: 'My Profile',
+    username: 'Username',
+    usernamePlaceholder: 'Your username',
+    email: 'Email',
+    emailPlaceholder: 'Your email address',
+    personalInfo: 'Personal Information',
+    security: 'Security',
+    preferences: 'Preferences',
+    changePassword: 'Change Password',
+    currentPassword: 'Current Password',
+    newPassword: 'New Password',
+    usernameMinLength: 'Username must be at least 3 characters',
+    confirmPassword: 'Confirm Password',
+    confirmPasswordRequired: 'Confirm password field is required',
+    passwordMismatch: 'New password and confirm password do not match',
+    passwordUpdated: 'Password updated successfully',
+    usernameRequired: 'Username field is required',
+    memberSince: 'Member since',
+    lastUpdated: 'Last updated',
+    language: 'Language',
+    activity: {
+      empty: {
+        title: 'No activity yet',
+        sub: 'Your recent activity will appear here.'
+      }
+    }
+  },
+  password: {
+    generate: 'Generate',
+    generateTooltip: 'Generates a secure 12-character password',
+    generated: 'Password generated',
+    generatedDesc: 'Remember to copy it before closing.',
+    copy: 'Copy password',
+    copied: 'Copied!',
+    copiedDesc: 'Password copied to clipboard.',
+    placeholder: 'Minimum 8 characters...',
+    confirmPlaceholder: 'Repeat the password...'
+  },
+  users: {
+    title: 'Internal Users',
+    username: 'Name',
+    email: 'Email',
+    role: 'Role',
+    createdAt: 'Created',
+    selected: 'user(s) selected',
+    deselect: 'Deselect',
+    deleteSelected: 'Delete selected',
+    verified: 'Verification',
+    deleteSelectedDescription: 'Selected users will be permanently deleted.',
+    createUser: 'New User',
+    clickToView: 'Click to view profile',
+    profileInfo: 'Profile information',
+    deleteDescription: 'The user {name} will be permanently deleted.',
+    roleOptions: {
+      admin: 'Admin',
+      support: 'Support',
+      supportDescription: 'Limited access to features',
+      adminDescription: 'Full access to all features'
+    },
+    profile: {
+      title: 'Internal User profile',
+      accountInfo: 'Account information',
+      recentActivity: 'Recent activity',
+      activitySoon: 'Activity history coming soon'
+    }
+  },
+
+  orderErrors: {
+    maxQtyExceeded: 'Max allowed quantity: {{max}} units',
+    minPriceNotReached: 'Minimum required amount: {{min}}',
+    thresholdsBlocking: 'One or more thresholds are not met.'
   }
 };

@@ -101,6 +101,14 @@ export const TRANSLATIONS_FR = {
         'Impossible de supprimer une catégorie avec des produits associés',
       categoryHasProductsdesactivated:
         'Impossible de désactiver une catégorie avec des produits associés'
+    },
+   internalUser: {
+      notFound: 'Utilisateur interne introuvable',
+      alreadyExists: "Un utilisateur existe déjà avec cet email ou nom d'utilisateur",
+      idsNotFound: 'Un ou plusieurs identifiants utilisateur sont introuvables',
+      invalidRole: 'Rôle utilisateur invalide',
+      invalidStatus: 'Statut du compte invalide',
+      adminModificationForbidden: 'Impossible de modifier ou supprimer un utilisateur ADMIN'
     }
   },
 
@@ -193,10 +201,15 @@ export const TRANSLATIONS_FR = {
     close: 'Fermer',
     save: 'Enregistrer',
     confirm: 'Confirmer',
+    desactiver: 'Désactiver',
+    'deactivate-account': 'Désactiver le compte',
+    'deactivate-confirm': ' sera désactivé. Confirmer ?',
     actions: 'Actions',
     status: 'Statut',
     active: 'Actif',
     inactive: 'Inactif',
+    verified: 'Vérifié',
+    unverified: 'Non vérifié',
     blocked: 'Bloqué',
     loading: 'Chargement…',
     noResults: 'Aucun résultat trouvé',
@@ -206,7 +219,14 @@ export const TRANSLATIONS_FR = {
     results: 'résultats',
     previous: 'Précédent',
     next: 'Suivant',
-    deleteBlocked: 'Impossible de supprimer : {{count}} {{label}}.'
+    deleteBlocked: 'Impossible de supprimer : {{count}} {{label}}.',
+    back: 'Retour',
+    deselect: 'Désélectionner',
+    deleteSelected: 'Supprimer sélectionnés',
+    selected: 'élément(s) sélectionné(s)',
+    statusTitle: 'Statut',
+    statusHint:
+      'Activez cette option pour la rendre visible et utilisable'
   },
   logout: {
     title: 'Déconnexion',
@@ -223,9 +243,6 @@ export const TRANSLATIONS_FR = {
     title: 'Catégories',
     name: 'Nom',
     description: 'Description',
-    statusTitle: 'État de la catégorie',
-    statusHint:
-      'Activez cette option pour rendre la catégorie visible et utilisable',
     productCount: 'Produits',
     products: 'produit(s)',
     createCategory: 'Nouvelle catégorie',
@@ -289,7 +306,7 @@ export const TRANSLATIONS_FR = {
   },
   languages: {
     fr: 'Français',
-    en: 'English',
+    en: 'Anglais',
     ar: 'العربية',
     fillCount: '{{n}} / 3 langues',
     atLeastOne: 'Remplissez au moins FR ou EN'
@@ -323,12 +340,18 @@ export const TRANSLATIONS_FR = {
     inStock: 'En stock',
     lowStock: 'Stock bas',
     outOfStock: 'Rupture de stock',
-    deselect: 'Désélectionner',
-    deleteSelected: 'Supprimer sélectionnés',
-    selected: 'produit(s) sélectionné(s)',
     details: 'Détails du produit',
-    active:'Produit actif',
-    inactive:'Produit inactif'
+    active: 'Produit actif',
+    inactive: 'Produit inactif',
+    info: 'Informations sur le produit',
+    thresholds: {
+      section: 'Seuils de commande',
+      maxQty: 'Qté max par commande',
+      maxQtyHint: 'Laissez vide = aucune limite',
+      minPrice: 'Prix minimum par commande',
+      minPriceHint: 'La commande ne peut pas passer sous ce montant',
+      unitLabel: 'unités'
+    }
   },
   images: {
     dropZone: 'Glissez vos images ici',
@@ -339,5 +362,78 @@ export const TRANSLATIONS_FR = {
     limitWarning: 'Seulement {{n}} image(s) ajoutée(s). Maximum {{max}}.',
     principal: 'Principal',
     dragToReorder: 'Glissez pour réorganiser'
+  },
+  profile: {
+    title: 'Mon Profil',
+    username: 'Nom d’utilisateur',
+    usernamePlaceholder: "Votre nom d'utilisateur",
+    email: 'Adresse e-mail',
+    emailPlaceholder: 'Votre adresse e-mail',
+    personalInfo: 'Informations personnelles',
+    security: 'Sécurité',
+    preferences: 'Préférences',
+    changePassword: 'Changer le mot de passe',
+    currentPassword: 'Mot de passe actuel',
+    newPassword: 'Nouveau mot de passe',
+    confirmPassword: 'Confirmer le mot de passe',
+    confirmPasswordRequired:
+      'Le champ de confirmation du mot de passe est requis',
+    passwordMismatch:
+      'Le nouveau mot de passe et la confirmation ne correspondent pas',
+    passwordUpdated: 'Mot de passe mis à jour avec succès',
+    usernameRequired: 'Le champ du nom d’utilisateur est requis',
+    usernameMinLength: 'Le nom d’utilisateur doit faire au moins 3 caractères',
+    memberSince: 'Membre depuis',
+    lastUpdated: 'Dernière mise à jour',
+    language: 'Langue',
+
+    activity: {
+      empty: {
+        title: 'Aucune activité récente',
+        sub: 'Votre activité récente apparaîtra ici.'
+      }
+    }
+  },
+  password: {
+    generate: 'Générer',
+    generateTooltip: 'Génère un mot de passe sécurisé de 12 caractères',
+    generated: 'Mot de passe généré',
+    generatedDesc: 'Pensez à le copier avant de fermer.',
+    copy: 'Copier le mot de passe',
+    copied: 'Copié !',
+    copiedDesc: 'Mot de passe copié dans le presse-papiers.',
+    placeholder: 'Minimum 8 caractères...',
+    confirmPlaceholder: 'Répétez le mot de passe...'
+  },
+  users: {
+    title: 'Utilisateurs internes',
+    username: 'Nom',
+    email: 'E-mail',
+    role: 'Rôle',
+    createdAt: 'Créé le',
+    verified: 'Vérification',
+    deleteSelectedDescription:
+      'Les utilisateurs sélectionnés seront définitivement supprimés.',
+    createUser: 'Nouvel utilisateur',
+    clickToView: 'Cliquer pour voir le profil',
+    profileInfo: 'Informations du profil',
+    deleteDescription: 'L’utilisateur {name} sera définitivement supprimé.',
+    roleOptions: {
+      admin: 'Admin',
+      support: 'Support',
+      supportDescription: 'Accès Limité aux fonctionnalités ',
+      adminDescription: 'Accès complet à toutes les fonctionnalités'
+    },
+    profile: {
+      title: 'Profil utilisateur interne',
+      accountInfo: 'Informations du compte',
+      recentActivity: 'Activité récente',
+      activitySoon: 'Historique disponible prochainement'
+    }
+  },
+  orderErrors: {
+    maxQtyExceeded: 'Quantité max autorisée : {{max}} unités',
+    minPriceNotReached: 'Montant minimum requis : {{min}}',
+    thresholdsBlocking: 'Un ou plusieurs seuils ne sont pas respectés.'
   }
 };

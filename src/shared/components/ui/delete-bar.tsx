@@ -1,5 +1,6 @@
-// features/products/components/bulk-delete-bar.tsx
-
+/*---------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
 import { motion } from 'framer-motion';
 import { Trash2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -11,7 +12,11 @@ type Props = {
   onDelete: () => void;
 };
 
-export function DeleteBar({ count, onDeselect, onDelete }: Props) {
+export function DeleteBar({
+  count,
+  onDeselect,
+  onDelete,
+}: Props) {
   const { i18n } = useTranslation();
   return (
     <motion.div
@@ -26,7 +31,7 @@ export function DeleteBar({ count, onDeselect, onDelete }: Props) {
           {count}
         </span>
         <span className="text-sm text-(--muted-foreground)">
-          {i18n.t('products.selected')}
+          {i18n.t('common.selected')}
         </span>
       </div>
       <div className="flex items-center gap-2">
@@ -37,7 +42,7 @@ export function DeleteBar({ count, onDeselect, onDelete }: Props) {
           className="gap-1.5 bg-(--accent) text-(--accent-foreground) border border-(--accent-foreground)"
         >
           <X className="h-3.5 w-3.5" />
-          {i18n.t('products.deselect')}
+          {i18n.t('common.deselect')}
         </Button>
         <Button
           variant="ghost"
@@ -46,7 +51,7 @@ export function DeleteBar({ count, onDeselect, onDelete }: Props) {
           className="gap-1.5 text-(--destructive) hover:bg-(--destructive-subtle) hover:text-(--destructive) border border-(--destructive)"
         >
           <Trash2 className="h-3.5 w-3.5" />
-          {i18n.t('products.deleteSelected', { count })}
+          {i18n.t('common.deleteSelected', { count })}
         </Button>
       </div>
     </motion.div>

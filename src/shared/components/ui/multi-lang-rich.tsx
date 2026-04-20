@@ -46,7 +46,7 @@ export function MultiLangRichEditor({
     <div className="space-y-2">
       <div className="flex items-center justify-between">
         <div className="flex items-center justify-between">
-          <Label required={required} error={hasError} className='text-md'>
+          <Label required={required} error={hasError} className='text-sm'>
             {label}
           </Label>
         </div>

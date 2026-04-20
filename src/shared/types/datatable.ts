@@ -1,6 +1,9 @@
-// shared/types/table.types.ts
+import { AdminUserNode } from '@features/internal-users/types';
+import { ProductNode } from '@features/products/types';
 
-export type ColumnType =
+type DatatableTypes = ProductNode | AdminUserNode;
+
+type ColumnTypeProduct =
   | 'StockBadge'
   | 'StatusSwitch'
   | 'ProductImage'
@@ -8,3 +11,13 @@ export type ColumnType =
   | 'ProductActions'
   | 'CurrencyCell';
 
+type ColumnTypeAdminUser =
+  | 'RoleBadge'
+  | 'AdminUserActions'
+  | 'username'
+  | 'switchAdminUserStatus';
+
+//*********************************************** COLUMN TYPE ***************************************** */
+type ColumnType = ColumnTypeProduct | ColumnTypeAdminUser;
+
+export type { ColumnType, DatatableTypes };

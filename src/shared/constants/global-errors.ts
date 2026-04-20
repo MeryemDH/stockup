@@ -68,15 +68,20 @@ const GLOBAL_ERRORS = [
     message: () => i18n.t('errors.category.categoryNameAlreadyUsed')
   },
   { code: 5002, message: () => i18n.t('errors.category.categoryIdsNotFound') },
-  {
-    code: 5003,
-    message: () => i18n.t('errors.category.categoryHasProducts')
-  },
+  { code: 5003, message: () => i18n.t('errors.category.categoryHasProducts') },
   {
     code: 5004,
     message: () => i18n.t('errors.category.categoryHasProductsdesactivated')
-  }
-   
+  },
+
+  /* ── internal-user (6xxx) ───────────── */
+
+  { code: 6000, message: () => i18n.t('errors.internalUser.notFound') },
+  { code: 6001, message: () => i18n.t('errors.internalUser.alreadyExists') },
+  { code: 6002, message: () => i18n.t('errors.internalUser.idsNotFound')},
+  { code: 6003, message: () => i18n.t('errors.internalUser.invalidRole')},
+  { code: 6004, message: () => i18n.t('errors.internalUser.invalidStatus')},
+  { code: 6005, message: () => i18n.t('errors.internalUser.adminModificationForbidden')}
 ];
 
 export default GLOBAL_ERRORS;

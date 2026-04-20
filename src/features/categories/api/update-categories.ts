@@ -15,10 +15,10 @@ import { ApiUpdateCategory } from '../types';
 import { CreateCategoryBodyInputSchema as CreateCategorySchema } from './create-categories';
 import { queryKeys } from '@shared/constants/query-keys';
 
-/* ------------------------------------------------------------------------------------- */
-/*                                     Schemas                                          */
-/* ----------------------------------------------------------------------------------- */
-export const updatecategoriesBodyInputSchema = CreateCategorySchema;
+/* ------------------------------------------------------------------------------- */
+/*                                     Schemas                                     */
+/* ------------------------------------------------------------------------------- */
+export const updateCategoriesBodyInputSchema = CreateCategorySchema;
 
 export const updateCategoriesParamsInputSchema = z.object({
   categoryId: z.string().cuid2()
@@ -27,8 +27,8 @@ export const updateCategoriesParamsInputSchema = z.object({
 /* ------------------------------------------------------------------------------------- */
 /*                                     Types                                            */
 /* ----------------------------------------------------------------------------------- */
-type updatecategoriesBodyInput = z.infer<
-  typeof updatecategoriesBodyInputSchema
+type updateCategoriesBodyInput = z.infer<
+  typeof updateCategoriesBodyInputSchema
 >;
 
 type updateCategoriesParamsInput = z.infer<
@@ -43,13 +43,13 @@ const updateCategories = ({
   body
 }: {
   params: updateCategoriesParamsInput;
-  body: updatecategoriesBodyInput;
+  body: updateCategoriesBodyInput;
 }): Promise<ApiUpdateCategory> => {
   return apiClient.patch(`/categories/${params.categoryId}`, body);
 };
 
-/* ------------------------------------------------------------------------- */
-/*                               Mutation Options                          */
+/* -----------------------------------------------------------------------*/
+/*                               Mutation Options                         */
 /* ---------------------------------------------------------------------- */
 type UseUpdateCategoriesOptions = {
   mutationConfig?: TMutationConfig<typeof updateCategories>;

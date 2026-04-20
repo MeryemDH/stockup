@@ -219,9 +219,7 @@ export default function CategoriesPage() {
         onConfirm={handleConfirmDelete}
         isDeleting={isPendingDelete}
         title={i18n.t('forms.deleteConfirmTitle')}
-        description={i18n.t('categories.deleteDescription', {
-          defaultValue: 'La catégorie {name} sera définitivement supprimée.'
-        })}
+        description={i18n.t('categories.deleteDescription')}
         itemName={deletingCategoryName}
         blockedBy={deleteBlockedBy}
       />

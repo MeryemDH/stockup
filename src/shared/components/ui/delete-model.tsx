@@ -80,7 +80,7 @@ export function DeleteModal({
           <AlertDialogTitle className="text-(--foreground)">
             {title}
           </AlertDialogTitle>
-          <AlertDialogDescription className="text-(--muted-foreground) justify-center">
+          <AlertDialogDescription className="text-(--muted-foreground) items-center text-center justify-center">
             {renderDescription()}
           </AlertDialogDescription>
         </AlertDialogHeader>

@@ -19,6 +19,7 @@ export type ProductBasePayload = {
   descriptionInAr?: string;
   price: number;
   stock: number;
+  maxQuantityPerOrder?: number | null;
   isActive: boolean;
   categoryIds: string[];
 };
@@ -32,6 +33,7 @@ export const PRODUCT_EMPTY_DEFAULTS: ProductFormValues = {
   descriptions: { fr: '', en: '', ar: '' },
   price: NaN,
   stock: NaN,
+  maxQuantityPerOrder: undefined,
   images: [],
   isActive: true,
   categoryIds: []
@@ -66,6 +68,7 @@ export function buildProductEditDefaults(product: ProductNode): ProductFormValue
     descriptions: { fr: descriptions.fr ?? '', en: descriptions.en ?? '', ar: descriptions.ar ?? '' },
     price:       product.price,
     stock:       product.stock,
+    maxQuantityPerOrder: product.maxQuantityPerOrder ?? undefined,
     images:      [...(product.images ?? [])].sort((a, b) => a.order - b.order).map(img => img.url),
     isActive:    product.isActive,
     categoryIds: product.categories.map(c => c.id)
@@ -102,6 +105,9 @@ export function buildProductBasePayload(values: ProductFormValues): ProductBaseP
     descriptionInAr: cleanOptional(values.descriptions.ar),
     price:       values.price,
     stock:       values.stock,
+    maxQuantityPerOrder: Number.isFinite(values.maxQuantityPerOrder)
+      ? values.maxQuantityPerOrder
+      : undefined,
     isActive:    values.isActive,
     categoryIds: values.categoryIds
   };

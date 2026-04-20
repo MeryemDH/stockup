@@ -14,7 +14,9 @@ export const productColumns: CustomColumn<ProductNode>[] = [
   {
     key: 'image',
     title: i18n.t('products.image'),
-    type: 'ProductImage'
+    type: 'ProductImage',
+    className: 'w-[150px]'
+
   },
   {
     key: 'name',
@@ -24,32 +26,37 @@ export const productColumns: CustomColumn<ProductNode>[] = [
         text: row?.productDisplayName,
         language: i18n.language
       }),
-    className: 'w-[400px]'
+    className: 'w-[250px]'
   },
   {
     key: 'categories',
     title: i18n.t('products.category'),
     type: 'CategoryBadges',
+    className: 'w-[250px]'
   },
   {
     key: 'price',
     title: i18n.t('products.price'),
-    type: 'CurrencyCell'
+    type: 'CurrencyCell',
+    className: 'w-[200px]'
+
   },
   {
     key: 'stock',
     title: i18n.t('products.stock'),
-    type: 'StockBadge'
+    type: 'StockBadge',
+    className: 'w-[200px]'
   },
   {
     key: 'isActive',
     title: i18n.t('common.status'),
     type: 'StatusSwitch',
+    className: 'w-[100px]'
   },
   {
     key: 'actions',
     title: i18n.t('common.actions'),
     type: 'ProductActions',
-    className: 'w-[80px]'
+    className: 'w-[100px]'
   }
 ];

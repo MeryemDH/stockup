@@ -13,11 +13,22 @@ import { TStore } from '.';
 // - deleteProducts: confirm deletion for multiple selected products
 export type ProductModalKey = `deleteProduct-${string}` | 'deleteProducts';
 
+// Users
+// - deleteUser-<id>: confirm deletion for a single user
+// - deleteUsers: confirm deletion for multiple selected users
+// - deactivateUser-<id>: confirm deactivation for a single user
+// - userDrawer: create/edit user drawer
+export type UserModalKey =
+  | `deleteUser-${string}`
+  | `deactivateUser-${string}`
+  | 'deleteUsers'
+  | 'userDrawer';
+
 export type ModalKey =
   | `deleteCategory-${string}`
   | 'signOut'
-  | ProductModalKey;
-
+  | ProductModalKey
+  | UserModalKey;
 export type TModalSlice = {
   modal: ModalKey | null;
   openModal: (key: ModalKey) => void;

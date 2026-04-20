@@ -68,7 +68,7 @@ export default function ProductsPage() {
   const isDeleteModalOpen =
     modal === 'deleteProducts' || modal?.startsWith('deleteProduct-');
 
-/******************************HOOKS*********************************** */
+  /******************************HOOKS*********************************** */
   useEffect(() => {
     setSelectedProducts([]);
     setPage(INITIAL_PAGE);
@@ -124,8 +124,7 @@ export default function ProductsPage() {
       }
     });
 
-
-/******************************** HANDLERS ********************************** */    
+  /******************************** HANDLERS ********************************** */
   const handleCreate = () => {
     setEditingProduct(null);
     openDrawer('productDrawer-new');
@@ -167,14 +166,14 @@ export default function ProductsPage() {
     setPage(INITIAL_PAGE);
   };
 
-// Localized product name for delete modal
+  // Localized product name for delete modal
   const deletingProductName = deletingProduct
     ? (getLocalizedText({
         text: deletingProduct.productDisplayName,
         language: i18n.language
       }) ?? '')
     : undefined;
-/****************************** RENDERING ********************************** */
+  /****************************** RENDERING ********************************** */
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       <PageHeader
@@ -268,23 +267,15 @@ export default function ProductsPage() {
           title={i18n.t('forms.deleteConfirmTitle')}
           description={
             deletingProduct
-              ? i18n.t('products.deleteDescription', {
-                  defaultValue:
-                    'Le produit {name} sera définitivement supprimé.'
-                })
-              : i18n.t('products.deleteSelectedDescription', {
-                  defaultValue:
-                    'Les produits sélectionnés seront définitivement supprimés.'
-                })
+              ? i18n.t('products.deleteDescription')
+              : i18n.t('products.deleteSelectedDescription')
           }
           itemName={deletingProductName}
           warning={
             deletingProduct != null && (deletingProduct.stock ?? 0) > 0
               ? {
                   message: i18n.t('products.stockWarning', {
-                    count: deletingProduct.stock,
-                    defaultValue:
-                      'Attention: ce produit a encore {count} en stock.'
+                    count: deletingProduct.stock
                   })
                 }
               : undefined

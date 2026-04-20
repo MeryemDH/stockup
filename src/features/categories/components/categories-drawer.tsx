@@ -5,7 +5,6 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
 import { Package } from 'lucide-react';
-import { Switch } from '@shared/components/ui/switch';
 import { Badge } from '@shared/components/ui/badge';
 import { FormDrawer } from '@shared/components/ui/form-drawer';
 import { MultiLangInput } from '@shared/components/ui/multi-lang-input';
@@ -17,10 +16,7 @@ import {
 import { useCreateCategories } from '../api/create-categories';
 import { useUpdateCategories } from '../api/update-categories';
 import { CategoryNode } from '../types';
-import {
-  showErrorNotification,
-  showSuccessNotification
-} from '@shared/helpers/show-notification.helper';
+import { showSuccessNotification } from '@shared/helpers/show-notification.helper';
 import {
   CATEGORY_EMPTY_DEFAULTS,
   buildCategoryEditDefaults,
@@ -28,6 +24,7 @@ import {
 } from '@shared/helpers/category-drawer.helper';
 import { useDrawerFormReset } from '@shared/hooks/use-drawer-form-rest';
 import { MAX_DESCRIPTION_LENGTH } from '@features/products/components/product-drawer';
+import { StatusToggle } from '@shared/components/ui/status-toggle';
 
 /* -------------------------------------------------------------------------- */
 /*                                Types                                       */
@@ -91,7 +88,7 @@ export function CategoryDrawer({
   const watchActive = watch('isActive');
   const watchNames = watch('names');
   const watchDescriptions = watch('descriptions');
-   const nameError =
+  const nameError =
     errors.names?.fr?.message ??
     errors.names?.en?.message ??
     errors.names?.ar?.message;
@@ -107,22 +104,16 @@ export function CategoryDrawer({
   };
 
   const onSubmit = async (data: CategoryFormValues) => {
-    try {
-      const payload = buildCategoryPayload(data);
-      if (isEdit && category) {
-        await updateCategory({
-          params: { categoryId: category.id },
-          body: payload
-        });
-      } else {
-        await createCategory({ body: payload });
-      }
-      handleOnClose();
-    } catch (err) {
-      showErrorNotification(
-        err instanceof Error ? err.message : i18n.t('errors.genericError')
-      );
+    const payload = buildCategoryPayload(data);
+    if (isEdit && category) {
+      await updateCategory({
+        params: { categoryId: category.id },
+        body: payload
+      });
+    } else {
+      await createCategory({ body: payload });
     }
+    handleOnClose();
   };
 
   return (
@@ -150,10 +141,11 @@ export function CategoryDrawer({
             ar: watchNames?.ar ?? ''
           }}
           onChange={(val) =>
-            setValue('names', val, { 
-              shouldDirty: true, 
+            setValue('names', val, {
+              shouldDirty: true,
               shouldTouch: true,
-              shouldValidate: true})
+              shouldValidate: true
+            })
           }
           placeholder={{
             fr: 'Ex: Accessoires, Électronique...',
@@ -185,25 +177,17 @@ export function CategoryDrawer({
           error={descriptionsError}
         />
 
-        <div className="flex items-center justify-between gap-4 rounded-xl border border-(--border) bg-(--background) px-4 py-3">
-          <div className="min-w-0">
-            <p className="text-sm font-semibold text-(--foreground)">
-              {i18n.t('categories.statusTitle')}
-            </p>
-            <p className="text-xs text-(--muted-foreground)">
-              {i18n.t('categories.statusHint')}
-            </p>
-          </div>
-          <Switch
-            checked={watchActive}
-            onCheckedChange={(isActive) =>
-              setValue('isActive', isActive, {
-                shouldDirty: true,
-                shouldValidate: true
-              })
-            }
-          />
-        </div>
+        <StatusToggle
+          checked={watchActive}
+          onCheckedChange={(val) =>
+            setValue('isActive', val, {
+              shouldDirty: true,
+              shouldValidate: true
+            })
+          }
+          titleKey="common.statusTitle"
+          hintKey="common.statusHint"
+        />
 
         {isEdit && category && (
           <div>

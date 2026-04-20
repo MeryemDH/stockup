@@ -4,14 +4,13 @@
 
 import { Pencil, Trash2 } from 'lucide-react';
 import { Button } from '../../button';
-import { ProductNode } from '@features/products/types';
 
 /* -------------------------------------------------------------------------- */
-/*                                Types                                */
+/*                                Types                                      */
 /* -------------------------------------------------------------------------- */
 
 type ProductActionsProps = {
-  product: ProductNode;
+  product: string;
   onEdit?: (id: string) => void;
   onDelete?: (id: string) => void;
 };
@@ -33,7 +32,7 @@ export function CellProductsActions({
         className="h-7 w-7 bg-(--accent) text-(--accent-foreground)"
         onClick={(e) => {
           e.stopPropagation();
-          onEdit?.(product.id);
+          onEdit?.(product);
         }}
       >
         <Pencil className="h-3.5 w-3.5" />
@@ -45,7 +44,7 @@ export function CellProductsActions({
         className="h-7 w-7 bg-(--destructive-subtle) text-(--destructive)"
         onClick={(e) => {
           e.stopPropagation();
-          onDelete?.(product.id);
+          onDelete?.(product);
         }}
       >
         <Trash2 className="h-3.5 w-3.5" />

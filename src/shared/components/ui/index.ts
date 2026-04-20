@@ -10,6 +10,7 @@ export {
   AlertDialogTrigger
 } from './alert-dialog';
 export { Input } from './input';
+export { PasswordInput } from './password-input';
 export { Label } from './label';
 export { FormDrawer } from './form-drawer';
 export { MultiLangInput } from './multi-lang-input';

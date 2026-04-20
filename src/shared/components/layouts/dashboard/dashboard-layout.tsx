@@ -18,7 +18,7 @@ function DashboardLayout() {
       <div
         className={cn(
           'transition-all duration-200',
-          sidebarCollapsed ? 'lg:ml-[72px]' : 'lg:ml-[260px]'
+          sidebarCollapsed ? 'lg:ml-18' : 'lg:ml-65'
         )}
       >
         <TopBar />

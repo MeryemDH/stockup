@@ -40,7 +40,7 @@ export function ProductsGrid({ data, onEdit, onDelete }: ProductsGridProps) {
       {data.map((product) => (
         <motion.div
           key={product.id}
-          className="glass-card overflow-hidden"
+          className="glass-card overflow-hidden flex flex-col min-h-95"
           variants={{
             hidden: { opacity: 0, y: 16, scale: 0.97 },
             visible: {
@@ -58,9 +58,9 @@ export function ProductsGrid({ data, onEdit, onDelete }: ProductsGridProps) {
               text: product.productDisplayName,
               language: i18n.language
             })}
-            className="w-full h-40 object-cover"
+            className="w-full h-60"
           />
-          <div className="p-4">
+          <div className="p-4 flex flex-col flex-1">
             <h4 className="font-bold truncate">
               {getLocalizedText({
                 text: product.productDisplayName,
@@ -70,8 +70,8 @@ export function ProductsGrid({ data, onEdit, onDelete }: ProductsGridProps) {
             <p className="text-lg font-extrabold mt-1">
               {formatCurrency(product.price)}
             </p>
-            <div className="mt-2 flex items-center justify-between">
-              <StockBadge stock={product.stock} stockStatus={product.stockStatus}    />
+            <div className="mt-auto pt-3 flex items-center justify-between">
+              <StockBadge stock={product.stock} stockStatus={product.stockStatus} />
               <div className="flex gap-1">
                 <Button
                   variant="ghost"
@@ -84,7 +84,7 @@ export function ProductsGrid({ data, onEdit, onDelete }: ProductsGridProps) {
                 <Button
                   variant="destructive"
                   size="icon"
-                  className="h-7 w- bg-(--destructive-subtle) text-(--destructive)"
+                  className="h-7 w-7 bg-(--destructive-subtle) text-(--destructive)"
                   onClick={() => onDelete?.(product.id)}
                 >
                   <Trash2 className="h-3.5 w-3.5" />

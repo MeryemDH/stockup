@@ -46,7 +46,7 @@ const ICON_MAP: Record<
 };
 
 function ToastCard({ toast }: { toast: ToastItem }) {
-  const { t } = useTranslation();
+  const { i18n } = useTranslation();
   const removeToast = useStore((s) => s.removeToast);
   const [exiting, setExiting] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -117,7 +117,7 @@ function ToastCard({ toast }: { toast: ToastItem }) {
         onClick={handleClose}
         variant="ghost"
         size="icon-xs"
-        aria-label={t('common.close')}
+        aria-label={i18n.t('common.close')}
         className="absolute top-2.5 right-2.5 text-(--muted-foreground) hover:bg-(--accent) hover:text-(--foreground)"
       >
         <X className="h-3.5 w-3.5" />

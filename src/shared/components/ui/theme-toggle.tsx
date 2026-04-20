@@ -29,15 +29,21 @@ export function ThemeToggle({
         {(['light', 'dark'] as const).map((mode) => (
           <Button
             key={mode}
+            type="button"
             onClick={() => setTheme(mode)}
-            className={theme === mode ? 'bg-amber-500/8' : ''}
+            aria-pressed={theme === mode}
+            className={
+              theme === mode
+                ? 'border border-(--badge-active-border) bg-(--badge-active-bg) text-(--primary) h-10'
+                : 'border border-(--border) bg-(--accent) text-(--foreground) hover:border-(--primary)/20 h-10'
+            }
           >
             {mode === 'light' ? (
               <Sun className="h-5 w-5" />
             ) : (
               <Moon className="h-5 w-5" />
             )}
-            <span className="text-sm font-semibold text-foreground">
+            <span className="text-sm font-semibold text-current">
               {i18n.t(`theme.${mode}`)}
             </span>
           </Button>

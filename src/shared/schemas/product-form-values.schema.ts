@@ -29,10 +29,23 @@ export const createProductSchema = (t: Translator) => {
       .number({ required_error: requiredMsg , invalid_type_error: requiredMsg })
       .int()
       .finite()
-      .min(1, requiredMsg),
+      .min(0, requiredMsg),
     images: z.array(z.string()).min(1, requiredMsg),
     isActive: z.boolean().default(true),
-    categoryIds: z.array(z.string()).min(1, requiredMsg)
+    categoryIds: z.array(z.string()).min(1, requiredMsg),
+    maxQuantityPerOrder: z.preprocess(
+      (v) => {
+        if (v === '' || v === null || v === undefined) return undefined;
+        if (typeof v === 'number' && Number.isNaN(v)) return undefined;
+        return v;
+      },
+      z
+        .number({ invalid_type_error: t('forms.validation.mustBeNumber') })
+        .int()
+        .finite()
+        .min(1, t('forms.validation.mustBeGreaterThan', { value: 0 }))
+        .optional()
+    )
   });
 };
 

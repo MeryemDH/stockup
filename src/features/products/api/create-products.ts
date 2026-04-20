@@ -21,9 +21,10 @@ export const CreateProductBodyInputSchema = z.object({
   descriptionInAr: z.string().optional(),
   price: z.number().finite().min(0),
   stock: z.number().int().finite().min(0),
+  maxQuantityPerOrder: z.number().int().finite().min(1).nullable().optional(),
   isActive: z.boolean(),
   categoryIds: z.array(z.string()).min(1),
-  images: UploadedImageSchema.array().min(1)
+  images: UploadedImageSchema.array().min(1),
 });
 
 /* -------------------------------------------------------------------------- */

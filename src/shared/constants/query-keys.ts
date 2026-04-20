@@ -8,9 +8,17 @@ export const queryKeys = {
       key: 'categories'
     }
   },
-  products:{
+  products: {
     getProducts: {
       key: 'products'
+    }
+  },
+  internalUsers: {
+    getInternalUsers: {
+      key: 'internal-users'
+    },
+    getInternalUserById: {
+      key: 'internal-user-by-id'
     }
   }
 } as const;

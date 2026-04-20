@@ -131,7 +131,7 @@
     border-color: var(--border);
   }
 
-  /* Discrete scrollbars (tables, panels) */
+  /* Discrete scrollbars (tables, panels, drawers) */
   .scrollbar-discrete {
     scrollbar-width: thin;
     scrollbar-color: var(--border) transparent;

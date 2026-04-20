@@ -44,7 +44,7 @@ export function MultiLangInput({
     <div className="space-y-2">
       <div className="flex items-center justify-between">
         <div className="flex items-center justify-between">
-          <Label required={required} error={hasError} className="text-md">
+          <Label required={required} error={hasError} className="text-sm">
             {label}
           </Label>
         </div>
@@ -111,7 +111,7 @@ export function MultiLangInput({
         placeholder={placeholder?.[activeLang] ?? ''}
         aria-invalid={hasError}
         className={cn(
-          'h-10 text-sm border-(--border) bg-(--accent) placeholder:text-(--muted-foreground)',
+          'h-10 text-sm border-(--border) border rounded-xl bg-(--background) placeholder:text-(--muted-foreground)',
           hasError &&
             'border-(--destructive) placeholder:text-(--destructive) focus-visible:border-(--destructive)'
         )}

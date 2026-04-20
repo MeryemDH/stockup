@@ -22,7 +22,7 @@ import { User } from '@shared/types/user';
  * return <div>Welcome, {user.name}!</div>;
  */
 export function useSession() {
-  const [user, setUser] = useState<Omit<User, 'id'> | null>(null);
+  const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {

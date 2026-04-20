@@ -43,7 +43,7 @@ type StatusBadgeProps = {
 /* -------------------------------------------------------------------------- */
 
 export function StatusBadge({ status, className }: StatusBadgeProps) {
-  const { t } = useTranslation();
+  const { i18n } = useTranslation();
   const s = statusStyles[status];
   const labelKey = labelKeys[status];
 
@@ -52,7 +52,7 @@ export function StatusBadge({ status, className }: StatusBadgeProps) {
       className={`rounded-full text-[11px] font-bold px-3 border ${className || ''}`}
       style={{ background: s.bg, color: s.color, borderColor: s.border }}
     >
-      {t(labelKey)}
+      {i18n.t(labelKey)}
     </Badge>
   );
 }

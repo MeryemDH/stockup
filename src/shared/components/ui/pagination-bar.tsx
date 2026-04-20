@@ -23,7 +23,7 @@ type PaginationBarProps = {
   pageSizes: number[];
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: number) => void;
-}
+};
 
 /* -------------------------------------------------------------------------- */
 /*                                  Component                                 */
@@ -36,10 +36,10 @@ export function PaginationBar({
   onPageChange,
   onPageSizeChange
 }: PaginationBarProps) {
-  const { t } = useTranslation();
-  const start = (page - 1) * pageSize + 1;
-  const end = Math.min(page * pageSize, totalRecords);
-  const totalPages = Math.ceil(totalRecords / pageSize);
+  const { i18n } = useTranslation();
+  const totalPages = Math.max(1, Math.ceil(totalRecords / pageSize));
+  const start = totalRecords === 0 ? 0 : (page - 1) * pageSize + 1;
+  const end = totalRecords === 0 ? 0 : Math.min(page * pageSize, totalRecords);
 
   const getPages = () => {
     const pages: (number | '...')[] = [];
@@ -59,15 +59,15 @@ export function PaginationBar({
     }
     return pages;
   };
-/*******************************RENDERING*********************************** */
+  /*******************************RENDERING*********************************** */
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 border-t border-border">
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 border-t border-(--border)">
       <div className="flex items-center gap-3">
-        <span className="text-sm text-muted-foreground">
-          {t('pagination.show')}
+        <span className="text-sm text-(--muted-foreground)">
+          {i18n.t('pagination.show')}
         </span>
-        <div className="flex rounded-full overflow-hidden border border-input">
+        <div className="flex rounded-full overflow-hidden border border-(--input)">
           {(pageSizes as number[]).map((size) => (
             <button
               key={size}
@@ -76,15 +76,16 @@ export function PaginationBar({
                 'px-3 py-1 text-xs font-bold transition-all',
                 pageSize === size
                   ? 'gradient-primary shadow-amber text-primary-foreground'
-                  : 'text-muted-foreground hover:text-foreground'
+                  : 'text-(--muted-foreground) hover:text-(--foreground)'
               )}
             >
               {size}
             </button>
           ))}
         </div>
-        <span className="text-sm font-medium text-muted-foreground">
-          {start}–{end} {t('pagination.of')} {totalRecords} {t('pagination.results')}
+        <span className="text-sm font-medium text-(--muted-foreground)">
+          {start}–{end} {i18n.t('pagination.of')} {totalRecords}{' '}
+          {i18n.t('pagination.results')}
         </span>
       </div>
 
@@ -121,7 +122,7 @@ export function PaginationBar({
                 'h-8 w-8 rounded-full text-xs font-bold transition-all',
                 p === page
                   ? 'gradient-primary shadow-amber text-primary-foreground'
-                  : 'bg-muted text-muted-foreground hover:text-foreground'
+                  : 'bg-(--muted) text-(--muted-foreground) hover:text-(--foreground)'
               )}
             >
               {p}

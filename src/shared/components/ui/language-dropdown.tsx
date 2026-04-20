@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { ChevronDown, Check } from 'lucide-react';
 import { useStore } from '@shared/store';
 import { Button } from './button';
-import LANGUAGES from '@shared/constants/languages';
+import LANGUAGES, { type LanguageCode } from '@shared/constants/languages';
 
 /* -------------------------------------------------------------------------- */
 /*                                Types                                       */
@@ -34,7 +34,7 @@ export function LanguageDropdown({ compact }: LanguageDropdownProps) {
   }, []);
 
 /******************************** CALLBACKS ******************************* */
-  const handleLanguageSelect = (code: 'fr' | 'en') => () => {
+  const handleLanguageSelect = (code: LanguageCode) => () => {
     setLanguage(code);
     i18n.changeLanguage(code);
     setIsOpen(false);
@@ -77,7 +77,7 @@ export function LanguageDropdown({ compact }: LanguageDropdownProps) {
               }}
             >
               <span className="text-base ">{lang.flag}</span>
-              <span className="flex-1 text-left ">{lang.label}</span>
+              <span className="flex-1 text-left ">{i18n.t(lang.labelKey)}</span>
               {lang.code === language && (
                 <Check className="h-3.5 w-3.5 text-[#F08C00]" />
               )}

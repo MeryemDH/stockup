@@ -4,6 +4,7 @@ export type Product = {
   id: string;
   price: number;
   stock: number;
+  maxQuantityPerOrder?: number | null;
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;

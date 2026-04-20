@@ -11,12 +11,15 @@ const Table = React.forwardRef<
   TableProps
 >(({ className, containerClassName, containerStyle, ...props }, ref) => (
   <div
-    style={containerStyle}
-    className={cn("relative w-full overflow-auto scrollbar-discrete", containerClassName)}
+    style={{ contain: 'paint', ...containerStyle }}
+    className={cn(
+      'relative w-full overflow-auto overscroll-contain scrollbar-discrete',
+      containerClassName
+    )}
   >
     <table
       ref={ref}
-      className={cn("w-full caption-bottom text-sm", className)}
+      className={cn('w-full table-fixed caption-bottom text-sm', className)}
       {...props}
     />
   </div>

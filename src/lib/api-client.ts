@@ -7,14 +7,13 @@ import { useStore } from '@shared/store';
 import { User } from '@shared/types/user';
 import { handleApiError } from '@shared/helpers/error-message.helper';
 
-
 /* -------------------------------------------------------------------------- */
 /*                                  Types                                     */
 /* -------------------------------------------------------------------------- */
 type RefreshTokensResponse = {
   success: boolean;
   statusCode: number;
-  data: { accessToken: string; user: Omit<User, 'id'> };
+  data: { accessToken: string; user: User };
 };
 
 let isRefreshing = false;
@@ -79,6 +78,10 @@ apiClient.interceptors.response.use(
     }
 
     if (isAuthRoute(originalRequest?.url)) {
+      const data = error.response?.data;
+      if (data?.error) {
+        handleApiError(data);
+      }
       return Promise.reject(error.response?.data ?? error);
     }
 

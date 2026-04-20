@@ -51,7 +51,7 @@ export function FilterBar({
   
 /*******************************RENDERING*********************************** */
   return (
-    <div className="flex flex-wrap items-center gap-3 p-4 border-b border-border">
+    <div className="flex flex-wrap items-center gap-3 p-4 border-b border-(--border)">
       {filters.map((f) => {
         if (f.type === 'search') {
           const val = (values[f.key] as string) || '';
@@ -119,7 +119,7 @@ export function FilterBar({
       )}
 
       {totalResults !== undefined && (
-        <span className="ml-auto text-sm font-medium text-muted-foreground">
+        <span className="ml-auto text-sm font-medium text-(--muted-foreground)">
           {totalResults} {i18n.t('common.results')}
         </span>
       )}

@@ -1,5 +1,5 @@
 /* -------------------------------------------------------------------------- */
-/*                                   Dependencies                                    */
+/*                                   Dependencies                             */
 /* -------------------------------------------------------------------------- */
 
 import { BarChart2, Package, ShoppingCart, Tag } from 'lucide-react';
@@ -23,7 +23,7 @@ type NavGroup = {
   items: NavItem[];
 };
 /* -------------------------------------------------------------------------- */
-/*                                   constants                                    */
+/*                                   constants                                */
 /* -------------------------------------------------------------------------- */
 
 /**
@@ -60,7 +60,7 @@ const buildSideBarItems = (
       { label: t('nav.customers'), path: '/customers', icon: Users },
       {
         label: t('nav.internalUsers'),
-        path: '/users',
+        path: '/internal-users',
         icon: Shield,
         roles: [UserRole.ADMIN]
       }

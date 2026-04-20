@@ -22,7 +22,11 @@ import { Image } from '../image';
 import { cn } from '@lib/utils';
 import { Checkbox } from '../checkbox';
 import { CellProductsActions } from './components/CellProductActions';
-
+import { AdminUserNode } from '@features/internal-users/types';
+import { CellRoleBadge } from './components/CellRoleBadge';
+import { CellUsername } from './components/CellUsername';
+import { CellInternalUserStatusSwitch } from './components/CellInternalUserStatusSwitch';
+import { CellInternalUserActions } from './components/CellAdminUsersActions';
 
 /* -------------------------------------------------------------------------- */
 /*                                Types                                */
@@ -45,6 +49,7 @@ type DataTableProps<T> = {
   onSelectedRecordsChange?: (records: T[]) => void;
   onEdit?: (id: string) => void;
   onDelete?: (id: string) => void;
+  onRowClick?: (row: T) => void;
 };
 
 /* -------------------------------------------------------------------------- */
@@ -59,6 +64,7 @@ function resolveCell<T>(
   if (col.render) return col.render(row);
 
   const product = row as ProductNode;
+  const adminUsers = row as AdminUserNode;
 
   switch (col.type as ColumnType) {
     case 'ProductImage':
@@ -71,6 +77,8 @@ function resolveCell<T>(
             language: i18n.language
           })}
           className="h-20 w-20 rounded-lg object-cover"
+          loading="lazy"
+          decoding="async"
         />
       );
 
@@ -92,7 +100,9 @@ function resolveCell<T>(
       return <span className="font-bold">{formatCurrency(product.price)}</span>;
 
     case 'StockBadge':
-      return <StockBadge stock={product.stock} stockStatus={product.stockStatus} />;
+      return (
+        <StockBadge stock={product.stock} stockStatus={product.stockStatus} />
+      );
 
     case 'StatusSwitch':
       return <Switch checked={product.isActive} />;
@@ -100,12 +110,26 @@ function resolveCell<T>(
     case 'ProductActions':
       return (
         <CellProductsActions
-          product={product}
+          product={product.id}
           onEdit={actions?.onEdit}
           onDelete={actions?.onDelete}
         />
       );
 
+    case 'RoleBadge':
+      return <CellRoleBadge user={adminUsers.role} />;
+    case 'username':
+      return <CellUsername username={adminUsers.username} />;
+    case 'AdminUserActions':
+      return (
+        <CellInternalUserActions
+          adminUser={adminUsers.id}
+          onEdit={actions?.onEdit}
+          onDelete={actions?.onDelete}
+        />
+      );
+    case 'switchAdminUserStatus':
+      return <CellInternalUserStatusSwitch accountStatus={adminUsers.accountStatus} />;
     default:
       return null;
   }
@@ -120,6 +144,7 @@ export function DataTable<T extends { id: string | number }>({
 
   onEdit,
   onDelete,
+  onRowClick,
 
   selectedRecords = [],
   onSelectedRecordsChange
@@ -175,7 +200,7 @@ export function DataTable<T extends { id: string | number }>({
           {columns.map((col) => (
             <TableHead
               key={col.key}
-              className={cn('text-foreground', col.className)}
+              className={cn('text-(--foreground)', col.className)}
             >
               {col.title}
             </TableHead>
@@ -186,9 +211,16 @@ export function DataTable<T extends { id: string | number }>({
         {data.map((row) => {
           const isSelected = selectedRecords.some((r) => r.id === row.id);
           return (
-            <TableRow key={row.id} className="border-border hover:bg-muted/30">
+            <TableRow
+              key={row.id}
+              className={cn(
+                'border-(--border) hover:bg-(--muted)/30',
+                onRowClick && 'cursor-pointer'
+              )}
+              onClick={() => onRowClick?.(row)}
+            >
               {isSelectable && (
-                <TableCell className="w-10">
+                <TableCell className="w-10" onClick={(e) => e.stopPropagation()}>
                   <Checkbox
                     checked={isSelected}
                     onCheckedChange={() => toggleRow(row)}

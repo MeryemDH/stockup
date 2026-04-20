@@ -21,12 +21,9 @@ export function StockBadge({ stock, stockStatus, showCount = true }: StockBadgeP
   const { i18n } = useTranslation();
 
   const effectiveStockStatus =
-    stockStatus ??
-    (stock <= 0
+    stock <= 0
       ? StockStatus.OUT_OF_STOCK
-      : stock <= 10
-        ? StockStatus.LOW_STOCK
-        : StockStatus.IN_STOCK);
+      : (stockStatus ?? (stock <= 10 ? StockStatus.LOW_STOCK : StockStatus.IN_STOCK));
 
   if (effectiveStockStatus === StockStatus.OUT_OF_STOCK) {
     return (

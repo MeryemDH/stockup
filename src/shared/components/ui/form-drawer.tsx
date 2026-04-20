@@ -45,7 +45,7 @@ export function FormDrawer({
   submitLabel,
   children
 }: FormDrawerProps) {
-  const { t } = useTranslation();
+  const { i18n } = useTranslation();
 
   const tryClose = useCallback(() => {
     onClose();
@@ -53,14 +53,32 @@ export function FormDrawer({
 
   useEffect(() => {
     if (!open) return;
+
     const handler = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
         tryClose();
       }
     };
+
     document.addEventListener('keydown', handler);
-    return () => document.removeEventListener('keydown', handler);
+
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousBodyPaddingRight = document.body.style.paddingRight;
+
+    const scrollBarWidth =
+      window.innerWidth - document.documentElement.clientWidth;
+
+    document.body.style.overflow = 'hidden';
+    if (scrollBarWidth > 0) {
+      document.body.style.paddingRight = `${scrollBarWidth}px`;
+    }
+
+    return () => {
+      document.removeEventListener('keydown', handler);
+      document.body.style.overflow = previousBodyOverflow;
+      document.body.style.paddingRight = previousBodyPaddingRight;
+    };
   }, [open, tryClose]);
 
   if (!open) return null;
@@ -102,7 +120,9 @@ export function FormDrawer({
           </Button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-6 py-6">{children}</div>
+        <div className="flex-1 overflow-y-auto overscroll-contain px-6 py-6 scrollbar-discrete">
+          {children}
+        </div>
 
         <div
           className="shrink-0 p-4 flex justify-end gap-3 bg-(--background)"
@@ -115,7 +135,7 @@ export function FormDrawer({
             onClick={tryClose}
             className="rounded-full"
           >
-            {t('common.cancel')}
+            {i18n.t('common.cancel')}
           </Button>
           <Button
             type="button"
@@ -125,7 +145,7 @@ export function FormDrawer({
             className="gradient-primary min-w-35 rounded-full shadow-amber font-bold"
           >
             {isSubmitting && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-            {submitLabel || t('common.save')}
+            {submitLabel || i18n.t('common.save')}
           </Button>
         </div>
       </div>

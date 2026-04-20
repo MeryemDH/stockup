@@ -196,7 +196,7 @@ export function MultiImageUploader({
         }}
         onDragLeave={() => setIsDragOver(false)}
         onDrop={handleDrop}
-        className="flex flex-col items-center gap-3 rounded-xl border-2 border-dashed p-8 transition-all border-(--primary)/30"
+        className="flex flex-col items-center gap-3 rounded-xl border-1 border-dashed p-8 transition-all border-(--primary) mt-4"
         style={{
           ...(isDragOver
             ? { borderColor: 'var(--primary)' }

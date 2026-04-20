@@ -13,7 +13,7 @@ import { fr, enUS } from 'date-fns/locale';
 
 export function formatDate(
   dateStr: string,
-  pattern = 'dd MMM yyyy',
+  pattern = 'dd MMM yyyy' ,
   lang = 'fr'
 ): string {
   const locale = lang === 'fr' ? fr : enUS;

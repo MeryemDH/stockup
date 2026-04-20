@@ -16,14 +16,12 @@ import {
 } from '@shared/components/ui';
 import { FormFieldWrapper } from '@shared/components/ui/form-field-wrapper';
 import { MultiImageUploader } from '@shared/components/ui/multi-image-uploader';
-import { StockStatus } from '@shared/types/enum';
 import { useGetCategories } from '@features/categories/api/get-categories';
 import { useCreateProducts } from '../api/create-products';
 import { useUpdateProducts } from '../api/update-products';
 import { uploadProductImages } from '@lib/cloudinary';
 import { getLocalizedText } from '@shared/helpers/translate-to-local-language';
 import {
-  showErrorNotification,
   showSuccessNotification
 } from '@shared/helpers/show-notification.helper';
 import {
@@ -40,21 +38,18 @@ import {
   PRODUCT_EMPTY_DEFAULTS
 } from '@shared/helpers/product-drawer.helper';
 import { useDrawerFormReset } from '@shared/hooks/use-drawer-form-rest';
+import { ProductThresholdsSection } from '@shared/components/ui/product-thresholds-section';
+import { Package } from 'lucide-react';
+import getStockStatus from '@shared/helpers/get-stock-status.helper';
 
 /* -------------------------------------------------------------------------- */
 /*                                Constants                                  */
 /* -------------------------------------------------------------------------- */
-const STOCK_LOW_THRESHOLD = 10;
 const PRICE_STEP = '0.01';
 const CATEGORIES_LIMIT = 10000;
 const MAX_IMAGES = 5;
 export const MAX_DESCRIPTION_LENGTH = 255;
 
-function getStockStatus(stock: number): StockStatus {
-  return stock <= STOCK_LOW_THRESHOLD
-    ? StockStatus.LOW_STOCK
-    : StockStatus.IN_STOCK;
-}
 
 /* -------------------------------------------------------------------------- */
 /*                                Types                                      */
@@ -140,19 +135,19 @@ export function ProductDrawer({ product }: ProductDrawerProps) {
   const watchActive = watch('isActive');
   const watchNames = watch('names');
   const watchDescs = watch('descriptions');
+   
 
   const nameError =
     errors.names?.fr?.message ??
     errors.names?.en?.message ??
     errors.names?.ar?.message;
-  
+
   const descriptionsError =
     errors.descriptions?.fr?.message ??
     errors.descriptions?.en?.message ??
     errors.descriptions?.ar?.message;
 
-
-  const showStockBadge = Number.isFinite(watchStock) && watchStock >= 1;
+  const showStockBadge = Number.isFinite(watchStock) && watchStock >= 0;
   const isSaving = isSubmitting || isCreating || isUpdating;
 
   const handleClose = () => {
@@ -160,7 +155,6 @@ export function ProductDrawer({ product }: ProductDrawerProps) {
   };
 
   const onSubmit = async (values: ProductFormValues) => {
-    try {
       const basePayload = buildProductBasePayload(values);
 
       if (isEdit && product) {
@@ -174,10 +168,19 @@ export function ProductDrawer({ product }: ProductDrawerProps) {
           genericErrorMessage: i18n.t('errors.genericError')
         });
 
+        const maxQuantityPerOrder =
+          typeof values.maxQuantityPerOrder === 'number' &&
+          Number.isFinite(values.maxQuantityPerOrder)
+            ? values.maxQuantityPerOrder
+            : product.maxQuantityPerOrder != null
+              ? null
+              : undefined;
+
         await updateProductMutation({
           params: { productId: product.id },
           body: {
             ...basePayload,
+            maxQuantityPerOrder,
             images
           }
         });
@@ -197,11 +200,7 @@ export function ProductDrawer({ product }: ProductDrawerProps) {
       }
 
       closeDrawer();
-    } catch (err) {
-      showErrorNotification(
-        err instanceof Error ? err.message : i18n.t('errors.genericError')
-      );
-    }
+    
   };
 
   return (
@@ -215,6 +214,12 @@ export function ProductDrawer({ product }: ProductDrawerProps) {
       onSubmit={handleSubmit(onSubmit)}
       submitLabel={i18n.t(isEdit ? 'common.save' : 'products.createProduct')}
     >
+      <div className="flex items-center gap-2 mb-2">
+        <Package className="h-4 w-4 text-(--muted-foreground)" />
+        <p className="text-[10px] font-semibold uppercase tracking-[1px] text-(--muted-foreground)">
+          {i18n.t('products.info')}
+        </p>
+      </div>
       {/* Names + Descriptions + Active toggle */}
       <div className="space-y-4">
         <MultiLangInput
@@ -323,7 +328,7 @@ export function ProductDrawer({ product }: ProductDrawerProps) {
           required
           error={errors.categoryIds?.message}
         >
-          <div className="flex flex-wrap gap-2 rounded-xl">
+          <div className="flex flex-wrap gap-2 rounded-xl mt-4">
             {categories.map((cat) => {
               const isSelected = watchCats?.includes(cat.id);
               const stateClass = errors.categoryIds
@@ -372,6 +377,8 @@ export function ProductDrawer({ product }: ProductDrawerProps) {
           />
         </FormFieldWrapper>
       </div>
+
+      <ProductThresholdsSection register={register} errors={errors} />
     </FormDrawer>
   );
 }
