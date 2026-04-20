@@ -210,6 +210,7 @@ export const ERRORS = {
       status: HttpStatus.NOT_FOUND,
     },
   },
+
   /* ── product (4xxx) ─────────────────────────────────────────────── */
   product: {
     productAlreadyExists: {
@@ -254,6 +255,39 @@ export const ERRORS = {
       code: 5004,
       message: 'Cannot deactivate category with associated products',
       status: HttpStatus.CONFLICT,
+    },
+  },
+
+  internalUsers: {
+    userNotFound: {
+      code: 6000,
+      message: 'Internal user not found',
+      status: HttpStatus.NOT_FOUND,
+    },
+    userAlreadyExists: {
+      code: 6001,
+      status: HttpStatus.CONFLICT,
+      message: 'User already exists with this email or username',
+    },
+    userIdsNotFound: {
+      code: 6002,
+      status: HttpStatus.NOT_FOUND,
+      message: 'One or more user IDs not found',
+    },
+    invalidRole: {
+      code: 6003,
+      status: HttpStatus.BAD_REQUEST,
+      message: 'Invalid user role provided',
+    },
+    invalidStatus: {
+      code: 6004,
+      status: HttpStatus.BAD_REQUEST,
+      message: 'Invalid account status provided',
+    },
+    cannotModifyAdmin: {
+      code: 6005,
+      status: HttpStatus.FORBIDDEN,
+      message: 'Cannot modify or delete an ADMIN user',
     },
   },
 } as const satisfies Record<string, Record<string, Error>>;
