@@ -23,6 +23,7 @@ export default function AuthLayout() {
       />
       {/* Bottom-left violet blob */}
       <div
+        aria-hidden="true"
         className="pointer-events-none absolute -bottom-[12%] -left-[10%] h-[500px] w-[500px] rounded-full opacity-[0.13]"
         style={{
           background: 'radial-gradient(circle, #7C3AED 0%, transparent 70%)',

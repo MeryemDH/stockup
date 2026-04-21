@@ -1,27 +1,22 @@
+/* -------------------------------------------------------------------------- */
+/*                              Dependencies                                  */
+/* -------------------------------------------------------------------------- */
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
 import { Input } from '@shared/components/ui/input';
 import { Label } from '@shared/components/ui/label';
 import { SubmitButton } from '@shared/components/ui/submit-button';
 import { useSession } from '@shared/hooks/use-session';
 import {
   useUpdateCredentials,
-  updateCredentialsBodyInputSchema
 } from '@features/profile/api/update-credentials';
 import { showSuccessNotification } from '@shared/helpers/show-notification.helper';
 import { Lock } from 'lucide-react';
+import { updateInfoSchema, type UpdateInfoFormValues } from '@shared/schemas/profile-forms.schema';
+ 
 
-/* -------------------------------------------------------------------------- */
-/*                                   Schema                                   */
-/* -------------------------------------------------------------------------- */
-const infoFormSchema = updateCredentialsBodyInputSchema.pick({
-  username: true
-});
-
-type InfoFormValues = z.infer<typeof infoFormSchema>;
 
 /* -------------------------------------------------------------------------- */
 /*                                 Component                                  */
@@ -30,20 +25,23 @@ export function InfoTab() {
   const { i18n } = useTranslation();
   const { user } = useSession();
 
+  /* ----------------------------- Form -------------------------------- */
   const {
     register,
     handleSubmit,
     reset,
     formState: { errors }
-  } = useForm<InfoFormValues>({
-    resolver: zodResolver(infoFormSchema),
+  } = useForm<UpdateInfoFormValues>({
+    resolver: zodResolver(updateInfoSchema()),
     defaultValues: { username: user?.username ?? '' }
   });
-
+/* ----------------------------- Hooks -------------------------------- */
   useEffect(() => {
     if (user?.username) reset({ username: user.username });
   }, [user?.username]);
 
+
+  /* ----------------------------- Mutations --------------------------------- */
   const { mutate: updateCredentials, isPending } = useUpdateCredentials({
     mutationConfig: {
       onSuccess: () =>
@@ -51,13 +49,14 @@ export function InfoTab() {
     }
   });
 
-  const onSubmit = (values: InfoFormValues) => {
+/* -------------------------------- handlers -------------------------------- */
+  const OnSubmit = (values: UpdateInfoFormValues) => {
     if (values.username?.trim() === user?.username) return;
     updateCredentials({ username: values.username });
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 mt-5">
+    <form onSubmit={handleSubmit(OnSubmit)} className="space-y-4 mt-5">
       <div className="grid grid-cols-2 gap-4 mb-5">
         <div className="space-y-2">
           <Label>{i18n.t('profile.username')}</Label>
@@ -67,7 +66,7 @@ export function InfoTab() {
             placeholder={i18n.t('profile.usernamePlaceholder')}
           />
           {errors.username && (
-            <p className="text-sm text-destructive">
+            <p className="text-sm text-(--destructive)">
               {errors.username.message}
             </p>
           )}

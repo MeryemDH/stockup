@@ -22,7 +22,7 @@ import {
   buildCategoryEditDefaults,
   buildCategoryPayload
 } from '@shared/helpers/category-drawer.helper';
-import { useDrawerFormReset } from '@shared/hooks/use-drawer-form-rest';
+import { useDrawerFormReset } from '@shared/hooks/use-drawer-form-reset';
 import { MAX_DESCRIPTION_LENGTH } from '@features/products/components/product-drawer';
 import { StatusToggle } from '@shared/components/ui/status-toggle';
 
@@ -47,7 +47,7 @@ export function CategoryDrawer({
 
   const isEdit = !!category;
   const form = useForm<CategoryFormValues>({
-    resolver: zodResolver(createCategorySchema(i18n.t)),
+    resolver: zodResolver(createCategorySchema()),
     defaultValues: CATEGORY_EMPTY_DEFAULTS,
     mode: 'onChange'
   });
@@ -93,11 +93,6 @@ export function CategoryDrawer({
     errors.names?.en?.message ??
     errors.names?.ar?.message;
 
-  const descriptionsError =
-    errors.descriptions?.fr?.message ??
-    errors.descriptions?.en?.message ??
-    errors.descriptions?.ar?.message;
-
   /*********************************HANDLERS************************************ */
   const handleOnClose = () => {
     if (!isSaving) onClose();
@@ -118,7 +113,6 @@ export function CategoryDrawer({
 
   return (
     /******************************** RENDERING ******************************* */
-
     <FormDrawer
       open={opened}
       onClose={handleOnClose}
@@ -174,7 +168,6 @@ export function CategoryDrawer({
             ar: 'وصف الفئة...'
           }}
           maxLength={MAX_DESCRIPTION_LENGTH}
-          error={descriptionsError}
         />
 
         <StatusToggle

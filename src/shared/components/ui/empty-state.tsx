@@ -51,8 +51,8 @@ export function EmptyState({
           onClick={onReset}
           className="rounded-xl border px-4 py-2 text-xs font-semibold transition-all hover:border-primary hover:text-primary"
           style={{
-            borderColor: '(var(--border))',
-            color: '(var(--foreground))'
+            borderColor: 'var(--border)',
+            color: 'var(--foreground)'
           }}
         >
           {i18n.t('filters.reset')}

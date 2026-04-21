@@ -32,7 +32,7 @@ import { useCallback } from 'react';
       <Button
         size={collapsed ? 'icon' : 'sm'}
         onClick={handleSignOut}
-        className={`w-full justify-start ${collapsed ? 'justify-center' : ''} hover:bg-red-950/50 !hover:text-[#0A0D1A] h-10 rounded-xl text-[#F87171]`}
+        className={`w-full justify-start ${collapsed ? 'justify-center' : ''} hover:bg-red-950/50 hover:text-[#f5f5f5] h-10 rounded-xl text-[#F87171]`}
       >
         <LogOut className="h-4 w-4 shrink-0" />
         {!collapsed && <span className="ml-2">{i18n.t('logout.button')}</span>}

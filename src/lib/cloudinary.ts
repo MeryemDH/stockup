@@ -41,14 +41,10 @@ async function getSignature(folder: string): Promise<{
         folder
       }
     });
-    console.log('✅ [getSignature] Response:', data);
     return data;
   } catch (error) {
-    console.error('❌ [getSignature] Error:', error);
     if (axios.isAxiosError(error)) {
-      throw new Error(
-        error.response?.data?.message ?? 'Échec de récupération de la signature'
-      );
+      throw new Error(error.response?.data?.message);
     }
     throw new Error('Erreur inattendue lors de la signature');
   }
@@ -63,12 +59,7 @@ async function uploadSingleImage(
   order: number,
   folder: string
 ): Promise<UploadedImage> {
-  console.log(
-    `📤 [uploadSingleImage] Upload image: ${file.name}, order: ${order}`
-  );
   const { signature, timestamp, upload_preset } = await getSignature(folder);
-  console.log('🔑 Signature reçue:', { signature, timestamp, upload_preset });
-
   const formData = new FormData();
   formData.append('file', file);
   formData.append('signature', signature);
@@ -85,14 +76,9 @@ async function uploadSingleImage(
       order
     };
   } catch (error) {
-    console.error('❌ [Cloudinary] Upload failed:', error);
-
     if (axios.isAxiosError(error)) {
       const cloudinaryError = error.response?.data as CloudinaryErrorResponse;
-      throw new Error(
-        cloudinaryError?.error?.message ??
-          `Échec de l'upload pour: ${file.name}`
-      );
+      throw new Error(cloudinaryError?.error?.message);
     }
     throw new Error(`Erreur inattendue pour: ${file.name}`);
   }
@@ -106,23 +92,18 @@ export async function uploadProductImages(
   files: File[],
   folder = 'products'
 ): Promise<UploadedImage[]> {
-  console.log('🖼️ [uploadProductImages] Fichiers reçus:', files);
-
   if (files.length === 0) throw new Error('Aucun fichier fourni');
   if (files.length > 5) throw new Error('Maximum 5 images autorisées');
 
   const results = await Promise.allSettled(
     files.map((file, index) => uploadSingleImage(file, index, folder))
   );
-  console.log('📊 Résultats upload:', results);
 
   const failed = results.filter(
     (r) => r.status === 'rejected'
   ) as PromiseRejectedResult[];
 
   if (failed.length > 0) {
-    console.error('❌ Upload échoué:', failed);
-
     const messages = failed.map((f) => f.reason?.message).join(', ');
     throw new Error(`${failed.length} image(s) échouée(s): ${messages}`);
   }
@@ -130,8 +111,5 @@ export async function uploadProductImages(
   const success = (results as PromiseFulfilledResult<UploadedImage>[]).map(
     (r) => r.value
   );
-
-  console.log('✅ Upload réussi:', success);
-
   return success;
 }

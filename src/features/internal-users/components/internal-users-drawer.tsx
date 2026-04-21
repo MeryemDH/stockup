@@ -20,7 +20,7 @@ import {
 import { useCreateInternalUser } from '../api/create-internal-users';
 import { useUpdateInternalUser } from '../api/update-internal-users';
 import { showSuccessNotification } from '@shared/helpers/show-notification.helper';
-import { useDrawerFormReset } from '@shared/hooks/use-drawer-form-rest';
+import { useDrawerFormReset } from '@shared/hooks/use-drawer-form-reset';
 import { useStore } from '@shared/store';
 import {
   USER_CREATE_DEFAULTS,

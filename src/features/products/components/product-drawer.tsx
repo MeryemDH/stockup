@@ -37,7 +37,7 @@ import {
   buildProductImagesPayload,
   PRODUCT_EMPTY_DEFAULTS
 } from '@shared/helpers/product-drawer.helper';
-import { useDrawerFormReset } from '@shared/hooks/use-drawer-form-rest';
+import { useDrawerFormReset } from '@shared/hooks/use-drawer-form-reset';
 import { ProductThresholdsSection } from '@shared/components/ui/product-thresholds-section';
 import { Package } from 'lucide-react';
 import getStockStatus from '@shared/helpers/get-stock-status.helper';
@@ -68,7 +68,7 @@ export function ProductDrawer({ product }: ProductDrawerProps) {
   const isEdit = !!product;
   const [imageFiles, setImageFiles] = useState<File[]>([]);
   const form = useForm<ProductFormValues>({
-    resolver: zodResolver(createProductSchema(i18n.t)),
+    resolver: zodResolver(createProductSchema()),
     defaultValues: PRODUCT_EMPTY_DEFAULTS,
     mode: 'onChange'
   });
