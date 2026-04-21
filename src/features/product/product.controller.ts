@@ -31,7 +31,6 @@ import type { SafeUser } from 'src/features/auth/types';
 import { CurrentLang } from 'src/common/decorators/i18n.decorator';
 import { GetMobileProductsResponseDto } from './dto/responses/get-products-mobile.dto';
 import { GetMobileQueryDto } from 'src/common/dto/requests/get-mobile-querry.dto';
-import { Public } from 'src/common/decorators/public.decorator';
 
 /* -------------------------------------------------------------------------- */
 /*                             Product Controller                             */
@@ -75,7 +74,6 @@ export class ProductController {
   }
 
   /*************************************findOne***********************************/
-  @Public()
   @Get(PRODUCT_ROUTE.FIND_ONE.path)
   @ResponseMessage(PRODUCT_ROUTE.FIND_ONE.responseMessage)
   @SwaggerResponse({

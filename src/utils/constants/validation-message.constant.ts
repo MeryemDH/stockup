@@ -181,6 +181,15 @@ export const VALIDATION_MESSAGES = {
     invalid: 'stockStatus must be a valid StockStatus',
   },
 
+  internalUsers: {
+    userNotFound: 'Internal user not found',
+    userAlreadyExists: 'User already exists with this email',
+    userIdsNotFound: 'One or more user IDs not found',
+  },
+  customers: {
+    userNotFound: 'Customer not found',
+  },
+
   /* ── generic fields ──────────────────────────────────────────────────── */
   field: {
     required: COMMON.required('This field'),

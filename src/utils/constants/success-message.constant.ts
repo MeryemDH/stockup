@@ -30,4 +30,17 @@ export const SUCCESS_MESSAGES = {
     updated: 'Category updated successfully',
     deleted: 'Category deleted successfully',
   },
+
+  internalUsers: {
+    created: 'Internal user created successfully',
+    updated: 'Internal user updated successfully',
+    deleted: 'Internal users deleted successfully',
+    foundAll: 'Internal users retrieved successfully',
+    found: 'Internal user retrieved successfully',
+    credentialsUpdated: 'Internal user credentials updated successfully',
+  },
+  customers: {
+    foundAll: 'Customers retrieved successfully',
+    found: 'Customer retrieved successfully',
+  },
 };
