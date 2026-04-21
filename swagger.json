@@ -3795,6 +3795,15 @@
               }
             ]
           },
+          "stockStatus": {
+            "type": "string",
+            "enum": [
+              "IN_STOCK",
+              "LOW_STOCK",
+              "OUT_OF_STOCK"
+            ],
+            "description": "Statut de stock du produit"
+          },
           "price": {
             "type": "number",
             "example": 99.99,
@@ -3821,6 +3830,7 @@
         "required": [
           "id",
           "productDisplayName",
+          "stockStatus",
           "price",
           "images"
         ]

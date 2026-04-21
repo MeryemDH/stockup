@@ -535,6 +535,7 @@ export class ProductService {
     return {
       id: product.id,
       price: product.price,
+      stockStatus: product.stockStatus,
       productDisplayName: this.i18nService.buildDisplayName(
         product.displayNameKey,
         lang,

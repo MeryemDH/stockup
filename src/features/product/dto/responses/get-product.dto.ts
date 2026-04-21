@@ -3,6 +3,7 @@
 /* ************************************************************************** */
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { LocalizedTextDto } from 'src/common/dto/responses/localized-text.dto';
+import { StockStatus } from 'src/utils/enums';
 
 /* -------------------------------------------------------------------------- */
 /*                         Get Product Response DTO                           */
@@ -22,6 +23,9 @@ export class GetProductDetailsResponseDto {
     description: 'Description avec traductions',
   })
   description?: LocalizedTextDto;
+
+  @ApiProperty({ enum: StockStatus, description: 'Statut de stock du produit' })
+  stockStatus: StockStatus;
 
   @ApiProperty({ example: 99.99, description: 'Prix du produit' })
   price: number;
