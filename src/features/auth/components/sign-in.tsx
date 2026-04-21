@@ -88,8 +88,7 @@ const SignInForm = () => {
                   {...field}
                   type="email"
                   placeholder={i18n.t('auth.signIn.form.emailPlaceholder')}
-                  style={{ backgroundColor: 'hsl(228 23% 12%)' }}
-                  className=" h-10 border border-amber-400/30 bg-amber-400/10"
+                  className=" h-10 border border-amber-400/30"
                   aria-invalid={!!fieldState.error}
                 />
               </FormControl>
@@ -116,8 +115,7 @@ const SignInForm = () => {
                     {...field}
                     type={showPassword ? 'text' : 'password'}
                     placeholder={i18n.t('auth.signIn.form.passwordPlaceholder')}
-                    style={{ backgroundColor: 'hsl(228 23% 12%)' }}
-                    className=" h-10 border border-amber-400/30 bg-amber-400/10"
+                    className=" h-10 border border-amber-400/30"
                     aria-invalid={!!fieldState.error}
                   />
                   <Button
@@ -137,13 +135,13 @@ const SignInForm = () => {
               </FormControl>
               <FormMessage />
               <div className="text-right">
-                <button
+                <Button
                   type="button"
                   onClick={() => router.navigate({ to: '/forgot-password' })}
-                  className="text-xs text-gray-500 hover:text-amber-400 transition cursor-pointer"
+                  className="text-xs text-gray-500 hover:text-amber-400 cursor-pointer"
                 >
                   {i18n.t('auth.signIn.form.forgotPassword')}
-                </button>
+                </Button>
               </div>
             </FormItem>
           )}
@@ -151,7 +149,7 @@ const SignInForm = () => {
 
         <Button
           type="submit"
-          className="w-full h-10  btn-gradient-primary shadow-amber "
+          className="btn-gradient-primary shadow-amber "
           disabled={isPending}
         >
           {isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}

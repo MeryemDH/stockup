@@ -25,9 +25,9 @@ const CheckEmailInbox = ({
   countdown,
   onResendSuccess
 }: CheckEmailInboxProps) => {
-  const { t } = useTranslation();
+  const { i18n } = useTranslation();
 
-/* ********************************** HOOKS ********************************* */
+  /* ********************************** HOOKS ********************************* */
   const { isPending, mutate: resend } = useForgotPasswordMutation({
     mutationConfig: {
       onSuccess: () => {
@@ -36,15 +36,15 @@ const CheckEmailInbox = ({
     }
   });
 
-const isDisabled = countdown > 0 || isPending;
+  const isDisabled = countdown > 0 || isPending;
 
-/* ******************************** CALLBACKS ******************************* */
+  /* ******************************** CALLBACKS ******************************* */
   const handleResend = useCallback(() => {
     if (countdown > 0 || isPending) return;
     resend({ body: { email: sentEmail } });
   }, [countdown, isPending, resend, sentEmail]);
 
-/* ******************************** RENDERING ******************************* */
+  /* ******************************** RENDERING ******************************* */
   return (
     <div className="text-center space-y-4 w-full">
       <motion.div
@@ -53,39 +53,32 @@ const isDisabled = countdown > 0 || isPending;
         transition={{ type: 'spring', stiffness: 200, damping: 18 }}
         className="mx-auto h-14 w-14 rounded-full flex items-center justify-center bg-green-100"
       >
-        <MailCheck
-          className="h-7 w-7"
-          style={{ color: 'green' }}
-        />
+        <MailCheck className="h-7 w-7 text-green-700" />
       </motion.div>
 
       <h2 className="text-xl font-extrabold text-foreground">
-        {t('auth.emailSent')}
+        {i18n.t('auth.emailSent')}
       </h2>
 
       <p className="text-sm text-gray-400">
-        {t('auth.emailSentDesc')}{' '}
+        {i18n.t('auth.emailSentDesc')}{' '}
         <span className="font-bold text-foreground">{sentEmail}</span>
       </p>
 
-      <p className="text-[13px] text-gray-400">{t('auth.checkSpam')}</p>
+      <p className="text-[13px] text-gray-400">{i18n.t('auth.checkSpam')}</p>
 
       <Button
-        className="w-full rounded-full font-semibold text-white"
+        className="w-full rounded-full font-semibold text-white bg-green-700 hover:bg-green-500"
         disabled={isDisabled}
         onClick={handleResend}
         aria-live="polite"
-        style={{ 
-          background: 'hsl(142 71% 45%)',
-          color: 'white'
-        }}
       >
         {isPending ? (
           <Loader2 className="h-4 w-4 animate-spin" />
         ) : countdown > 0 ? (
-          t('auth.resendIn', { count: countdown })
+          i18n.t('auth.resendIn', { count: countdown })
         ) : (
-          t('auth.resendEmail')
+          i18n.t('auth.resendEmail')
         )}
       </Button>
     </div>

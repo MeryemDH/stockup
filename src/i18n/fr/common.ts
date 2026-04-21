@@ -96,7 +96,19 @@ export const TRANSLATIONS_FR = {
     category: {
       categoryNotFound: 'Catégorie non trouvée',
       categoryNameAlreadyUsed: 'Le nom de la catégorie est déjà utilisé',
-      categoryIdsNotFound: "Certains identifiants de catégories n'existent pas"
+      categoryIdsNotFound: "Certains identifiants de catégories n'existent pas",
+      categoryHasProducts:
+        'Impossible de supprimer une catégorie avec des produits associés',
+      categoryHasProductsdesactivated:
+        'Impossible de désactiver une catégorie avec des produits associés'
+    },
+   internalUser: {
+      notFound: 'Utilisateur interne introuvable',
+      alreadyExists: "Un utilisateur existe déjà avec cet email ou nom d'utilisateur",
+      idsNotFound: 'Un ou plusieurs identifiants utilisateur sont introuvables',
+      invalidRole: 'Rôle utilisateur invalide',
+      invalidStatus: 'Statut du compte invalide',
+      adminModificationForbidden: 'Impossible de modifier ou supprimer un utilisateur ADMIN'
     }
   },
 
@@ -164,5 +176,264 @@ export const TRANSLATIONS_FR = {
   toast: {
     successTitle: 'Connexion réussie',
     successDesc: 'Bienvenue sur StockUp ! Redirection en cours…'
+  },
+  nav: {
+    overview: 'Aperçu',
+    dashboard: 'Tableau de bord',
+    commerce: 'Commerce',
+    orders: 'Commandes',
+    products: 'Produits',
+    categories: 'Catégories',
+    users: 'Utilisateurs',
+    customers: 'Clients',
+    internalUsers: 'Utilisateurs internes',
+    analytics: 'Analytique',
+    reports: 'Rapports',
+    logout: 'Déconnexion',
+    calendar: 'Calendrier'
+  },
+  common: {
+    search: 'Rechercher…',
+    create: 'Créer',
+    edit: 'Modifier',
+    delete: 'Supprimer',
+    cancel: 'Annuler',
+    close: 'Fermer',
+    save: 'Enregistrer',
+    confirm: 'Confirmer',
+    desactiver: 'Désactiver',
+    'deactivate-account': 'Désactiver le compte',
+    'deactivate-confirm': ' sera désactivé. Confirmer ?',
+    actions: 'Actions',
+    status: 'Statut',
+    active: 'Actif',
+    inactive: 'Inactif',
+    verified: 'Vérifié',
+    unverified: 'Non vérifié',
+    blocked: 'Bloqué',
+    loading: 'Chargement…',
+    noResults: 'Aucun résultat trouvé',
+    export: 'Exporter CSV',
+    showing: 'Affichage de',
+    of: 'sur',
+    results: 'résultats',
+    previous: 'Précédent',
+    next: 'Suivant',
+    deleteBlocked: 'Impossible de supprimer : {{count}} {{label}}.',
+    back: 'Retour',
+    deselect: 'Désélectionner',
+    deleteSelected: 'Supprimer sélectionnés',
+    selected: 'élément(s) sélectionné(s)',
+    statusTitle: 'Statut',
+    statusHint:
+      'Activez cette option pour la rendre visible et utilisable'
+  },
+  logout: {
+    title: 'Déconnexion',
+    confirm: 'Êtes-vous sûr de vouloir vous déconnecter ?',
+    button: 'Se déconnecter',
+    goodbye: 'À bientôt !'
+  },
+  theme: {
+    light: 'Clair',
+    dark: 'Sombre',
+    toggle: 'Changer le thème'
+  },
+  categories: {
+    title: 'Catégories',
+    name: 'Nom',
+    description: 'Description',
+    productCount: 'Produits',
+    products: 'produit(s)',
+    createCategory: 'Nouvelle catégorie',
+    editCategory: 'Modifier la catégorie',
+    cannotDelete: 'Impossible de supprimer une catégorie liée à des produits',
+    linkedProducts: 'Produits liés',
+    noLinkedProducts: 'Aucun produit dans cette catégorie',
+    noDescription: 'Aucune description',
+    noResults: 'Aucun résultat',
+    noResultsDesc: 'Essayez de modifier vos filtres',
+    noCategories: 'Aucune catégorie',
+    noCategoriesDesc: 'Créez votre première catégorie',
+    clickToActivate: 'Cliquer pour activer',
+    clickToDeactivate: 'Cliquer pour désactiver',
+    deleteDescription: 'La catégorie {name} sera définitivement supprimée.',
+    moveFirst: 'Veuillez d’abord les transférer vers une autre catégorie'
+  },
+  pagination: {
+    show: 'Afficher',
+    results: 'résultats',
+    of: 'sur',
+    perPage: 'par page'
+  },
+  filters: {
+    search: 'Rechercher...',
+    reset: 'Réinitialiser les filtres',
+    active: 'Actif',
+    inactive: 'Inactif',
+    allStatuses: 'Tous les statuts',
+    allCategories: 'Toutes les catégories',
+    stockStatus: {
+      all: 'Tous les stocks',
+      inStock: 'En stock',
+      lowStock: 'Stock faible',
+      outOfStock: 'Rupture'
+    }
+  },
+  forms: {
+    save: 'Enregistrer',
+    cancel: 'Annuler',
+    create: 'Créer',
+    delete: 'Supprimer',
+    edit: 'Modifier',
+    confirm: 'Confirmer',
+    validation: {
+      required: 'Ce champ est requis',
+      maxChars: 'Ne doit pas dépasser {{max}} caractères'
+    },
+    unsavedTitle: 'Modifications non sauvegardées',
+    unsavedBody:
+      'Vous avez des modifications non enregistrées. Voulez-vous vraiment fermer ?',
+    stayButton: 'Rester',
+    discardButton: 'Fermer sans sauvegarder',
+    deleteConfirmTitle: 'Confirmer la suppression',
+    irreversible: 'Cette action est irréversible.',
+    success: {
+      created: 'Créé avec succès',
+      updated: 'Mis à jour avec succès',
+      deleted: 'Supprimé avec succès'
+    }
+  },
+  languages: {
+    fr: 'Français',
+    en: 'Anglais',
+    ar: 'العربية',
+    fillCount: '{{n}} / 3 langues',
+    atLeastOne: 'Remplissez au moins FR ou EN'
+  },
+  editor: {
+    bold: 'Gras',
+    italic: 'Italique',
+    underline: 'Souligné',
+    h2: 'Titre 2',
+    h3: 'Titre 3',
+    bulletList: 'Liste à puces',
+    orderedList: 'Liste numérotée',
+    blockquote: 'Citation',
+    undo: 'Annuler',
+    redo: 'Rétablir'
+  },
+  products: {
+    title: 'Produits',
+    name: 'Nom',
+    category: 'Catégorie',
+    price: 'Prix',
+    stock: 'Stock',
+    image: 'Image',
+    description: 'Description',
+    createProduct: 'Nouveau produit',
+    editProduct: 'Modifier le produit',
+    deleteDescription: 'Le produit {name} sera définitivement supprimé.',
+    deleteSelectedDescription:
+      'Les produits sélectionnés seront définitivement supprimés.',
+    stockWarning: 'Attention : ce produit a encore {{count}} en stock.',
+    inStock: 'En stock',
+    lowStock: 'Stock bas',
+    outOfStock: 'Rupture de stock',
+    details: 'Détails du produit',
+    active: 'Produit actif',
+    inactive: 'Produit inactif',
+    info: 'Informations sur le produit',
+    thresholds: {
+      section: 'Seuils de commande',
+      maxQty: 'Qté max par commande',
+      maxQtyHint: 'Laissez vide = aucune limite',
+      minPrice: 'Prix minimum par commande',
+      minPriceHint: 'La commande ne peut pas passer sous ce montant',
+      unitLabel: 'unités'
+    }
+  },
+  images: {
+    dropZone: 'Glissez vos images ici',
+    choose: 'Choisir des images',
+    formats: 'PNG, JPG, WEBP',
+    max: 'Max {{n}} images',
+    added: 'image(s) ajoutée(s)',
+    limitWarning: 'Seulement {{n}} image(s) ajoutée(s). Maximum {{max}}.',
+    principal: 'Principal',
+    dragToReorder: 'Glissez pour réorganiser'
+  },
+  profile: {
+    title: 'Mon Profil',
+    username: 'Nom d’utilisateur',
+    usernamePlaceholder: "Votre nom d'utilisateur",
+    email: 'Adresse e-mail',
+    emailPlaceholder: 'Votre adresse e-mail',
+    personalInfo: 'Informations personnelles',
+    security: 'Sécurité',
+    preferences: 'Préférences',
+    changePassword: 'Changer le mot de passe',
+    currentPassword: 'Mot de passe actuel',
+    newPassword: 'Nouveau mot de passe',
+    confirmPassword: 'Confirmer le mot de passe',
+    confirmPasswordRequired:
+      'Le champ de confirmation du mot de passe est requis',
+    passwordMismatch:
+      'Le nouveau mot de passe et la confirmation ne correspondent pas',
+    passwordUpdated: 'Mot de passe mis à jour avec succès',
+    usernameRequired: 'Le champ du nom d’utilisateur est requis',
+    usernameMinLength: 'Le nom d’utilisateur doit faire au moins 3 caractères',
+    memberSince: 'Membre depuis',
+    lastUpdated: 'Dernière mise à jour',
+    language: 'Langue',
+
+    activity: {
+      empty: {
+        title: 'Aucune activité récente',
+        sub: 'Votre activité récente apparaîtra ici.'
+      }
+    }
+  },
+  password: {
+    generate: 'Générer',
+    generateTooltip: 'Génère un mot de passe sécurisé de 12 caractères',
+    generated: 'Mot de passe généré',
+    generatedDesc: 'Pensez à le copier avant de fermer.',
+    copy: 'Copier le mot de passe',
+    copied: 'Copié !',
+    copiedDesc: 'Mot de passe copié dans le presse-papiers.',
+    placeholder: 'Minimum 8 caractères...',
+    confirmPlaceholder: 'Répétez le mot de passe...'
+  },
+  users: {
+    title: 'Utilisateurs internes',
+    username: 'Nom',
+    email: 'E-mail',
+    role: 'Rôle',
+    createdAt: 'Créé le',
+    verified: 'Vérification',
+    deleteSelectedDescription:
+      'Les utilisateurs sélectionnés seront définitivement supprimés.',
+    createUser: 'Nouvel utilisateur',
+    clickToView: 'Cliquer pour voir le profil',
+    profileInfo: 'Informations du profil',
+    deleteDescription: 'L’utilisateur {name} sera définitivement supprimé.',
+    roleOptions: {
+      admin: 'Admin',
+      support: 'Support',
+      supportDescription: 'Accès Limité aux fonctionnalités ',
+      adminDescription: 'Accès complet à toutes les fonctionnalités'
+    },
+    profile: {
+      title: 'Profil utilisateur interne',
+      accountInfo: 'Informations du compte',
+      recentActivity: 'Activité récente',
+      activitySoon: 'Historique disponible prochainement'
+    }
+  },
+  orderErrors: {
+    maxQtyExceeded: 'Quantité max autorisée : {{max}} unités',
+    minPriceNotReached: 'Montant minimum requis : {{min}}',
+    thresholdsBlocking: 'Un ou plusieurs seuils ne sont pas respectés.'
   }
 };

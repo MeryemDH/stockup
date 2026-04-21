@@ -15,7 +15,6 @@ export default function AuthLayout() {
     <div className="relative h-screen overflow-hidden flex flex-col">
       {/* Top-right indigo blob */}
       <div
-        aria-hidden="true"
         className="pointer-events-none absolute -top-[10%] -right-[8%] h-[560px] w-[560px] rounded-full opacity-[0.18]"
         style={{
           background: 'radial-gradient(circle, #4F46E5 0%, transparent 70%)',

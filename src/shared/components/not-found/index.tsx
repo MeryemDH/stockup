@@ -14,11 +14,11 @@ import { router } from '@shared/provider/RouterProvider';
 function NotFound() {
   const { i18n } = useTranslation();
   /* ******************************** CALLBACKS ******************************* */
-    const handleDashboard = () => {
-      router.navigate({ to: '/dashboard' });
-    };
-   
-/* ******************************** RENDERING ******************************* */
+  const handleDashboard = () => {
+    router.navigate({ to: '/dashboard' });
+  };
+
+  /* ******************************** RENDERING ******************************* */
   return (
     <div className="min-h-screen flex items-center justify-center px-4 bg-background">
       <motion.div
@@ -29,12 +29,10 @@ function NotFound() {
         <motion.div
           animate={{ y: [0, -8, 0] }}
           transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-          className="h-20 w-20 rounded-2xl flex items-center justify-center"
-          style={{ background: 'hsla(217 91% 60% / 0.1)' }}
+          className="h-20 w-20 rounded-2xl flex items-center justify-center bg-[#3c83f61a]"
         >
           <FileQuestion
-            className="h-9 w-9"
-            style={{ color: 'hsl(217 91% 60%)' }}
+            className="h-9 w-9 text-[#3c83f6]"
           />
         </motion.div>
 
@@ -49,8 +47,7 @@ function NotFound() {
 
         <div className="flex items-center gap-3">
           <Button
-            className="gradient-primary shadow-amber rounded-full font-bold h-10 w-50"
-            style={{ color: '#0a0d1a' }}
+            className="gradient-primary shadow-amber rounded-full font-bold h-10 w-50 text-[#0a0d1a]"
             onClick={handleDashboard}
           >
             {i18n.t('errors.backHome')}

@@ -3,16 +3,16 @@
 /* -------------------------------------------------------------------------- */
 
 // Lib dependencies
-import { Outlet } from '@tanstack/react-router';
+import AuthLayout from './auth-layout';
 
 /* -------------------------------------------------------------------------- */
-/*                                   Layout                                   */
+/*                                PublicLayout                                */
 /* -------------------------------------------------------------------------- */
 
 export default function PublicLayout() {
   return (
     <>
-      <Outlet />
+      <AuthLayout />
     </>
   );
 }

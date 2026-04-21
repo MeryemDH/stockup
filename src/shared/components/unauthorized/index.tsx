@@ -34,8 +34,7 @@ function Unauthorized() {
         <motion.div
           animate={{ rotate: [0, -5, 5, -5, 0] }}
           transition={{ duration: 0.5, delay: 0.3 }}
-          className="h-20 w-20 rounded-full flex items-center justify-center"
-          style={{ background: 'hsla(0 84% 60% / 0.1)' }}
+          className="h-20 w-20 rounded-full flex items-center justify-center text-[#ef43431a]"
         >
           <ShieldX className="h-10 w-10 text-destructive" />
         </motion.div>
@@ -51,18 +50,14 @@ function Unauthorized() {
         {/* Buttons */}
         <div className="flex items-center gap-3">
           <Button
-            className="btn-gradient-primary rounded-full font-bold h-10 w-50"
-            style={{ color: '#0a0d1a' }}
+            className="btn-gradient-primary rounded-full font-bold h-10 w-50 text-[#0a0d1a]"
             onClick={handleDashboard}
           >
             {i18n.t('errors.backHome')}
           </Button>
           <Button
             variant="ghost"
-            className="h-10 w-30 text-destructive border-destructive"
-            style={{
-              background: 'hsla(0 0% 100% / 0.06)'
-            }}
+            className="h-10 w-30 text-destructive border-destructive text-[#ffffff0f]"
             onClick={handleSignOut}
           >
             {i18n.t('errors.auth.signOut')}

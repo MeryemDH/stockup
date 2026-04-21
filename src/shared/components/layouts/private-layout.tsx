@@ -1,9 +1,16 @@
-import { Outlet } from '@tanstack/react-router';
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
 
+import DashboardLayout from './dashboard/dashboard-layout';
+
+/* -------------------------------------------------------------------------- */
+/*                              PrivateLayout                                 */
+/* -------------------------------------------------------------------------- */
 export function PrivateLayout() {
   return (
     <>
-      <Outlet />
+      <DashboardLayout />
     </>
   );
 }
