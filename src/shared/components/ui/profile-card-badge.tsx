@@ -1,11 +1,18 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
 import { UserAccountStatus } from '@shared/types/enum';
 import { Badge } from './badge';
 import { CellRoleBadge } from './datatable/components/CellRoleBadge';
 import { User } from '@shared/types/user';
 import { useTranslation } from 'react-i18next';
 
+/* -------------------------------------------------------------------------- */
+/*                                   Types                                    */
+/* -------------------------------------------------------------------------- */
 export function ProfileCardBadge({ user }: { user: User | null }) {
   const { i18n } = useTranslation();
+/** ******************************** RENDERING ******************************* */
   return (
     <div className="mt-2 gap-2 flex flex-wrap justify-center">
       <CellRoleBadge user={user?.role} />

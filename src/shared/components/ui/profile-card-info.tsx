@@ -1,8 +1,15 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
 import { ShieldCheck } from 'lucide-react';
 import { Avatar, AvatarFallback } from './avatar';
 import { User } from '@shared/types/user';
 
+/* -------------------------------------------------------------------------- */
+/*                                   Component                                */
+/* -------------------------------------------------------------------------- */
 export function ProfileCardInfo( { user }: { user: User | null }) {
+/** ******************************** RENDERING ******************************* */
   return (
     <>
       <div className="relative mb-4">

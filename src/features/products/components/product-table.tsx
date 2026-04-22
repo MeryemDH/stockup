@@ -35,7 +35,7 @@ export function ProductsTable({
       data={data}
       selectedRecords={selectedRecords}
       onSelectedRecordsChange={onSelectedRecordsChange}
-      containerStyle={{ height: 'calc(100vh - 385px)' }}
+      containerStyle={{ height: 'calc(100vh - 360px)' }}
       viewportHeightOffset={300}
       onEdit={onEdit}
       onDelete={onDelete}

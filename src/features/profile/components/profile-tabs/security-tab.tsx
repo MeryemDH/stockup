@@ -13,11 +13,12 @@ import { showSuccessNotification } from '@shared/helpers/show-notification.helpe
 import {
   useUpdateCredentials,} from '@features/profile/api/update-credentials';
 import { useStore } from '@shared/store';
-import { useNavigate } from '@tanstack/react-router';
 import {
   updateSecuritySchema,
   UpdateSecurityFormValues
 } from '@shared/schemas/profile-forms.schema';
+import { router } from '@shared/provider/RouterProvider';
+
 
 /* -------------------------------------------------------------------------- */
 /*                                 Component                                  */
@@ -27,7 +28,6 @@ export function SecurityTab() {
   const { i18n } = useTranslation();
   const { user } = useSession();
   const { signOut } = useStore();
-  const navigate = useNavigate();
 
   /* ----------------------------- Form -------------------------------- */
   const {
@@ -49,7 +49,7 @@ export function SecurityTab() {
       onSuccess: async () => {
         showSuccessNotification(i18n.t('profile.passwordUpdated'));
         await signOut();
-        navigate({ to: '/sign-in' });
+        router.navigate({ to: '/sign-in' });
       }
     }
   });

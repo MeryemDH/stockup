@@ -1,3 +1,6 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
 import { useTranslation } from 'react-i18next';
 import { Settings2, Info } from 'lucide-react';
 import { Input } from './input';
@@ -5,14 +8,20 @@ import { FormFieldWrapper } from './form-field-wrapper';
 import type { UseFormRegister, FieldErrors } from 'react-hook-form';
 import { ProductFormValues } from '@shared/schemas/product-form-values.schema';
 
-interface Props {
+/* -------------------------------------------------------------------------- */
+/*                                   Types                                    */
+/* -------------------------------------------------------------------------- */
+type ProductThresholdsSectionProps = {
   register: UseFormRegister<ProductFormValues>;
   errors: FieldErrors<ProductFormValues>;
-}
+};
 
-export function ProductThresholdsSection({ register, errors }: Props) {
+/* -------------------------------------------------------------------------- */
+/*                                 Component                                  */
+/* -------------------------------------------------------------------------- */
+export function ProductThresholdsSection({ register, errors }: ProductThresholdsSectionProps) {
   const { i18n } = useTranslation();
-
+/** ******************************** RENDERING ******************************* */
   return (
     <div className="mt-6">
       <div className="flex items-center gap-2">

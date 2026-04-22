@@ -11,7 +11,7 @@ import { useSession } from '@shared/hooks/use-session';
 import { useStore } from '@shared/store';
 import { LanguageDropdown } from '@shared/components/ui/language-dropdown';
 import { ThemeToggle } from '@shared/components/ui/theme-toggle';
-import { useNavigate } from '@tanstack/react-router';
+import { router } from '@shared/provider/RouterProvider';
 
 /* -------------------------------------------------------------------------- */
 /*                                 Component                                  */
@@ -21,11 +21,10 @@ export function TopBar() {
   const { i18n } = useTranslation();
   const toggleSidebar = useStore((s) => s.toggleSidebar);
   const { user } = useSession();
-  const navigate = useNavigate();
 
   /* ******************************** CALLBACKS ******************************* */
   const handleNavigateProfile = () => {
-    navigate({ to: '/profile' });
+    router.navigate({ to: '/profile' });
   };
   /* ******************************** RENDERING ******************************* */
   return (

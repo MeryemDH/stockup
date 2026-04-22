@@ -1,7 +1,16 @@
+
+/* -------------------------------------------------------------------------- */  
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
+
 import { cn } from "@lib/utils";
 import { Label } from "./label";
 
-interface FormFieldWrapperProps {
+/* -------------------------------------------------------------------------- */  
+/*                                   types                                    */
+/* -------------------------------------------------------------------------- */
+
+type FormFieldWrapperProps = {
   label: string;
   required?: boolean;
   error?: string;
@@ -10,6 +19,9 @@ interface FormFieldWrapperProps {
   className?: string;
 }
 
+/* -------------------------------------------------------------------------- */
+/*                                 Component                                  */
+/* -------------------------------------------------------------------------- */
 export function FormFieldWrapper({ label, required, error, hint, children, className }: FormFieldWrapperProps) {
   return (
     <div className={cn('space-y-1.5', className)}>

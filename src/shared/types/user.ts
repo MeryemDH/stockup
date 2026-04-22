@@ -1,9 +1,7 @@
-
 /* ------------------------------------------------------------------------ */
 /*                                 Types                                   */
 /* ------------------------------------------------------------------------ */
 import { UserAccountStatus, UserRole } from '@shared/types/enum';
-
 
 type User = {
   id: string;
@@ -14,9 +12,19 @@ type User = {
   accountStatus: UserAccountStatus;
   createdAt: string;
   updatedAt: string;
+  profile?: UserProfile;
 };
 
-
+type UserProfile = {
+  id: string;
+  phoneNumber: string;
+  shopName: string;
+  address: string;
+  city: string;
+  postalCode: string;
+  mapsUrl: string;
+  createdAt: string;
+  updatedAt: string;
+};
 
 export type { User };
-

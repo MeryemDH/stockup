@@ -102,13 +102,15 @@ export const TRANSLATIONS_FR = {
       categoryHasProductsdesactivated:
         'Impossible de désactiver une catégorie avec des produits associés'
     },
-   internalUser: {
+    internalUser: {
       notFound: 'Utilisateur interne introuvable',
-      alreadyExists: "Un utilisateur existe déjà avec cet email ou nom d'utilisateur",
+      alreadyExists:
+        "Un utilisateur existe déjà avec cet email ou nom d'utilisateur",
       idsNotFound: 'Un ou plusieurs identifiants utilisateur sont introuvables',
       invalidRole: 'Rôle utilisateur invalide',
       invalidStatus: 'Statut du compte invalide',
-      adminModificationForbidden: 'Impossible de modifier ou supprimer un utilisateur ADMIN'
+      adminModificationForbidden:
+        'Impossible de modifier ou supprimer un utilisateur ADMIN'
     }
   },
 
@@ -225,8 +227,7 @@ export const TRANSLATIONS_FR = {
     deleteSelected: 'Supprimer sélectionnés',
     selected: 'élément(s) sélectionné(s)',
     statusTitle: 'Statut',
-    statusHint:
-      'Activez cette option pour la rendre visible et utilisable'
+    statusHint: 'Activez cette option pour la rendre visible et utilisable'
   },
   logout: {
     title: 'Déconnexion',
@@ -430,6 +431,68 @@ export const TRANSLATIONS_FR = {
       recentActivity: 'Activité récente',
       activitySoon: 'Historique disponible prochainement'
     }
+  },
+  customers: {
+    title: 'Clients',
+    customer: 'CLIENT',
+    name: 'Nom',
+    email: 'E-mail',
+    username: "Nom d'utilisateur",
+    phone: 'Téléphone',
+    location: 'Localisation',
+    city: 'Ville',
+    address: 'Adresse',
+    postalCode: 'Code postal',
+    shopName: 'Nom de la boutique',
+    shop: 'Boutique',
+    account: 'Compte',
+    mapsUrl: 'Lien Google Maps',
+    openMap: 'Voir sur la carte',
+    openInMaps: 'Ouvrir dans Maps',
+    verified: 'Vérifié',
+    unverified: 'Non vérifié',
+    verifiedFilter: 'Vérification',
+    accountVerified: 'Compte vérifié',
+    accountUnverified: 'Compte non vérifié',
+    verificationDesc: 'Statut de vérification du compte',
+    role: 'Rôle',
+    status: 'Statut',
+    activeStatus: 'Compte actif',
+    activeDesc: "Le client peut accéder à l'app",
+    inactiveDesc: 'Le client est bloqué',
+    ordersCount: 'Commandes',
+    orders: 'Commandes',
+    noOrders: 'Aucune commande',
+    block: 'Bloquer',
+    unblock: 'Débloquer',
+    profile: 'Profil client',
+    orderHistory: 'Historique des commandes',
+    memberSince: 'Membre depuis',
+    updatedAt: 'Mis à jour le',
+    createdAt: 'Créé le',
+    viewProfile: 'Voir le profil',
+    updated: 'Client modifié',
+    searchPlaceholder: 'Username, téléphone, boutique...',
+    noMapUrl: 'Aucune localisation disponible'
+  },
+  orders: {
+    title: 'Commandes',
+    id: 'N° commande',
+    customer: 'Client',
+    date: 'Date',
+    total: 'Total',
+    status: 'Statut',
+    payment: 'Paiement',
+    items: 'Articles',
+    shippingAddress: 'Adresse de livraison',
+    updateStatus: 'Mettre à jour le statut',
+    lifecycle: 'Cycle de vie',
+    pending: 'En attente',
+    confirmed: 'Confirmée',
+    shipped: 'Expédiée',
+    delivered: 'Livrée',
+    cancelled: 'Annulée',
+    refunded: 'Remboursée'
   },
   orderErrors: {
     maxQtyExceeded: 'Quantité max autorisée : {{max}} unités',

@@ -1,3 +1,6 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
 import { useTranslation } from 'react-i18next';
 import {
   AlertDialog,
@@ -10,6 +13,9 @@ import {
 import { Button } from './button';
 import { User } from '@shared/types/user';
 
+/* -------------------------------------------------------------------------- */
+/*                                   Types                                    */
+/* -------------------------------------------------------------------------- */
 type UserDeactivateModalProps = {
   open: boolean;
   onClose: () => void;
@@ -18,6 +24,9 @@ type UserDeactivateModalProps = {
   user: User | null;
 };
 
+/* -------------------------------------------------------------------------- */
+/*                                 Component                                  */
+/* -------------------------------------------------------------------------- */
 export function UserDeactivateModal({
   open,
   onClose,
@@ -31,7 +40,7 @@ export function UserDeactivateModal({
   const handleConfirm = () => {
     onConfirm?.();
   };
-
+/** ******************************** RENDERING ******************************* */
   return (
     <AlertDialog open={open} onOpenChange={(o) => !o && onClose()}>
       <AlertDialogContent className="glass-card-solid max-w-110">

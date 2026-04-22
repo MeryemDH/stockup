@@ -10,12 +10,14 @@ import { TStore } from './';
 /* -------------------------------------------------------------------------- */
 
 export type UserDrawerKey = `userDrawer-${string}` | 'userDrawer-new';
+export type CustomerDrawerKey = `customerDrawer-${string}` | 'customerDrawer';  
 export type ProductDrawerKey = `productDrawer-${string}` | 'productDrawer-new';
 export type CategoryDrawerKey =
   | `categoryDrawer-${string}`
   | 'categoryDrawer-new';
 
-export type DrawerKey = UserDrawerKey | CategoryDrawerKey | ProductDrawerKey;
+export type DrawerKey = UserDrawerKey | CategoryDrawerKey | ProductDrawerKey | CustomerDrawerKey;
+
 
 export type TDrawerSlice = {
   drawer: DrawerKey | null;

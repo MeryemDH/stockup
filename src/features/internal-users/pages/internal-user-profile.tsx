@@ -6,7 +6,7 @@ import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { Button } from '@shared/components/ui/button';
-import { useNavigate, useParams } from '@tanstack/react-router';
+import { useParams } from '@tanstack/react-router';
 import { useStore } from '@shared/store';
 import { DeleteModal } from '@shared/components/ui/delete-model';
 import { UserDrawer } from '../components/internal-users-drawer';
@@ -22,6 +22,7 @@ import { useDeleteInternalUsersMutation } from '../api/delete-internal-users';
 import { showSuccessNotification } from '@shared/helpers/show-notification.helper';
 import { Loader } from '@shared/components/ui/loader';
 import { UserAccountStatus } from '@shared/types/enum';
+import { router } from '@shared/provider/RouterProvider';
 
 /* -------------------------------------------------------------------------- */
 /*                                Component                                   */
@@ -29,7 +30,6 @@ import { UserAccountStatus } from '@shared/types/enum';
 export default function InternalUserInfoPage() {
   const { userId } = useParams({ from: '/_private/internal-users/$userId/' });
   const { i18n } = useTranslation();
-  const navigate = useNavigate();
 
   const { modal, openModal, closeModal, openDrawer } = useStore();
 
@@ -66,7 +66,7 @@ export default function InternalUserInfoPage() {
         onSuccess: () => {
           showSuccessNotification(i18n.t('forms.success.deleted'));
           closeModal();
-          navigate({ to: '/internal-users' });
+          router.navigate({ to: '/internal-users' });
         }
       }
     });
@@ -74,7 +74,7 @@ export default function InternalUserInfoPage() {
   /* ----------------------------- Guards ------------------------------------ */
   if (isPending) return <Loader />;
   if (isError || !userNode) {
-    navigate({ to: '/internal-users' });
+    router.navigate({ to: '/internal-users' });
     return null;
   }
 
@@ -107,15 +107,15 @@ export default function InternalUserInfoPage() {
     deleteUsers({ body: { internalUserIds: [deletingUser.id] } });
   };
 
+  const handleOnclick = () => {
+    router.navigate({ to: '/internal-users' });
+  };
   /* -------------------------------- Render --------------------------------- */
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
       {/* Header */}
       <div className="flex flex-row gap-3">
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={() => navigate({ to: '/internal-users' })}>
+        <Button variant="ghost" size="icon" onClick={handleOnclick}>
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <PageHeader title={i18n.t('users.profile.title')} />

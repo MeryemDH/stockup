@@ -1,6 +1,12 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
 import i18n from '@i18n/index';
 import { z } from 'zod';
 
+/* -------------------------------------------------------------------------- */
+/*                                   Schemas                                  */
+/* -------------------------------------------------------------------------- */
 export const createProductSchema = () => {
   const requiredMsg = i18n.t('forms.validation.required');
   const mustBeNumber = i18n.t('forms.validation.mustBeNumber');
