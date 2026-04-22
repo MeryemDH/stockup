@@ -115,6 +115,7 @@ model ResetToken {
 model Category {
   id             String          @id @default(cuid())
   isActive       Boolean         @default(true)
+  isPopular      Boolean         @default(false)
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
   createdById    String?

@@ -73,6 +73,22 @@ export class ProductController {
     return this.productService.findAllMobile(query, lang);
   }
 
+  /*************************************findPopularProducts***********************************/
+
+  @Roles(Role.CUSTOMER, Role.SUPPORT, Role.ADMIN)
+  @Get(PRODUCT_ROUTE.FIND_POPULAR.mobilePath)
+  @ResponseMessage(PRODUCT_ROUTE.FIND_POPULAR.responseMessage)
+  @SwaggerResponse({
+    ...PRODUCT_ROUTE.FIND_POPULAR,
+    type: GetMobileProductsResponseDto,
+  })
+  findPopularProducts(
+    @Query() query: GetMobileQueryDto,
+    @CurrentLang() lang: LanguageCode,
+  ): Promise<GetMobileProductsResponseDto> {
+    return this.productService.findPopularProducts(query, lang);
+  }
+
   /*************************************findOne***********************************/
   @Get(PRODUCT_ROUTE.FIND_ONE.path)
   @ResponseMessage(PRODUCT_ROUTE.FIND_ONE.responseMessage)

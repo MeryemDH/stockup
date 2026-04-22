@@ -102,7 +102,7 @@ export class ProductService {
     };
   }
 
-  /********************************************************************************** */
+  /*********************************findAllMobile*********************************** */
   async findAllMobile(
     query: GetMobileQueryDto,
     lang: LanguageCode,
@@ -164,6 +164,39 @@ export class ProductService {
       }),
     };
 
+    const products = await this.databaseService.product.findMany({
+      where,
+      take: limit + 1,
+      ...(cursor && { cursor: { id: cursor }, skip: 1 }),
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      select: PRODUCT_DETAILS_SELECT,
+    });
+
+    const { nodes, hasNextPage, nextCursor } = buildCursorResult(
+      products,
+      limit,
+    );
+    return {
+      pageInfo: buildCursorPageInfo(nextCursor, hasNextPage),
+      nodes: nodes.map((product) => this.formatMobile(product, lang)),
+    };
+  }
+
+  /********************************findPopularProducts************************************* */
+  async findPopularProducts(
+    query: GetMobileQueryDto,
+    lang: LanguageCode,
+  ): Promise<GetMobileProductsResponseDto> {
+    const { cursor, limit } = query;
+
+    const where: Prisma.ProductWhereInput = {
+      isActive: true,
+      categories: {
+        some: {
+          isPopular: true,
+        },
+      },
+    };
     const products = await this.databaseService.product.findMany({
       where,
       take: limit + 1,

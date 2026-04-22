@@ -51,7 +51,7 @@ export class CategoryService {
   async findAll(
     query: GetCategoriesQueryDto,
   ): Promise<GetCategoriesResponseDto> {
-    const { page, limit, name, isActive } = query;
+    const { page, limit, name, isActive, isPopular } = query;
     const skip = (page - 1) * limit;
 
     const where: Prisma.CategoryWhereInput = {
@@ -63,6 +63,7 @@ export class CategoryService {
         },
       }),
       ...(isActive !== undefined && { isActive }),
+      ...(isPopular !== undefined && { isPopular }),
     };
 
     const [categories, totalCount] = await Promise.all([
@@ -193,6 +194,7 @@ export class CategoryService {
         displayNameId,
         descriptionId,
         isActive: createCategoryBodyDto.isActive ?? true,
+        isPopular: createCategoryBodyDto.isPopular ?? false,
         createdById: userId,
       },
       select: CATEGORY_LIST_SELECT,
@@ -263,7 +265,6 @@ export class CategoryService {
           categoryDescription,
         );
       } else {
-        // Première description ajoutée après la création
         const descriptionId =
           await this.i18nService.createTranslationKey(categoryDescription);
         await this.databaseService.category.update({
@@ -279,6 +280,7 @@ export class CategoryService {
       where: { id: categoryId },
       data: {
         isActive: updateCategoryBodyDto.isActive,
+        isPopular: updateCategoryBodyDto.isPopular,
         updatedById: userId,
       },
       select: CATEGORY_DETAILS_SELECT,
@@ -451,6 +453,7 @@ export class CategoryService {
       displayNameId: category.displayNameId,
       descriptionId: category.descriptionId ?? undefined,
       isActive: category.isActive,
+      isPopular: category.isPopular,
       createdAt: category.createdAt,
       updatedAt: category.updatedAt,
       categoryDisplayName: this.i18nService.buildDisplayName(
