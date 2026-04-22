@@ -170,10 +170,17 @@ export const VALIDATION_MESSAGES = {
     isActive: {
       boolean: COMMON.boolean('Category active status'),
     },
+
+    /* ── categoryIds ────────────────────────────────────────────────────────────── */
     categoryIds: {
       array: COMMON.array('categoryIds'),
       minSize: COMMON.minSize('categoryIds', 1),
       string: COMMON.string('Each categoryId'),
+    },
+
+    /* ── isPopular ────────────────────────────────────────────────────────────── */
+    isPopular: {
+      boolean: COMMON.boolean('Category popularity status'),
     },
   },
 

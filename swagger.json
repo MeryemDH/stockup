@@ -1332,6 +1332,118 @@
         ]
       }
     },
+    "/api/v1/products/mobile/popular": {
+      "get": {
+        "operationId": "ProductController_findPopularProducts",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "507f1f77bcf86cd799439011",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "élec",
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "description": "Filtrer par nom de catégorie",
+            "schema": {
+              "example": "Informatique",
+              "type": "string"
+            }
+          },
+          {
+            "name": "lang",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "FR",
+              "type": "string",
+              "enum": [
+                "FR",
+                "EN",
+                "AR"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Products retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetMobileProductsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Product"
+        ]
+      }
+    },
     "/api/v1/products/{productId}": {
       "get": {
         "operationId": "ProductController_findOne",
@@ -1690,6 +1802,15 @@
             "required": false,
             "in": "query",
             "description": "Filter by active status",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "isPopular",
+            "required": false,
+            "in": "query",
+            "description": "Filter by popular status",
             "schema": {
               "type": "boolean"
             }
@@ -4138,6 +4259,11 @@
             "example": true,
             "description": "Indique si la catégorie est active"
           },
+          "isPopular": {
+            "type": "boolean",
+            "example": true,
+            "description": "Indique si la catégorie est populaire"
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string",
@@ -4176,6 +4302,7 @@
           "id",
           "displayNameId",
           "isActive",
+          "isPopular",
           "createdAt",
           "updatedAt",
           "categoryDisplayName"
@@ -4237,6 +4364,11 @@
             "example": true,
             "description": "Category status"
           },
+          "isPopular": {
+            "type": "boolean",
+            "example": true,
+            "description": "Category popularity status"
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string",
@@ -4255,6 +4387,7 @@
           "id",
           "displayNameId",
           "isActive",
+          "isPopular",
           "createdAt",
           "updatedAt"
         ]
@@ -4285,6 +4418,12 @@
             "example": true,
             "description": "Category active status",
             "default": true
+          },
+          "isPopular": {
+            "type": "boolean",
+            "example": false,
+            "description": "Category popularity status",
+            "default": false
           }
         },
         "required": [
@@ -4319,6 +4458,12 @@
             "example": true,
             "description": "Category active status",
             "default": true
+          },
+          "isPopular": {
+            "type": "boolean",
+            "example": false,
+            "description": "Category popularity status",
+            "default": false
           }
         }
       },

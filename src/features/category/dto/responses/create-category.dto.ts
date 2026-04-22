@@ -28,6 +28,12 @@ export class CreateCategoryResponseDto {
   isActive: boolean;
 
   @ApiProperty({
+    example: true,
+    description: 'Category popularity status',
+  })
+  isPopular: boolean;
+
+  @ApiProperty({
     example: '2026-03-02T00:00:00.000Z',
     description: 'Creation date',
   })

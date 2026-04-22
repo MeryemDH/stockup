@@ -12,6 +12,7 @@ const CATEGORY_LIST_SELECT = {
   displayNameId: true,
   descriptionId: true,
   isActive: true,
+  isPopular: true,
   createdAt: true,
   updatedAt: true,
 } satisfies Prisma.CategorySelect;
