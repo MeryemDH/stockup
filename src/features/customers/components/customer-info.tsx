@@ -39,11 +39,11 @@ export default function CustomerInfo() {
   const isVerified = customer?.isVerified ?? false;
   const { openDrawer } = useStore();
 
-/* ******************************** RENDERING ******************************* */
+  /* ******************************** RENDERING ******************************* */
   return (
     <>
       {/* LEFT */}
-      <div className="glass-card overflow-hidden">
+      <div className="glass-card overflow-y-auto h-full">
         <div
           style={{
             height: 4,

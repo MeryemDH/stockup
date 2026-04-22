@@ -33,7 +33,7 @@ export function CustomerProfilePage() {
   return (
     <>
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-        <div className="flex items-center gap-3 mb-6">
+        <div className="flex items-center gap-3 mb-3">
           <Button
             variant="ghost"
             size="icon"
@@ -47,13 +47,18 @@ export function CustomerProfilePage() {
           </h1>
         </div>
         <div
-          style={{ display: 'grid', gridTemplateColumns: '320px 1fr', gap: 24 }}
+          style={{
+            display: 'grid',
+            gridTemplateColumns: '320px 1fr',
+            gap: 24,
+            height: 'calc(100vh - 140px)'
+          }}
           className="max-lg:grid-cols-1!"
         >
           {/* LEFT */}
           <CustomerInfo />
           {/* RIGHT */}
-          <div className="glass-card overflow-hidden">
+          <div className="glass-card h-full flex flex-col overflow-hidden">
             <CustomersOrdersTable data={customerOrders} />
             <PaginationBar
               page={1}

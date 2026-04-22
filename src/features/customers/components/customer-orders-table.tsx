@@ -43,8 +43,8 @@ export function CustomersOrdersTable({
           </p>
         </div>
       }
-      containerStyle={{ height: 'calc(100vh - 290px)' }}
-      viewportHeightOffset={300}
+      containerStyle={{ height: '100%' }}
+      viewportHeightOffset={0}
       onEdit={onEdit}
       onRowClick={onRowClick}
     />
