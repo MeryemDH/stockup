@@ -20,5 +20,13 @@ export const queryKeys = {
     getInternalUserById: {
       key: 'internal-user-by-id'
     }
+  },
+  customers: {
+    getCustomers: {
+      key: 'customers'
+    },
+    getCustomerById: {
+      key: 'customer-by-id'
+    }
   }
 } as const;

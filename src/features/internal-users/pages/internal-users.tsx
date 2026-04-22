@@ -2,7 +2,7 @@
 /*                                Dependencies                                */
 /* -------------------------------------------------------------------------- */
 import { useState } from 'react';
-import { useNavigate } from '@tanstack/react-router';
+import { router } from '@shared/provider/RouterProvider';
 import { Button } from '@shared/components/ui';
 import { AdminUsersTable } from '../components/internal-users-table';
 import { UserDrawer } from '../components/internal-users-drawer';
@@ -36,7 +36,6 @@ const INITIAL_FILTERS = { search: '', accountStatus: '', role: '' };
 /* -------------------------------------------------------------------------- */
 export function InternalUsersPage() {
   const { i18n } = useTranslation();
-  const navigate = useNavigate();
   const filterConfig = useAdminUsersFilterConfigs();
 
   const { filters, setFilter, resetFilters, activeCount } =
@@ -124,7 +123,7 @@ export function InternalUsersPage() {
   };
 
   const handleRowClick = (user: AdminUserNode) => {
-    navigate({ to: `/internal-users/$userId`, params: { userId: user.id } });
+    router.navigate({ to: `/internal-users/$userId`, params: { userId: user.id } });
   };
 
   /* -------------------------------- Render --------------------------------- */

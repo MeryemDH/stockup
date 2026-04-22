@@ -79,9 +79,9 @@ export function buildCategoryPayload(
     displayNameInEn: data.names.en,
     displayNameInAr: data.names.ar,
 
-    descriptionInFr: cleanOptional(data.descriptions.fr),
-    descriptionInEn: cleanOptional(data.descriptions.en),
-    descriptionInAr: cleanOptional(data.descriptions.ar),
+    descriptionInFr: cleanOptional(data.descriptions.fr ?? ''),
+    descriptionInEn: cleanOptional(data.descriptions.en ?? ''),
+    descriptionInAr: cleanOptional(data.descriptions.ar ?? ''),
 
     isActive: data.isActive
   };

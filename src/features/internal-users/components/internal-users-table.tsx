@@ -38,7 +38,7 @@ export function AdminUsersTable({
       key={i18n.language}
       columns={adminUsersColumns}
       data={data}
-      containerStyle={{ height: 'calc(100vh - 385px)' }}
+      containerStyle={{ height: 'calc(100vh - 300px)' }}
       viewportHeightOffset={300}
       onEdit={onEdit}
       onDelete={onDelete}

@@ -1,3 +1,6 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
 import { CategoryNode } from '@features/categories/types';
 import { getLocalizedText } from '@shared/helpers/translate-to-local-language';
 

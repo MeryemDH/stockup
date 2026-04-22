@@ -5,28 +5,13 @@
 import { useTranslation } from 'react-i18next';
 //import { OrderStatus } from '@/shared/enums/OrderStatus.enum';
 import { Badge } from './badge';
+import { UserAccountStatus } from '@shared/types/enum';
 
 /* -------------------------------------------------------------------------- */
 /*                                   Types                                    */
 /* -------------------------------------------------------------------------- */
 
-type StatusType = 'ACTIVE' | 'INACTIVE';
-
-const statusStyles: Record<
-  StatusType,
-  { bg: string; color: string; border: string }
-> = {
-  ACTIVE: {
-    bg: 'rgba(240,140,0,0.15)',
-    color: '#F08C00',
-    border: 'rgba(240,140,0,0.25)'
-  },
-  INACTIVE: {
-    bg: 'rgba(156,163,175,0.12)',
-    color: '#6B7280',
-    border: 'rgba(156,163,175,0.20)'
-  }
-};
+type StatusType = UserAccountStatus.ACTIVE | UserAccountStatus.INACTIVE; // Extend this union type if you have more status types in the future
 
 const labelKeys: Record<string, string> = {
   ACTIVE: 'common.active',
@@ -42,16 +27,22 @@ type StatusBadgeProps = {
 /*                                 Component                                  */
 /* -------------------------------------------------------------------------- */
 
-export function StatusBadge({ status, className }: StatusBadgeProps) {
+export function StatusBadge({ status }: StatusBadgeProps) {
   const { i18n } = useTranslation();
-  const s = statusStyles[status];
   const labelKey = labelKeys[status];
 
   return (
     <Badge
-      className={`rounded-full text-[11px] font-bold px-3 border ${className || ''}`}
-      style={{ background: s.bg, color: s.color, borderColor: s.border }}
-    >
+        variant="outline"
+        className={
+          status == UserAccountStatus.ACTIVE
+            ? 'bg-(--success)/15 text-(--success) border-(--success)/30'
+            : 'bg-(--destructive)/15 text-(--destructive) border-(--destructive)/30'
+        }
+      >
+        <span
+          className={`mr-1.5 h-1.5 w-1.5 rounded-full inline-block ${status == UserAccountStatus.ACTIVE ? 'bg-(--success)' : 'bg-(--destructive)'}`}
+        />
       {i18n.t(labelKey)}
     </Badge>
   );

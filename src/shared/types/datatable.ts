@@ -1,7 +1,8 @@
+import { CustomerNode } from '@features/customers/types';
 import { AdminUserNode } from '@features/internal-users/types';
 import { ProductNode } from '@features/products/types';
 
-type DatatableTypes = ProductNode | AdminUserNode;
+type DatatableTypes = ProductNode | AdminUserNode | CustomerNode;
 
 type ColumnTypeProduct =
   | 'StockBadge'
@@ -17,7 +18,16 @@ type ColumnTypeAdminUser =
   | 'username'
   | 'switchAdminUserStatus';
 
+type ColumnTypeCustomer =
+  | 'CustomerAvatar'
+  | 'CustomerPhone'
+  | 'CustomerCity'
+  | 'CustomerVerifiedBadge'
+  | 'CustomerStatusBadge'
+  | 'CustomerOrderCount'
+  | 'CustomerActions';
+
 //*********************************************** COLUMN TYPE ***************************************** */
-type ColumnType = ColumnTypeProduct | ColumnTypeAdminUser;
+type ColumnType = ColumnTypeProduct | ColumnTypeAdminUser | ColumnTypeCustomer;
 
 export type { ColumnType, DatatableTypes };

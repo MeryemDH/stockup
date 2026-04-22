@@ -27,6 +27,10 @@ import { CellRoleBadge } from './components/CellRoleBadge';
 import { CellUsername } from './components/CellUsername';
 import { CellInternalUserStatusSwitch } from './components/CellInternalUserStatusSwitch';
 import { CellInternalUserActions } from './components/CellAdminUsersActions';
+import { CellCustomerAvatar } from './components/CellCustomerAvatar';
+import { CustomerNode } from '@features/customers/types';
+import { CellCustomerActions } from './components/CellCustomerActions';
+import { CellCustomerVerifiedBadge } from './components/CellCustomerVerifiedBadge';
 
 /* -------------------------------------------------------------------------- */
 /*                                Types                                */
@@ -42,6 +46,7 @@ export type CustomColumn<T> = {
 type DataTableProps<T> = {
   columns: CustomColumn<T>[];
   data: T[];
+  emptyState?: React.ReactNode;
   containerClassName?: string;
   containerStyle?: React.CSSProperties;
   viewportHeightOffset?: number;
@@ -65,6 +70,7 @@ function resolveCell<T>(
 
   const product = row as ProductNode;
   const adminUsers = row as AdminUserNode;
+  const customer = row as CustomerNode;
 
   switch (col.type as ColumnType) {
     case 'ProductImage':
@@ -129,7 +135,25 @@ function resolveCell<T>(
         />
       );
     case 'switchAdminUserStatus':
-      return <CellInternalUserStatusSwitch accountStatus={adminUsers.accountStatus} />;
+      return (
+        <CellInternalUserStatusSwitch
+          accountStatus={adminUsers.accountStatus}
+        />
+      );
+
+    case 'CustomerAvatar':
+      return <CellCustomerAvatar customer={customer} />;
+
+    case 'CustomerVerifiedBadge':
+      return (
+        <CellCustomerVerifiedBadge isVerified={customer.isVerified ?? false} />
+      );
+
+    case 'CustomerActions':
+      return (
+        <CellCustomerActions customer={customer} onEdit={actions?.onEdit} />
+      );
+
     default:
       return null;
   }
@@ -145,7 +169,7 @@ export function DataTable<T extends { id: string | number }>({
   onEdit,
   onDelete,
   onRowClick,
-
+  emptyState,
   selectedRecords = [],
   onSelectedRecordsChange
 }: DataTableProps<T>) {
@@ -208,34 +232,52 @@ export function DataTable<T extends { id: string | number }>({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {data.map((row) => {
-          const isSelected = selectedRecords.some((r) => r.id === row.id);
-          return (
-            <TableRow
-              key={row.id}
-              className={cn(
-                'border-(--border) hover:bg-(--muted)/30',
-                onRowClick && 'cursor-pointer'
-              )}
-              onClick={() => onRowClick?.(row)}
+        {data.length === 0 ? (
+          <TableRow>
+            <TableCell
+              colSpan={columns.length + (isSelectable ? 1 : 0)}
+              className="h-48 text-center"
             >
-              {isSelectable && (
-                <TableCell className="w-10" onClick={(e) => e.stopPropagation()}>
-                  <Checkbox
-                    checked={isSelected}
-                    onCheckedChange={() => toggleRow(row)}
-                    aria-label="Select row"
-                  />
-                </TableCell>
+              {emptyState ?? (
+                <span className="text-(--muted-foreground) text-sm">
+                  No data available
+                </span>
               )}
-              {columns.map((col) => (
-                <TableCell key={col.key} className={col.className}>
-                  {resolveCell(row, col, { onEdit, onDelete })}
-                </TableCell>
-              ))}
-            </TableRow>
-          );
-        })}
+            </TableCell>
+          </TableRow>
+        ) : (
+          data.map((row) => {
+            const isSelected = selectedRecords.some((r) => r.id === row.id);
+            return (
+              <TableRow
+                key={row.id}
+                className={cn(
+                  'border-(--border) hover:bg-(--muted)/30',
+                  onRowClick && 'cursor-pointer'
+                )}
+                onClick={() => onRowClick?.(row)}
+              >
+                {isSelectable && (
+                  <TableCell
+                    className="w-10"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <Checkbox
+                      checked={isSelected}
+                      onCheckedChange={() => toggleRow(row)}
+                      aria-label="Select row"
+                    />
+                  </TableCell>
+                )}
+                {columns.map((col) => (
+                  <TableCell key={col.key} className={col.className}>
+                    {resolveCell(row, col, { onEdit, onDelete })}
+                  </TableCell>
+                ))}
+              </TableRow>
+            );
+          })
+        )}
       </TableBody>
     </Table>
   );

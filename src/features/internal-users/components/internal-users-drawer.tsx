@@ -4,9 +4,8 @@
 import { useTranslation } from 'react-i18next';
 import { useForm, UseFormReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Shield, Headphones, Lock } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import { FormDrawer, Input, PasswordInput } from '@shared/components/ui';
-import { cn } from '@lib/utils';
 import { FormFieldWrapper } from '@shared/components/ui/form-field-wrapper';
 import { PasswordStrengthBar } from '@shared/components/ui/password-strength-bar';
 import { AdminUserNode } from '../types';
@@ -28,29 +27,11 @@ import {
   buildUserEditDefaults
 } from '@shared/helpers/user-drawer.helper';
 import { StatusToggle } from '@shared/components/ui/status-toggle';
+import { RoleSelector } from '@shared/components/ui/role-selector';
 
 /* -------------------------------------------------------------------------- */
 /*                                Constants                                   */
 /* -------------------------------------------------------------------------- */
-const ROLE_OPTIONS = [
-  {
-    value: 'ADMIN' as UserRole.ADMIN,
-    icon: Shield,
-    labelKey: 'users.roleOptions.admin',
-    descKey: 'users.roleOptions.adminDescription'
-  },
-  {
-    value: 'SUPPORT' as UserRole.SUPPORT,
-    icon: Headphones,
-    labelKey: 'users.roleOptions.support',
-    descKey: 'users.roleOptions.supportDescription'
-  }
-] as const;
-
-const READONLY_CN =
-  'pr-8 h-10 text-sm border-(--border) border rounded-xl bg-(--accent)';
-const DEFAULT_CN =
-  'h-10 text-sm border-(--border) border rounded-xl bg-(--background)';
 
 const PROFILE_FIELDS = [
   {
@@ -75,59 +56,6 @@ type UserDrawerProps = {
 /* -------------------------------------------------------------------------- */
 /*                            Sub-components                                  */
 /* -------------------------------------------------------------------------- */
-function RoleSelector({
-  value,
-  onChange
-}: {
-  value: string;
-  onChange: (v: UserRole.ADMIN | UserRole.SUPPORT) => void;
-}) {
-  const { i18n } = useTranslation();
-
-  return (
-    <div className="grid grid-cols-2 gap-3">
-      {ROLE_OPTIONS.map(
-        ({ value: roleValue, icon: Icon, labelKey, descKey }) => {
-          const isActive = value === roleValue;
-          return (
-            <button
-              key={roleValue}
-              type="button"
-              onClick={() => onChange(roleValue)}
-              className={cn(
-                'flex flex-col items-center gap-2 p-4 rounded-xl border text-center transition-all',
-                isActive
-                  ? 'border-(--primary)/50'
-                  : 'border-(--border) hover:border-(--border)/80'
-              )}
-              style={
-                isActive
-                  ? {
-                      background: 'var(--badge-active-bg)',
-                      boxShadow: '0 0 12px rgba(var(--primary-rgb), 0.15)'
-                    }
-                  : {}
-              }
-            >
-              <Icon
-                className={cn(
-                  'h-6 w-6',
-                  isActive ? 'text-(--primary)' : 'text-(--muted-foreground)'
-                )}
-              />
-              <p className="text-sm font-medium text-(--foreground)">
-                {i18n.t(labelKey)}
-              </p>
-              <p className="text-[11px] text-(--muted-foreground)">
-                {i18n.t(descKey)}
-              </p>
-            </button>
-          );
-        }
-      )}
-    </div>
-  );
-}
 
 /* -------------------------------------------------------------------------- */
 /*                                Component                                   */
@@ -280,7 +208,11 @@ export function UserDrawer({ user }: UserDrawerProps) {
               <Input
                 {...register(field)}
                 readOnly={isEdit}
-                className={isEdit ? READONLY_CN : DEFAULT_CN}
+                className={
+                  isEdit
+                    ? 'pr-8 h-10 text-sm border-(--border) border rounded-xl bg-(--accent)'
+                    : ''
+                }
                 autoComplete="off"
                 placeholder={i18n.t(placeholderKey)}
               />

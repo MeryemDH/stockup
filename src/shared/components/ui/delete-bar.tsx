@@ -6,18 +6,25 @@ import { Trash2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@shared/components/ui/button';
 
-type Props = {
+/* -------------------------------------------------------------------------- */
+/*                                   Types                                    */
+/* -------------------------------------------------------------------------- */
+type DeleteBarProps = {
   count: number;
   onDeselect: () => void;
   onDelete: () => void;
 };
+/* -------------------------------------------------------------------------- */
+/*                                 Component                                  */
+/* -------------------------------------------------------------------------- */
 
 export function DeleteBar({
   count,
   onDeselect,
   onDelete,
-}: Props) {
+}: DeleteBarProps) {
   const { i18n } = useTranslation();
+/** ******************************** RENDERING ******************************* */
   return (
     <motion.div
       initial={{ opacity: 0, y: -6 }}

@@ -1,8 +1,15 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
 import { ActivityIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
+/* -------------------------------------------------------------------------- */
+/*                                 Component                                  */
+/* -------------------------------------------------------------------------- */
 export function RecentActivityCard() {
     const { i18n } = useTranslation();
+/** ******************************** RENDERING ******************************* */
   return (
     <div className="flex flex-col items-center justify-center py-8 gap-3 text-center">
       <div className="h-10 w-10 rounded-full bg-(--muted) flex items-center justify-center">
