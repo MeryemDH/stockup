@@ -33,7 +33,11 @@ export const getCategoriesQueryParamsSchema = z.object({
       z.boolean(),
       z.enum(['true', 'false']).transform((value) => value === 'true')
     ])
-    .optional()
+    .optional(),
+  isPopular: z.union([
+    z.boolean(),
+    z.enum(['true', 'false']).transform((value) => value === 'true')
+  ]).optional()
 });
 
 /* -------------------------------------------------------------------------- */

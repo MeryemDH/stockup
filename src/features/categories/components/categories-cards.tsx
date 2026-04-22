@@ -3,7 +3,7 @@
 /* -------------------------------------------------------------------------- */
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Tag, Package, Calendar, Pencil, Trash2 } from 'lucide-react';
+import { Tag, Package, Calendar, Pencil, Trash2, Star } from 'lucide-react';
 import { formatDate } from '@shared/helpers/format-date-helper';
 import { Button } from '@shared/components/ui';
 import { CategoryNode } from '../types';
@@ -84,12 +84,19 @@ export function CategoryCard({
           </Button>
         </div>
         <div className="flex-1 min-h-0">
-          <h3 className="text-sm font-bold text-(--foreground) truncate">
-            {getLocalizedText({
-              text: category?.categoryDisplayName,
-              language: i18n.language
-            })}{' '}
-          </h3>
+          <div className="flex items-center gap-2">
+            <h3 className="text-sm font-bold text-(--foreground) truncate">
+              {getLocalizedText({
+                text: category?.categoryDisplayName,
+                language: i18n.language
+              })}{' '}
+            </h3>
+            <Star
+              className={`h-3 w-3 ${
+                category?.isPopular ? 'text-(--primary) fill-(--primary)' : 'text-(--muted-foreground)'
+              }`}
+            />
+          </div>
           <p className="text-xs text-(--muted-foreground) mt-1 line-clamp-2">
             {getLocalizedText({
               text: category?.description,

@@ -17,6 +17,7 @@ export type CategoryPayload = {
   descriptionInEn?: string;
   descriptionInAr?: string;
   isActive: boolean;
+  isPopular: boolean;
 };
 
 /* -------------------------------------------------------------------------- */
@@ -25,7 +26,8 @@ export type CategoryPayload = {
 export const CATEGORY_EMPTY_DEFAULTS: CategoryFormValues = {
   names: { fr: '', en: '', ar: '' },
   descriptions: { fr: '', en: '', ar: '' },
-  isActive: false
+  isActive: false,
+  isPopular: false
 };
 
 /* -------------------------------------------------------------------------- */
@@ -51,7 +53,8 @@ export function buildCategoryEditDefaults(
   return {
     names: toMultiLang(category.categoryDisplayName),
     descriptions: toMultiLang(category.description),
-    isActive: category.isActive
+    isActive: category.isActive,
+    isPopular: category.isPopular
   };
 }
 
@@ -83,6 +86,7 @@ export function buildCategoryPayload(
     descriptionInEn: cleanOptional(data.descriptions.en ?? ''),
     descriptionInAr: cleanOptional(data.descriptions.ar ?? ''),
 
-    isActive: data.isActive
+    isActive: data.isActive,
+    isPopular: data.isPopular ?? false
   };
 }

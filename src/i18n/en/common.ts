@@ -97,7 +97,6 @@ export const TRANSLATIONS_EN = {
       invalidRole: 'Invalid user role provided',
       invalidStatus: 'Invalid account status provided',
       adminModificationForbidden: 'Cannot modify or delete an ADMIN user'
-
     }
   },
   auth: {
@@ -211,7 +210,7 @@ export const TRANSLATIONS_EN = {
     selected: 'selected item(s)',
     statusTitle: 'Status',
     statusHint: 'Enable this option to make it visible and usable',
-   
+    popularTitle: 'Popular'
   },
   logout: {
     title: 'Logout',
@@ -243,7 +242,9 @@ export const TRANSLATIONS_EN = {
     clickToActivate: 'Click to activate',
     clickToDeactivate: 'Click to deactivate',
     moveFirst: 'Move them to another category first',
-    deleteDescription: 'The category {name} will be permanently deleted.'
+    deleteDescription: 'The category {name} will be permanently deleted.',
+    popular: 'Popular category',
+    popularHint: 'Highlight this category on the homepage'
   },
   pagination: {
     show: 'Show',
@@ -258,6 +259,8 @@ export const TRANSLATIONS_EN = {
     inactive: 'Inactive',
     allStatuses: 'All statuses',
     allCategories: 'All categories',
+    popular: 'Popular',
+    notPopular: 'Not popular',
     stockStatus: {
       all: 'All stock',
       inStock: 'In stock',
@@ -454,7 +457,7 @@ export const TRANSLATIONS_EN = {
     viewProfile: 'View profile',
     updated: 'Customer updated',
     searchPlaceholder: 'Username, phone, shop...',
-    noMapUrl:'No location available'
+    noMapUrl: 'No location available'
   },
   orders: {
     title: 'Orders',
@@ -473,7 +476,7 @@ export const TRANSLATIONS_EN = {
     shipped: 'Shipped',
     delivered: 'Delivered',
     cancelled: 'Cancelled',
-    refunded: 'Refunded',
+    refunded: 'Refunded'
   },
   orderErrors: {
     maxQtyExceeded: 'Max allowed quantity: {{max}} units',

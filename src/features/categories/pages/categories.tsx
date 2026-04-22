@@ -31,7 +31,7 @@ import { buildDeleteCategoryMeta } from '@shared/helpers/category-delete.helper'
 /*                                Constants                                  */
 /* -------------------------------------------------------------------------- */
 
-const INITIAL_FILTERS = { name: '', isActive: '' };
+const INITIAL_FILTERS = { name: '', isActive: '', isPopular: '' };
 export const INITIAL_PAGE = 1;
 
 /* -------------------------------------------------------------------------- */
@@ -41,8 +41,12 @@ export default function CategoriesPage() {
   const { i18n } = useTranslation();
   const [page, setPage] = useState(INITIAL_PAGE);
   const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
-  const [editingCategory, setEditingCategory] = useState<CategoryNode | null>(null);
-  const [deletingCategory, setDeletingCategory] = useState<CategoryNode | null>(null);
+  const [editingCategory, setEditingCategory] = useState<CategoryNode | null>(
+    null
+  );
+  const [deletingCategory, setDeletingCategory] = useState<CategoryNode | null>(
+    null
+  );
 
   const { filters, setFilter, resetFilters, activeCount } =
     useFilters(INITIAL_FILTERS);
@@ -58,15 +62,16 @@ export default function CategoriesPage() {
   // Get delete modal data (name + blocking info)
   const { name: deletingCategoryName, blockedBy: deleteBlockedBy } =
     buildDeleteCategoryMeta(deletingCategory, i18n.language, i18n.t);
-  
-    /*************************************HOOKS*********************************** */
+
+  /*************************************HOOKS*********************************** */
   const { data: categories, isPending: isPendingCategories } = useGetCategories(
     {
       queryParamsInput: {
         page,
         limit: pageSize,
         name: filters.name || undefined,
-        isActive: parseIsActive(filters.isActive)
+        isActive: parseIsActive(filters.isActive),
+        isPopular: parseIsActive(filters.isPopular)
       }
     }
   );

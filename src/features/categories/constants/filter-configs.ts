@@ -27,6 +27,15 @@ export const useCategoryFilterConfigs = (
         { label: i18n.t('filters.active'), value: 'true' },
         { label: i18n.t('filters.inactive'), value: 'false' }
       ]
+    },
+    {
+      key: 'isPopular',
+      label: i18n.t('common.popularTitle'),
+      type: 'select',
+      options: [
+        { label: i18n.t('filters.popular'), value: 'true' },
+        { label: i18n.t('filters.notPopular'), value: 'false' }
+      ]
     }
   ];
 

@@ -26,7 +26,8 @@ export const createCategorySchema = () => {
 
       ar: z.string().min(1, requiredMsg).max(255, max255Msg).optional()
     }),
-    isActive: z.boolean()
+    isActive: z.boolean(),
+    isPopular: z.boolean().optional()
   });
 };
 

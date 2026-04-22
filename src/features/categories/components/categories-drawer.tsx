@@ -25,6 +25,8 @@ import {
 import { useDrawerFormReset } from '@shared/hooks/use-drawer-form-reset';
 import { MAX_DESCRIPTION_LENGTH } from '@features/products/components/product-drawer';
 import { StatusToggle } from '@shared/components/ui/status-toggle';
+import { Star } from 'lucide-react';
+import { Switch } from '@shared/components/ui/switch';
 
 /* -------------------------------------------------------------------------- */
 /*                                Types                                       */
@@ -88,6 +90,8 @@ export function CategoryDrawer({
   const watchActive = watch('isActive');
   const watchNames = watch('names');
   const watchDescriptions = watch('descriptions');
+  const watchPopular = watch('isPopular');
+
   const nameError =
     errors.names?.fr?.message ??
     errors.names?.en?.message ??
@@ -181,7 +185,30 @@ export function CategoryDrawer({
           titleKey="common.statusTitle"
           hintKey="common.statusHint"
         />
-
+        <div className="flex items-center justify-between rounded-xl bg-amber-100 border border-(--border) px-4 py-3">
+          <div className="flex items-center gap-2">
+            <div className="h-8 w-8 flex items-center justify-center rounded-xl bg-(--primary)" >
+            <Star className="h-4 w-4 text-[#fef3c6] fill-[#fef3c6]" />
+            </div>
+            <div className="flex flex-col gap-0.5">
+              <span className="text-sm font-semibold text-(--foreground)">
+                {i18n.t('categories.popular')}
+              </span>
+              <span className="text-xs text-(--muted-foreground)">
+                {i18n.t('categories.popularHint')}
+              </span>
+            </div>
+          </div>
+          <Switch
+            checked={watchPopular ?? false}
+            onCheckedChange={(val) =>
+              setValue('isPopular', val, {
+                shouldDirty: true,
+                shouldValidate: true
+              })
+            }
+          />
+        </div>
         {isEdit && category && (
           <div>
             <div className="h-px bg-(--border) opacity-50" />

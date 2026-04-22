@@ -227,7 +227,8 @@ export const TRANSLATIONS_FR = {
     deleteSelected: 'Supprimer sélectionnés',
     selected: 'élément(s) sélectionné(s)',
     statusTitle: 'Statut',
-    statusHint: 'Activez cette option pour la rendre visible et utilisable'
+    statusHint: 'Activez cette option pour la rendre visible et utilisable',
+    popularTitle: 'Populaires',
   },
   logout: {
     title: 'Déconnexion',
@@ -259,7 +260,9 @@ export const TRANSLATIONS_FR = {
     clickToActivate: 'Cliquer pour activer',
     clickToDeactivate: 'Cliquer pour désactiver',
     deleteDescription: 'La catégorie {name} sera définitivement supprimée.',
-    moveFirst: 'Veuillez d’abord les transférer vers une autre catégorie'
+    moveFirst: 'Veuillez d’abord les transférer vers une autre catégorie',
+    popular: 'Catégorie populaire',
+    popularHint: 'Mettez en évidence cette catégorie sur la page d’accueil'
   },
   pagination: {
     show: 'Afficher',
@@ -274,6 +277,8 @@ export const TRANSLATIONS_FR = {
     inactive: 'Inactif',
     allStatuses: 'Tous les statuts',
     allCategories: 'Toutes les catégories',
+    popular: 'Populaire',
+    notPopular: 'Non populaire',
     stockStatus: {
       all: 'Tous les stocks',
       inStock: 'En stock',
