@@ -1,7 +1,7 @@
 /* ************************************************************************** */
 /*                                Dependencies                                */
 /* ************************************************************************** */
-import { createHash, randomBytes } from 'crypto';
+import { createHash, randomBytes, randomInt } from 'crypto';
 
 /* -------------------------------------------------------------------------- */
 /*                                 Crypto Function                            */
@@ -23,4 +23,12 @@ function hashToken(rawToken: string): string {
 const generateRandomHex = (bytes = 32): string =>
   randomBytes(bytes).toString('hex');
 
-export { hashToken, generateRandomHex };
+/**
+ * Generates a random 4-digit PIN as a string.
+ * @returns A random 4-digit PIN as a string.
+ */
+const generatePin = (): string => {
+  return randomInt(0, 10000).toString().padStart(4, '0');
+};
+
+export { hashToken, generateRandomHex, generatePin };

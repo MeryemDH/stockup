@@ -7,16 +7,16 @@ import { PassportStrategy } from '@nestjs/passport';
 import { Strategy } from 'passport-custom';
 import { Request } from 'express';
 import * as bcrypt from 'bcryptjs';
-import { JwtHelper } from 'src/utils/helpers/jwt.helper';
+import { JwtHelper } from 'src/utils/helpers/token.helper';
 import { DatabaseService } from 'src/database/database.service';
 import { AUTH_ROUTE, ERRORS } from 'src/utils/constants';
 import { AppException } from 'src/common/exceptions/app.exception';
 import { checkUserStatus } from 'src/utils/helpers/check-user-status.helper';
-import { AuthService } from '../auth.service';
 import { JwtRefreshPayload } from '../types';
+import { BackOfficeAuthService } from '../backoffice-auth.service';
 
 /* -------------------------------------------------------------------------- */
-/*                                 Local Strategy                            */
+/*                               Refresh token Strategy                      */
 /* -------------------------------------------------------------------------- */
 
 @Injectable()
@@ -27,7 +27,7 @@ export class RefreshTokenStrategy extends PassportStrategy(
   constructor(
     private readonly databaseService: DatabaseService,
     private readonly jwtHelper: JwtHelper,
-    private readonly authService: AuthService,
+    private readonly backOfficeAuthService: BackOfficeAuthService,
   ) {
     super();
   }
@@ -45,9 +45,27 @@ export class RefreshTokenStrategy extends PassportStrategy(
    * @throws AppException if the token is invalid, expired, already used, or user is inactive.
    */
   async validate(req: Request): Promise<JwtRefreshPayload> {
-    // Step 1: Read the HttpOnly cookie
-    const rawToken: string | undefined =
-      req.cookies?.[AUTH_ROUTE.AUTH_COOKIES.REFRESH_TOKEN];
+    // Step 1: Read the HttpOnly cookie for web clients or Authorization header for mobile clients
+    const isMobile = req['isMobile'] === true;
+
+    // Web → cookie | Mobile → Authorization header
+    const cookieToken = !isMobile
+      ? (req.cookies?.[AUTH_ROUTE.AUTH_COOKIES.REFRESH_TOKEN] as
+          | string
+          | undefined)
+      : undefined;
+
+    const authHeader = req.headers['authorization'];
+    const headerToken =
+      isMobile && authHeader?.startsWith('Bearer ')
+        ? authHeader.slice(7)
+        : undefined;
+
+    // Enforce strict separation:
+    // - Web flows must use the HttpOnly cookie
+    // - Mobile flows must use the Authorization header
+    const rawToken = isMobile ? headerToken : cookieToken;
+
     if (!rawToken) {
       throw new AppException(ERRORS.auth.missingRefreshToken);
     }
@@ -82,16 +100,13 @@ export class RefreshTokenStrategy extends PassportStrategy(
 
     // REUSE DETECTION: revoked or unknown token → possible compromise
     if (!matchedToken) {
-      await this.databaseService.refreshToken.updateMany({
-        where: { userId: payload.sub, isRevoked: false },
-        data: { isRevoked: true },
-      });
+      await this.backOfficeAuthService.revokeAllUserTokens(payload.sub);
       throw new AppException(ERRORS.auth.invalidRefreshToken);
     }
     try {
       checkUserStatus(matchedToken.user.accountStatus);
     } catch (error) {
-      await this.authService.revokeAllUserTokens(matchedToken.userId);
+      await this.backOfficeAuthService.revokeAllUserTokens(matchedToken.userId);
       throw error;
     }
     const user = await this.databaseService.user.findUniqueOrThrow({
@@ -103,7 +118,10 @@ export class RefreshTokenStrategy extends PassportStrategy(
 
     // Step 5: Valid token → rotation is handled in auth.service
     return {
-      user: userWithoutPassword,
+      user: {
+        ...userWithoutPassword,
+        profile: user.profile ?? null,
+      },
       oldTokenId: matchedToken.id,
     };
   }

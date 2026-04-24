@@ -9,7 +9,11 @@ export const SUCCESS_MESSAGES = {
     signOut: 'Signed out successfully',
     getMe: 'Profile retrieved successfully',
     forgotPassword: 'Password reset email sent successfully',
+    mobileForgotPassword: 'Password reset pin sent successfully',
     resetPassword: 'Your password has been reset successfully. Please log in.',
+    pinVerified: 'PIN verified successfully',
+    pinResent: 'Verification PIN resent successfully',
+    profileCompleted: 'Profile completed successfully',
   },
   product: {
     created: 'Product created successfully',
@@ -25,5 +29,18 @@ export const SUCCESS_MESSAGES = {
     retrievedAll: 'Categories retrieved successfully',
     updated: 'Category updated successfully',
     deleted: 'Category deleted successfully',
+  },
+
+  internalUsers: {
+    created: 'Internal user created successfully',
+    updated: 'Internal user updated successfully',
+    deleted: 'Internal users deleted successfully',
+    foundAll: 'Internal users retrieved successfully',
+    found: 'Internal user retrieved successfully',
+    credentialsUpdated: 'Internal user credentials updated successfully',
+  },
+  customers: {
+    foundAll: 'Customers retrieved successfully',
+    found: 'Customer retrieved successfully',
   },
 };

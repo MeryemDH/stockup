@@ -13,15 +13,45 @@ import { SUCCESS_MESSAGES } from 'src/utils/constants';
 export const AUTH_ROUTE = {
   BASE: 'auth',
   SIGN_UP: {
-    path: 'sign-up',
+    path: 'mobile/sign-up',
     status: HttpStatus.CREATED,
     responseMessage: SUCCESS_MESSAGES.auth.accountCreated,
     description: SUCCESS_MESSAGES.auth.accountCreated,
-    errors: [ERRORS.nest.validation, ERRORS.auth.emailIsAlreadyUsed],
+    errors: [ERRORS.nest.validation, ERRORS.auth.phoneNumberIsAlreadyUsed],
+  },
+  /*********************VERIFY-PIN*********************/
+  VERIFY_PIN: {
+    signUpPath: 'mobile/verify-pin',
+    resetPinPath: 'mobile/verify-reset-pin',
+    status: HttpStatus.OK,
+    responseMessage: SUCCESS_MESSAGES.auth.pinVerified,
+    description: SUCCESS_MESSAGES.auth.pinVerified,
+    errors: [
+      ERRORS.nest.validation,
+      ERRORS.user.userNotFound,
+      ERRORS.auth.invalidPin,
+      ERRORS.auth.accountInactive,
+      ERRORS.auth.pinExpired,
+    ],
+  },
+  /*********************RESEND-PIN*********************/
+  RESEND_PIN: {
+    path: 'mobile/resend-pin',
+    status: HttpStatus.OK,
+    responseMessage: SUCCESS_MESSAGES.auth.pinResent,
+    description: SUCCESS_MESSAGES.auth.pinResent,
+    errors: [
+      ERRORS.nest.validation,
+      ERRORS.user.userNotFound,
+      ERRORS.auth.userAlreadyVerified,
+      ERRORS.auth.pinResendTooSoon,
+      ERRORS.auth.invalidVerificationToken,
+    ],
   },
   /********************SIGN-IN*********************/
   SIGN_IN: {
-    path: 'sign-in',
+    dashboardPath: 'sign-in',
+    mobilePath: 'mobile/sign-in',
     status: HttpStatus.OK,
     responseMessage: SUCCESS_MESSAGES.auth.signIn,
     description: SUCCESS_MESSAGES.auth.signIn,
@@ -34,7 +64,8 @@ export const AUTH_ROUTE = {
 
   /********************REFRESH-TOKENS*********************/
   REFRESH_TOKENS: {
-    path: 'refresh-tokens',
+    dashboardPath: 'refresh-tokens',
+    mobilePath: 'mobile/refresh-tokens',
     status: HttpStatus.OK,
     responseMessage: SUCCESS_MESSAGES.auth.tokensRefreshed,
     description: SUCCESS_MESSAGES.auth.tokensRefreshed,
@@ -47,7 +78,8 @@ export const AUTH_ROUTE = {
   },
   /********************SIGN-OUT*********************/
   SIGN_OUT: {
-    path: 'sign-out',
+    dashboardPath: 'sign-out',
+    mobilePath: 'mobile/sign-out',
     status: HttpStatus.OK,
     responseMessage: SUCCESS_MESSAGES.auth.signOut,
     description: SUCCESS_MESSAGES.auth.signOut,
@@ -56,7 +88,7 @@ export const AUTH_ROUTE = {
 
   /********************GET-PROFILE*********************/
   ME: {
-    path: 'me',
+    path: 'mobile/me',
     status: HttpStatus.OK,
     responseMessage: SUCCESS_MESSAGES.auth.getMe,
     description: SUCCESS_MESSAGES.auth.getMe,
@@ -68,9 +100,11 @@ export const AUTH_ROUTE = {
   },
   /********************FORGOT-PASSWORD*********************/
   FORGOT_PASSWORD: {
-    path: 'forgot-password',
+    dashboardPath: 'forgot-password',
+    mobilePath: 'mobile/forgot-password',
     status: HttpStatus.OK,
     responseMessage: SUCCESS_MESSAGES.auth.forgotPassword,
+    mobileResponseMessage: SUCCESS_MESSAGES.auth.forgotPassword,
     description: SUCCESS_MESSAGES.auth.forgotPassword,
     errors: [
       ERRORS.nest.validation,
@@ -82,7 +116,8 @@ export const AUTH_ROUTE = {
 
   /********************RESET-PASSWORD*********************/
   RESET_PASSWORD: {
-    path: 'reset-password',
+    dashboardPath: 'reset-password',
+    mobilePath: 'mobile/reset-password',
     status: HttpStatus.OK,
     responseMessage: SUCCESS_MESSAGES.auth.resetPassword,
     description: SUCCESS_MESSAGES.auth.resetPassword,
@@ -92,7 +127,20 @@ export const AUTH_ROUTE = {
       ERRORS.auth.resetPasswordTokenIsExpired,
       ERRORS.auth.accountInactive,
       ERRORS.auth.samePassword,
-      ERRORS.auth.invalidresetCredentials,
+      ERRORS.auth.invalidResetCredentials,
+    ],
+  },
+  /********************COMPLETE-SIGN-UP*********************/
+  COMPLETE_SIGN_UP: {
+    path: 'mobile/complete-profile',
+    status: HttpStatus.OK,
+    responseMessage: SUCCESS_MESSAGES.auth.profileCompleted,
+    description: SUCCESS_MESSAGES.auth.profileCompleted,
+    errors: [
+      ERRORS.nest.validation,
+      ERRORS.auth.invalidVerificationToken,
+      ERRORS.auth.accountNotVerified,
+      ERRORS.auth.accountInactive,
     ],
   },
 };

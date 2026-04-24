@@ -1,47 +1,78 @@
 /* ************************************************************************** */
 /*                                Dependencies                                */
 /* ************************************************************************** */
-import { ApiProperty, OmitType, PickType } from '@nestjs/swagger';
-import { CreateCategoryResponseDto } from 'src/features/category/dto/responses/create-category.dto';
-import { CreateProductBodyDto } from '../requests/create-product.dto';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { LocalizedTextDto } from 'src/common/dto/responses/localized-text.dto';
+
+/* -------------------------------------------------------------------------- */
+/*                         Product Category DTO                               */
+/* -------------------------------------------------------------------------- */
+
+export class Categories {
+  @ApiProperty({
+    example: 'uuid-category-id',
+    description: 'Identifiant de la catégorie',
+  })
+  id: string;
+  @ApiProperty({
+    type: LocalizedTextDto,
+    description: 'Nom de catégorie avec traductions',
+  })
+  categoryDisplayName: LocalizedTextDto;
+}
 
 /* -------------------------------------------------------------------------- */
 /*                          Create Product Response DTO                       */
 /* -------------------------------------------------------------------------- */
 
-class CategoryDto extends PickType(CreateCategoryResponseDto, ['id', 'name']) {}
-
-export class CreateProductResponseDto extends OmitType(CreateProductBodyDto, [
-  'categoryIds',
-]) {
-  @ApiProperty({ example: 'clxyz5678', description: 'Product ID' })
+export class CreateProductResponseDto {
+  @ApiProperty({})
   id: string;
 
-  @ApiProperty({
-    example: 'IN_STOCK',
-    description: 'Computed stock status based on quantity',
-  })
+  @ApiProperty({})
+  displayNameId: string;
+
+  @ApiPropertyOptional({})
+  descriptionId?: string;
+
+  @ApiProperty({})
+  price: number;
+
+  @ApiProperty({})
+  stock: number;
+
+  @ApiProperty({ example: true })
+  isActive: boolean;
+
+  @ApiProperty({})
   stockStatus: string;
 
-  @ApiProperty({ example: '2026-03-10T00:00:00.000Z' })
+  @ApiPropertyOptional({ nullable: true })
+  maxQuantityPerOrder?: number | null;
+
+  @ApiProperty({})
   createdAt: Date;
 
-  @ApiProperty({ example: '2026-03-10T00:00:00.000Z' })
+  @ApiProperty({})
   updatedAt: Date;
 
-  @ApiProperty({ example: '2026-03-10T00:00:00.000Z', nullable: true })
-  deletedAt: Date;
+  @ApiProperty({ type: [Categories] })
+  categories: Categories[];
 
   @ApiProperty({
-    example: 'clxyz9999',
-    description: 'ID of the user who deleted the product',
-    nullable: true,
+    type: 'array',
+    items: {
+      type: 'object',
+      properties: {
+        cloudinaryId: { type: 'string' },
+        url: { type: 'string' },
+        order: { type: 'number' },
+      },
+    },
   })
-  deletedById: string;
-
-  @ApiProperty({
-    type: [CategoryDto],
-    description: 'Associated categories',
-  })
-  categories: CategoryDto[];
+  images: {
+    cloudinaryId: string;
+    url: string;
+    order: number;
+  }[];
 }

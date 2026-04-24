@@ -3,13 +3,12 @@
 /* ************************************************************************ */
 
 import { Injectable } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { LanguageCode, Prisma } from '@prisma/client';
 import { DatabaseService } from 'src/database/database.service';
 import { CreateProductBodyDto } from './dto/requests/create-product.dto';
 import { UpdateProductBodyDto } from './dto/requests/update-product.dto';
 import { DeleteProductsBodyDto } from './dto/requests/delete-products.dto';
 import { CreateProductResponseDto } from './dto/responses/create-product.dto';
-import { UpdateProductResponseDto } from './dto/responses/update-product.dto';
 import { DeleteProductsResponseDto } from './dto/responses/delete-products.dto';
 import { AppException } from 'src/common/exceptions/app.exception';
 import { ERRORS } from 'src/utils/constants';
@@ -17,32 +16,72 @@ import { getStockStatus } from 'src/utils/helpers/get-stock-status.helper';
 import { GetProductDetailsResponseDto } from './dto/responses/get-product.dto';
 import { GetProductsQueryDto } from './dto/requests/get-products.dto';
 import { GetProductsResponseDto } from './dto/responses/get-products.dto';
-import { buildPageInfo } from 'src/utils/helpers/build-page-info.helper';
 import {
-  PRODUCT_LIST_SELECT,
-  PRODUCT_FULL_SELECT,
+  buildCursorPageInfo,
+  buildPageInfo,
+} from 'src/utils/helpers/build-page-info.helper';
+import { I18nService } from 'src/common/modules/i18n/i18n.service';
+import {
+  PRODUCT_DETAILS_SELECT,
+  ProductDetailsPayload,
 } from './constants/product.selects';
+import { GetMobileProductsResponseDto } from './dto/responses/get-products-mobile.dto';
+import { GetMobileQueryDto } from 'src/common/dto/requests/get-mobile-querry.dto';
+import { buildCursorResult } from 'src/utils/helpers/build-cursor-result.helper';
+import { UpdateProductsResponseDto } from './dto/responses/update-product.dto';
+
 /* -------------------------------------------------------------------------- */
 /*                              Product Service                               */
 /* -------------------------------------------------------------------------- */
 
 @Injectable()
 export class ProductService {
-  constructor(private readonly databaseService: DatabaseService) {}
+  constructor(
+    private readonly databaseService: DatabaseService,
+    private readonly i18nService: I18nService,
+  ) {}
 
-  /*************************************findAll***********************************/
+  /*************************************findAllDashboard***********************************/
   async findAll(query: GetProductsQueryDto): Promise<GetProductsResponseDto> {
-    const { page, limit, stockStatus, category, isActive } = query;
+    const { page, limit, stockStatus, category, isActive, search } = query;
     const skip = (page - 1) * limit;
 
     const where: Prisma.ProductWhereInput = {
-      deletedAt: null,
       ...(stockStatus !== undefined && { stockStatus }),
       ...(isActive !== undefined && { isActive }),
       ...(category && {
         categories: {
-          some: { name: { contains: category, mode: 'insensitive' } },
+          some: {
+            displayNameKey: {
+              translations: {
+                some: { text: { contains: category, mode: 'insensitive' } },
+              },
+            },
+          },
         },
+      }),
+
+      ...(search && {
+        OR: [
+          {
+            displayNameKey: {
+              translations: {
+                some: { text: { contains: search, mode: 'insensitive' } },
+              },
+            },
+          },
+          {
+            categories: {
+              some: {
+                displayNameKey: {
+                  translations: {
+                    some: { text: { contains: search, mode: 'insensitive' } },
+                  },
+                },
+              },
+            },
+          },
+        ],
       }),
     };
 
@@ -52,16 +91,130 @@ export class ProductService {
         skip,
         take: limit,
         orderBy: { createdAt: 'desc' },
-        select: PRODUCT_LIST_SELECT,
+        select: PRODUCT_DETAILS_SELECT,
       }),
       this.databaseService.product.count({ where }),
     ]);
 
     return {
       pageInfo: buildPageInfo(page, limit, totalCount),
-      nodes: products as GetProductDetailsResponseDto[],
+      nodes: products.map((product) => this.format(product)),
     };
   }
+
+  /*********************************findAllMobile*********************************** */
+  async findAllMobile(
+    query: GetMobileQueryDto,
+    lang: LanguageCode,
+  ): Promise<GetMobileProductsResponseDto> {
+    const { cursor, search, limit, category } = query;
+
+    const where: Prisma.ProductWhereInput = {
+      isActive: true,
+      ...(category && {
+        categories: {
+          some: {
+            displayNameKey: {
+              translations: {
+                some: {
+                  text: {
+                    contains: category,
+                    mode: Prisma.QueryMode.insensitive,
+                  },
+                  language: lang,
+                },
+              },
+            },
+          },
+        },
+      }),
+      ...(search && {
+        OR: [
+          {
+            displayNameKey: {
+              translations: {
+                some: {
+                  text: {
+                    contains: search,
+                    mode: Prisma.QueryMode.insensitive,
+                  },
+                  language: lang,
+                },
+              },
+            },
+          },
+          {
+            categories: {
+              some: {
+                displayNameKey: {
+                  translations: {
+                    some: {
+                      text: {
+                        contains: search,
+                        mode: Prisma.QueryMode.insensitive,
+                      },
+                      language: lang,
+                    },
+                  },
+                },
+              },
+            },
+          },
+        ],
+      }),
+    };
+
+    const products = await this.databaseService.product.findMany({
+      where,
+      take: limit + 1,
+      ...(cursor && { cursor: { id: cursor }, skip: 1 }),
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      select: PRODUCT_DETAILS_SELECT,
+    });
+
+    const { nodes, hasNextPage, nextCursor } = buildCursorResult(
+      products,
+      limit,
+    );
+    return {
+      pageInfo: buildCursorPageInfo(nextCursor, hasNextPage),
+      nodes: nodes.map((product) => this.formatMobile(product, lang)),
+    };
+  }
+
+  /********************************findPopularProducts************************************* */
+  async findPopularProducts(
+    query: GetMobileQueryDto,
+    lang: LanguageCode,
+  ): Promise<GetMobileProductsResponseDto> {
+    const { cursor, limit } = query;
+
+    const where: Prisma.ProductWhereInput = {
+      isActive: true,
+      categories: {
+        some: {
+          isPopular: true,
+        },
+      },
+    };
+    const products = await this.databaseService.product.findMany({
+      where,
+      take: limit + 1,
+      ...(cursor && { cursor: { id: cursor }, skip: 1 }),
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      select: PRODUCT_DETAILS_SELECT,
+    });
+
+    const { nodes, hasNextPage, nextCursor } = buildCursorResult(
+      products,
+      limit,
+    );
+    return {
+      pageInfo: buildCursorPageInfo(nextCursor, hasNextPage),
+      nodes: nodes.map((product) => this.formatMobile(product, lang)),
+    };
+  }
+
   /*************************************findOne***********************************/
 
   /**
@@ -71,18 +224,22 @@ export class ProductService {
    * @returns         The product with its categories and audit info.
    * @throws AppException if product not found or soft-deleted.
    */
-  async findOne(productId: string): Promise<GetProductDetailsResponseDto> {
+  async findOne(
+    productId: string,
+    lang: LanguageCode,
+  ): Promise<GetProductDetailsResponseDto> {
     const product = await this.databaseService.product.findFirst({
-      where: { id: productId, deletedAt: null },
-      select: PRODUCT_LIST_SELECT,
+      where: { id: productId },
+      select: PRODUCT_DETAILS_SELECT,
     });
 
     if (!product) {
       throw new AppException(ERRORS.product.productNotFound);
     }
 
-    return product as GetProductDetailsResponseDto;
+    return this.formatMobile(product, lang);
   }
+
   /*************************************create***********************************/
 
   /**
@@ -98,33 +255,78 @@ export class ProductService {
     createProductBodyDto: CreateProductBodyDto,
     userId: string,
   ): Promise<CreateProductResponseDto> {
-    const { categoryIds, ...productData } = createProductBodyDto;
+    const { categoryIds, images, ...productData } = createProductBodyDto;
 
-    // ── Step 1 : Check name uniqueness ───────────────────────────────
-    await this.checkNameUniqueness(productData.name);
-
-    // ── Step 2 : Validate categories ─────────────────────────────────
+    // ── Step 1 : Validate categories ─────────────────────────────────
     await this.validateCategories(categoryIds);
 
-    // ── Step 3 : Compute stock status ────────────────────────────────
+    // ── Step 2 : Compute stock status ────────────────────────────────
     const stockStatus = getStockStatus(productData.stock);
 
-    // ── Step 4 : Persist product ─────────────────────────────────────
+    const displayNameId = await this.i18nService.createTranslationKey(
+      this.i18nService.extractFromFlat(createProductBodyDto, 'displayName'),
+    );
+
+    const hasDescription =
+      createProductBodyDto.descriptionInFr ||
+      createProductBodyDto.descriptionInEn ||
+      createProductBodyDto.descriptionInAr;
+
+    const descriptionId = hasDescription
+      ? await this.i18nService.createTranslationKey(
+          this.i18nService.extractFromFlat(createProductBodyDto, 'description'),
+        )
+      : undefined;
+
+    // ── Step 5 : Persist product ─────────────────────────────────────
     const product = await this.databaseService.product.create({
       data: {
-        ...productData,
+        displayNameId,
+        descriptionId,
+        price: productData.price,
+        stock: productData.stock,
         stockStatus,
-        createdBy: { connect: { id: userId } },
+        maxQuantityPerOrder: productData.maxQuantityPerOrder,
+        isActive: productData.isActive ?? true,
+        createdById: userId,
         categories: {
           connect: categoryIds.map((id) => ({ id })),
         },
+        images: {
+          create: images.map(({ cloudinaryId, url, order }) => ({
+            cloudinaryId,
+            url,
+            order,
+          })),
+        },
       },
-      select: PRODUCT_FULL_SELECT,
+      select: PRODUCT_DETAILS_SELECT,
     });
 
-    return product as CreateProductResponseDto;
+    return {
+      id: product.id,
+      displayNameId: product.displayNameId,
+      descriptionId: product.descriptionId ?? undefined,
+      price: product.price,
+      stock: product.stock,
+      stockStatus: product.stockStatus,
+      maxQuantityPerOrder: product.maxQuantityPerOrder,
+      isActive: product.isActive,
+      createdAt: product.createdAt,
+      updatedAt: product.updatedAt,
+      categories: product.categories.map((c) => ({
+        id: c.id,
+        categoryDisplayName: this.i18nService.buildDisplayName(
+          c.displayNameKey,
+        )!,
+      })),
+      images: product.images.map(({ cloudinaryId, url, order }) => ({
+        cloudinaryId,
+        url,
+        order,
+      })),
+    };
   }
-
   /*************************************update***********************************/
 
   /**
@@ -144,59 +346,94 @@ export class ProductService {
     productId: string,
     updateProductBodyDto: UpdateProductBodyDto,
     userId: string,
-  ): Promise<UpdateProductResponseDto> {
-    const { categoryIds, ...productData } = updateProductBodyDto;
+  ): Promise<UpdateProductsResponseDto> {
+    const { categoryIds, images, price, stock, isActive, maxQuantityPerOrder } =
+      updateProductBodyDto;
 
     // ── Step 1 : Check product exists ────────────────────────────────
-    await this.findProductOrThrow(productId);
-
-    // ── Step 2 : Check name uniqueness (exclude current product) ─────
-    if (productData.name) {
-      await this.checkNameUniqueness(productData.name, productId);
-    }
+    const existingProduct = await this.findProductOrThrow(productId);
 
     // ── Step 3 : Validate categories if provided ─────────────────────
     if (categoryIds?.length) {
       await this.validateCategories(categoryIds);
     }
 
+    // ── Step 4 : update traductions displayName ───────────
+    const nameInput = this.i18nService.extractFromFlat(
+      updateProductBodyDto,
+      'displayName',
+    );
+    if (Object.values(nameInput).some(Boolean)) {
+      await this.i18nService.updateTranslationKey(
+        existingProduct.displayNameId,
+        nameInput,
+      );
+    }
+
+    // ── Step 5 : update traductions description ───────────
+    const descInput = this.i18nService.extractFromFlat(
+      updateProductBodyDto,
+      'description',
+    );
+    if (Object.values(descInput).some(Boolean)) {
+      if (existingProduct.descriptionId) {
+        await this.i18nService.updateTranslationKey(
+          existingProduct.descriptionId,
+          descInput,
+        );
+      } else {
+        const descriptionId =
+          await this.i18nService.createTranslationKey(descInput);
+        await this.databaseService.product.update({
+          where: { id: productId },
+          data: { descriptionId },
+        });
+      }
+    }
     // ── Step 4 : Recompute stockStatus if stock is updated ───────────
-    const stockStatus =
-      productData.stock !== undefined
-        ? getStockStatus(productData.stock)
-        : undefined;
+    const stockStatus = stock !== undefined ? getStockStatus(stock) : undefined;
 
     // ── Step 5 : Persist update ──────────────────────────────────────
     const product = await this.databaseService.product.update({
       where: { id: productId },
       data: {
-        ...productData,
+        ...(price !== undefined && { price }),
+        ...(stock !== undefined && { stock }),
+        ...(isActive !== undefined && { isActive }),
         ...(stockStatus !== undefined && { stockStatus }),
-        updatedBy: { connect: { id: userId } },
+        ...(maxQuantityPerOrder !== undefined && { maxQuantityPerOrder }),
+        updatedById: userId,
         ...(categoryIds && {
-          categories: {
-            set: categoryIds.map((id) => ({ id })),
-          },
+          categories: { set: categoryIds.map((id) => ({ id })) },
         }),
+        ...(images &&
+          images.length > 0 && {
+            images: {
+              deleteMany: {},
+              create: images.map(({ cloudinaryId, url, order }) => ({
+                cloudinaryId,
+                url,
+                order,
+              })),
+            },
+          }),
       },
-      select: PRODUCT_FULL_SELECT,
+      select: PRODUCT_DETAILS_SELECT,
     });
 
-    return product as UpdateProductResponseDto;
+    return this.format(product) as UpdateProductsResponseDto;
   }
 
   /*************************************delete***********************************/
 
   /**
-   * Soft-deletes multiple products by their IDs.
-   *
-   * @param deleteProductsBodyDto - DTO containing the product IDs to delete.
-   * @param userId                - ID of the authenticated user (audit trail).
-   * @returns                     The count of soft-deleted products.
+   * Hard-deletes one or more products.
+   * @param deleteProductsBodyDto - Body containing productIds array.
+   * @returns A Promise with a DeleteProductsResponseDto containing deleted count.
+   * @throws AppException if one or more product IDs do not exist.
    */
   async delete(
     deleteProductsBodyDto: DeleteProductsBodyDto,
-    userId: string,
   ): Promise<DeleteProductsResponseDto> {
     const { productIds } = deleteProductsBodyDto;
 
@@ -204,27 +441,48 @@ export class ProductService {
       return { deletedCount: 0 };
     }
 
-    // Validate that all product IDs exist and are not already deleted
-    const existing = await this.databaseService.product.findMany({
-      where: { id: { in: productIds }, deletedAt: null },
-      select: { id: true },
+    const deletedCount = await this.databaseService.$transaction(async (tx) => {
+      const products = await tx.product.findMany({
+        where: { id: { in: productIds } },
+        select: { id: true, displayNameId: true, descriptionId: true },
+      });
+
+      if (products.length !== productIds.length) {
+        throw new AppException(ERRORS.product.productIdsNotFound);
+      }
+
+      const translationKeyIds = Array.from(
+        new Set(
+          products
+            .flatMap((p) => [p.displayNameId, p.descriptionId])
+            .filter((id): id is string => Boolean(id)),
+        ),
+      );
+
+      // Delete products first to avoid FK restriction from Product -> TranslationKey.
+      const deletedProducts = await tx.product.deleteMany({
+        where: { id: { in: productIds } },
+      });
+
+      // Cleanup orphaned translation keys (and their translations via cascade).
+      if (translationKeyIds.length) {
+        await tx.translationKey.deleteMany({
+          where: {
+            id: { in: translationKeyIds },
+            AND: [
+              { productDisplayNames: { none: {} } },
+              { productDescriptions: { none: {} } },
+              { categoryDisplayNames: { none: {} } },
+              { categoryDescriptions: { none: {} } },
+            ],
+          },
+        });
+      }
+
+      return deletedProducts.count;
     });
 
-    if (existing.length !== productIds.length) {
-      throw new AppException(ERRORS.product.productIdsNotFound);
-    }
-    const product = await this.databaseService.product.updateMany({
-      where: {
-        id: { in: productIds },
-        deletedAt: null,
-      },
-      data: {
-        deletedAt: new Date(),
-        deletedById: userId,
-      },
-    });
-
-    return { deletedCount: product.count };
+    return { deletedCount };
   }
 
   /* ======================================================================= */
@@ -234,13 +492,19 @@ export class ProductService {
   /* ---------------------- findProductOrThrow ----------------------------- */
 
   /**
-   * Ensures no active product shares the given name.
-   * Pass `excludeId` during updates to skip self-comparison.
+   * Ensures product exists by ID.
    */
   private async findProductOrThrow(id: string) {
     const product = await this.databaseService.product.findFirst({
-      where: { id, deletedAt: null },
-      select: { id: true },
+      where: { id },
+      select: {
+        id: true,
+        displayNameId: true,
+        descriptionId: true,
+        stock: true,
+        price: true,
+        isActive: true,
+      },
     });
 
     if (!product) {
@@ -250,40 +514,15 @@ export class ProductService {
     return product;
   }
 
-  /* ---------------------- checkNameUniqueness ---------------------------- */
-
-  /**
-   * Ensures no active product shares the given name.
-   * Pass `excludeId` during updates to skip self-comparison.
-   */
-  private async checkNameUniqueness(
-    name: string,
-    excludeId?: string,
-  ): Promise<void> {
-    const duplicate = await this.databaseService.product.findFirst({
-      where: {
-        name,
-        deletedAt: null,
-        ...(excludeId && { id: { not: excludeId } }),
-      },
-      select: { id: true },
-    });
-
-    if (duplicate) {
-      throw new AppException(ERRORS.product.productAlreadyExists);
-    }
-  }
-
   /* ---------------------- validateCategories ----------------------------- */
 
   /**
-   * Validates that every category ID exists and is not soft-deleted.
+   * Validates that every category ID exists.
    */
   private async validateCategories(categoryIds: string[]): Promise<void> {
     const category = await this.databaseService.category.findMany({
       where: {
         id: { in: categoryIds },
-        deletedAt: null,
       },
       select: { id: true },
     });
@@ -291,5 +530,53 @@ export class ProductService {
     if (category.length !== categoryIds.length) {
       throw new AppException(ERRORS.category.categoryIdsNotFound);
     }
+  }
+
+  /* ---------------------- format ----------------------------- */
+
+  private format(product: ProductDetailsPayload): UpdateProductsResponseDto {
+    return {
+      id: product.id,
+      displayNameId: product.displayNameId,
+      descriptionId: product.descriptionId ?? undefined,
+      price: product.price,
+      stock: product.stock,
+      stockStatus: product.stockStatus,
+      maxQuantityPerOrder: product.maxQuantityPerOrder,
+      isActive: product.isActive,
+      createdAt: product.createdAt,
+      updatedAt: product.updatedAt,
+      productDisplayName: this.i18nService.buildDisplayName(
+        product.displayNameKey,
+      )!,
+      description:
+        this.i18nService.buildDisplayName(product.descriptionKey) ?? undefined,
+      images: product.images ?? [],
+      categories:
+        product.categories?.map((c) => ({
+          id: c.id,
+          categoryDisplayName: this.i18nService.buildDisplayName(
+            c.displayNameKey,
+          )!,
+        })) ?? [],
+    };
+  }
+  private formatMobile(
+    product: ProductDetailsPayload,
+    lang?: LanguageCode,
+  ): GetProductDetailsResponseDto {
+    return {
+      id: product.id,
+      price: product.price,
+      stockStatus: product.stockStatus,
+      productDisplayName: this.i18nService.buildDisplayName(
+        product.displayNameKey,
+        lang,
+      )!,
+      description:
+        this.i18nService.buildDisplayName(product.descriptionKey, lang) ??
+        undefined,
+      images: product.images ?? [],
+    };
   }
 }

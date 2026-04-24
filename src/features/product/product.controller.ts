@@ -17,17 +17,20 @@ import { UpdateProductBodyDto } from './dto/requests/update-product.dto';
 import { DeleteProductsBodyDto } from './dto/requests/delete-products.dto';
 import { GetProductsQueryDto } from './dto/requests/get-products.dto';
 import { CreateProductResponseDto } from './dto/responses/create-product.dto';
-import { UpdateProductResponseDto } from './dto/responses/update-product.dto';
 import { DeleteProductsResponseDto } from './dto/responses/delete-products.dto';
 import { GetProductDetailsResponseDto } from './dto/responses/get-product.dto';
 import { GetProductsResponseDto } from './dto/responses/get-products.dto';
+import { UpdateProductsResponseDto } from './dto/responses/update-product.dto';
 import { ResponseMessage } from 'src/common/decorators/response-message.decorator';
 import { SwaggerResponse } from 'src/common/decorators/swagger-response.decorator';
 import { PRODUCT_ROUTE } from 'src/features/product/constants/product.routes';
 import { CurrentUser } from 'src/common/decorators/current-user.decorator';
 import { Roles } from 'src/common/decorators/roles.decorator';
-import { Role } from 'src/utils/enums';
+import { LanguageCode, Role } from 'src/utils/enums';
 import type { SafeUser } from 'src/features/auth/types';
+import { CurrentLang } from 'src/common/decorators/i18n.decorator';
+import { GetMobileProductsResponseDto } from './dto/responses/get-products-mobile.dto';
+import { GetMobileQueryDto } from 'src/common/dto/requests/get-mobile-querry.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                             Product Controller                             */
@@ -36,13 +39,14 @@ import type { SafeUser } from 'src/features/auth/types';
 export class ProductController {
   constructor(private readonly productService: ProductService) {}
 
-  /*************************************findAll***********************************/
-  @Get(PRODUCT_ROUTE.FIND_ALL.path)
+  /*************************************findAllDashboard***********************************/
+  @Get(PRODUCT_ROUTE.FIND_ALL.dashboardPath)
   @ResponseMessage(PRODUCT_ROUTE.FIND_ALL.responseMessage)
   @SwaggerResponse({
     ...PRODUCT_ROUTE.FIND_ALL,
     type: GetProductsResponseDto,
   })
+  @Roles(Role.ADMIN, Role.SUPPORT)
   /**
    * Retrieves all products matching the given query.
    * @param query - Query to filter products (page, limit, stockStatus, category, isActive).
@@ -52,6 +56,37 @@ export class ProductController {
     @Query() query: GetProductsQueryDto,
   ): Promise<GetProductsResponseDto> {
     return this.productService.findAll(query);
+  }
+  /*************************************findAllMobile***********************************/
+
+  @Roles(Role.CUSTOMER)
+  @Get(PRODUCT_ROUTE.FIND_ALL.mobilePath)
+  @ResponseMessage(PRODUCT_ROUTE.FIND_ALL.responseMessage)
+  @SwaggerResponse({
+    ...PRODUCT_ROUTE.FIND_ALL,
+    type: GetMobileProductsResponseDto,
+  })
+  findAllMobile(
+    @Query() query: GetMobileQueryDto,
+    @CurrentLang() lang: LanguageCode,
+  ): Promise<GetMobileProductsResponseDto> {
+    return this.productService.findAllMobile(query, lang);
+  }
+
+  /*************************************findPopularProducts***********************************/
+
+  @Roles(Role.CUSTOMER, Role.SUPPORT, Role.ADMIN)
+  @Get(PRODUCT_ROUTE.FIND_POPULAR.mobilePath)
+  @ResponseMessage(PRODUCT_ROUTE.FIND_POPULAR.responseMessage)
+  @SwaggerResponse({
+    ...PRODUCT_ROUTE.FIND_POPULAR,
+    type: GetMobileProductsResponseDto,
+  })
+  findPopularProducts(
+    @Query() query: GetMobileQueryDto,
+    @CurrentLang() lang: LanguageCode,
+  ): Promise<GetMobileProductsResponseDto> {
+    return this.productService.findPopularProducts(query, lang);
   }
 
   /*************************************findOne***********************************/
@@ -68,13 +103,14 @@ export class ProductController {
    */
   findOne(
     @Param('productId') productId: string,
+    @CurrentLang() lang: LanguageCode,
   ): Promise<GetProductDetailsResponseDto> {
-    return this.productService.findOne(productId);
+    return this.productService.findOne(productId, lang);
   }
 
   /*************************************create***********************************/
   @Post(PRODUCT_ROUTE.CREATE.path)
-  @Roles(Role.ADMIN)
+  @Roles(Role.ADMIN, Role.SUPPORT)
   @ResponseMessage(PRODUCT_ROUTE.CREATE.responseMessage)
   @SwaggerResponse({ ...PRODUCT_ROUTE.CREATE, type: CreateProductResponseDto })
   /**
@@ -92,9 +128,12 @@ export class ProductController {
 
   /*************************************update***********************************/
   @Patch(PRODUCT_ROUTE.UPDATE.path)
-  @Roles(Role.ADMIN)
+  @Roles(Role.ADMIN, Role.SUPPORT)
   @ResponseMessage(PRODUCT_ROUTE.UPDATE.responseMessage)
-  @SwaggerResponse({ ...PRODUCT_ROUTE.UPDATE, type: UpdateProductResponseDto })
+  @SwaggerResponse({
+    ...PRODUCT_ROUTE.UPDATE,
+    type: UpdateProductsResponseDto,
+  })
   /**
    * Updates an existing product.
    * @param id - Product ID from URL.
@@ -106,25 +145,23 @@ export class ProductController {
     @Param('productId') productId: string,
     @Body() updateProductBodyDto: UpdateProductBodyDto,
     @CurrentUser() user: SafeUser,
-  ): Promise<UpdateProductResponseDto> {
+  ): Promise<UpdateProductsResponseDto> {
     return this.productService.update(productId, updateProductBodyDto, user.id);
   }
 
   /*************************************delete***********************************/
   @Delete(PRODUCT_ROUTE.DELETE.path)
-  @Roles(Role.ADMIN)
+  @Roles(Role.ADMIN, Role.SUPPORT)
   @ResponseMessage(PRODUCT_ROUTE.DELETE.responseMessage)
   @SwaggerResponse({ ...PRODUCT_ROUTE.DELETE, type: DeleteProductsResponseDto })
   /**
-   * Soft-deletes one or more products.
+   * Hard-deletes one or more products.
    * @param deleteProductsBodyDto - Body containing productIds array.
-   * @param user - The authenticated admin user.
    * @returns The count of deleted products.
    */
   delete(
     @Body() deleteProductsBodyDto: DeleteProductsBodyDto,
-    @CurrentUser() user: SafeUser,
   ): Promise<DeleteProductsResponseDto> {
-    return this.productService.delete(deleteProductsBodyDto, user.id);
+    return this.productService.delete(deleteProductsBodyDto);
   }
 }

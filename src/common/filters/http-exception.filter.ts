@@ -80,7 +80,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
     response: Response,
     statusCode: number,
   ): void {
-    const AUTH_ERROR_STATUSES = [HttpStatus.UNAUTHORIZED, HttpStatus.FORBIDDEN];
+    const AUTH_ERROR_STATUSES = [HttpStatus.FORBIDDEN];
 
     if (AUTH_ERROR_STATUSES.includes(statusCode)) {
       response.clearCookie(

@@ -8,6 +8,6 @@ import { ApiProperty } from '@nestjs/swagger';
 /* -------------------------------------------------------------------------- */
 
 export class DeleteProductsResponseDto {
-  @ApiProperty({ example: 0, description: 'Number of products deleted' })
+  @ApiProperty()
   deletedCount: number;
 }

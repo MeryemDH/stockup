@@ -13,7 +13,6 @@ export const CATEGORY_ROUTE = {
   BASE: 'categories',
 
   /********************CREATE*********************/
-
   CREATE: {
     path: '',
     status: HttpStatus.CREATED,
@@ -29,7 +28,8 @@ export const CATEGORY_ROUTE = {
   /********************GET ALL CATEGORY*********************/
 
   FIND_ALL: {
-    path: '',
+    dashboardPath: 'dashboard',
+    mobilePath: 'mobile',
     status: HttpStatus.OK,
     responseMessage: SUCCESS_MESSAGES.category.retrievedAll,
     description: SUCCESS_MESSAGES.category.retrievedAll,

@@ -2,19 +2,36 @@
 /*                                Dependencies                                */
 /* ************************************************************************** */
 
-import { ApiProperty } from '@nestjs/swagger';
-import { CreateCategoryBodyDto } from '../requests/create-category-body.dto';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 /* -------------------------------------------------------------------------- */
 /*                           Category Response DTO                            */
 /* -------------------------------------------------------------------------- */
 
-export class CreateCategoryResponseDto extends CreateCategoryBodyDto {
+export class CreateCategoryResponseDto {
   @ApiProperty({
     example: 'clx123abc456def789ghi000',
     description: 'Category unique identifier',
   })
   id: string;
+
+  @ApiProperty({})
+  displayNameId: string;
+
+  @ApiPropertyOptional({})
+  descriptionId?: string;
+
+  @ApiProperty({
+    example: true,
+    description: 'Category status',
+  })
+  isActive: boolean;
+
+  @ApiProperty({
+    example: true,
+    description: 'Category popularity status',
+  })
+  isPopular: boolean;
 
   @ApiProperty({
     example: '2026-03-02T00:00:00.000Z',
@@ -28,18 +45,4 @@ export class CreateCategoryResponseDto extends CreateCategoryBodyDto {
     nullable: true,
   })
   updatedAt: Date;
-
-  @ApiProperty({
-    example: '2026-03-02T00:00:00.000Z',
-    description: 'Last delete date',
-    nullable: true,
-  })
-  deletedAt: Date;
-
-  @ApiProperty({
-    example: null,
-    description: 'ID of the user who last updated the category',
-    nullable: true,
-  })
-  deletedById: string;
 }

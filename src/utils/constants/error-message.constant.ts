@@ -45,7 +45,7 @@ export const ERRORS = {
     wrongCredentials: {
       code: 2000,
       message: 'Wrong credentials',
-      status: HttpStatus.UNAUTHORIZED,
+      status: HttpStatus.BAD_REQUEST,
     },
     invalidCredentials: {
       code: 2001,
@@ -67,6 +67,7 @@ export const ERRORS = {
       message: 'Email is already used',
       status: HttpStatus.CONFLICT,
     },
+
     missingRefreshToken: {
       code: 2005,
       message: 'Missing refresh token',
@@ -103,7 +104,7 @@ export const ERRORS = {
       status: HttpStatus.BAD_REQUEST,
     },
 
-    invalidresetCredentials: {
+    invalidResetCredentials: {
       status: HttpStatus.BAD_REQUEST,
       code: 2012,
       message: 'Invalid reset credentials',
@@ -144,6 +145,62 @@ export const ERRORS = {
       message: 'Missing required environment variable: JWT_REFRESH_SECRET',
       status: HttpStatus.INTERNAL_SERVER_ERROR,
     },
+    invalidPin: {
+      code: 2020,
+      message: 'Invalid verification PIN',
+      status: HttpStatus.BAD_REQUEST,
+    },
+    pinExpired: {
+      code: 2021,
+      message: 'Verification PIN has expired',
+      status: HttpStatus.BAD_REQUEST,
+    },
+    noPinFound: {
+      code: 2022,
+      message: 'No valid PIN found. Please request a new PIN.',
+      status: HttpStatus.BAD_REQUEST,
+    },
+    userAlreadyVerified: {
+      code: 2023,
+      message: 'User is already verified',
+      status: HttpStatus.BAD_REQUEST,
+    },
+    invalidVerificationToken: {
+      code: 2024,
+      message: 'Invalid verification token',
+      status: HttpStatus.BAD_REQUEST,
+    },
+    verificationTokenExpired: {
+      code: 2025,
+      message: 'Verification token has expired',
+      status: HttpStatus.BAD_REQUEST,
+    },
+    jwtVerificationSecretMissing: {
+      code: 2026,
+      message: 'Missing required environment variable: JWT_VERIFICATION_SECRET',
+      status: HttpStatus.INTERNAL_SERVER_ERROR,
+    },
+    pinResendTooSoon: {
+      code: 2027,
+      message:
+        'PIN was sent recently. Please wait before requesting a new PIN.',
+      status: HttpStatus.TOO_MANY_REQUESTS,
+    },
+    accountNotVerified: {
+      code: 2028,
+      message: 'Account is not verified',
+      status: HttpStatus.FORBIDDEN,
+    },
+    shopNameAlreadyExists: {
+      code: 2029,
+      message: 'Shop name is already used',
+      status: HttpStatus.CONFLICT,
+    },
+    usernameAlreadyExists: {
+      code: 2030,
+      message: 'Username is already used',
+      status: HttpStatus.CONFLICT,
+    },
   },
   /* ── user (3xxx) ────────────────────────────────────────────────── */
   user: {
@@ -153,6 +210,7 @@ export const ERRORS = {
       status: HttpStatus.NOT_FOUND,
     },
   },
+
   /* ── product (4xxx) ─────────────────────────────────────────────── */
   product: {
     productAlreadyExists: {
@@ -187,6 +245,49 @@ export const ERRORS = {
       code: 5002,
       message: 'some category IDs do not exist',
       status: HttpStatus.NOT_FOUND,
+    },
+    categoryHasProducts: {
+      code: 5003,
+      message: 'Cannot delete category with associated products',
+      status: HttpStatus.CONFLICT,
+    },
+    categoryDesactivatedHasProducts: {
+      code: 5004,
+      message: 'Cannot deactivate category with associated products',
+      status: HttpStatus.CONFLICT,
+    },
+  },
+
+  internalUsers: {
+    userNotFound: {
+      code: 6000,
+      message: 'Internal user not found',
+      status: HttpStatus.NOT_FOUND,
+    },
+    userAlreadyExists: {
+      code: 6001,
+      status: HttpStatus.CONFLICT,
+      message: 'User already exists with this email or username',
+    },
+    userIdsNotFound: {
+      code: 6002,
+      status: HttpStatus.NOT_FOUND,
+      message: 'One or more user IDs not found',
+    },
+    invalidRole: {
+      code: 6003,
+      status: HttpStatus.BAD_REQUEST,
+      message: 'Invalid user role provided',
+    },
+    invalidStatus: {
+      code: 6004,
+      status: HttpStatus.BAD_REQUEST,
+      message: 'Invalid account status provided',
+    },
+    cannotModifyAdmin: {
+      code: 6005,
+      status: HttpStatus.FORBIDDEN,
+      message: 'Cannot modify or delete an ADMIN user',
     },
   },
 } as const satisfies Record<string, Record<string, Error>>;

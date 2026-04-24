@@ -11,13 +11,13 @@ import { ApiProperty } from '@nestjs/swagger';
 /* -------------------------------------------------------------------------- */
 
 export class PaginationQueryDto {
-  @ApiProperty({ example: 1 })
+  @ApiProperty()
   @IsInt({ message: VALIDATION_MESSAGES.pagination.page.number })
   @Min(1, { message: VALIDATION_MESSAGES.pagination.page.min })
   @Type(() => Number)
   page: number;
 
-  @ApiProperty({ example: 10 })
+  @ApiProperty()
   @IsInt({ message: VALIDATION_MESSAGES.pagination.limit.number })
   @Min(1, { message: VALIDATION_MESSAGES.pagination.limit.min })
   @Type(() => Number)
