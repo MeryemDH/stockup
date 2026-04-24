@@ -290,4 +290,41 @@ export const ERRORS = {
       message: 'Cannot modify or delete an ADMIN user',
     },
   },
+  promotion: {
+    invalidPercentage: {
+      status: 400,
+      code: 7000,
+      message: 'percentage must be between 0 and 100',
+    },
+    invalidAmount: {
+      status: 400,
+      code: 7001,
+      message: 'The discount amount must be positive',
+    },
+    invalidDates: {
+      status: 400,
+      code: 7002,
+      message: 'startDate must be before endDate',
+    },
+    productsNotFound: {
+      status: 400,
+      code: 7003,
+      message: 'One or more products not found',
+    },
+    productsConflict: {
+      status: 400,
+      code: 7004,
+      message: 'These products already have an active or scheduled promotion',
+    },
+    notFound: {
+      status: 404,
+      code: 7005,
+      message: 'Promotion not found',
+    },
+    alreadyExists: {
+      status: 409,
+      code: 7006,
+      message: 'A promotion with this name already exists',
+    },
+  },
 } as const satisfies Record<string, Record<string, Error>>;
