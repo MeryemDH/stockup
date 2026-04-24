@@ -5236,15 +5236,22 @@
           "status": {
             "type": "string"
           },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
+          "productCount": {
+            "type": "number"
           },
           "products": {
             "type": "array",
             "items": {
               "type": "string"
             }
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
           }
         },
         "required": [
@@ -5255,8 +5262,10 @@
           "startDate",
           "endDate",
           "status",
+          "productCount",
+          "products",
           "createdAt",
-          "products"
+          "updatedAt"
         ]
       },
       "CreatePromotionBodyDto": {
@@ -5278,11 +5287,13 @@
             "description": "Value of the discount"
           },
           "startDate": {
+            "format": "date-time",
             "type": "string",
             "example": "2023-06-01T00:00:00.000Z",
             "description": "Start date of the promotion"
           },
           "endDate": {
+            "format": "date-time",
             "type": "string",
             "example": "2023-06-30T23:59:59.000Z",
             "description": "End date of the promotion"
@@ -5366,10 +5377,12 @@
             "example": 20
           },
           "startDate": {
+            "format": "date-time",
             "type": "string",
             "example": "2026-06-01T00:00:00.000Z"
           },
           "endDate": {
+            "format": "date-time",
             "type": "string",
             "example": "2026-06-30T23:59:59.000Z"
           },

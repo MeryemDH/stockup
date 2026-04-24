@@ -326,5 +326,15 @@ export const ERRORS = {
       code: 7006,
       message: 'A promotion with this name already exists',
     },
+    productsOutOfStock: {
+      status: 400,
+      code: 7007,
+      message: 'One or more products are out of stock',
+    },
+    invalidStartDate: {
+      status: 400,
+      code: 7008,
+      message: 'startDate must be in the future or today',
+    },
   },
 } as const satisfies Record<string, Record<string, Error>>;

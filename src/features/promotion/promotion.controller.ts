@@ -63,7 +63,7 @@ export class PromotionController {
   }
   /****************************************findMobile***************************************/
   @Get(PROMOTION_ROUTE.FIND_MOBILE.path)
-  @Roles(Role.CUSTOMER)
+  @Roles(Role.ADMIN, Role.SUPPORT)
   @ResponseMessage(PROMOTION_ROUTE.FIND_MOBILE.responseMessage)
   @SwaggerResponse({
     ...PROMOTION_ROUTE.FIND_MOBILE,

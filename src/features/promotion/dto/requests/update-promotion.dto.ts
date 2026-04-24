@@ -39,12 +39,12 @@ export class UpdatePromotionBodyDto {
   @ApiPropertyOptional({ example: '2026-06-01T00:00:00.000Z' })
   @IsOptional()
   @IsDateString()
-  startDate?: string;
+  startDate?: Date;
 
   @ApiPropertyOptional({ example: '2026-06-30T23:59:59.000Z' })
   @IsOptional()
   @IsDateString()
-  endDate?: string;
+  endDate?: Date;
 
   @ApiPropertyOptional({})
   @IsOptional()

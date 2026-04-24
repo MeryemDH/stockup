@@ -35,14 +35,14 @@ export class CreatePromotionBodyDto {
     description: 'Start date of the promotion',
   })
   @IsDateString()
-  startDate: string;
+  startDate: Date;
 
   @ApiProperty({
     example: '2023-06-30T23:59:59.000Z',
     description: 'End date of the promotion',
   })
   @IsDateString()
-  endDate: string;
+  endDate: Date;
 
   @ApiProperty({
     example: ['product-1', 'product-2'],

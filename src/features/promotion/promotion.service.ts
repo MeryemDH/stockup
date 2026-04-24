@@ -113,6 +113,10 @@ export class PromotionService {
     const { cursor, search, limit } = query;
     const where = {
       isDisabled: false,
+      AND: [
+        { startDate: { lte: new Date() } },
+        { endDate: { gte: new Date() } },
+      ],
       ...(search && {
         products: {
           some: {
@@ -164,15 +168,23 @@ export class PromotionService {
     dto: UpdatePromotionBodyDto,
     userId: string,
   ): Promise<CreatePromotionResponseDto> {
-    await this.findOne(id);
+    const existing = await this.findOne(id);
 
     if (dto.discountType && dto.discountValue !== undefined) {
-      this.validateDiscount(dto.discountType, dto.discountValue);
+      this.validateDiscount(
+        dto.discountType ?? existing.discountType,
+        dto.discountValue ?? existing.discountValue,
+      );
     }
-    if (dto.startDate && dto.endDate) {
-      this.validateDates(dto.startDate, dto.endDate);
+    if (dto.startDate || dto.endDate) {
+      this.validateDates(
+        dto.startDate ? new Date(dto.startDate) : existing.startDate,
+        dto.endDate ? new Date(dto.endDate) : existing.endDate,
+      );
     }
-
+    if (dto.productId !== undefined) {
+      await this.validateProductIds([dto.productId], id);
+    }
     const promotion = await this.databaseService.$transaction(async (tx) => {
       if (dto.productId !== undefined) {
         await tx.promotionProduct.deleteMany({ where: { promotionId: id } });
@@ -253,27 +265,54 @@ export class PromotionService {
     }
   }
 
-  private validateDates(start: string, end: string) {
-    if (new Date(start) >= new Date(end)) {
+  private validateDates(start: Date, end: Date) {
+    const now = new Date();
+
+    const startDate = new Date(start);
+    const endDate = new Date(end);
+
+    // START < END
+    if (startDate >= endDate) {
       throw new AppException(ERRORS.promotion.invalidDates);
     }
-  }
+    const startDay = new Date(
+      startDate.getFullYear(),
+      startDate.getMonth(),
+      startDate.getDate(),
+    );
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-  private async validateProductIds(productIds?: string[]) {
+    // START > NOW
+    if (startDay < today) {
+      throw new AppException(ERRORS.promotion.invalidStartDate);
+    }
+  }
+  private async validateProductIds(
+    productIds?: string[],
+    excludePromotionId?: string,
+  ) {
     if (!productIds?.length) return;
 
-    const found = await this.databaseService.product.count({
+    const products = await this.databaseService.product.findMany({
       where: { id: { in: productIds } },
+      select: { id: true, stock: true },
     });
-    if (found !== productIds.length) {
+
+    if (products.length !== productIds.length) {
       throw new AppException(ERRORS.promotion.productsNotFound);
     }
+
+    if (products.some((p) => p.stock <= 0)) {
+      throw new AppException(ERRORS.promotion.productsOutOfStock);
+    }
+
     const conflicting = await this.databaseService.promotionProduct.findMany({
       where: {
         productId: { in: productIds },
         promotion: {
           isDisabled: false,
-          endDate: { lte: new Date() },
+          endDate: { gte: new Date() },
+          ...(excludePromotionId && { id: { not: excludePromotionId } }),
         },
       },
       select: { productId: true, promotion: { select: { name: true } } },
