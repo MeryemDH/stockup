@@ -22,7 +22,7 @@ import { twilioConfig } from 'src/config/twilio.config';
 import { UploadModule } from 'src/common/modules/upload/upload.module';
 import { InternalUsersModule } from 'src/features/internal-users/internal-users.module';
 import { CustomersModule } from 'src/features/customers/customers.module';
-import { PromotionModule } from 'src/promotion/promotion.module';
+import { PromotionModule } from 'src/features/promotion/promotion.module';
 
 /* -------------------------------------------------------------------------- */
 /*                                 App Module                                  */
