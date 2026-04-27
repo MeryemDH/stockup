@@ -49,46 +49,6 @@ enum LanguageCode {
   AR
 }
 
-enum PromotionStatus {
-  ACTIVE      //  (startDate <= now <= endDate)
-  SCHEDULED   //  (startDate > now)
-  EXPIRED     //  (endDate < now)
-  DISABLED    // desactivated manually
-}
-enum DiscountType {
-  PERCENTAGE
-  AMOUNT
-}
-
-enum Role {
-  CUSTOMER
-  ADMIN
-  SUPPORT
-}
-
-enum AccountStatus {
-  ACTIVE
-  INACTIVE
-  PENDING
-}
-
-enum StockStatus {
-  IN_STOCK
-  LOW_STOCK
-  OUT_OF_STOCK
-}
-
-enum NotificationChannel {
-  SMS
-  WHATSAPP
-}
-
-enum LanguageCode {
-  FR
-  EN
-  AR
-}
-
 /* ************************************************************************ */
 /*                                I18n modals                              */
 /* ************************************************************************ */
