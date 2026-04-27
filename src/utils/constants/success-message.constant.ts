@@ -49,4 +49,10 @@ export const SUCCESS_MESSAGES = {
     updated: 'Promotion updated successfully',
     deleted: 'Promotion(s) deleted successfully',
   },
+  cart: {
+    created: 'Item added to cart successfully',
+    findAll: 'Cart items retrieved successfully',
+    updated: 'Cart item updated successfully',
+    deleted: 'Cart item(s) deleted successfully',
+  },
 };

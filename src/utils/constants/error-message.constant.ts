@@ -228,6 +228,11 @@ export const ERRORS = {
       message: 'some product IDs do not exist',
       status: HttpStatus.NOT_FOUND,
     },
+    outOfStock: {
+      code: 4003,
+      message: 'Product is out of stock',
+      status: HttpStatus.BAD_REQUEST,
+    },
   },
   /* ── category (5xxx) ────────────────────────────────────────────── */
   category: {
@@ -292,49 +297,71 @@ export const ERRORS = {
   },
   promotion: {
     invalidPercentage: {
-      status: 400,
       code: 7000,
+      status: HttpStatus.BAD_REQUEST,
       message: 'percentage must be between 0 and 100',
     },
     invalidAmount: {
-      status: 400,
       code: 7001,
+      status: HttpStatus.BAD_REQUEST,
       message: 'The discount amount must be positive',
     },
     invalidDates: {
-      status: 400,
       code: 7002,
+      status: HttpStatus.BAD_REQUEST,
       message: 'startDate must be before endDate',
     },
     productsNotFound: {
-      status: 400,
       code: 7003,
+      status: HttpStatus.BAD_REQUEST,
       message: 'One or more products not found',
     },
     productsConflict: {
-      status: 400,
       code: 7004,
+      status: HttpStatus.BAD_REQUEST,
       message: 'These products already have an active or scheduled promotion',
     },
     notFound: {
-      status: 404,
       code: 7005,
+      status: HttpStatus.NOT_FOUND,
       message: 'Promotion not found',
     },
     alreadyExists: {
-      status: 409,
       code: 7006,
+      status: HttpStatus.CONFLICT,
       message: 'A promotion with this name already exists',
     },
     productsOutOfStock: {
-      status: 400,
       code: 7007,
+      status: HttpStatus.BAD_REQUEST,
       message: 'One or more products are out of stock',
     },
     invalidStartDate: {
-      status: 400,
       code: 7008,
+      status: HttpStatus.BAD_REQUEST,
       message: 'startDate must be in the future or today',
+    },
+  },
+  cart: {
+    notFound: {
+      code: 8000,
+      message: 'Cart not found',
+      status: HttpStatus.NOT_FOUND,
+    },
+    itemNotFound: {
+      code: 8001,
+      status: HttpStatus.NOT_FOUND,
+      message: 'Cart item not found or does not belong to this cart',
+    },
+    exceedsStock: {
+      code: 8002,
+      status: HttpStatus.BAD_REQUEST,
+      message: 'Requested quantity exceeds available stock',
+    },
+    exceedsMaxPerOrder: {
+      code: 8003,
+      status: HttpStatus.BAD_REQUEST,
+      message: 'Requested quantity exceeds the maximum allowed per order',
     },
   },
 } as const satisfies Record<string, Record<string, Error>>;

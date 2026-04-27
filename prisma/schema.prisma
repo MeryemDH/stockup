@@ -49,46 +49,6 @@ enum LanguageCode {
   AR
 }
 
-enum PromotionStatus {
-  ACTIVE      //  (startDate <= now <= endDate)
-  SCHEDULED   //  (startDate > now)
-  EXPIRED     //  (endDate < now)
-  DISABLED    // desactivated manually
-}
-enum DiscountType {
-  PERCENTAGE
-  AMOUNT
-}
-
-enum Role {
-  CUSTOMER
-  ADMIN
-  SUPPORT
-}
-
-enum AccountStatus {
-  ACTIVE
-  INACTIVE
-  PENDING
-}
-
-enum StockStatus {
-  IN_STOCK
-  LOW_STOCK
-  OUT_OF_STOCK
-}
-
-enum NotificationChannel {
-  SMS
-  WHATSAPP
-}
-
-enum LanguageCode {
-  FR
-  EN
-  AR
-}
-
 /* ************************************************************************ */
 /*                                I18n modals                              */
 /* ************************************************************************ */
@@ -142,7 +102,8 @@ model User {
   productsUpdated   Product[]      @relation("ProductUpdatedBy")
   promotionsCreated Promotion[] @relation("PromotionCreatedBy")
   promotionsUpdated Promotion[] @relation("PromotionUpdatedBy")
-
+  
+  cart Cart?
   profile           Profile?
   refreshTokens     RefreshToken[]
   resetTokens       ResetToken[]
@@ -236,6 +197,7 @@ model Product {
   images              ProductImage[]
   categories          Category[]      @relation("CategoryToProduct")
   promotions          PromotionProduct[]
+  cartItems           CartItem[]
   maxQuantityPerOrder Int?
 
   @@index([displayNameId])
@@ -285,4 +247,33 @@ model PromotionProduct {
   product     Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   @@id([promotionId, productId])
+}
+/* ************************************************************************ */
+/*                              Cart Model                                  */
+/* ************************************************************************ */
+
+model Cart {
+  id        String     @id @default(cuid())
+  userId    String     @unique
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     CartItem[]
+
+  @@index([userId])
+}
+
+model CartItem {
+  id        String   @id @default(cuid())
+  cartId    String
+  productId String
+  quantity  Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([cartId, productId])
+  @@index([cartId])
+  @@index([productId])
 }

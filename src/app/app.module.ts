@@ -23,6 +23,7 @@ import { UploadModule } from 'src/common/modules/upload/upload.module';
 import { InternalUsersModule } from 'src/features/internal-users/internal-users.module';
 import { CustomersModule } from 'src/features/customers/customers.module';
 import { PromotionModule } from 'src/features/promotion/promotion.module';
+import { CartModule } from 'src/features/cart/cart.module';
 
 /* -------------------------------------------------------------------------- */
 /*                                 App Module                                  */
@@ -56,6 +57,7 @@ import { PromotionModule } from 'src/features/promotion/promotion.module';
     InternalUsersModule,
     CustomersModule,
     PromotionModule,
+    CartModule,
   ],
 
   /* ------------------------------------------------------------------------ */

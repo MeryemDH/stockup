@@ -59,7 +59,7 @@ export class ProductController {
   }
   /*************************************findAllMobile***********************************/
 
-  @Roles(Role.CUSTOMER)
+  @Roles(Role.ADMIN, Role.SUPPORT, Role.CUSTOMER)
   @Get(PRODUCT_ROUTE.FIND_ALL.mobilePath)
   @ResponseMessage(PRODUCT_ROUTE.FIND_ALL.responseMessage)
   @SwaggerResponse({

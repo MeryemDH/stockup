@@ -3587,6 +3587,81 @@
           "Promotion"
         ]
       }
+    },
+    "/api/v1/cart": {
+      "post": {
+        "operationId": "CartController_addItem",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddToCartDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Item added to cart successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddToCartResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Cart"
+        ]
+      }
     }
   },
   "info": {
@@ -5417,6 +5492,158 @@
         },
         "required": [
           "promotionIds"
+        ]
+      },
+      "CartItemProductDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "object"
+          },
+          "originalPrice": {
+            "type": "number"
+          },
+          "stock": {
+            "type": "number"
+          },
+          "maxQuantityPerOrder": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "imageUrl",
+          "originalPrice",
+          "stock",
+          "maxQuantityPerOrder"
+        ]
+      },
+      "CartItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "productId": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "product": {
+            "$ref": "#/components/schemas/CartItemProductDto"
+          },
+          "discount": {
+            "type": "object",
+            "nullable": true
+          },
+          "unitPriceAfterDiscount": {
+            "type": "number",
+            "description": "Unit price after discount"
+          },
+          "subtotalOriginal": {
+            "type": "number",
+            "description": "quantity × originalPrice"
+          },
+          "subtotalAfterDiscount": {
+            "type": "number",
+            "description": "quantity × unitPriceAfterDiscount"
+          },
+          "subtotalDiscount": {
+            "type": "number",
+            "description": "Total discount saved on this item line"
+          }
+        },
+        "required": [
+          "id",
+          "productId",
+          "quantity",
+          "product",
+          "discount",
+          "unitPriceAfterDiscount",
+          "subtotalOriginal",
+          "subtotalAfterDiscount",
+          "subtotalDiscount"
+        ]
+      },
+      "CartSummaryDto": {
+        "type": "object",
+        "properties": {
+          "totalOriginal": {
+            "type": "number",
+            "description": "Sum of all originalPrice × quantity"
+          },
+          "totalDiscount": {
+            "type": "number",
+            "description": "Sum of all discounts across items"
+          },
+          "totalAfterDiscount": {
+            "type": "number",
+            "description": "Amount to pay after all discounts"
+          },
+          "itemCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "totalOriginal",
+          "totalDiscount",
+          "totalAfterDiscount",
+          "itemCount"
+        ]
+      },
+      "AddToCartResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartItemDto"
+            }
+          },
+          "summary": {
+            "$ref": "#/components/schemas/CartSummaryDto"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "items",
+          "summary",
+          "updatedAt"
+        ]
+      },
+      "AddToCartDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "example": "clx123abc",
+            "description": "Product ID to add"
+          },
+          "quantity": {
+            "type": "number",
+            "example": 1,
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "productId",
+          "quantity"
         ]
       }
     }
