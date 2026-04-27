@@ -2,6 +2,7 @@
 /*                                Dependencies                                */
 /* ************************************************************************** */
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { DiscountProductDto } from 'src/common/dto/responses/discout.dto';
 import { LocalizedTextDto } from 'src/common/dto/responses/localized-text.dto';
 import { StockStatus } from 'src/utils/enums';
 
@@ -27,6 +28,12 @@ export class GetProductDetailsResponseDto {
   @ApiProperty({ enum: StockStatus, description: 'Statut de stock du produit' })
   stockStatus: StockStatus;
 
+  @ApiProperty({ example: 100, description: 'Quantité en stock' })
+  stock: number;
+
+  @ApiProperty({ example: 10, description: 'Quantité maximale par commande' })
+  maxQuantityPerOrder: number | null;
+
   @ApiProperty({ example: 99.99, description: 'Prix du produit' })
   price: number;
   @ApiProperty({
@@ -45,4 +52,6 @@ export class GetProductDetailsResponseDto {
     url: string;
     order: number;
   }[];
+  @ApiProperty({})
+  discount: DiscountProductDto;
 }

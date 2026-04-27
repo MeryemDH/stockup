@@ -26,7 +26,7 @@ import {
   CategoryDetailsWithProductCountPayload,
 } from './constants/category.select';
 import { I18nService } from 'src/common/modules/i18n/i18n.service';
-import { GetMobileQueryDto } from 'src/common/dto/requests/get-mobile-querry.dto';
+import { GetMobileQueryWithCategoryDto } from 'src/common/dto/requests/get-mobile-querry.dto';
 import { GetMobileCategoriesResponseDto } from './dto/responses/get-categories-mobile.dto';
 import { buildCursorResult } from 'src/utils/helpers/build-cursor-result.helper';
 
@@ -84,7 +84,7 @@ export class CategoryService {
   }
   /*************************************findAllMobile***********************************/
   async findAllMobile(
-    query: GetMobileQueryDto,
+    query: GetMobileQueryWithCategoryDto,
     lang: LanguageCode,
   ): Promise<GetMobileCategoriesResponseDto> {
     const { cursor, search, limit } = query;

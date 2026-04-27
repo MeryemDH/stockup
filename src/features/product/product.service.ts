@@ -3,7 +3,7 @@
 /* ************************************************************************ */
 
 import { Injectable } from '@nestjs/common';
-import { LanguageCode, Prisma } from '@prisma/client';
+import { DiscountType, LanguageCode, Prisma } from '@prisma/client';
 import { DatabaseService } from 'src/database/database.service';
 import { CreateProductBodyDto } from './dto/requests/create-product.dto';
 import { UpdateProductBodyDto } from './dto/requests/update-product.dto';
@@ -26,7 +26,7 @@ import {
   ProductDetailsPayload,
 } from './constants/product.selects';
 import { GetMobileProductsResponseDto } from './dto/responses/get-products-mobile.dto';
-import { GetMobileQueryDto } from 'src/common/dto/requests/get-mobile-querry.dto';
+import { GetMobileQueryWithCategoryDto } from 'src/common/dto/requests/get-mobile-querry.dto';
 import { buildCursorResult } from 'src/utils/helpers/build-cursor-result.helper';
 import { UpdateProductsResponseDto } from './dto/responses/update-product.dto';
 
@@ -104,7 +104,7 @@ export class ProductService {
 
   /*********************************findAllMobile*********************************** */
   async findAllMobile(
-    query: GetMobileQueryDto,
+    query: GetMobileQueryWithCategoryDto,
     lang: LanguageCode,
   ): Promise<GetMobileProductsResponseDto> {
     const { cursor, search, limit, category } = query;
@@ -184,7 +184,7 @@ export class ProductService {
 
   /********************************findPopularProducts************************************* */
   async findPopularProducts(
-    query: GetMobileQueryDto,
+    query: GetMobileQueryWithCategoryDto,
     lang: LanguageCode,
   ): Promise<GetMobileProductsResponseDto> {
     const { cursor, limit } = query;
@@ -286,7 +286,7 @@ export class ProductService {
         price: productData.price,
         stock: productData.stock,
         stockStatus,
-        maxQuantityPerOrder: productData.maxQuantityPerOrder,
+        maxQuantityPerOrder: productData.maxQuantityPerOrder ?? 0,
         isActive: productData.isActive ?? true,
         createdById: userId,
         categories: {
@@ -310,7 +310,7 @@ export class ProductService {
       price: product.price,
       stock: product.stock,
       stockStatus: product.stockStatus,
-      maxQuantityPerOrder: product.maxQuantityPerOrder,
+      maxQuantityPerOrder: product.maxQuantityPerOrder ?? 0,
       isActive: product.isActive,
       createdAt: product.createdAt,
       updatedAt: product.updatedAt,
@@ -542,7 +542,7 @@ export class ProductService {
       price: product.price,
       stock: product.stock,
       stockStatus: product.stockStatus,
-      maxQuantityPerOrder: product.maxQuantityPerOrder,
+      maxQuantityPerOrder: product.maxQuantityPerOrder ?? 0,
       isActive: product.isActive,
       createdAt: product.createdAt,
       updatedAt: product.updatedAt,
@@ -565,10 +565,20 @@ export class ProductService {
     product: ProductDetailsPayload,
     lang?: LanguageCode,
   ): GetProductDetailsResponseDto {
+    const activePromo = product.promotions?.[0]?.promotion ?? null;
+
+    const discountAmount = activePromo
+      ? activePromo.discountType === DiscountType.PERCENTAGE
+        ? product.price * (activePromo.discountValue / 100)
+        : Math.min(activePromo.discountValue, product.price)
+      : 0;
+
     return {
       id: product.id,
       price: product.price,
       stockStatus: product.stockStatus,
+      stock: product.stock,
+      maxQuantityPerOrder: product.maxQuantityPerOrder ?? 0,
       productDisplayName: this.i18nService.buildDisplayName(
         product.displayNameKey,
         lang,
@@ -577,6 +587,13 @@ export class ProductService {
         this.i18nService.buildDisplayName(product.descriptionKey, lang) ??
         undefined,
       images: product.images ?? [],
+      discount: {
+        originalPrice: product.price,
+        discountType: activePromo?.discountType ?? null,
+        discountValue: activePromo?.discountValue ?? null,
+        discountAmount,
+        finalPrice: Math.max(0, product.price - discountAmount),
+      },
     };
   }
 }

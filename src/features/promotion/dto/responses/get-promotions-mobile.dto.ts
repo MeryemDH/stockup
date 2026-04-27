@@ -1,15 +1,15 @@
-/* ************************************************************************ */
-/*                                Dependencies                              */
-/* ************************************************************************ */
-
+/* ************************************************************************** */
+/*                                Dependencies                                */
+/* ************************************************************************** */
 import { ApiProperty } from '@nestjs/swagger';
 import { GetMobileResponseDto } from 'src/common/dto/responses/get-mobile-cursor-pagination.dto';
-import { CreatePromotionResponseDto } from './create-promotion.dto';
-/*-------------------------------------------------------------------------- */
-/*                            Get Mobile Promotions                            */
+import { GetProductDetailsResponseDto } from 'src/features/product/dto/responses/get-product.dto';
+
+/* -------------------------------------------------------------------------- */
+/*                     Get Mobile Promotions Response DTO                     */
 /* -------------------------------------------------------------------------- */
 
-export class GetMobilePromotionsResponseDto extends GetMobileResponseDto<CreatePromotionResponseDto> {
-  @ApiProperty({ type: [CreatePromotionResponseDto] })
-  declare nodes: CreatePromotionResponseDto[];
+export class GetMobilePromotionsResponseDto extends GetMobileResponseDto<GetProductDetailsResponseDto> {
+  @ApiProperty({ type: [GetProductDetailsResponseDto] })
+  declare nodes: GetProductDetailsResponseDto[];
 }
