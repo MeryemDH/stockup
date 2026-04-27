@@ -1252,16 +1252,6 @@
             }
           },
           {
-            "name": "category",
-            "required": false,
-            "in": "query",
-            "description": "Filtrer par nom de catégorie",
-            "schema": {
-              "example": "Informatique",
-              "type": "string"
-            }
-          },
-          {
             "name": "lang",
             "required": false,
             "in": "query",
@@ -1273,6 +1263,15 @@
                 "EN",
                 "AR"
               ]
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "Informatique",
+              "type": "string"
             }
           }
         ],
@@ -1364,16 +1363,6 @@
             }
           },
           {
-            "name": "category",
-            "required": false,
-            "in": "query",
-            "description": "Filtrer par nom de catégorie",
-            "schema": {
-              "example": "Informatique",
-              "type": "string"
-            }
-          },
-          {
             "name": "lang",
             "required": false,
             "in": "query",
@@ -1385,6 +1374,15 @@
                 "EN",
                 "AR"
               ]
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "Informatique",
+              "type": "string"
             }
           }
         ],
@@ -1865,16 +1863,6 @@
             }
           },
           {
-            "name": "category",
-            "required": false,
-            "in": "query",
-            "description": "Filtrer par nom de catégorie",
-            "schema": {
-              "example": "Informatique",
-              "type": "string"
-            }
-          },
-          {
             "name": "lang",
             "required": false,
             "in": "query",
@@ -1886,6 +1874,15 @@
                 "EN",
                 "AR"
               ]
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "Informatique",
+              "type": "string"
             }
           }
         ],
@@ -3419,16 +3416,6 @@
             }
           },
           {
-            "name": "category",
-            "required": false,
-            "in": "query",
-            "description": "Filtrer par nom de catégorie",
-            "schema": {
-              "example": "Informatique",
-              "type": "string"
-            }
-          },
-          {
             "name": "lang",
             "required": false,
             "in": "query",
@@ -4254,7 +4241,7 @@
             "type": "string"
           },
           "maxQuantityPerOrder": {
-            "type": "object",
+            "type": "number",
             "nullable": true
           },
           "createdAt": {
@@ -4355,6 +4342,44 @@
           "hasNextPage"
         ]
       },
+      "DiscountProductDto": {
+        "type": "object",
+        "properties": {
+          "discountType": {
+            "type": "string",
+            "description": "Type de remise (pourcentage ou montant fixe)",
+            "enum": [
+              "PERCENTAGE",
+              "AMOUNT"
+            ],
+            "nullable": true
+          },
+          "discountValue": {
+            "type": "number",
+            "description": "Valeur de la remise (pourcentage ou montant fixe)",
+            "nullable": true
+          },
+          "originalPrice": {
+            "type": "number",
+            "description": "Prix original sans remise"
+          },
+          "discountAmount": {
+            "type": "number",
+            "description": "Montant de la remise"
+          },
+          "finalPrice": {
+            "type": "number",
+            "description": "Prix final après remise"
+          }
+        },
+        "required": [
+          "discountType",
+          "discountValue",
+          "originalPrice",
+          "discountAmount",
+          "finalPrice"
+        ]
+      },
       "GetProductDetailsResponseDto": {
         "type": "object",
         "properties": {
@@ -4388,6 +4413,16 @@
             ],
             "description": "Statut de stock du produit"
           },
+          "stock": {
+            "type": "number",
+            "example": 100,
+            "description": "Quantité en stock"
+          },
+          "maxQuantityPerOrder": {
+            "type": "object",
+            "example": 10,
+            "description": "Quantité maximale par commande"
+          },
           "price": {
             "type": "number",
             "example": 99.99,
@@ -4409,14 +4444,20 @@
                 }
               }
             }
+          },
+          "discount": {
+            "$ref": "#/components/schemas/DiscountProductDto"
           }
         },
         "required": [
           "id",
           "productDisplayName",
           "stockStatus",
+          "stock",
+          "maxQuantityPerOrder",
           "price",
-          "images"
+          "images",
+          "discount"
         ]
       },
       "GetMobileProductsResponseDto": {
@@ -4464,7 +4505,7 @@
             "type": "string"
           },
           "maxQuantityPerOrder": {
-            "type": "object",
+            "type": "number",
             "nullable": true
           },
           "createdAt": {
@@ -4546,7 +4587,7 @@
             "minimum": 0
           },
           "maxQuantityPerOrder": {
-            "type": "number",
+            "type": "object",
             "description": "Quantité maximale autorisée par commande (must be >= 0)",
             "example": 5,
             "minimum": 0
@@ -4630,7 +4671,7 @@
             "minimum": 0
           },
           "maxQuantityPerOrder": {
-            "type": "number",
+            "type": "object",
             "description": "Quantité maximale autorisée par commande (must be >= 0)",
             "example": 5,
             "minimum": 0
@@ -5219,9 +5260,6 @@
           "name": {
             "type": "string"
           },
-          "discountType": {
-            "type": "string"
-          },
           "discountValue": {
             "type": "number"
           },
@@ -5257,7 +5295,6 @@
         "required": [
           "id",
           "name",
-          "discountType",
           "discountValue",
           "startDate",
           "endDate",
@@ -5347,7 +5384,7 @@
             "description": "List of items for the current page.",
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/CreatePromotionResponseDto"
+              "$ref": "#/components/schemas/GetProductDetailsResponseDto"
             }
           }
         },

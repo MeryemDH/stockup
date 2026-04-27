@@ -51,8 +51,25 @@ const PRODUCT_DETAILS_SELECT = {
   maxQuantityPerOrder: true,
   displayNameKey: TRANSLATION_SELECT,
   descriptionKey: TRANSLATION_SELECT,
+  promotions: {
+    where: {
+      promotion: {
+        isDisabled: false,
+        startDate: { lte: new Date() },
+        endDate: { gte: new Date() },
+      },
+    },
+    take: 1,
+    select: {
+      promotion: {
+        select: {
+          discountType: true,
+          discountValue: true,
+        },
+      },
+    },
+  },
 } satisfies Prisma.ProductSelect;
-
 type ProductDetailsPayload = Prisma.ProductGetPayload<{
   select: typeof PRODUCT_DETAILS_SELECT;
 }>;

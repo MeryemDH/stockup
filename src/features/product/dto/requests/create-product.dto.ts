@@ -107,7 +107,7 @@ export class CreateProductBodyDto {
   )
   @Min(0, { message: VALIDATION_MESSAGES.product.maxQuantityPerOrder.min })
   @Type(() => Number)
-  maxQuantityPerOrder?: number;
+  maxQuantityPerOrder?: number | null;
 
   @ApiProperty({
     description: 'Whether the product is active and visible',

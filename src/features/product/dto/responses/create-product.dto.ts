@@ -47,7 +47,7 @@ export class CreateProductResponseDto {
   @ApiProperty({})
   stockStatus: string;
 
-  @ApiPropertyOptional({ nullable: true })
+  @ApiPropertyOptional({ nullable: true, type: Number })
   maxQuantityPerOrder?: number | null;
 
   @ApiProperty({})

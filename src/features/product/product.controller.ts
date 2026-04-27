@@ -30,7 +30,7 @@ import { LanguageCode, Role } from 'src/utils/enums';
 import type { SafeUser } from 'src/features/auth/types';
 import { CurrentLang } from 'src/common/decorators/i18n.decorator';
 import { GetMobileProductsResponseDto } from './dto/responses/get-products-mobile.dto';
-import { GetMobileQueryDto } from 'src/common/dto/requests/get-mobile-querry.dto';
+import { GetMobileQueryWithCategoryDto } from 'src/common/dto/requests/get-mobile-querry.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                             Product Controller                             */
@@ -59,7 +59,7 @@ export class ProductController {
   }
   /*************************************findAllMobile***********************************/
 
-  @Roles(Role.CUSTOMER)
+  @Roles(Role.CUSTOMER, Role.SUPPORT, Role.ADMIN)
   @Get(PRODUCT_ROUTE.FIND_ALL.mobilePath)
   @ResponseMessage(PRODUCT_ROUTE.FIND_ALL.responseMessage)
   @SwaggerResponse({
@@ -67,7 +67,7 @@ export class ProductController {
     type: GetMobileProductsResponseDto,
   })
   findAllMobile(
-    @Query() query: GetMobileQueryDto,
+    @Query() query: GetMobileQueryWithCategoryDto,
     @CurrentLang() lang: LanguageCode,
   ): Promise<GetMobileProductsResponseDto> {
     return this.productService.findAllMobile(query, lang);
@@ -83,7 +83,7 @@ export class ProductController {
     type: GetMobileProductsResponseDto,
   })
   findPopularProducts(
-    @Query() query: GetMobileQueryDto,
+    @Query() query: GetMobileQueryWithCategoryDto,
     @CurrentLang() lang: LanguageCode,
   ): Promise<GetMobileProductsResponseDto> {
     return this.productService.findPopularProducts(query, lang);
