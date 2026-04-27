@@ -24,6 +24,7 @@ import { GetMobilePromotionsResponseDto } from './dto/responses/get-promotions-m
 import { buildCursorResult } from 'src/utils/helpers/build-cursor-result.helper';
 import { UpdatePromotionBodyDto } from './dto/requests/update-promotion.dto';
 import { DeletePromotionsBodyDto } from './dto/requests/delete-promotion.dto';
+import { GetProductDetailsResponseDto } from '../product/dto/responses/get-product.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                            Promotion Service                               */
@@ -148,7 +149,9 @@ export class PromotionService {
     );
     return {
       pageInfo: buildCursorPageInfo(nextCursor, hasNextPage),
-      nodes: nodes.map((promotion) => this.formatPromotion(promotion, lang)),
+      nodes: nodes.flatMap((promotion) =>
+        this.formatMobilePromotion(promotion, lang),
+      ),
     };
   }
 
@@ -398,7 +401,6 @@ export class PromotionService {
     return {
       id: promo.id,
       name: promo.name,
-      discountType: promo.discountType,
       discountValue: promo.discountValue,
       startDate: promo.startDate,
       endDate: promo.endDate,
@@ -411,17 +413,68 @@ export class PromotionService {
         );
         return {
           id: p.product.id,
-          name: this.i18nService.buildDisplayName(
+          productDisplayName: this.i18nService.buildDisplayName(
             p.product.displayNameKey,
             lang,
           )!,
-          originalPrice: p.product.price,
-          discountAmount,
-          finalPrice,
+          description:
+            this.i18nService.buildDisplayName(p.product.descriptionKey, lang) ??
+            undefined,
+          price: p.product.price,
+          stockStatus: p.product.stockStatus,
+          stock: p.product.stock,
+          maxQuantityPerOrder: p.product.maxQuantityPerOrder ?? 0,
+          images: p.product.images.map(({ cloudinaryId, url, order }) => ({
+            cloudinaryId,
+            url,
+            order,
+          })),
+          discount: {
+            originalPrice: p.product.price,
+            discountType: promo.discountType ?? null,
+            discountValue: promo.discountValue ?? null,
+            discountAmount,
+            finalPrice,
+          },
         };
       }),
       createdAt: promo.createdAt,
       updatedAt: promo.updatedAt,
     };
+  }
+
+  formatMobilePromotion(
+    promo: PromotionWithProducts,
+    lang?: LanguageCode,
+  ): GetProductDetailsResponseDto[] {
+    return promo.products.map((p) => {
+      const { finalPrice, discountAmount } = this.applyDiscount(
+        p.product.price,
+        promo,
+      );
+      return {
+        id: p.product.id,
+        productDisplayName: this.i18nService.buildDisplayName(
+          p.product.displayNameKey,
+          lang,
+        )!,
+        price: p.product.price,
+        stockStatus: p.product.stockStatus,
+        stock: p.product.stock,
+        maxQuantityPerOrder: p.product.maxQuantityPerOrder ?? 0,
+        images: p.product.images.map(({ cloudinaryId, url, order }) => ({
+          cloudinaryId,
+          url,
+          order,
+        })),
+        discount: {
+          originalPrice: p.product.price,
+          discountType: promo.discountType ?? null,
+          discountValue: promo.discountValue ?? null,
+          discountAmount,
+          finalPrice,
+        },
+      };
+    });
   }
 }

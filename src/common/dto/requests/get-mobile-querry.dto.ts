@@ -29,16 +29,19 @@ export class GetMobileQueryDto {
   @IsString()
   search?: string;
 
-  @ApiPropertyOptional({
-    example: 'Informatique',
-    description: 'Filtrer par nom de catégorie',
-  })
-  @IsOptional()
-  @IsString()
-  category?: string;
-
   @ApiPropertyOptional({ example: 'FR', enum: LanguageCode })
   @IsOptional()
   @IsEnum(LanguageCode)
   lang?: LanguageCode;
+}
+
+/*----------------------------------------------------------------------------*/
+/*                            Get Mobile Query extended                       */
+/* -------------------------------------------------------------------------- */
+
+export class GetMobileQueryWithCategoryDto extends GetMobileQueryDto {
+  @ApiPropertyOptional({ example: 'Informatique' })
+  @IsOptional()
+  @IsString()
+  category?: string;
 }

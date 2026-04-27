@@ -27,7 +27,7 @@ import { DeleteCategoriesBodyDto } from './dto/requests/delete-category.dto';
 import { CreateCategoryResponseDto } from './dto/responses/create-category.dto';
 import { GetCategoriesQueryDto } from './dto/requests/get-categories.dto';
 import { GetCategoriesResponseDto } from './dto/responses/get-categories.dto';
-import { GetMobileQueryDto } from 'src/common/dto/requests/get-mobile-querry.dto';
+import { GetMobileQueryWithCategoryDto } from 'src/common/dto/requests/get-mobile-querry.dto';
 import { CurrentLang } from 'src/common/decorators/i18n.decorator';
 import { GetMobileCategoriesResponseDto } from './dto/responses/get-categories-mobile.dto';
 
@@ -74,7 +74,7 @@ export class CategoryController {
    * @returns Paginated list of categories.
    */
   findAllMobile(
-    @Query() query: GetMobileQueryDto,
+    @Query() query: GetMobileQueryWithCategoryDto,
     @CurrentLang() lang: LanguageCode,
   ): Promise<GetMobileCategoriesResponseDto> {
     return this.categoryService.findAllMobile(query, lang);
