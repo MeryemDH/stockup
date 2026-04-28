@@ -7,7 +7,7 @@ import { Prisma } from '@prisma/client';
 /* ************************************************************************ */
 /*                                Constants                                 */
 /* ************************************************************************ */
-const PROMOTION_INCLUDE = {
+const Discount_INCLUDE = {
   products: {
     include: {
       product: {
@@ -25,9 +25,9 @@ const PROMOTION_INCLUDE = {
     },
   },
   createdBy: { select: { id: true, username: true } },
-} satisfies Prisma.PromotionInclude;
+} satisfies Prisma.DiscountInclude;
 
-export type PromotionWithProducts = Prisma.PromotionGetPayload<{
-  include: typeof PROMOTION_INCLUDE;
+export type DiscountWithProducts = Prisma.DiscountGetPayload<{
+  include: typeof Discount_INCLUDE;
 }>;
-export { PROMOTION_INCLUDE };
+export { Discount_INCLUDE };

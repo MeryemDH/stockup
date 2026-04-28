@@ -19,6 +19,7 @@ import { UpdateInternalUserBodyDto } from './dto/requests/update-internal-user';
 import { DeleteInternalUsersBodyDto } from './dto/requests/delete-internal-users';
 import { CreateInternalUserResponseDto } from './dto/response/create-internal-uses';
 import { UpdateInternalUserCredentialsDto } from './dto/requests/update-internal-user-credentials';
+import { DeleteResponseDto } from 'src/common/dto/responses/delete.dto';
 
 /* --------------------------------------------------------------------------*/
 /*                            InternalUsers Service                          */
@@ -167,7 +168,7 @@ export class InternalUsersService {
   /**************************************delete************************************** */
   async delete(
     deleteInternalUsersBodyDto: DeleteInternalUsersBodyDto,
-  ): Promise<{ deletedCount: number }> {
+  ): Promise<DeleteResponseDto> {
     const { internalUserIds } = deleteInternalUsersBodyDto;
 
     if (!internalUserIds.length) {

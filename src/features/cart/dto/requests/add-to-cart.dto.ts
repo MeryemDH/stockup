@@ -1,6 +1,13 @@
+/* ************************************************************************** */
+/*                                Dependencies                                */
+/* ************************************************************************** */
+
 import { IsString, IsInt, Min } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
+/* -------------------------------------------------------------------------- */
+/*                         Add To Cart Request DTO                            */
+/* -------------------------------------------------------------------------- */
 export class AddToCartDto {
   @ApiProperty({ example: 'clx123abc', description: 'Product ID to add' })
   @IsString()

@@ -1,39 +1,46 @@
+/* ************************************************************************** */
+/*                                Dependencies                                */
+/* ************************************************************************** */
+
 import { ApiProperty } from '@nestjs/swagger';
+import { LocalizedTextDto } from 'src/common/dto/responses/localized-text.dto';
+import { ProductImageDto } from 'src/features/product/dto/requests/create-product.dto';
 import { DiscountType } from 'src/utils/enums';
-export class CartItemProductDto {
+
+/* -------------------------------------------------------------------------- */
+/*                             Cart Item DTOs                                 */
+/* -------------------------------------------------------------------------- */
+
+/// DTO representing the product details within a cart item
+export class CartItemProductResponseDto {
   @ApiProperty() id: string;
-  @ApiProperty() name: string;
-  @ApiProperty() imageUrl: string | null;
+  @ApiProperty() displayProductName: LocalizedTextDto;
+  @ApiProperty() images: ProductImageDto[];
   @ApiProperty() originalPrice: number;
   @ApiProperty() stock: number;
-  @ApiProperty() maxQuantityPerOrder: number | null;
+  @ApiProperty({ nullable: true, type: Number }) maxQuantityPerOrder:
+    | number
+    | null;
 }
 
+// DTO representing a cart item, including product details and any applied discount
 export class CartItemDiscountDto {
-  @ApiProperty() promotionId: string;
-  @ApiProperty() promotionName: string;
+  @ApiProperty() DiscountId: string;
   @ApiProperty({ enum: DiscountType }) discountType: DiscountType;
   @ApiProperty() discountValue: number;
-  /** Amount saved on this single unit */
   @ApiProperty() discountAmountPerUnit: number;
 }
+
+// DTO representing a cart item, including product details and any applied discount
 export class CartItemDto {
   @ApiProperty() id: string;
   @ApiProperty() productId: string;
   @ApiProperty() quantity: number;
-  @ApiProperty() product: CartItemProductDto;
-  @ApiProperty({ nullable: true }) discount: CartItemDiscountDto | null;
-
-  /* Per-item computed fields */
-  @ApiProperty({ description: 'Unit price after discount' })
-  unitPriceAfterDiscount: number;
-
-  @ApiProperty({ description: 'quantity × originalPrice' })
-  subtotalOriginal: number;
-
-  @ApiProperty({ description: 'quantity × unitPriceAfterDiscount' })
-  subtotalAfterDiscount: number;
-
-  @ApiProperty({ description: 'Total discount saved on this item line' })
-  subtotalDiscount: number;
+  @ApiProperty() product: CartItemProductResponseDto;
+  @ApiProperty({ nullable: true, type: CartItemDiscountDto })
+  discount: CartItemDiscountDto | null;
+  @ApiProperty() unitPriceAfterDiscount: number;
+  @ApiProperty() subtotalOriginal: number;
+  @ApiProperty() subtotalAfterDiscount: number;
+  @ApiProperty() subtotalDiscount: number;
 }

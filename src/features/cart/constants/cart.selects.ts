@@ -1,5 +1,12 @@
+/* ************************************************************************** */
+/*                                Dependencies                                */
+/* ************************************************************************** */
+
 import { Prisma } from '@prisma/client';
 
+/* ************************************************************************ */
+/*                                Constants                                 */
+/* ************************************************************************ */
 export const CART_ITEM_INCLUDE = {
   product: {
     include: {
@@ -10,16 +17,16 @@ export const CART_ITEM_INCLUDE = {
         orderBy: { order: 'asc' as const },
         take: 1,
       },
-      promotions: {
+      Discounts: {
         where: {
-          promotion: {
+          Discount: {
             isDisabled: false,
             startDate: { lte: new Date() },
             endDate: { gte: new Date() },
           },
         },
         include: {
-          promotion: true,
+          Discount: true,
         },
         take: 1,
       },
@@ -30,6 +37,7 @@ export const CART_ITEM_INCLUDE = {
 export const CART_INCLUDE = {
   items: {
     include: CART_ITEM_INCLUDE,
+
     orderBy: { createdAt: 'asc' as const },
   },
 } satisfies Prisma.CartInclude;
@@ -37,7 +45,14 @@ export const CART_INCLUDE = {
 export type CartWithItems = Prisma.CartGetPayload<{
   include: typeof CART_INCLUDE;
 }>;
-
+export const CART_SELECT = {
+  id: true,
+  updatedAt: true,
+  items: {
+    orderBy: { createdAt: 'asc' as const },
+    include: CART_ITEM_INCLUDE,
+  },
+} satisfies Prisma.CartSelect;
 export type CartItemWithProduct = Prisma.CartItemGetPayload<{
   include: typeof CART_ITEM_INCLUDE;
 }>;

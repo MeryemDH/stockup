@@ -43,11 +43,11 @@ export const SUCCESS_MESSAGES = {
     foundAll: 'Customers retrieved successfully',
     found: 'Customer retrieved successfully',
   },
-  promotion: {
-    created: 'Promotion created successfully',
-    findAll: 'Promotions retrieved successfully',
-    updated: 'Promotion updated successfully',
-    deleted: 'Promotion(s) deleted successfully',
+  Discount: {
+    created: 'Discount created successfully',
+    findAll: 'Discounts retrieved successfully',
+    updated: 'Discount updated successfully',
+    deleted: 'Discount(s) deleted successfully',
   },
   cart: {
     created: 'Item added to cart successfully',

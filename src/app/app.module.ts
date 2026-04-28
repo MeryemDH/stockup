@@ -22,8 +22,8 @@ import { twilioConfig } from 'src/config/twilio.config';
 import { UploadModule } from 'src/common/modules/upload/upload.module';
 import { InternalUsersModule } from 'src/features/internal-users/internal-users.module';
 import { CustomersModule } from 'src/features/customers/customers.module';
-import { PromotionModule } from 'src/features/promotion/promotion.module';
 import { CartModule } from 'src/features/cart/cart.module';
+import { DiscountsModule } from 'src/features/discounts/discounts.module';
 
 /* -------------------------------------------------------------------------- */
 /*                                 App Module                                  */
@@ -56,7 +56,7 @@ import { CartModule } from 'src/features/cart/cart.module';
     UploadModule,
     InternalUsersModule,
     CustomersModule,
-    PromotionModule,
+    DiscountsModule,
     CartModule,
   ],
 

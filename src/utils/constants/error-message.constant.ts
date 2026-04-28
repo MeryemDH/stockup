@@ -295,7 +295,7 @@ export const ERRORS = {
       message: 'Cannot modify or delete an ADMIN user',
     },
   },
-  promotion: {
+  Discount: {
     invalidPercentage: {
       code: 7000,
       status: HttpStatus.BAD_REQUEST,
@@ -319,17 +319,17 @@ export const ERRORS = {
     productsConflict: {
       code: 7004,
       status: HttpStatus.BAD_REQUEST,
-      message: 'These products already have an active or scheduled promotion',
+      message: 'These products already have an active or scheduled Discount',
     },
     notFound: {
       code: 7005,
       status: HttpStatus.NOT_FOUND,
-      message: 'Promotion not found',
+      message: 'Discount not found',
     },
     alreadyExists: {
       code: 7006,
       status: HttpStatus.CONFLICT,
-      message: 'A promotion with this name already exists',
+      message: 'A Discount with this name already exists',
     },
     productsOutOfStock: {
       code: 7007,
@@ -340,6 +340,11 @@ export const ERRORS = {
       code: 7008,
       status: HttpStatus.BAD_REQUEST,
       message: 'startDate must be in the future or today',
+    },
+    discountExceedsPrice: {
+      code: 7009,
+      status: HttpStatus.BAD_REQUEST,
+      message: 'The discount amount exceeds the product price',
     },
   },
   cart: {

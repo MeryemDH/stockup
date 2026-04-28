@@ -8,15 +8,15 @@ import { SUCCESS_MESSAGES } from 'src/utils/constants/success-message.constant';
 /* ************************************************************************ */
 /*                                Constants                                */
 /* ************************************************************************ */
-export const PROMOTION_ROUTE = {
-  BASE: 'promotion',
+export const Discount_ROUTE = {
+  BASE: 'Discount',
 
   /********************CREATE*********************/
   CREATE: {
     path: '',
     status: HttpStatus.CREATED,
-    responseMessage: SUCCESS_MESSAGES.promotion.created,
-    description: SUCCESS_MESSAGES.promotion.created,
+    responseMessage: SUCCESS_MESSAGES.Discount.created,
+    description: SUCCESS_MESSAGES.Discount.created,
     errors: [
       ERRORS.nest.validation,
       ERRORS.auth.authRequired,
@@ -28,8 +28,8 @@ export const PROMOTION_ROUTE = {
   FIND_ALL: {
     path: '',
     status: HttpStatus.OK,
-    responseMessage: SUCCESS_MESSAGES.promotion.findAll,
-    description: SUCCESS_MESSAGES.promotion.findAll,
+    responseMessage: SUCCESS_MESSAGES.Discount.findAll,
+    description: SUCCESS_MESSAGES.Discount.findAll,
     errors: [
       ERRORS.nest.validation,
       ERRORS.auth.authRequired,
@@ -40,8 +40,8 @@ export const PROMOTION_ROUTE = {
   FIND_MOBILE: {
     path: 'mobile',
     status: HttpStatus.OK,
-    responseMessage: SUCCESS_MESSAGES.promotion.findAll,
-    description: SUCCESS_MESSAGES.promotion.findAll,
+    responseMessage: SUCCESS_MESSAGES.Discount.findAll,
+    description: SUCCESS_MESSAGES.Discount.findAll,
     errors: [
       ERRORS.nest.validation,
       ERRORS.auth.authRequired,
@@ -50,10 +50,10 @@ export const PROMOTION_ROUTE = {
   },
   /********************UPDATE*********************/
   UPDATE: {
-    path: ':promotionId',
+    path: ':DiscountId',
     status: HttpStatus.OK,
-    responseMessage: SUCCESS_MESSAGES.promotion.updated,
-    description: SUCCESS_MESSAGES.promotion.updated,
+    responseMessage: SUCCESS_MESSAGES.Discount.updated,
+    description: SUCCESS_MESSAGES.Discount.updated,
     errors: [
       ERRORS.nest.validation,
       ERRORS.auth.authRequired,
@@ -65,8 +65,8 @@ export const PROMOTION_ROUTE = {
   DELETE: {
     path: '',
     status: HttpStatus.OK,
-    responseMessage: SUCCESS_MESSAGES.promotion.deleted,
-    description: SUCCESS_MESSAGES.promotion.deleted,
+    responseMessage: SUCCESS_MESSAGES.Discount.deleted,
+    description: SUCCESS_MESSAGES.Discount.deleted,
     errors: [
       ERRORS.nest.validation,
       ERRORS.auth.authRequired,

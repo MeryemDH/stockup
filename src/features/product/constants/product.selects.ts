@@ -51,9 +51,9 @@ const PRODUCT_DETAILS_SELECT = {
   maxQuantityPerOrder: true,
   displayNameKey: TRANSLATION_SELECT,
   descriptionKey: TRANSLATION_SELECT,
-  promotions: {
+  Discounts: {
     where: {
-      promotion: {
+      Discount: {
         isDisabled: false,
         startDate: { lte: new Date() },
         endDate: { gte: new Date() },
@@ -61,7 +61,7 @@ const PRODUCT_DETAILS_SELECT = {
     },
     take: 1,
     select: {
-      promotion: {
+      Discount: {
         select: {
           discountType: true,
           discountValue: true,

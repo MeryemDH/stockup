@@ -6,7 +6,7 @@ import { ERRORS } from 'src/utils/constants/error-message.constant';
 import { SUCCESS_MESSAGES } from 'src/utils/constants/success-message.constant';
 
 /* ************************************************************************ */
-/*                                Constants                                */
+/*                                Constants                                 */
 /* ************************************************************************ */
 export const CART_ROUTE = {
   BASE: 'cart',
@@ -28,32 +28,8 @@ export const CART_ROUTE = {
   FIND_ALL: {
     path: '',
     status: HttpStatus.OK,
-    responseMessage: SUCCESS_MESSAGES.promotion.findAll,
-    description: SUCCESS_MESSAGES.promotion.findAll,
-    errors: [
-      ERRORS.nest.validation,
-      ERRORS.auth.authRequired,
-      ERRORS.auth.accessDenied,
-    ],
-  },
-  /********************FIND_MOBILE*********************/
-  FIND_MOBILE: {
-    path: 'mobile',
-    status: HttpStatus.OK,
-    responseMessage: SUCCESS_MESSAGES.promotion.findAll,
-    description: SUCCESS_MESSAGES.promotion.findAll,
-    errors: [
-      ERRORS.nest.validation,
-      ERRORS.auth.authRequired,
-      ERRORS.auth.accessDenied,
-    ],
-  },
-  /********************UPDATE*********************/
-  UPDATE: {
-    path: ':promotionId',
-    status: HttpStatus.OK,
-    responseMessage: SUCCESS_MESSAGES.promotion.updated,
-    description: SUCCESS_MESSAGES.promotion.updated,
+    responseMessage: SUCCESS_MESSAGES.cart.findAll,
+    description: SUCCESS_MESSAGES.cart.findAll,
     errors: [
       ERRORS.nest.validation,
       ERRORS.auth.authRequired,
@@ -61,16 +37,30 @@ export const CART_ROUTE = {
     ],
   },
 
-  /********************DELETE*********************/
-  DELETE: {
-    path: '',
+  /********************UPDATE*********************/
+  UPDATE: {
+    path: ':cartItemId',
     status: HttpStatus.OK,
-    responseMessage: SUCCESS_MESSAGES.promotion.deleted,
-    description: SUCCESS_MESSAGES.promotion.deleted,
+    responseMessage: SUCCESS_MESSAGES.cart.updated,
+    description: SUCCESS_MESSAGES.cart.updated,
     errors: [
       ERRORS.nest.validation,
       ERRORS.auth.authRequired,
       ERRORS.auth.accessDenied,
+    ],
+  },
+
+  /********************DELETE_ITEMS*********************/
+  DELETE_ITEMS: {
+    path: '',
+    status: HttpStatus.OK,
+    responseMessage: SUCCESS_MESSAGES.cart.deleted,
+    description: SUCCESS_MESSAGES.cart.deleted,
+    errors: [
+      ERRORS.nest.validation,
+      ERRORS.auth.authRequired,
+      ERRORS.auth.accessDenied,
+      ERRORS.product.productIdsNotFound,
     ],
   },
 };

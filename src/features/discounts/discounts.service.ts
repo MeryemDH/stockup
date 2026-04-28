@@ -3,34 +3,35 @@
 /* ************************************************************************ */
 import { Injectable } from '@nestjs/common';
 import { AppException } from 'src/common/exceptions/app.exception';
-import { DiscountType, LanguageCode, PromotionStatus } from 'src/utils/enums';
+import { DiscountType, LanguageCode, DiscountStatus } from 'src/utils/enums';
 import { DatabaseService } from 'src/database/database.service';
-import { CreatePromotionBodyDto } from './dto/requests/create-promotion.dto';
+import { CreateDiscountBodyDto } from './dto/requests/create-discount.dto';
 import {
-  PROMOTION_INCLUDE,
-  PromotionWithProducts,
-} from './constants/promotion.selects';
+  Discount_INCLUDE,
+  DiscountWithProducts,
+} from './constants/discount.selects';
 import { I18nService } from 'src/common/modules/i18n/i18n.service';
-import { CreatePromotionResponseDto } from './dto/responses/create-promotion.dto';
+import { CreateDiscountResponseDto } from './dto/responses/create-discount.dto';
 import { ERRORS } from 'src/utils/constants';
-import { PromotionQueryDto } from './dto/requests/get-promotions.dto';
+import { DiscountQueryDto } from './dto/requests/get-discount.dto';
 import {
   buildCursorPageInfo,
   buildPageInfo,
 } from 'src/utils/helpers/build-page-info.helper';
-import { GetPromotionsResponseDto } from './dto/responses/get-promotions.dto';
-import { GetMobileQueryDto } from 'src/common/dto/requests/get-mobile-querry.dto';
-import { GetMobilePromotionsResponseDto } from './dto/responses/get-promotions-mobile.dto';
+import { GetDiscountsResponseDto } from './dto/responses/get-discount.dto';
+import { GetMobileDiscountsResponseDto } from './dto/responses/get-discount-mobile.dto';
 import { buildCursorResult } from 'src/utils/helpers/build-cursor-result.helper';
-import { UpdatePromotionBodyDto } from './dto/requests/update-promotion.dto';
-import { DeletePromotionsBodyDto } from './dto/requests/delete-promotion.dto';
+import { UpdateDiscountBodyDto } from './dto/requests/update-discount.dto';
+import { DeleteDiscountsBodyDto } from './dto/requests/delete-discount.dto';
 import { GetProductDetailsResponseDto } from '../product/dto/responses/get-product.dto';
+import { applyDiscount } from 'src/utils/helpers/apply-discount.helper';
+import { GetMobileQueryDto } from 'src/common/dto/requests/get-mobile-query.dto';
 
 /* -------------------------------------------------------------------------- */
-/*                            Promotion Service                               */
+/*                            Discounts Service                               */
 /* -------------------------------------------------------------------------- */
 @Injectable()
-export class PromotionService {
+export class DiscountsService {
   constructor(
     private readonly databaseService: DatabaseService,
     private readonly i18nService: I18nService,
@@ -39,21 +40,26 @@ export class PromotionService {
   /** **************************************create************************************** */
 
   async create(
-    dto: CreatePromotionBodyDto,
+    dto: CreateDiscountBodyDto,
     userId: string,
-  ): Promise<CreatePromotionResponseDto> {
+  ): Promise<CreateDiscountResponseDto> {
     this.validateDiscount(dto.discountType, dto.discountValue);
     this.validateDates(dto.startDate, dto.endDate);
-    await this.validateProductIds(dto.productIds);
+    await this.validateProductIds(
+      dto.productIds,
+      undefined,
+      dto.discountType,
+      dto.discountValue,
+    );
 
-    const existing = await this.databaseService.promotion.findFirst({
+    const existing = await this.databaseService.discount.findFirst({
       where: { name: dto.name },
     });
     if (existing) {
-      throw new AppException(ERRORS.promotion.alreadyExists);
+      throw new AppException(ERRORS.Discount.alreadyExists);
     }
 
-    const promotion = await this.databaseService.promotion.create({
+    const Discount = await this.databaseService.discount.create({
       data: {
         name: dto.name,
         discountType: dto.discountType,
@@ -67,14 +73,14 @@ export class PromotionService {
           create: (dto.productIds ?? []).map((productId) => ({ productId })),
         },
       },
-      include: PROMOTION_INCLUDE,
+      include: Discount_INCLUDE,
     });
 
-    return this.formatPromotion(promotion);
+    return this.formatDiscount(Discount);
   }
 
   /****************************************findAll***************************************/
-  async findAll(query: PromotionQueryDto): Promise<GetPromotionsResponseDto> {
+  async findAll(query: DiscountQueryDto): Promise<GetDiscountsResponseDto> {
     const { page, limit, status, discountType, search } = query;
     const skip = (page - 1) * limit;
     const now = new Date();
@@ -89,20 +95,20 @@ export class PromotionService {
       }),
     };
 
-    const [promotions, total] = await Promise.all([
-      this.databaseService.promotion.findMany({
+    const [Discounts, total] = await Promise.all([
+      this.databaseService.discount.findMany({
         where,
-        include: PROMOTION_INCLUDE,
+        include: Discount_INCLUDE,
         orderBy: { createdAt: 'desc' },
         skip,
         take: limit,
       }),
-      this.databaseService.promotion.count({ where }),
+      this.databaseService.discount.count({ where }),
     ]);
 
     return {
       pageInfo: buildPageInfo(page, limit, total),
-      nodes: promotions.map((promo) => this.formatPromotion(promo)),
+      nodes: Discounts.map((promo) => this.formatDiscount(promo)),
     };
   }
 
@@ -110,7 +116,7 @@ export class PromotionService {
   async findAllMobile(
     query: GetMobileQueryDto,
     lang: LanguageCode,
-  ): Promise<GetMobilePromotionsResponseDto> {
+  ): Promise<GetMobileDiscountsResponseDto> {
     const { cursor, search, limit } = query;
     const where = {
       isDisabled: false,
@@ -135,49 +141,48 @@ export class PromotionService {
         },
       }),
     };
-    const promotion = await this.databaseService.promotion.findMany({
+    const Discount = await this.databaseService.discount.findMany({
       where,
       take: limit + 1,
       ...(cursor && { cursor: { id: cursor }, skip: 1 }),
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-      include: PROMOTION_INCLUDE,
+      include: Discount_INCLUDE,
     });
 
     const { nodes, hasNextPage, nextCursor } = buildCursorResult(
-      promotion,
+      Discount,
       limit,
     );
     return {
       pageInfo: buildCursorPageInfo(nextCursor, hasNextPage),
-      nodes: nodes.flatMap((promotion) =>
-        this.formatMobilePromotion(promotion, lang),
+      nodes: nodes.flatMap((Discount) =>
+        this.formatMobileDiscount(Discount, lang),
       ),
     };
   }
 
   /****************************************findOne***************************************/
   async findOne(id: string) {
-    const promo = await this.databaseService.promotion.findUnique({
+    const promo = await this.databaseService.discount.findUnique({
       where: { id },
-      include: PROMOTION_INCLUDE,
+      include: Discount_INCLUDE,
     });
-    if (!promo) throw new AppException(ERRORS.promotion.notFound);
+    if (!promo) throw new AppException(ERRORS.Discount.notFound);
     return promo;
   }
   /****************************************Update***************************************/
 
   async update(
     id: string,
-    dto: UpdatePromotionBodyDto,
+    dto: UpdateDiscountBodyDto,
     userId: string,
-  ): Promise<CreatePromotionResponseDto> {
+  ): Promise<CreateDiscountResponseDto> {
     const existing = await this.findOne(id);
+    const effectiveDiscountType = dto.discountType ?? existing.discountType;
+    const effectiveDiscountValue = dto.discountValue ?? existing.discountValue;
 
     if (dto.discountType && dto.discountValue !== undefined) {
-      this.validateDiscount(
-        dto.discountType ?? existing.discountType,
-        dto.discountValue ?? existing.discountValue,
-      );
+      this.validateDiscount(effectiveDiscountType, effectiveDiscountValue);
     }
     if (dto.startDate || dto.endDate) {
       this.validateDates(
@@ -185,15 +190,30 @@ export class PromotionService {
         dto.endDate ? new Date(dto.endDate) : existing.endDate,
       );
     }
-    if (dto.productId !== undefined) {
-      await this.validateProductIds([dto.productId], id);
+    if (dto.discountValue !== undefined || dto.discountType) {
+      const currentProductIds = existing.products.map((p) => p.productId);
+      await this.validateProductIds(
+        currentProductIds,
+        id,
+        effectiveDiscountType,
+        effectiveDiscountValue,
+      );
     }
-    const promotion = await this.databaseService.$transaction(async (tx) => {
+
+    if (dto.productId !== undefined) {
+      await this.validateProductIds(
+        [dto.productId],
+        id,
+        effectiveDiscountType,
+        effectiveDiscountValue,
+      );
+    }
+    const Discount = await this.databaseService.$transaction(async (tx) => {
       if (dto.productId !== undefined) {
-        await tx.promotionProduct.deleteMany({ where: { promotionId: id } });
+        await tx.discountProduct.deleteMany({ where: { DiscountId: id } });
       }
 
-      return tx.promotion.update({
+      return tx.discount.update({
         where: { id },
         data: {
           ...(dto.name && { name: dto.name }),
@@ -212,40 +232,38 @@ export class PromotionService {
             },
           }),
         },
-        include: PROMOTION_INCLUDE,
+        include: Discount_INCLUDE,
       });
     });
 
-    return this.formatPromotion(promotion);
+    return this.formatDiscount(Discount);
   }
 
   /****************************************delete***************************************/
 
-  async delete(
-    dto: DeletePromotionsBodyDto,
-  ): Promise<{ deletedCount: number }> {
-    const { promotionIds } = dto;
+  async delete(dto: DeleteDiscountsBodyDto): Promise<{ deletedCount: number }> {
+    const { DiscountIds } = dto;
 
-    if (!promotionIds.length) {
+    if (!DiscountIds.length) {
       return { deletedCount: 0 };
     }
 
     const deletedCount = await this.databaseService.$transaction(async (tx) => {
-      const promotions = await tx.promotion.findMany({
-        where: { id: { in: promotionIds } },
+      const Discounts = await tx.discount.findMany({
+        where: { id: { in: DiscountIds } },
         select: { id: true },
       });
 
-      if (promotions.length !== promotionIds.length) {
-        throw new AppException(ERRORS.promotion.notFound);
+      if (Discounts.length !== DiscountIds.length) {
+        throw new AppException(ERRORS.Discount.notFound);
       }
 
-      await tx.promotionProduct.deleteMany({
-        where: { promotionId: { in: promotionIds } },
+      await tx.discountProduct.deleteMany({
+        where: { DiscountId: { in: DiscountIds } },
       });
 
-      const { count } = await tx.promotion.deleteMany({
-        where: { id: { in: promotionIds } },
+      const { count } = await tx.discount.deleteMany({
+        where: { id: { in: DiscountIds } },
       });
 
       return count;
@@ -261,10 +279,10 @@ export class PromotionService {
   /* ----------------------------Validation Methods----------------------------- */
   private validateDiscount(type: DiscountType, value: number) {
     if (type === DiscountType.PERCENTAGE && (value <= 0 || value > 100)) {
-      throw new AppException(ERRORS.promotion.invalidPercentage);
+      throw new AppException(ERRORS.Discount.invalidPercentage);
     }
     if (type === DiscountType.AMOUNT && value <= 0) {
-      throw new AppException(ERRORS.promotion.invalidAmount);
+      throw new AppException(ERRORS.Discount.invalidAmount);
     }
   }
 
@@ -276,7 +294,7 @@ export class PromotionService {
 
     // START < END
     if (startDate >= endDate) {
-      throw new AppException(ERRORS.promotion.invalidDates);
+      throw new AppException(ERRORS.Discount.invalidDates);
     }
     const startDay = new Date(
       startDate.getFullYear(),
@@ -287,47 +305,63 @@ export class PromotionService {
 
     // START > NOW
     if (startDay < today) {
-      throw new AppException(ERRORS.promotion.invalidStartDate);
+      throw new AppException(ERRORS.Discount.invalidStartDate);
     }
   }
   private async validateProductIds(
     productIds?: string[],
-    excludePromotionId?: string,
+    excludeDiscountId?: string,
+    discountType?: DiscountType,
+    discountValue?: number,
   ) {
     if (!productIds?.length) return;
 
     const products = await this.databaseService.product.findMany({
       where: { id: { in: productIds } },
-      select: { id: true, stock: true },
+      select: { id: true, stock: true, price: true },
     });
 
     if (products.length !== productIds.length) {
-      throw new AppException(ERRORS.promotion.productsNotFound);
+      throw new AppException(ERRORS.Discount.productsNotFound);
     }
 
     if (products.some((p) => p.stock <= 0)) {
-      throw new AppException(ERRORS.promotion.productsOutOfStock);
+      throw new AppException(ERRORS.Discount.productsOutOfStock);
+    }
+    if (discountType && discountValue !== undefined) {
+      const invalid = products.some((p) => {
+        if (discountType === DiscountType.AMOUNT) {
+          return discountValue >= p.price;
+        }
+        // PERCENTAGE : applyDiscount donne finalPrice = price * (1 - value/100)
+        // donc toujours > 0 tant que value < 100, mais value = 100 → finalPrice = 0
+        // selon ta logique métier, tu peux bloquer à >= 100 ou laisser validateDiscount gérer
+        return false;
+      });
+      if (invalid) {
+        throw new AppException(ERRORS.Discount.discountExceedsPrice);
+      }
     }
 
-    const conflicting = await this.databaseService.promotionProduct.findMany({
+    const conflicting = await this.databaseService.discountProduct.findMany({
       where: {
         productId: { in: productIds },
-        promotion: {
+        Discount: {
           isDisabled: false,
           endDate: { gte: new Date() },
-          ...(excludePromotionId && { id: { not: excludePromotionId } }),
+          ...(excludeDiscountId && { id: { not: excludeDiscountId } }),
         },
       },
-      select: { productId: true, promotion: { select: { name: true } } },
+      select: { productId: true, Discount: { select: { name: true } } },
     });
 
     if (conflicting.length > 0) {
       const details = conflicting
-        .map((c) => `produit ${c.productId} → promo "${c.promotion.name}"`)
+        .map((c) => `produit ${c.productId} → promo "${c.Discount.name}"`)
         .join(', ');
       throw new AppException(
-        ERRORS.promotion.productsConflict,
-        `${ERRORS.promotion.productsConflict.message} : ${details}`,
+        ERRORS.Discount.productsConflict,
+        `${ERRORS.Discount.productsConflict.message} : ${details}`,
       );
     }
   }
@@ -336,52 +370,35 @@ export class PromotionService {
     startDate: Date,
     endDate: Date,
     isDisabled: boolean,
-  ): PromotionStatus {
-    if (isDisabled) return PromotionStatus.DISABLED;
+  ): DiscountStatus {
+    if (isDisabled) return DiscountStatus.DISABLED;
 
     const now = new Date();
-    if (now < startDate) return PromotionStatus.SCHEDULED;
-    if (now > endDate) return PromotionStatus.EXPIRED;
-    return PromotionStatus.ACTIVE;
-  }
-  /* ----------------------------Apply Discount----------------------------- */
-  private applyDiscount(
-    price: number,
-    promo: { discountType: DiscountType; discountValue: number } | null,
-  ): { finalPrice: number; discountAmount: number } {
-    if (!promo) return { finalPrice: price, discountAmount: 0 };
-
-    const discountAmount =
-      promo.discountType === DiscountType.PERCENTAGE
-        ? price * (promo.discountValue / 100)
-        : Math.min(promo.discountValue, price);
-
-    return {
-      discountAmount,
-      finalPrice: Math.max(0, price - discountAmount),
-    };
+    if (now < startDate) return DiscountStatus.SCHEDULED;
+    if (now > endDate) return DiscountStatus.EXPIRED;
+    return DiscountStatus.ACTIVE;
   }
 
   /* ----------------------------Build Status Filter------------------------- */
-  private buildStatusFilter(status: PromotionStatus, now: Date) {
+  private buildStatusFilter(status: DiscountStatus, now: Date) {
     switch (status) {
-      case PromotionStatus.ACTIVE:
+      case DiscountStatus.ACTIVE:
         return {
           isDisabled: false,
           startDate: { lte: now },
           endDate: { gte: now },
         };
-      case PromotionStatus.SCHEDULED:
+      case DiscountStatus.SCHEDULED:
         return {
           isDisabled: false,
           startDate: { gt: now },
         };
-      case PromotionStatus.EXPIRED:
+      case DiscountStatus.EXPIRED:
         return {
           isDisabled: false,
           endDate: { lt: now },
         };
-      case PromotionStatus.DISABLED:
+      case DiscountStatus.DISABLED:
         return { isDisabled: true };
       default:
         return {};
@@ -389,10 +406,10 @@ export class PromotionService {
   }
 
   /* ----------------------------Format--------------------------------------- */
-  private formatPromotion(
-    promo: PromotionWithProducts,
+  private formatDiscount(
+    promo: DiscountWithProducts,
     lang?: LanguageCode,
-  ): CreatePromotionResponseDto {
+  ): CreateDiscountResponseDto {
     const status = this.computeStatus(
       promo.startDate,
       promo.endDate,
@@ -407,7 +424,7 @@ export class PromotionService {
       status,
       productCount: promo.products.length,
       products: promo.products.map((p) => {
-        const { finalPrice, discountAmount } = this.applyDiscount(
+        const { finalPrice, discountAmount } = applyDiscount(
           p.product.price,
           promo,
         );
@@ -423,7 +440,7 @@ export class PromotionService {
           price: p.product.price,
           stockStatus: p.product.stockStatus,
           stock: p.product.stock,
-          maxQuantityPerOrder: p.product.maxQuantityPerOrder ?? 0,
+          maxQuantityPerOrder: p.product.maxQuantityPerOrder ?? null,
           images: p.product.images.map(({ cloudinaryId, url, order }) => ({
             cloudinaryId,
             url,
@@ -443,12 +460,12 @@ export class PromotionService {
     };
   }
 
-  formatMobilePromotion(
-    promo: PromotionWithProducts,
+  formatMobileDiscount(
+    promo: DiscountWithProducts,
     lang?: LanguageCode,
   ): GetProductDetailsResponseDto[] {
     return promo.products.map((p) => {
-      const { finalPrice, discountAmount } = this.applyDiscount(
+      const { finalPrice, discountAmount } = applyDiscount(
         p.product.price,
         promo,
       );
@@ -461,7 +478,7 @@ export class PromotionService {
         price: p.product.price,
         stockStatus: p.product.stockStatus,
         stock: p.product.stock,
-        maxQuantityPerOrder: p.product.maxQuantityPerOrder ?? 0,
+        maxQuantityPerOrder: p.product.maxQuantityPerOrder ?? null,
         images: p.product.images.map(({ cloudinaryId, url, order }) => ({
           cloudinaryId,
           url,

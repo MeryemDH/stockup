@@ -17,7 +17,6 @@ import { UpdateProductBodyDto } from './dto/requests/update-product.dto';
 import { DeleteProductsBodyDto } from './dto/requests/delete-products.dto';
 import { GetProductsQueryDto } from './dto/requests/get-products.dto';
 import { CreateProductResponseDto } from './dto/responses/create-product.dto';
-import { DeleteProductsResponseDto } from './dto/responses/delete-products.dto';
 import { GetProductDetailsResponseDto } from './dto/responses/get-product.dto';
 import { GetProductsResponseDto } from './dto/responses/get-products.dto';
 import { UpdateProductsResponseDto } from './dto/responses/update-product.dto';
@@ -30,7 +29,8 @@ import { LanguageCode, Role } from 'src/utils/enums';
 import type { SafeUser } from 'src/features/auth/types';
 import { CurrentLang } from 'src/common/decorators/i18n.decorator';
 import { GetMobileProductsResponseDto } from './dto/responses/get-products-mobile.dto';
-import { GetMobileQueryWithCategoryDto } from 'src/common/dto/requests/get-mobile-querry.dto';
+import { GetMobileQueryWithCategoryDto } from 'src/common/dto/requests/get-mobile-query.dto';
+import { DeleteResponseDto } from 'src/common/dto/responses/delete.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                             Product Controller                             */
@@ -153,7 +153,7 @@ export class ProductController {
   @Delete(PRODUCT_ROUTE.DELETE.path)
   @Roles(Role.ADMIN, Role.SUPPORT)
   @ResponseMessage(PRODUCT_ROUTE.DELETE.responseMessage)
-  @SwaggerResponse({ ...PRODUCT_ROUTE.DELETE, type: DeleteProductsResponseDto })
+  @SwaggerResponse({ ...PRODUCT_ROUTE.DELETE, type: DeleteResponseDto })
   /**
    * Hard-deletes one or more products.
    * @param deleteProductsBodyDto - Body containing productIds array.
@@ -161,7 +161,7 @@ export class ProductController {
    */
   delete(
     @Body() deleteProductsBodyDto: DeleteProductsBodyDto,
-  ): Promise<DeleteProductsResponseDto> {
+  ): Promise<DeleteResponseDto> {
     return this.productService.delete(deleteProductsBodyDto);
   }
 }
