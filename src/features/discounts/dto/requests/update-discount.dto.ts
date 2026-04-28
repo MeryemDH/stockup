@@ -14,12 +14,12 @@ import { DiscountType } from '@prisma/client';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
 /* -------------------------------------------------------------------------- */
-/*                           Update Promotion Body DTO                        */
+/*                           Update Discount Body DTO                        */
 /* -------------------------------------------------------------------------- */
-export class UpdatePromotionBodyDto {
+export class UpdateDiscountBodyDto {
   @ApiPropertyOptional({
     example: 'Summer Sale',
-    description: 'Name of the promotion',
+    description: 'Name of the Discount',
   })
   @IsOptional()
   @IsString()

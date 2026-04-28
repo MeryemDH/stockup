@@ -3,19 +3,19 @@
 /* **************************************************************************/
 
 import { IsEnum, IsOptional, IsString } from 'class-validator';
-import { DiscountType, PromotionStatus } from 'src/utils/enums';
+import { DiscountType, DiscountStatus } from 'src/utils/enums';
 import { PaginationQueryDto } from 'src/common/dto/requests/pagination-query.dto';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
 /* -------------------------------------------------------------------------- */
-/*                           Get All Promotions Query DTO                     */
+/*                           Get All Discounts Query DTO                     */
 /* -------------------------------------------------------------------------- */
 
-export class PromotionQueryDto extends PaginationQueryDto {
-  @ApiPropertyOptional({ enum: PromotionStatus, required: false })
+export class DiscountQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ enum: DiscountStatus, required: false })
   @IsOptional()
-  @IsEnum(PromotionStatus)
-  status?: PromotionStatus;
+  @IsEnum(DiscountStatus)
+  status?: DiscountStatus;
 
   @ApiPropertyOptional({ enum: DiscountType, required: false })
   @IsOptional()

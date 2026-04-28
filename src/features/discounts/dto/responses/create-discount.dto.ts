@@ -3,9 +3,9 @@
 /* ************************************************************************ */
 import { ApiProperty } from '@nestjs/swagger';
 import { GetProductDetailsResponseDto } from 'src/features/product/dto/responses/get-product.dto';
-import { PromotionStatus } from 'src/utils/enums';
+import { DiscountStatus } from 'src/utils/enums';
 
-export class CreatePromotionResponseDto {
+export class CreateDiscountResponseDto {
   @ApiProperty({})
   id: string;
   @ApiProperty({})
@@ -17,7 +17,7 @@ export class CreatePromotionResponseDto {
   @ApiProperty({})
   endDate: Date;
   @ApiProperty({})
-  status: PromotionStatus;
+  status: DiscountStatus;
   @ApiProperty({})
   productCount: number;
   @ApiProperty({})

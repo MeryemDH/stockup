@@ -9,7 +9,7 @@ datasource db {
 /* ************************************************************************ */
 /*                                  Enums                                   */
 /* ************************************************************************ */
-enum PromotionStatus {
+enum DiscountStatus {
   ACTIVE      //  (startDate <= now <= endDate)
   SCHEDULED   //  (startDate > now)
   EXPIRED     //  (endDate < now)
@@ -100,9 +100,10 @@ model User {
   categoriesUpdated Category[]     @relation("CategoryUpdatedBy")
   productsCreated   Product[]      @relation("ProductCreatedBy")
   productsUpdated   Product[]      @relation("ProductUpdatedBy")
-  promotionsCreated Promotion[] @relation("PromotionCreatedBy")
-  promotionsUpdated Promotion[] @relation("PromotionUpdatedBy")
-
+  DiscountsCreated Discount[] @relation("DiscountCreatedBy")
+  DiscountsUpdated Discount[] @relation("DiscountUpdatedBy")
+  
+  cart Cart?
   profile           Profile?
   refreshTokens     RefreshToken[]
   resetTokens       ResetToken[]
@@ -195,7 +196,8 @@ model Product {
   displayNameKey      TranslationKey @relation("ProductDisplayName", fields: [displayNameId], references: [id])
   images              ProductImage[]
   categories          Category[]      @relation("CategoryToProduct")
-  promotions          PromotionProduct[]
+  Discounts          DiscountProduct[]
+  cartItems           CartItem[]
   maxQuantityPerOrder Int?
 
   @@index([displayNameId])
@@ -213,12 +215,12 @@ model ProductImage {
   @@index([productId])
   @@index([productId, order])
 }
+
 /* ************************************************************************ */
-/*                             Promotion Model                              */
+/*                             Discount Model                              */
 /* ************************************************************************ */
 
-
-model Promotion {
+model Discount {
   id            String       @id @default(cuid())
   name          String
   discountType  DiscountType
@@ -230,19 +232,48 @@ model Promotion {
   updatedAt     DateTime     @updatedAt
   createdById   String?
   updatedById   String?
-  createdBy     User?        @relation("PromotionCreatedBy", fields: [createdById], references: [id])
-  updatedBy     User?        @relation("PromotionUpdatedBy", fields: [updatedById], references: [id])
+  createdBy     User?        @relation("DiscountCreatedBy", fields: [createdById], references: [id])
+  updatedBy     User?        @relation("DiscountUpdatedBy", fields: [updatedById], references: [id])
 
-  products      PromotionProduct[]
+  products      DiscountProduct[]
 
   @@index([startDate, endDate])
 }
 
-model PromotionProduct {
-  promotionId String
+model DiscountProduct {
+  DiscountId String
   productId   String
-  promotion   Promotion @relation(fields: [promotionId], references: [id], onDelete: Cascade)
+  Discount   Discount @relation(fields: [DiscountId], references: [id], onDelete: Cascade)
   product     Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
 
-  @@id([promotionId, productId])
+  @@id([DiscountId, productId])
+}
+/* ************************************************************************ */
+/*                              Cart Model                                  */
+/* ************************************************************************ */
+
+model Cart {
+  id        String     @id @default(cuid())
+  userId    String     @unique
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     CartItem[]
+
+  @@index([userId])
+}
+
+model CartItem {
+  id        String   @id @default(cuid())
+  cartId    String
+  productId String
+  quantity  Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([cartId, productId])
+  @@index([cartId])
+  @@index([productId])
 }

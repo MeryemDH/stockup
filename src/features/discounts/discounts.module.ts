@@ -2,14 +2,14 @@
 /*                                Dependencies                              */
 /* ************************************************************************ */
 import { Module } from '@nestjs/common';
-import { PromotionService } from './promotion.service';
-import { PromotionController } from './promotion.controller';
+import { DiscountsService } from './discounts.service';
 import { I18nService } from 'src/common/modules/i18n/i18n.service';
 import { DatabaseModule } from 'src/database/database.module';
+import { DiscountsController } from './discounts.controller';
 
 @Module({
   imports: [DatabaseModule],
-  providers: [PromotionService, I18nService],
-  controllers: [PromotionController],
+  providers: [DiscountsService, I18nService],
+  controllers: [DiscountsController],
 })
-export class PromotionModule {}
+export class DiscountsModule {}

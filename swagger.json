@@ -1706,7 +1706,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DeleteProductsResponseDto"
+                  "$ref": "#/components/schemas/DeleteResponseDto"
                 }
               }
             }
@@ -2172,7 +2172,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DeleteCategoriesResponseDto"
+                  "$ref": "#/components/schemas/DeleteResponseDto"
                 }
               }
             }
@@ -2640,7 +2640,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CreateInternalUserResponseDto"
+                  "$ref": "#/components/schemas/DeleteResponseDto"
                 }
               }
             }
@@ -3122,27 +3122,27 @@
         ]
       }
     },
-    "/api/v1/promotion": {
+    "/api/v1/Discount": {
       "post": {
-        "operationId": "PromotionController_create",
+        "operationId": "DiscountsController_create",
         "parameters": [],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CreatePromotionBodyDto"
+                "$ref": "#/components/schemas/CreateDiscountBodyDto"
               }
             }
           }
         },
         "responses": {
           "201": {
-            "description": "Promotion created successfully",
+            "description": "Discount created successfully",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CreatePromotionResponseDto"
+                  "$ref": "#/components/schemas/CreateDiscountResponseDto"
                 }
               }
             }
@@ -3193,11 +3193,11 @@
           }
         },
         "tags": [
-          "Promotion"
+          "Discounts"
         ]
       },
       "get": {
-        "operationId": "PromotionController_findAll",
+        "operationId": "DiscountsController_findAll",
         "parameters": [
           {
             "name": "page",
@@ -3252,11 +3252,11 @@
         ],
         "responses": {
           "200": {
-            "description": "Promotions retrieved successfully",
+            "description": "Discounts retrieved successfully",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GetPromotionsResponseDto"
+                  "$ref": "#/components/schemas/GetDiscountsResponseDto"
                 }
               }
             }
@@ -3307,25 +3307,25 @@
           }
         },
         "tags": [
-          "Promotion"
+          "Discounts"
         ]
       },
       "delete": {
-        "operationId": "PromotionController_delete",
+        "operationId": "DiscountsController_delete",
         "parameters": [],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/DeletePromotionsBodyDto"
+                "$ref": "#/components/schemas/DeleteDiscountsBodyDto"
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Promotion(s) deleted successfully",
+            "description": "Discount(s) deleted successfully",
             "content": {
               "application/json": {
                 "schema": {
@@ -3380,13 +3380,13 @@
           }
         },
         "tags": [
-          "Promotion"
+          "Discounts"
         ]
       }
     },
-    "/api/v1/promotion/mobile": {
+    "/api/v1/Discount/mobile": {
       "get": {
-        "operationId": "PromotionController_findAllMobile",
+        "operationId": "DiscountsController_findAllMobile",
         "parameters": [
           {
             "name": "cursor",
@@ -3432,11 +3432,11 @@
         ],
         "responses": {
           "200": {
-            "description": "Promotions retrieved successfully",
+            "description": "Discounts retrieved successfully",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/GetMobilePromotionsResponseDto"
+                  "$ref": "#/components/schemas/GetMobileDiscountsResponseDto"
                 }
               }
             }
@@ -3487,16 +3487,16 @@
           }
         },
         "tags": [
-          "Promotion"
+          "Discounts"
         ]
       }
     },
-    "/api/v1/promotion/{promotionId}": {
+    "/api/v1/Discount/{DiscountId}": {
       "patch": {
-        "operationId": "PromotionController_update",
+        "operationId": "DiscountsController_update",
         "parameters": [
           {
-            "name": "promotionId",
+            "name": "DiscountId",
             "required": true,
             "in": "path",
             "schema": {
@@ -3509,18 +3509,18 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdatePromotionBodyDto"
+                "$ref": "#/components/schemas/UpdateDiscountBodyDto"
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": "Promotion updated successfully",
+            "description": "Discount updated successfully",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CreatePromotionResponseDto"
+                  "$ref": "#/components/schemas/CreateDiscountResponseDto"
                 }
               }
             }
@@ -3571,7 +3571,340 @@
           }
         },
         "tags": [
-          "Promotion"
+          "Discounts"
+        ]
+      }
+    },
+    "/api/v1/cart": {
+      "post": {
+        "operationId": "CartController_addItemToCart",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddToCartDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Item added to cart successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddToCartResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Cart"
+        ]
+      },
+      "get": {
+        "operationId": "CartController_getCart",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "507f1f77bcf86cd799439011",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "lang",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "FR",
+              "type": "string",
+              "enum": [
+                "FR",
+                "EN",
+                "AR"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cart items retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetMobileCartResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Cart"
+        ]
+      },
+      "delete": {
+        "operationId": "CartController_delete",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/deleteCartItemsBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cart item(s) deleted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  },
+                  {
+                    "status": 404,
+                    "code": 4002,
+                    "message": "some product IDs do not exist"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Cart"
+        ]
+      }
+    },
+    "/api/v1/cart/{cartItemId}": {
+      "patch": {
+        "operationId": "CartController_updateItemInCart",
+        "parameters": [
+          {
+            "name": "cartItemId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCartItemDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cart item updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddToCartResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Cart"
         ]
       }
     }
@@ -4711,7 +5044,7 @@
           }
         }
       },
-      "DeleteProductsResponseDto": {
+      "DeleteResponseDto": {
         "type": "object",
         "properties": {
           "deletedCount": {
@@ -4970,19 +5303,6 @@
             "default": false
           }
         }
-      },
-      "DeleteCategoriesResponseDto": {
-        "type": "object",
-        "properties": {
-          "deletedCount": {
-            "type": "number",
-            "example": 0,
-            "description": "Number of products deleted"
-          }
-        },
-        "required": [
-          "deletedCount"
-        ]
       },
       "DeleteCategoriesBodyDto": {
         "type": "object",
@@ -5251,7 +5571,7 @@
           "nodes"
         ]
       },
-      "CreatePromotionResponseDto": {
+      "CreateDiscountResponseDto": {
         "type": "object",
         "properties": {
           "id": {
@@ -5305,13 +5625,13 @@
           "updatedAt"
         ]
       },
-      "CreatePromotionBodyDto": {
+      "CreateDiscountBodyDto": {
         "type": "object",
         "properties": {
           "name": {
             "type": "string",
             "example": "Summer Sale",
-            "description": "Name of the promotion"
+            "description": "Name of the discount"
           },
           "discountType": {
             "type": "string",
@@ -5327,20 +5647,20 @@
             "format": "date-time",
             "type": "string",
             "example": "2023-06-01T00:00:00.000Z",
-            "description": "Start date of the promotion"
+            "description": "Start date of the Discount"
           },
           "endDate": {
             "format": "date-time",
             "type": "string",
             "example": "2023-06-30T23:59:59.000Z",
-            "description": "End date of the promotion"
+            "description": "End date of the Discount"
           },
           "productIds": {
             "example": [
               "product-1",
               "product-2"
             ],
-            "description": "List of product IDs associated with the promotion",
+            "description": "List of product IDs associated with the Discount",
             "type": "array",
             "items": {
               "type": "string"
@@ -5356,7 +5676,7 @@
           "productIds"
         ]
       },
-      "GetPromotionsResponseDto": {
+      "GetDiscountsResponseDto": {
         "type": "object",
         "properties": {
           "pageInfo": {
@@ -5365,7 +5685,7 @@
           "nodes": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/CreatePromotionResponseDto"
+              "$ref": "#/components/schemas/CreateDiscountResponseDto"
             }
           }
         },
@@ -5374,7 +5694,7 @@
           "nodes"
         ]
       },
-      "GetMobilePromotionsResponseDto": {
+      "GetMobileDiscountsResponseDto": {
         "type": "object",
         "properties": {
           "pageInfo": {
@@ -5393,13 +5713,13 @@
           "nodes"
         ]
       },
-      "UpdatePromotionBodyDto": {
+      "UpdateDiscountBodyDto": {
         "type": "object",
         "properties": {
           "name": {
             "type": "string",
             "example": "Summer Sale",
-            "description": "Name of the promotion"
+            "description": "Name of the Discount"
           },
           "discountType": {
             "type": "string",
@@ -5437,15 +5757,15 @@
         "type": "object",
         "properties": {}
       },
-      "DeletePromotionsBodyDto": {
+      "DeleteDiscountsBodyDto": {
         "type": "object",
         "properties": {
-          "promotionIds": {
+          "DiscountIds": {
             "example": [
               "clx1234abc",
               "clx5678def"
             ],
-            "description": "List of promotion IDs to delete",
+            "description": "List of Discount IDs to delete",
             "type": "array",
             "items": {
               "type": "string"
@@ -5453,7 +5773,242 @@
           }
         },
         "required": [
-          "promotionIds"
+          "DiscountIds"
+        ]
+      },
+      "CartItemProductResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "displayProductName": {
+            "$ref": "#/components/schemas/LocalizedTextDto"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "originalPrice": {
+            "type": "number"
+          },
+          "stock": {
+            "type": "number"
+          },
+          "maxQuantityPerOrder": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "displayProductName",
+          "images",
+          "originalPrice",
+          "stock",
+          "maxQuantityPerOrder"
+        ]
+      },
+      "CartItemDiscountDto": {
+        "type": "object",
+        "properties": {
+          "DiscountId": {
+            "type": "string"
+          },
+          "discountType": {
+            "type": "string",
+            "enum": [
+              "PERCENTAGE",
+              "AMOUNT"
+            ]
+          },
+          "discountValue": {
+            "type": "number"
+          },
+          "discountAmountPerUnit": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "DiscountId",
+          "discountType",
+          "discountValue",
+          "discountAmountPerUnit"
+        ]
+      },
+      "CartItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "productId": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "product": {
+            "$ref": "#/components/schemas/CartItemProductResponseDto"
+          },
+          "discount": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CartItemDiscountDto"
+              }
+            ]
+          },
+          "unitPriceAfterDiscount": {
+            "type": "number"
+          },
+          "subtotalOriginal": {
+            "type": "number"
+          },
+          "subtotalAfterDiscount": {
+            "type": "number"
+          },
+          "subtotalDiscount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "productId",
+          "quantity",
+          "product",
+          "discount",
+          "unitPriceAfterDiscount",
+          "subtotalOriginal",
+          "subtotalAfterDiscount",
+          "subtotalDiscount"
+        ]
+      },
+      "CartSummaryDto": {
+        "type": "object",
+        "properties": {
+          "totalOriginal": {
+            "type": "number",
+            "description": "Sum of all originalPrice × quantity"
+          },
+          "totalDiscount": {
+            "type": "number",
+            "description": "Sum of all discounts across items"
+          },
+          "totalAfterDiscount": {
+            "type": "number",
+            "description": "Amount to pay after all discounts"
+          },
+          "itemCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "totalOriginal",
+          "totalDiscount",
+          "totalAfterDiscount",
+          "itemCount"
+        ]
+      },
+      "AddToCartResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartItemDto"
+            }
+          },
+          "summary": {
+            "$ref": "#/components/schemas/CartSummaryDto"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "items",
+          "summary",
+          "updatedAt"
+        ]
+      },
+      "AddToCartDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "example": "clx123abc",
+            "description": "Product ID to add"
+          },
+          "quantity": {
+            "type": "number",
+            "example": 1,
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "productId",
+          "quantity"
+        ]
+      },
+      "UpdateCartItemDto": {
+        "type": "object",
+        "properties": {
+          "quantity": {
+            "type": "number",
+            "example": 2,
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "quantity"
+        ]
+      },
+      "GetMobileCartResponseDto": {
+        "type": "object",
+        "properties": {
+          "pageInfo": {
+            "$ref": "#/components/schemas/MobilePageInfoDto"
+          },
+          "nodes": {
+            "description": "List of items for the current page.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartItemDto"
+            }
+          },
+          "summary": {
+            "$ref": "#/components/schemas/CartSummaryDto"
+          }
+        },
+        "required": [
+          "pageInfo",
+          "nodes",
+          "summary"
+        ]
+      },
+      "deleteCartItemsBodyDto": {
+        "type": "object",
+        "properties": {
+          "cartItemIds": {
+            "description": "Array of cart item IDs to remove",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "cartItemIds"
         ]
       }
     }

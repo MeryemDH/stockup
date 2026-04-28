@@ -14,10 +14,10 @@ import { DiscountType } from '@prisma/client';
 import { ApiProperty } from '@nestjs/swagger';
 
 /* -------------------------------------------------------------------------- */
-/*                           Create Promotion Body DTO                        */
+/*                           Create Discount Body DTO                        */
 /* -------------------------------------------------------------------------- */
-export class CreatePromotionBodyDto {
-  @ApiProperty({ example: 'Summer Sale', description: 'Name of the promotion' })
+export class CreateDiscountBodyDto {
+  @ApiProperty({ example: 'Summer Sale', description: 'Name of the discount' })
   @IsString()
   name: string;
 
@@ -32,21 +32,21 @@ export class CreatePromotionBodyDto {
 
   @ApiProperty({
     example: '2023-06-01T00:00:00.000Z',
-    description: 'Start date of the promotion',
+    description: 'Start date of the Discount',
   })
   @IsDateString()
   startDate: Date;
 
   @ApiProperty({
     example: '2023-06-30T23:59:59.000Z',
-    description: 'End date of the promotion',
+    description: 'End date of the Discount',
   })
   @IsDateString()
   endDate: Date;
 
   @ApiProperty({
     example: ['product-1', 'product-2'],
-    description: 'List of product IDs associated with the promotion',
+    description: 'List of product IDs associated with the Discount',
   })
   @IsArray()
   @IsOptional()

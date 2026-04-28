@@ -1,13 +1,17 @@
 /* ************************************************************************** */
 /*                                Dependencies                                */
 /* ************************************************************************** */
+
 import { ApiProperty } from '@nestjs/swagger';
+import { CartItemDto } from './get-cart-item.dto';
+import { CartSummaryDto } from './get-cart.dto';
 
 /* -------------------------------------------------------------------------- */
-/*                         Delete Products Response DTO                       */
+/*                         Add To Cart Response DTO                          */
 /* -------------------------------------------------------------------------- */
-
-export class DeleteCategoriesResponseDto {
-  @ApiProperty({ example: 0, description: 'Number of products deleted' })
-  deletedCount: number;
+export class AddToCartResponseDto {
+  @ApiProperty() id: string;
+  @ApiProperty({ type: [CartItemDto] }) items: CartItemDto[];
+  @ApiProperty() summary: CartSummaryDto;
+  @ApiProperty() updatedAt: Date;
 }

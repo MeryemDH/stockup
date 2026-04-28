@@ -3,13 +3,12 @@
 /* ************************************************************************ */
 
 import { Injectable } from '@nestjs/common';
-import { DiscountType, LanguageCode, Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import { DatabaseService } from 'src/database/database.service';
 import { CreateProductBodyDto } from './dto/requests/create-product.dto';
 import { UpdateProductBodyDto } from './dto/requests/update-product.dto';
 import { DeleteProductsBodyDto } from './dto/requests/delete-products.dto';
 import { CreateProductResponseDto } from './dto/responses/create-product.dto';
-import { DeleteProductsResponseDto } from './dto/responses/delete-products.dto';
 import { AppException } from 'src/common/exceptions/app.exception';
 import { ERRORS } from 'src/utils/constants';
 import { getStockStatus } from 'src/utils/helpers/get-stock-status.helper';
@@ -26,9 +25,12 @@ import {
   ProductDetailsPayload,
 } from './constants/product.selects';
 import { GetMobileProductsResponseDto } from './dto/responses/get-products-mobile.dto';
-import { GetMobileQueryWithCategoryDto } from 'src/common/dto/requests/get-mobile-querry.dto';
+import { GetMobileQueryWithCategoryDto } from 'src/common/dto/requests/get-mobile-query.dto';
 import { buildCursorResult } from 'src/utils/helpers/build-cursor-result.helper';
 import { UpdateProductsResponseDto } from './dto/responses/update-product.dto';
+import { applyDiscount } from 'src/utils/helpers/apply-discount.helper';
+import { LanguageCode } from 'src/utils/enums';
+import { DeleteResponseDto } from 'src/common/dto/responses/delete.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                              Product Service                               */
@@ -286,7 +288,7 @@ export class ProductService {
         price: productData.price,
         stock: productData.stock,
         stockStatus,
-        maxQuantityPerOrder: productData.maxQuantityPerOrder ?? 0,
+        maxQuantityPerOrder: productData.maxQuantityPerOrder ?? null,
         isActive: productData.isActive ?? true,
         createdById: userId,
         categories: {
@@ -310,7 +312,7 @@ export class ProductService {
       price: product.price,
       stock: product.stock,
       stockStatus: product.stockStatus,
-      maxQuantityPerOrder: product.maxQuantityPerOrder ?? 0,
+      maxQuantityPerOrder: product.maxQuantityPerOrder ?? null,
       isActive: product.isActive,
       createdAt: product.createdAt,
       updatedAt: product.updatedAt,
@@ -434,7 +436,7 @@ export class ProductService {
    */
   async delete(
     deleteProductsBodyDto: DeleteProductsBodyDto,
-  ): Promise<DeleteProductsResponseDto> {
+  ): Promise<DeleteResponseDto> {
     const { productIds } = deleteProductsBodyDto;
 
     if (!productIds.length) {
@@ -542,7 +544,7 @@ export class ProductService {
       price: product.price,
       stock: product.stock,
       stockStatus: product.stockStatus,
-      maxQuantityPerOrder: product.maxQuantityPerOrder ?? 0,
+      maxQuantityPerOrder: product.maxQuantityPerOrder ?? null,
       isActive: product.isActive,
       createdAt: product.createdAt,
       updatedAt: product.updatedAt,
@@ -565,20 +567,19 @@ export class ProductService {
     product: ProductDetailsPayload,
     lang?: LanguageCode,
   ): GetProductDetailsResponseDto {
-    const activePromo = product.promotions?.[0]?.promotion ?? null;
+    const activePromo = product.Discounts?.[0]?.Discount ?? null;
 
-    const discountAmount = activePromo
-      ? activePromo.discountType === DiscountType.PERCENTAGE
-        ? product.price * (activePromo.discountValue / 100)
-        : Math.min(activePromo.discountValue, product.price)
-      : 0;
+    const { finalPrice, discountAmount } = applyDiscount(
+      product.price,
+      activePromo,
+    );
 
     return {
       id: product.id,
       price: product.price,
       stockStatus: product.stockStatus,
       stock: product.stock,
-      maxQuantityPerOrder: product.maxQuantityPerOrder ?? 0,
+      maxQuantityPerOrder: product.maxQuantityPerOrder ?? null,
       productDisplayName: this.i18nService.buildDisplayName(
         product.displayNameKey,
         lang,
@@ -592,7 +593,7 @@ export class ProductService {
         discountType: activePromo?.discountType ?? null,
         discountValue: activePromo?.discountValue ?? null,
         discountAmount,
-        finalPrice: Math.max(0, product.price - discountAmount),
+        finalPrice,
       },
     };
   }

@@ -5,15 +5,15 @@ import { IsArray, IsString, ArrayMinSize } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 /* -------------------------------------------------------------------------- */
-/*                           Delete Promotions Body DTO                       */
+/*                           Delete Discounts Body DTO                       */
 /* -------------------------------------------------------------------------- */
-export class DeletePromotionsBodyDto {
+export class DeleteDiscountsBodyDto {
   @ApiProperty({
     example: ['clx1234abc', 'clx5678def'],
-    description: 'List of promotion IDs to delete',
+    description: 'List of Discount IDs to delete',
   })
   @IsArray()
   @ArrayMinSize(1)
   @IsString({ each: true })
-  promotionIds: string[];
+  DiscountIds: string[];
 }
