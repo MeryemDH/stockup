@@ -4577,6 +4577,9 @@
             "type": "number",
             "nullable": true
           },
+          "lowStockThreshold": {
+            "type": "number"
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -4632,6 +4635,7 @@
           "stock",
           "isActive",
           "stockStatus",
+          "lowStockThreshold",
           "createdAt",
           "updatedAt",
           "categories",
@@ -4841,6 +4845,9 @@
             "type": "number",
             "nullable": true
           },
+          "lowStockThreshold": {
+            "type": "number"
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -4880,6 +4887,7 @@
           "stock",
           "isActive",
           "stockStatus",
+          "lowStockThreshold",
           "createdAt",
           "updatedAt",
           "categories",
@@ -4917,6 +4925,22 @@
             "type": "number",
             "description": "Available stock quantity (must be >= 0)",
             "example": 50,
+            "minimum": 0
+          },
+          "stockStatus": {
+            "type": "string",
+            "description": "Stock status of the product",
+            "example": "IN_STOCK",
+            "enum": [
+              "IN_STOCK",
+              "LOW_STOCK",
+              "OUT_OF_STOCK"
+            ]
+          },
+          "lowStockThreshold": {
+            "type": "number",
+            "description": "Threshold to consider the product as low stock (must be >= 0)",
+            "example": 10,
             "minimum": 0
           },
           "maxQuantityPerOrder": {
@@ -4965,6 +4989,8 @@
           "displayNameInEn",
           "price",
           "stock",
+          "stockStatus",
+          "lowStockThreshold",
           "isActive",
           "categoryIds",
           "images"
@@ -5001,6 +5027,22 @@
             "type": "number",
             "description": "Available stock quantity (must be >= 0)",
             "example": 50,
+            "minimum": 0
+          },
+          "stockStatus": {
+            "type": "string",
+            "description": "Stock status of the product",
+            "example": "IN_STOCK",
+            "enum": [
+              "IN_STOCK",
+              "LOW_STOCK",
+              "OUT_OF_STOCK"
+            ]
+          },
+          "lowStockThreshold": {
+            "type": "number",
+            "description": "Threshold to consider the product as low stock (must be >= 0)",
+            "example": 10,
             "minimum": 0
           },
           "maxQuantityPerOrder": {

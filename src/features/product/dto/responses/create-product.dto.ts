@@ -50,6 +50,9 @@ export class CreateProductResponseDto {
   @ApiPropertyOptional({ nullable: true, type: Number })
   maxQuantityPerOrder?: number | null;
 
+  @ApiProperty({ type: Number })
+  lowStockThreshold: number;
+
   @ApiProperty({})
   createdAt: Date;
 
