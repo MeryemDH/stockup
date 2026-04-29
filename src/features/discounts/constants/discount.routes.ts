@@ -9,7 +9,7 @@ import { SUCCESS_MESSAGES } from 'src/utils/constants/success-message.constant';
 /*                                Constants                                */
 /* ************************************************************************ */
 export const Discount_ROUTE = {
-  BASE: 'Discount',
+  BASE: 'discount',
 
   /********************CREATE*********************/
   CREATE: {

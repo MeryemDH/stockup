@@ -199,6 +199,7 @@ model Product {
   Discounts          DiscountProduct[]
   cartItems           CartItem[]
   maxQuantityPerOrder Int?
+  
 
   @@index([displayNameId])
 }
