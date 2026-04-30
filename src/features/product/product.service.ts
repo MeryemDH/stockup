@@ -11,7 +11,6 @@ import { DeleteProductsBodyDto } from './dto/requests/delete-products.dto';
 import { CreateProductResponseDto } from './dto/responses/create-product.dto';
 import { AppException } from 'src/common/exceptions/app.exception';
 import { ERRORS } from 'src/utils/constants';
-import { getStockStatus } from 'src/utils/helpers/get-stock-status.helper';
 import { GetProductDetailsResponseDto } from './dto/responses/get-product.dto';
 import { GetProductsQueryDto } from './dto/requests/get-products.dto';
 import { GetProductsResponseDto } from './dto/responses/get-products.dto';
@@ -263,9 +262,6 @@ export class ProductService {
     // ── Step 1 : Validate categories ─────────────────────────────────
     await this.validateCategories(categoryIds);
 
-    // ── Step 2 : Compute stock status ────────────────────────────────
-    const stockStatus = getStockStatus(productData.stock);
-
     const displayNameId = await this.i18nService.createTranslationKey(
       this.i18nService.extractFromFlat(createProductBodyDto, 'displayName'),
     );
@@ -288,7 +284,8 @@ export class ProductService {
         descriptionId,
         price: productData.price,
         stock: productData.stock,
-        stockStatus,
+        stockStatus: productData.stockStatus,
+        lowStockThreshold: productData.lowStockThreshold,
         maxQuantityPerOrder: productData.maxQuantityPerOrder ?? null,
         isActive: productData.isActive ?? true,
         createdById: userId,
@@ -314,6 +311,7 @@ export class ProductService {
       stock: product.stock,
       stockStatus: product.stockStatus,
       maxQuantityPerOrder: product.maxQuantityPerOrder ?? null,
+      lowStockThreshold: product.lowStockThreshold ?? null,
       isActive: product.isActive,
       createdAt: product.createdAt,
       updatedAt: product.updatedAt,
@@ -350,18 +348,26 @@ export class ProductService {
     updateProductBodyDto: UpdateProductBodyDto,
     userId: string,
   ): Promise<UpdateProductsResponseDto> {
-    const { categoryIds, images, price, stock, isActive, maxQuantityPerOrder } =
-      updateProductBodyDto;
+    const {
+      categoryIds,
+      images,
+      price,
+      stock,
+      isActive,
+      maxQuantityPerOrder,
+      lowStockThreshold,
+      stockStatus,
+    } = updateProductBodyDto;
 
     // ── Step 1 : Check product exists ────────────────────────────────
     const existingProduct = await this.findProductOrThrow(productId);
 
-    // ── Step 3 : Validate categories if provided ─────────────────────
+    // ── Step 2 : Validate categories if provided ─────────────────────
     if (categoryIds?.length) {
       await this.validateCategories(categoryIds);
     }
 
-    // ── Step 4 : update traductions displayName ───────────
+    // ── Step 3 : Update translations displayName ──────────────────────
     const nameInput = this.i18nService.extractFromFlat(
       updateProductBodyDto,
       'displayName',
@@ -373,7 +379,7 @@ export class ProductService {
       );
     }
 
-    // ── Step 5 : update traductions description ───────────
+    // ── Step 4 : Update translations description ──────────────────────
     const descInput = this.i18nService.extractFromFlat(
       updateProductBodyDto,
       'description',
@@ -393,10 +399,8 @@ export class ProductService {
         });
       }
     }
-    // ── Step 4 : Recompute stockStatus if stock is updated ───────────
-    const stockStatus = stock !== undefined ? getStockStatus(stock) : undefined;
 
-    // ── Step 5 : Persist update ──────────────────────────────────────
+    // ── Step 5 : Persist update ───────────────────────────────────────
     const product = await this.databaseService.product.update({
       where: { id: productId },
       data: {
@@ -405,6 +409,7 @@ export class ProductService {
         ...(isActive !== undefined && { isActive }),
         ...(stockStatus !== undefined && { stockStatus }),
         ...(maxQuantityPerOrder !== undefined && { maxQuantityPerOrder }),
+        ...(lowStockThreshold !== undefined && { lowStockThreshold }),
         updatedById: userId,
         ...(categoryIds && {
           categories: { set: categoryIds.map((id) => ({ id })) },
@@ -549,8 +554,9 @@ export class ProductService {
       price: product.price,
       stock: product.stock,
       stockStatus: product.stockStatus,
-      isActive: product.isActive,
       maxQuantityPerOrder: product.maxQuantityPerOrder ?? null,
+      lowStockThreshold: product.lowStockThreshold,
+      isActive: product.isActive,
       createdAt: product.createdAt,
       updatedAt: product.updatedAt,
       productDisplayName: this.i18nService.buildDisplayName(

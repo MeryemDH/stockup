@@ -4548,6 +4548,140 @@
           "categoryDisplayName"
         ]
       },
+<<<<<<< HEAD
+=======
+      "UpdateProductsResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "displayNameId": {
+            "type": "string"
+          },
+          "descriptionId": {
+            "type": "string"
+          },
+          "price": {
+            "type": "number"
+          },
+          "stock": {
+            "type": "number"
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true
+          },
+          "stockStatus": {
+            "type": "string"
+          },
+          "maxQuantityPerOrder": {
+            "type": "number",
+            "nullable": true
+          },
+          "lowStockThreshold": {
+            "type": "number"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Categories"
+            }
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cloudinaryId": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "order": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "productDisplayName": {
+            "description": "Nom de produit avec traductions",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextDto"
+              }
+            ]
+          },
+          "description": {
+            "description": "Description avec traductions",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "displayNameId",
+          "price",
+          "stock",
+          "isActive",
+          "stockStatus",
+          "lowStockThreshold",
+          "createdAt",
+          "updatedAt",
+          "categories",
+          "images",
+          "productDisplayName"
+        ]
+      },
+      "GetProductsResponseDto": {
+        "type": "object",
+        "properties": {
+          "pageInfo": {
+            "$ref": "#/components/schemas/PageInfoDto"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UpdateProductsResponseDto"
+            }
+          }
+        },
+        "required": [
+          "pageInfo",
+          "nodes"
+        ]
+      },
+      "MobilePageInfoDto": {
+        "type": "object",
+        "properties": {
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "example": "cmmlvw4ku0002wgv1ymbgds61",
+            "description": "Cursor (id) to pass as ?cursor=... for the next page, or null if none."
+          },
+          "hasNextPage": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "nextCursor",
+          "hasNextPage"
+        ]
+      },
+>>>>>>> fix/products
       "DiscountProductDto": {
         "type": "object",
         "properties": {
@@ -4830,6 +4964,9 @@
             "type": "number",
             "nullable": true
           },
+          "lowStockThreshold": {
+            "type": "number"
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -4873,7 +5010,11 @@
           "price",
           "stock",
           "stockStatus",
+<<<<<<< HEAD
           "isActive",
+=======
+          "lowStockThreshold",
+>>>>>>> fix/products
           "createdAt",
           "updatedAt",
           "images",
@@ -4912,6 +5053,22 @@
             "type": "number",
             "description": "Available stock quantity (must be >= 0)",
             "example": 50,
+            "minimum": 0
+          },
+          "stockStatus": {
+            "type": "string",
+            "description": "Stock status of the product",
+            "example": "IN_STOCK",
+            "enum": [
+              "IN_STOCK",
+              "LOW_STOCK",
+              "OUT_OF_STOCK"
+            ]
+          },
+          "lowStockThreshold": {
+            "type": "number",
+            "description": "Threshold to consider the product as low stock (must be >= 0)",
+            "example": 10,
             "minimum": 0
           },
           "maxQuantityPerOrder": {
@@ -4960,6 +5117,8 @@
           "displayNameInEn",
           "price",
           "stock",
+          "stockStatus",
+          "lowStockThreshold",
           "isActive",
           "categoryIds",
           "images"
@@ -5078,6 +5237,22 @@
             "type": "number",
             "description": "Available stock quantity (must be >= 0)",
             "example": 50,
+            "minimum": 0
+          },
+          "stockStatus": {
+            "type": "string",
+            "description": "Stock status of the product",
+            "example": "IN_STOCK",
+            "enum": [
+              "IN_STOCK",
+              "LOW_STOCK",
+              "OUT_OF_STOCK"
+            ]
+          },
+          "lowStockThreshold": {
+            "type": "number",
+            "description": "Threshold to consider the product as low stock (must be >= 0)",
+            "example": 10,
             "minimum": 0
           },
           "maxQuantityPerOrder": {
