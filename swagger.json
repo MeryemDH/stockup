@@ -4548,133 +4548,6 @@
           "categoryDisplayName"
         ]
       },
-      "UpdateProductsResponseDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "displayNameId": {
-            "type": "string"
-          },
-          "descriptionId": {
-            "type": "string"
-          },
-          "price": {
-            "type": "number"
-          },
-          "stock": {
-            "type": "number"
-          },
-          "isActive": {
-            "type": "boolean",
-            "example": true
-          },
-          "stockStatus": {
-            "type": "string"
-          },
-          "maxQuantityPerOrder": {
-            "type": "number",
-            "nullable": true
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "updatedAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "categories": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Categories"
-            }
-          },
-          "images": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "cloudinaryId": {
-                  "type": "string"
-                },
-                "url": {
-                  "type": "string"
-                },
-                "order": {
-                  "type": "number"
-                }
-              }
-            }
-          },
-          "productDisplayName": {
-            "description": "Nom de produit avec traductions",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LocalizedTextDto"
-              }
-            ]
-          },
-          "description": {
-            "description": "Description avec traductions",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LocalizedTextDto"
-              }
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "displayNameId",
-          "price",
-          "stock",
-          "isActive",
-          "stockStatus",
-          "createdAt",
-          "updatedAt",
-          "categories",
-          "images",
-          "productDisplayName"
-        ]
-      },
-      "GetProductsResponseDto": {
-        "type": "object",
-        "properties": {
-          "pageInfo": {
-            "$ref": "#/components/schemas/PageInfoDto"
-          },
-          "nodes": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/UpdateProductsResponseDto"
-            }
-          }
-        },
-        "required": [
-          "pageInfo",
-          "nodes"
-        ]
-      },
-      "MobilePageInfoDto": {
-        "type": "object",
-        "properties": {
-          "nextCursor": {
-            "type": "string",
-            "nullable": true,
-            "example": "cmmlvw4ku0002wgv1ymbgds61",
-            "description": "Cursor (id) to pass as ?cursor=... for the next page, or null if none."
-          },
-          "hasNextPage": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "nextCursor",
-          "hasNextPage"
-        ]
-      },
       "DiscountProductDto": {
         "type": "object",
         "properties": {
@@ -4711,6 +4584,124 @@
           "originalPrice",
           "discountAmount",
           "finalPrice"
+        ]
+      },
+      "ProductFullDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "uuid"
+          },
+          "price": {
+            "type": "number",
+            "example": 29.99
+          },
+          "stock": {
+            "type": "number",
+            "example": 100
+          },
+          "stockStatus": {
+            "type": "string",
+            "example": "IN_STOCK"
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true
+          },
+          "maxQuantityPerOrder": {
+            "type": "number",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cloudinaryId": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "order": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Categories"
+            }
+          },
+          "productDisplayName": {
+            "$ref": "#/components/schemas/LocalizedTextDto"
+          },
+          "description": {
+            "$ref": "#/components/schemas/LocalizedTextDto"
+          },
+          "discount": {
+            "$ref": "#/components/schemas/DiscountProductDto"
+          }
+        },
+        "required": [
+          "id",
+          "price",
+          "stock",
+          "stockStatus",
+          "isActive",
+          "createdAt",
+          "updatedAt",
+          "images",
+          "categories",
+          "productDisplayName",
+          "discount"
+        ]
+      },
+      "GetProductsResponseDto": {
+        "type": "object",
+        "properties": {
+          "pageInfo": {
+            "$ref": "#/components/schemas/PageInfoDto"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductFullDto"
+            }
+          }
+        },
+        "required": [
+          "pageInfo",
+          "nodes"
+        ]
+      },
+      "MobilePageInfoDto": {
+        "type": "object",
+        "properties": {
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "example": "cmmlvw4ku0002wgv1ymbgds61",
+            "description": "Cursor (id) to pass as ?cursor=... for the next page, or null if none."
+          },
+          "hasNextPage": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "nextCursor",
+          "hasNextPage"
         ]
       },
       "GetProductDetailsResponseDto": {
@@ -4816,26 +4807,24 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
-          },
-          "displayNameId": {
-            "type": "string"
-          },
-          "descriptionId": {
-            "type": "string"
+            "type": "string",
+            "example": "uuid"
           },
           "price": {
-            "type": "number"
+            "type": "number",
+            "example": 29.99
           },
           "stock": {
-            "type": "number"
+            "type": "number",
+            "example": 100
+          },
+          "stockStatus": {
+            "type": "string",
+            "example": "IN_STOCK"
           },
           "isActive": {
             "type": "boolean",
             "example": true
-          },
-          "stockStatus": {
-            "type": "string"
           },
           "maxQuantityPerOrder": {
             "type": "number",
@@ -4848,12 +4837,6 @@
           "updatedAt": {
             "format": "date-time",
             "type": "string"
-          },
-          "categories": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Categories"
-            }
           },
           "images": {
             "type": "array",
@@ -4871,19 +4854,31 @@
                 }
               }
             }
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Categories"
+            }
+          },
+          "displayNameId": {
+            "type": "string"
+          },
+          "descriptionId": {
+            "type": "string"
           }
         },
         "required": [
           "id",
-          "displayNameId",
           "price",
           "stock",
-          "isActive",
           "stockStatus",
+          "isActive",
           "createdAt",
           "updatedAt",
+          "images",
           "categories",
-          "images"
+          "displayNameId"
         ]
       },
       "CreateProductBodyDto": {
@@ -4968,6 +4963,88 @@
           "isActive",
           "categoryIds",
           "images"
+        ]
+      },
+      "UpdateProductsResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "uuid"
+          },
+          "price": {
+            "type": "number",
+            "example": 29.99
+          },
+          "stock": {
+            "type": "number",
+            "example": 100
+          },
+          "stockStatus": {
+            "type": "string",
+            "example": "IN_STOCK"
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true
+          },
+          "maxQuantityPerOrder": {
+            "type": "number",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cloudinaryId": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "order": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Categories"
+            }
+          },
+          "productDisplayName": {
+            "$ref": "#/components/schemas/LocalizedTextDto"
+          },
+          "description": {
+            "$ref": "#/components/schemas/LocalizedTextDto"
+          },
+          "discount": {
+            "$ref": "#/components/schemas/DiscountProductDto"
+          }
+        },
+        "required": [
+          "id",
+          "price",
+          "stock",
+          "stockStatus",
+          "isActive",
+          "createdAt",
+          "updatedAt",
+          "images",
+          "categories",
+          "productDisplayName",
+          "discount"
         ]
       },
       "UpdateProductBodyDto": {
@@ -5743,8 +5820,15 @@
             "type": "string",
             "example": "2026-06-30T23:59:59.000Z"
           },
-          "productId": {
-            "type": "string"
+          "productIds": {
+            "example": [
+              "uuid1",
+              "uuid2"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           },
           "isDisabled": {
             "type": "boolean",

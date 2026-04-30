@@ -31,6 +31,7 @@ import { UpdateProductsResponseDto } from './dto/responses/update-product.dto';
 import { applyDiscount } from 'src/utils/helpers/apply-discount.helper';
 import { LanguageCode } from 'src/utils/enums';
 import { DeleteResponseDto } from 'src/common/dto/responses/delete.dto';
+import { ProductFullDto } from './dto/responses/product-full.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                              Product Service                               */
@@ -536,16 +537,20 @@ export class ProductService {
 
   /* ---------------------- format ----------------------------- */
 
-  private format(product: ProductDetailsPayload): UpdateProductsResponseDto {
+  private format(product: ProductDetailsPayload): ProductFullDto {
+    const activePromo = product.Discounts?.[0]?.Discount ?? null;
+    const { finalPrice, discountAmount } = applyDiscount(
+      product.price,
+      activePromo,
+    );
+
     return {
       id: product.id,
-      displayNameId: product.displayNameId,
-      descriptionId: product.descriptionId ?? undefined,
       price: product.price,
       stock: product.stock,
       stockStatus: product.stockStatus,
-      maxQuantityPerOrder: product.maxQuantityPerOrder ?? null,
       isActive: product.isActive,
+      maxQuantityPerOrder: product.maxQuantityPerOrder ?? null,
       createdAt: product.createdAt,
       updatedAt: product.updatedAt,
       productDisplayName: this.i18nService.buildDisplayName(
@@ -561,6 +566,13 @@ export class ProductService {
             c.displayNameKey,
           )!,
         })) ?? [],
+      discount: {
+        originalPrice: product.price,
+        discountType: activePromo?.discountType ?? null,
+        discountValue: activePromo?.discountValue ?? null,
+        discountAmount,
+        finalPrice,
+      },
     };
   }
   private formatMobile(

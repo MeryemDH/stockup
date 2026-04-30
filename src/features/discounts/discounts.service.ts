@@ -200,17 +200,27 @@ export class DiscountsService {
       );
     }
 
-    if (dto.productId !== undefined) {
+    if (dto.productIds !== undefined) {
       await this.validateProductIds(
-        [dto.productId],
+        dto.productIds,
         id,
         effectiveDiscountType,
         effectiveDiscountValue,
       );
     }
     const Discount = await this.databaseService.$transaction(async (tx) => {
-      if (dto.productId !== undefined) {
+      // Replace produits si envoyés
+      if (dto.productIds !== undefined) {
         await tx.discountProduct.deleteMany({ where: { DiscountId: id } });
+        if (dto.productIds.length > 0) {
+          await tx.discountProduct.createMany({
+            data: dto.productIds.map((productId) => ({
+              productId,
+              DiscountId: id,
+            })),
+            skipDuplicates: true,
+          });
+        }
       }
 
       return tx.discount.update({
@@ -226,11 +236,6 @@ export class DiscountsService {
           ...(dto.isDisabled !== undefined && { isDisabled: dto.isDisabled }),
           updatedById: userId,
           updatedAt: new Date(),
-          ...(dto.productId !== undefined && {
-            products: {
-              create: { productId: dto.productId },
-            },
-          }),
         },
         include: Discount_INCLUDE,
       });
