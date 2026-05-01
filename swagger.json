@@ -2364,6 +2364,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "public_id",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
