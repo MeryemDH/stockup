@@ -9,6 +9,7 @@ import {
   IsOptional,
   Min,
   IsBoolean,
+  IsArray,
 } from 'class-validator';
 import { DiscountType } from '@prisma/client';
 import { ApiPropertyOptional } from '@nestjs/swagger';
@@ -46,10 +47,10 @@ export class UpdateDiscountBodyDto {
   @IsDateString()
   endDate?: Date;
 
-  @ApiPropertyOptional({})
+  @ApiPropertyOptional({ example: ['uuid1', 'uuid2'] })
   @IsOptional()
-  @IsString()
-  productId?: string;
+  @IsArray()
+  productIds?: string[];
 
   @ApiPropertyOptional({
     example: true,

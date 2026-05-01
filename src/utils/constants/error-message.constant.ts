@@ -209,6 +209,11 @@ export const ERRORS = {
       message: 'User not found',
       status: HttpStatus.NOT_FOUND,
     },
+    profileNotFound: {
+      code: 3001,
+      message: 'User profile not found',
+      status: HttpStatus.NOT_FOUND,
+    },
   },
 
   /* ── product (4xxx) ─────────────────────────────────────────────── */

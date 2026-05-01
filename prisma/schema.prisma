@@ -49,6 +49,12 @@ enum LanguageCode {
   AR
 }
 
+enum LegalVerificationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 /* ************************************************************************ */
 /*                                I18n modals                              */
 /* ************************************************************************ */
@@ -110,18 +116,21 @@ model User {
 }
 
 model Profile {
-  id                  String              @id @default(cuid())
-  address             String?
-  createdAt           DateTime            @default(now())
-  updatedAt           DateTime            @updatedAt
-  userId              String              @unique
-  phoneNumber         String              @unique
-  shopName            String              @unique
-  notificationChannel NotificationChannel @default(SMS)
-  city                String?
-  mapsUrl             String?
-  postalCode          String?
-  user                User                @relation(fields: [userId], references: [id])
+  id                      String              @id @default(cuid())
+  address                 String?
+  createdAt               DateTime            @default(now())
+  updatedAt               DateTime            @updatedAt
+  userId                  String              @unique
+  phoneNumber             String              @unique
+  shopName                String              @unique
+  nationalIdImageUrl      String?
+  legalDocumentUrl        String?
+  legalVerificationStatus LegalVerificationStatus @default(PENDING)
+  notificationChannel     NotificationChannel @default(SMS)
+  city                    String?
+  mapsUrl                 String?
+  postalCode              String?
+  user                    User                @relation(fields: [userId], references: [id])
 }
 
 
@@ -199,7 +208,8 @@ model Product {
   Discounts          DiscountProduct[]
   cartItems           CartItem[]
   maxQuantityPerOrder Int?
-  
+  lowStockThreshold   Int             @default(10)
+
 
   @@index([displayNameId])
 }

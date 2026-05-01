@@ -7,6 +7,8 @@ import {
   ArrayMinSize,
   IsArray,
   IsBoolean,
+  IsEnum,
+  IsInt,
   IsNotEmpty,
   IsNumber,
   IsOptional,
@@ -18,6 +20,7 @@ import {
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { VALIDATION_MESSAGES } from 'src/utils/constants';
+import { StockStatus } from '@prisma/client';
 
 /* -------------------------------------------------------------------------- */
 /*                              Create Product DTO                            */
@@ -94,6 +97,24 @@ export class CreateProductBodyDto {
   @Min(0, { message: VALIDATION_MESSAGES.product.stock.min })
   @Type(() => Number)
   stock: number;
+
+  @ApiProperty({
+    description: 'Stock status of the product',
+    example: StockStatus.IN_STOCK,
+    enum: StockStatus,
+  })
+  @IsEnum(StockStatus)
+  stockStatus: StockStatus;
+
+  @ApiProperty({
+    description:
+      'Threshold to consider the product as low stock (must be >= 0)',
+    example: 10,
+    minimum: 0,
+  })
+  @IsInt()
+  @Min(1)
+  lowStockThreshold?: number;
 
   @ApiPropertyOptional({
     description: 'Quantité maximale autorisée par commande (must be >= 0)',

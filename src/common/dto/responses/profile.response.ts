@@ -29,6 +29,15 @@ export class ProfileResponseDto {
   @ApiPropertyOptional()
   mapsUrl?: string;
 
+  @ApiPropertyOptional()
+  nationalIdImageUrl?: string;
+
+  @ApiPropertyOptional()
+  legalDocumentUrl?: string;
+
+  @ApiPropertyOptional()
+  legalVerificationStatus?: string;
+
   @ApiProperty()
   createdAt: Date;
 

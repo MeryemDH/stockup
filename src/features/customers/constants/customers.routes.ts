@@ -37,4 +37,38 @@ export const CUSTOMERS_ROUTE = {
       ERRORS.auth.accessDenied,
     ],
   },
+  /********************UPDATE*********************/
+  UPDATE_ME: {
+    path: 'me/:customerId',
+    status: HttpStatus.OK,
+    responseMessage: SUCCESS_MESSAGES.customers.updated,
+    description: SUCCESS_MESSAGES.customers.updated,
+    errors: [
+      ERRORS.nest.validation,
+      ERRORS.user.userNotFound,
+      ERRORS.auth.authRequired,
+      ERRORS.auth.accessDenied,
+    ],
+  },
+
+  UPDATE_VERIFICATION_STATUS: {
+    path: ':customerId/verification-status',
+    status: HttpStatus.OK,
+    responseMessage: SUCCESS_MESSAGES.customers.verificationStatusUpdated,
+    description: SUCCESS_MESSAGES.customers.verificationStatusUpdated,
+    errors: [
+      ERRORS.nest.validation,
+      ERRORS.user.userNotFound,
+      ERRORS.auth.authRequired,
+      ERRORS.auth.accessDenied,
+    ],
+  },
+  /********************GET-PROFILE*********************/
+  ME: {
+    path: 'me',
+    status: HttpStatus.OK,
+    responseMessage: SUCCESS_MESSAGES.auth.getMe,
+    description: SUCCESS_MESSAGES.auth.getMe,
+    errors: [ERRORS.auth.authRequired],
+  },
 };
