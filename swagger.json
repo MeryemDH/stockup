@@ -765,61 +765,6 @@
         ]
       }
     },
-    "/api/v1/auth/mobile/me": {
-      "get": {
-        "operationId": "AuthController_getMe",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Profile retrieved successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GetMeResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Possible client errors",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "status": {
-                        "type": "number",
-                        "example": 400
-                      },
-                      "code": {
-                        "type": "number",
-                        "example": 1003
-                      },
-                      "message": {
-                        "type": "string",
-                        "example": "Validation error"
-                      }
-                    }
-                  }
-                },
-                "example": [
-                  {
-                    "status": 401,
-                    "code": 2002,
-                    "message": "Authorization is required"
-                  }
-                ]
-              }
-            }
-          }
-        },
-        "tags": [
-          "Auth"
-        ]
-      }
-    },
     "/api/v1/auth/mobile/sign-out": {
       "post": {
         "operationId": "AuthController_mobileSignOut",
@@ -2941,6 +2886,150 @@
         ]
       }
     },
+    "/api/v1/customers/me/{customerId}": {
+      "patch": {
+        "operationId": "CustomersController_update",
+        "parameters": [
+          {
+            "name": "customerId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMeBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Customer updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 404,
+                    "code": 3000,
+                    "message": "User not found"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Customers"
+        ]
+      }
+    },
+    "/api/v1/customers/me": {
+      "get": {
+        "operationId": "CustomersController_getMe",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Profile retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Customers"
+        ]
+      }
+    },
     "/api/v1/customers": {
       "get": {
         "operationId": "CustomersController_findAllCustomers",
@@ -3097,6 +3186,95 @@
                   }
                 },
                 "example": [
+                  {
+                    "status": 404,
+                    "code": 3000,
+                    "message": "User not found"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Customers"
+        ]
+      }
+    },
+    "/api/v1/customers/{customerId}/verification-status": {
+      "patch": {
+        "operationId": "CustomersController_updateVerificationStatus",
+        "parameters": [
+          {
+            "name": "customerId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateVerificationStatusDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Customer verification status updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
                   {
                     "status": 404,
                     "code": 3000,
@@ -4548,140 +4726,6 @@
           "categoryDisplayName"
         ]
       },
-<<<<<<< HEAD
-=======
-      "UpdateProductsResponseDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "displayNameId": {
-            "type": "string"
-          },
-          "descriptionId": {
-            "type": "string"
-          },
-          "price": {
-            "type": "number"
-          },
-          "stock": {
-            "type": "number"
-          },
-          "isActive": {
-            "type": "boolean",
-            "example": true
-          },
-          "stockStatus": {
-            "type": "string"
-          },
-          "maxQuantityPerOrder": {
-            "type": "number",
-            "nullable": true
-          },
-          "lowStockThreshold": {
-            "type": "number"
-          },
-          "createdAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "updatedAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "categories": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Categories"
-            }
-          },
-          "images": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "cloudinaryId": {
-                  "type": "string"
-                },
-                "url": {
-                  "type": "string"
-                },
-                "order": {
-                  "type": "number"
-                }
-              }
-            }
-          },
-          "productDisplayName": {
-            "description": "Nom de produit avec traductions",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LocalizedTextDto"
-              }
-            ]
-          },
-          "description": {
-            "description": "Description avec traductions",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LocalizedTextDto"
-              }
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "displayNameId",
-          "price",
-          "stock",
-          "isActive",
-          "stockStatus",
-          "lowStockThreshold",
-          "createdAt",
-          "updatedAt",
-          "categories",
-          "images",
-          "productDisplayName"
-        ]
-      },
-      "GetProductsResponseDto": {
-        "type": "object",
-        "properties": {
-          "pageInfo": {
-            "$ref": "#/components/schemas/PageInfoDto"
-          },
-          "nodes": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/UpdateProductsResponseDto"
-            }
-          }
-        },
-        "required": [
-          "pageInfo",
-          "nodes"
-        ]
-      },
-      "MobilePageInfoDto": {
-        "type": "object",
-        "properties": {
-          "nextCursor": {
-            "type": "string",
-            "nullable": true,
-            "example": "cmmlvw4ku0002wgv1ymbgds61",
-            "description": "Cursor (id) to pass as ?cursor=... for the next page, or null if none."
-          },
-          "hasNextPage": {
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "nextCursor",
-          "hasNextPage"
-        ]
-      },
->>>>>>> fix/products
       "DiscountProductDto": {
         "type": "object",
         "properties": {
@@ -4747,6 +4791,9 @@
             "type": "number",
             "nullable": true
           },
+          "lowStockThreshold": {
+            "type": "number"
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -4794,6 +4841,7 @@
           "stock",
           "stockStatus",
           "isActive",
+          "lowStockThreshold",
           "createdAt",
           "updatedAt",
           "images",
@@ -5010,11 +5058,8 @@
           "price",
           "stock",
           "stockStatus",
-<<<<<<< HEAD
           "isActive",
-=======
           "lowStockThreshold",
->>>>>>> fix/products
           "createdAt",
           "updatedAt",
           "images",
@@ -5151,6 +5196,9 @@
             "type": "number",
             "nullable": true
           },
+          "lowStockThreshold": {
+            "type": "number"
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -5198,6 +5246,7 @@
           "stock",
           "stockStatus",
           "isActive",
+          "lowStockThreshold",
           "createdAt",
           "updatedAt",
           "images",
@@ -5750,6 +5799,15 @@
           "mapsUrl": {
             "type": "string"
           },
+          "nationalIdImageUrl": {
+            "type": "string"
+          },
+          "legalDocumentUrl": {
+            "type": "string"
+          },
+          "legalVerificationStatus": {
+            "type": "string"
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -5805,6 +5863,10 @@
           "updatedAt"
         ]
       },
+      "UpdateMeBodyDto": {
+        "type": "object",
+        "properties": {}
+      },
       "GetCustomersResponseDto": {
         "type": "object",
         "properties": {
@@ -5821,6 +5883,23 @@
         "required": [
           "pageInfo",
           "nodes"
+        ]
+      },
+      "UpdateVerificationStatusDto": {
+        "type": "object",
+        "properties": {
+          "legalVerificationStatus": {
+            "type": "string",
+            "description": "The new legal verification status of the customer",
+            "enum": [
+              "PENDING",
+              "APPROVED",
+              "REJECTED"
+            ]
+          }
+        },
+        "required": [
+          "legalVerificationStatus"
         ]
       },
       "CreateDiscountResponseDto": {

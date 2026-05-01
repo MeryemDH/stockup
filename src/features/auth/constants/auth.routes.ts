@@ -86,14 +86,6 @@ export const AUTH_ROUTE = {
     errors: [],
   },
 
-  /********************GET-PROFILE*********************/
-  ME: {
-    path: 'mobile/me',
-    status: HttpStatus.OK,
-    responseMessage: SUCCESS_MESSAGES.auth.getMe,
-    description: SUCCESS_MESSAGES.auth.getMe,
-    errors: [ERRORS.auth.authRequired],
-  },
   /********************COOKIES*********************/
   AUTH_COOKIES: {
     REFRESH_TOKEN: 'refresh_token',

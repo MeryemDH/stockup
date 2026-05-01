@@ -9,3 +9,4 @@ export { NotificationChannel } from '@prisma/client';
 export { LanguageCode } from '@prisma/client';
 export { DiscountType } from '@prisma/client';
 export { DiscountStatus } from '@prisma/client';
+export { LegalVerificationStatus } from '@prisma/client';

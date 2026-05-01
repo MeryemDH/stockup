@@ -42,6 +42,9 @@ export const SUCCESS_MESSAGES = {
   customers: {
     foundAll: 'Customers retrieved successfully',
     found: 'Customer retrieved successfully',
+    updated: 'Customer updated successfully',
+    verificationStatusUpdated:
+      'Customer verification status updated successfully',
   },
   Discount: {
     created: 'Discount created successfully',
