@@ -12,8 +12,11 @@ import { ErrorBoundary } from 'react-error-boundary';
 import { queryClient } from '@lib/react-query';
 import { MainErrorFallback } from '@shared/components/errors';
 
-// Toast (shadcn / sonner)
-import { Toaster } from 'sonner';
+// Toast
+import { ToastContainer } from '@shared/components/ui/toast/toast-container';
+
+// Tooltip
+import { TooltipProvider } from '@shared/components/ui/tooltip';
 
 // Types
 import { AppProviderProps } from './types';
@@ -27,9 +30,11 @@ function AppProvider({ children }: AppProviderProps) {
   return (
     <ErrorBoundary FallbackComponent={MainErrorFallback}>
       <QueryClientProvider client={queryClient}>
-        {import.meta.env.DEV && <ReactQueryDevtools position="bottom" />}
-        <Toaster position="top-right" richColors />
-        {children}
+        <TooltipProvider>
+          {import.meta.env.DEV && <ReactQueryDevtools position="bottom" />}
+          <ToastContainer />
+          {children}
+        </TooltipProvider>
       </QueryClientProvider>
     </ErrorBoundary>
   );
