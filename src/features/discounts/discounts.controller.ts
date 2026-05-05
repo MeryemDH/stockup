@@ -61,7 +61,7 @@ export class DiscountsController {
   }
   /****************************************findMobile***************************************/
   @Get(Discount_ROUTE.FIND_MOBILE.path)
-  @Roles(Role.ADMIN, Role.SUPPORT)
+  @Roles(Role.CUSTOMER)
   @ResponseMessage(Discount_ROUTE.FIND_MOBILE.responseMessage)
   @SwaggerResponse({
     ...Discount_ROUTE.FIND_MOBILE,

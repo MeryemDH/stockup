@@ -45,12 +45,6 @@ export class CartService {
   /*                              PUBLIC METHODS                              */
   /* ======================================================================= */
 
-  /** GET /cart — fetch or lazily create the user's cart 
-  async getCart(userId: string, lang?: LanguageCode): Promise<CartResponseDto> {
-    const cart = await this.findOrCreateCart(userId);
-    return this.formatCart(cart, lang);
-  }
-*/
   /*************************************create-cart***********************************/
   async addItem(
     userId: string,
