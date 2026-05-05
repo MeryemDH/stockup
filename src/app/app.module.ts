@@ -41,8 +41,8 @@ import { CustomersModule } from 'src/features/customers/customers.module';
     ConfigModule.forRoot({
       cache: true,
       isGlobal: true,
-      // In K8s (production), variables are injected via Secrets — no .env file exists.
-      ignoreEnvFile: process.env.NODE_ENV === 'production',
+      // In K8s (production and staging), variables are injected via Secrets — no .env file exists.
+      ignoreEnvFile: ['production', 'staging'].includes(process.env.NODE_ENV || ''),
       envFilePath: `.env.${process.env.NODE_ENV || 'development'}`,
       load: [databaseConfig, authConfig, twilioConfig],
     }),
