@@ -373,5 +373,37 @@ export const ERRORS = {
       status: HttpStatus.BAD_REQUEST,
       message: 'Requested quantity exceeds the maximum allowed per order',
     },
+    empty: {
+      code: 8004,
+      status: HttpStatus.BAD_REQUEST,
+      message: 'Cart is empty',
+    },
+    quantityBelowMin: {
+      code: 8005,
+      status: HttpStatus.BAD_REQUEST,
+      message: 'Quantity cannot be less than 1',
+    },
+  },
+  order: {
+    notFound: {
+      code: 9000,
+      status: HttpStatus.NOT_FOUND,
+      message: 'Order not found',
+    },
+    insufficientStock: {
+      code: 9001,
+      status: HttpStatus.BAD_REQUEST,
+      message: 'One or more products do not have sufficient stock',
+    },
+    productUnavailable: {
+      code: 9002,
+      status: HttpStatus.BAD_REQUEST,
+      message: 'One or more products are no longer available',
+    },
+    belowMinAmount: {
+      code: 9003,
+      status: HttpStatus.BAD_REQUEST,
+      message: 'Order total is below the minimum required amount',
+    },
   },
 } as const satisfies Record<string, Record<string, Error>>;
