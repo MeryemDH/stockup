@@ -37,7 +37,7 @@ export class CartController {
 
   /*********************************addToCart*********************************** */
   @Post(CART_ROUTE.CREATE.path)
-  @Roles(Role.ADMIN, Role.SUPPORT, Role.CUSTOMER)
+  @Roles(Role.CUSTOMER)
   @ResponseMessage(CART_ROUTE.CREATE.responseMessage)
   @SwaggerResponse({
     ...CART_ROUTE.CREATE,
@@ -52,7 +52,7 @@ export class CartController {
   }
   /*********************************updateCart*********************************** */
   @Patch(CART_ROUTE.UPDATE.path)
-  @Roles(Role.ADMIN, Role.SUPPORT, Role.CUSTOMER)
+  @Roles(Role.CUSTOMER)
   @ResponseMessage(CART_ROUTE.UPDATE.responseMessage)
   @SwaggerResponse({
     ...CART_ROUTE.UPDATE,
@@ -68,7 +68,7 @@ export class CartController {
   /*********************************findAllMobile*********************************** */
 
   @Get(CART_ROUTE.FIND_ALL.path)
-  @Roles(Role.ADMIN, Role.SUPPORT, Role.CUSTOMER)
+  @Roles(Role.CUSTOMER)
   @ResponseMessage(CART_ROUTE.FIND_ALL.responseMessage)
   @SwaggerResponse({
     ...CART_ROUTE.FIND_ALL,
@@ -84,7 +84,7 @@ export class CartController {
 
   /*********************************deleteCartItems*********************************** */
   @Delete(CART_ROUTE.DELETE_ITEMS.path)
-  @Roles(Role.ADMIN, Role.SUPPORT, Role.CUSTOMER)
+  @Roles(Role.CUSTOMER)
   @ResponseMessage(CART_ROUTE.DELETE_ITEMS.responseMessage)
   @SwaggerResponse({
     ...CART_ROUTE.DELETE_ITEMS,

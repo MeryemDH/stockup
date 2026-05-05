@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { AppException } from 'src/common/exceptions/app.exception';
 import { DiscountType, LanguageCode } from 'src/utils/enums';
+import { applyDiscount } from 'src/utils/helpers/apply-discount.helper';
 import { DatabaseService } from 'src/database/database.service';
 import { I18nService } from 'src/common/modules/i18n/i18n.service';
 import { ERRORS } from 'src/utils/constants';
@@ -41,16 +42,6 @@ export class CartService {
     private readonly i18nService: I18nService,
   ) {}
 
-  /* ======================================================================= */
-  /*                              PUBLIC METHODS                              */
-  /* ======================================================================= */
-
-  /** GET /cart — fetch or lazily create the user's cart 
-  async getCart(userId: string, lang?: LanguageCode): Promise<CartResponseDto> {
-    const cart = await this.findOrCreateCart(userId);
-    return this.formatCart(cart, lang);
-  }
-*/
   /*************************************create-cart***********************************/
   async addItem(
     userId: string,
@@ -97,16 +88,16 @@ export class CartService {
     dto: UpdateCartItemDto,
   ): Promise<AddToCartResponseDto> {
     const item = await this.findOwnedItem(userId, itemId);
+    const newQty = item.quantity + dto.delta;
+
+    if (newQty < 1) throw new AppException(ERRORS.cart.quantityBelowMin);
+
     const product = await this.findActiveProduct(item.productId);
-    this.validateQuantity(
-      dto.quantity,
-      product.stock,
-      product.maxQuantityPerOrder,
-    );
+    this.validateQuantity(newQty, product.stock, product.maxQuantityPerOrder);
 
     await this.databaseService.cartItem.update({
       where: { id: itemId },
-      data: { quantity: dto.quantity, updatedAt: new Date() },
+      data: { quantity: newQty, updatedAt: new Date() },
     });
 
     const cart = await this.reloadCart(item.cartId);
@@ -255,20 +246,6 @@ export class CartService {
     };
   }
 
-  /**
-   * Computes discount amount for ONE unit.
-   */
-  private computeDiscount(
-    price: number,
-    promo: { discountType: DiscountType; discountValue: number } | null,
-  ): number {
-    if (!promo) return 0;
-    if (promo.discountType === DiscountType.PERCENTAGE) {
-      return price * (promo.discountValue / 100);
-    }
-    return Math.min(promo.discountValue, price);
-  }
-
   /* ----------------------------Formatting--------------------------------- */
 
   private formatItem(
@@ -277,11 +254,10 @@ export class CartService {
   ): CartItemDto {
     const originalPrice = item.product.price;
     const promo = this.getActiveDiscount(item);
-    const discountAmountPerUnit = this.computeDiscount(originalPrice, promo);
-    const unitPriceAfterDiscount = Math.max(
-      0,
-      originalPrice - discountAmountPerUnit,
-    );
+    const {
+      discountAmount: discountAmountPerUnit,
+      finalPrice: unitPriceAfterDiscount,
+    } = applyDiscount(originalPrice, promo);
 
     const subtotalOriginal = originalPrice * item.quantity;
     const subtotalAfterDiscount = unitPriceAfterDiscount * item.quantity;
