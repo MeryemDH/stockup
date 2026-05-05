@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { AppException } from 'src/common/exceptions/app.exception';
 import { DiscountType, LanguageCode } from 'src/utils/enums';
+import { applyDiscount } from 'src/utils/helpers/apply-discount.helper';
 import { DatabaseService } from 'src/database/database.service';
 import { I18nService } from 'src/common/modules/i18n/i18n.service';
 import { ERRORS } from 'src/utils/constants';
@@ -40,10 +41,6 @@ export class CartService {
     private readonly databaseService: DatabaseService,
     private readonly i18nService: I18nService,
   ) {}
-
-  /* ======================================================================= */
-  /*                              PUBLIC METHODS                              */
-  /* ======================================================================= */
 
   /*************************************create-cart***********************************/
   async addItem(
@@ -249,20 +246,6 @@ export class CartService {
     };
   }
 
-  /**
-   * Computes discount amount for ONE unit.
-   */
-  private computeDiscount(
-    price: number,
-    promo: { discountType: DiscountType; discountValue: number } | null,
-  ): number {
-    if (!promo) return 0;
-    if (promo.discountType === DiscountType.PERCENTAGE) {
-      return price * (promo.discountValue / 100);
-    }
-    return Math.min(promo.discountValue, price);
-  }
-
   /* ----------------------------Formatting--------------------------------- */
 
   private formatItem(
@@ -271,11 +254,10 @@ export class CartService {
   ): CartItemDto {
     const originalPrice = item.product.price;
     const promo = this.getActiveDiscount(item);
-    const discountAmountPerUnit = this.computeDiscount(originalPrice, promo);
-    const unitPriceAfterDiscount = Math.max(
-      0,
-      originalPrice - discountAmountPerUnit,
-    );
+    const {
+      discountAmount: discountAmountPerUnit,
+      finalPrice: unitPriceAfterDiscount,
+    } = applyDiscount(originalPrice, promo);
 
     const subtotalOriginal = originalPrice * item.quantity;
     const subtotalAfterDiscount = unitPriceAfterDiscount * item.quantity;
