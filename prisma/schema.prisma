@@ -55,6 +55,14 @@ enum LegalVerificationStatus {
   REJECTED
 }
 
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
 /* ************************************************************************ */
 /*                                I18n modals                              */
 /* ************************************************************************ */
@@ -113,6 +121,7 @@ model User {
   profile           Profile?
   refreshTokens     RefreshToken[]
   resetTokens       ResetToken[]
+  orders            Order[]
 }
 
 model Profile {
@@ -207,6 +216,7 @@ model Product {
   categories          Category[]      @relation("CategoryToProduct")
   Discounts          DiscountProduct[]
   cartItems           CartItem[]
+  orderItems          OrderItem[]
   maxQuantityPerOrder Int?
   lowStockThreshold   Int             @default(10)
 
@@ -286,5 +296,56 @@ model CartItem {
 
   @@unique([cartId, productId])
   @@index([cartId])
+  @@index([productId])
+}
+
+/* ************************************************************************ */
+/*                           AppSettings Model                              */
+/* ************************************************************************ */
+
+model AppSettings {
+  id             String   @id @default("global")
+  minOrderAmount Float?
+  updatedAt      DateTime @updatedAt
+}
+
+/* ************************************************************************ */
+/*                              Order Model                                 */
+/* ************************************************************************ */
+
+model Order {
+  id            String      @id @default(cuid())
+  orderNumber   String      @unique
+  userId        String
+  status        OrderStatus @default(PENDING)
+  internalNote  String?
+  totalOriginal Float
+  totalDiscount Float       @default(0)
+  totalAmount   Float
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  user          User        @relation(fields: [userId], references: [id])
+  items         OrderItem[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([orderNumber])
+}
+
+model OrderItem {
+  id                     String  @id @default(cuid())
+  orderId                String
+  productId              String
+  quantity               Int
+  unitPrice              Float
+  unitPriceAfterDiscount Float
+  discountAmountPerUnit  Float   @default(0)
+  subtotalOriginal       Float
+  subtotalAfterDiscount  Float
+  createdAt              DateTime @default(now())
+  order                  Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product                Product @relation(fields: [productId], references: [id])
+
+  @@index([orderId])
   @@index([productId])
 }
