@@ -29,12 +29,69 @@ export const ORDER_ROUTE = {
 
   /********************UPDATE_STATUS*********************/
   UPDATE_STATUS: {
-    path: ':orderId/status',
+    path: 'dashboard/status/:orderId',
     status: HttpStatus.OK,
     responseMessage: SUCCESS_MESSAGES.order.statusUpdated,
     description: SUCCESS_MESSAGES.order.statusUpdated,
     errors: [
       ERRORS.nest.validation,
+      ERRORS.auth.authRequired,
+      ERRORS.auth.accessDenied,
+      ERRORS.order.notFound,
+    ],
+  },
+
+  /********************FIND_MY_ORDERS (mobile)*********************/
+  FIND_MY_ORDERS: {
+    path: 'mobile',
+    status: HttpStatus.OK,
+    responseMessage: SUCCESS_MESSAGES.order.foundAll,
+    description: SUCCESS_MESSAGES.order.foundAll,
+    errors: [ERRORS.auth.authRequired, ERRORS.auth.accessDenied],
+  },
+
+  /********************FIND_MY_ORDER (mobile)*********************/
+  FIND_MY_ORDER: {
+    path: 'mobile/:orderId',
+    status: HttpStatus.OK,
+    responseMessage: SUCCESS_MESSAGES.order.found,
+    description: SUCCESS_MESSAGES.order.found,
+    errors: [
+      ERRORS.auth.authRequired,
+      ERRORS.auth.accessDenied,
+      ERRORS.order.notFound,
+    ],
+  },
+
+  /********************FIND_MY_ORDER_STATUS (mobile)*********************/
+  FIND_MY_ORDER_STATUS: {
+    path: 'mobile/status/:orderId',
+    status: HttpStatus.OK,
+    responseMessage: SUCCESS_MESSAGES.order.statusFound,
+    description: SUCCESS_MESSAGES.order.statusFound,
+    errors: [
+      ERRORS.auth.authRequired,
+      ERRORS.auth.accessDenied,
+      ERRORS.order.notFound,
+    ],
+  },
+
+  /********************DASHBOARD_FIND_ALL*********************/
+  DASHBOARD_FIND_ALL: {
+    path: 'dashboard',
+    status: HttpStatus.OK,
+    responseMessage: SUCCESS_MESSAGES.order.foundAll,
+    description: SUCCESS_MESSAGES.order.foundAll,
+    errors: [ERRORS.auth.authRequired, ERRORS.auth.accessDenied],
+  },
+
+  /********************DASHBOARD_FIND_ONE*********************/
+  DASHBOARD_FIND_ONE: {
+    path: 'dashboard/:orderId',
+    status: HttpStatus.OK,
+    responseMessage: SUCCESS_MESSAGES.order.found,
+    description: SUCCESS_MESSAGES.order.found,
+    errors: [
       ERRORS.auth.authRequired,
       ERRORS.auth.accessDenied,
       ERRORS.order.notFound,

@@ -61,6 +61,7 @@ enum OrderStatus {
   SHIPPED
   DELIVERED
   CANCELLED
+  REFUNDED
 }
 
 /* ************************************************************************ */
@@ -114,8 +115,8 @@ model User {
   categoriesUpdated Category[]     @relation("CategoryUpdatedBy")
   productsCreated   Product[]      @relation("ProductCreatedBy")
   productsUpdated   Product[]      @relation("ProductUpdatedBy")
-  DiscountsCreated Discount[] @relation("DiscountCreatedBy")
-  DiscountsUpdated Discount[] @relation("DiscountUpdatedBy")
+  DiscountsCreated  Discount[]     @relation("DiscountCreatedBy")
+  DiscountsUpdated  Discount[]     @relation("DiscountUpdatedBy")
   
   cart Cart?
   profile           Profile?
@@ -324,8 +325,9 @@ model Order {
   totalAmount   Float
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
-  user          User        @relation(fields: [userId], references: [id])
+  user          User                 @relation(fields: [userId], references: [id])
   items         OrderItem[]
+  statusHistory OrderStatusHistory[]
 
   @@index([userId])
   @@index([status])
@@ -348,4 +350,18 @@ model OrderItem {
 
   @@index([orderId])
   @@index([productId])
+}
+
+/* ************************************************************************ */
+/*                         OrderStatusHistory Model                         */
+/* ************************************************************************ */
+
+model OrderStatusHistory {
+  id        String      @id @default(cuid())
+  orderId   String
+  status    OrderStatus
+  createdAt DateTime    @default(now())
+  order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
 }

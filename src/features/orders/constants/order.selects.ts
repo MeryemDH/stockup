@@ -27,8 +27,35 @@ export const ORDER_INCLUDE = {
   },
 } satisfies Prisma.OrderInclude;
 
+export const ORDER_INCLUDE_WITH_USER = {
+  items: {
+    include: ORDER_ITEM_INCLUDE,
+    orderBy: { createdAt: 'asc' as const },
+  },
+  user: {
+    select: {
+      id: true,
+      username: true,
+      profile: {
+        select: {
+          phoneNumber: true,
+          shopName: true,
+          address: true,
+          mapsUrl: true,
+          city: true,
+          postalCode: true,
+        },
+      },
+    },
+  },
+} satisfies Prisma.OrderInclude;
+
 export type OrderWithItems = Prisma.OrderGetPayload<{
   include: typeof ORDER_INCLUDE;
+}>;
+
+export type OrderWithItemsAndUser = Prisma.OrderGetPayload<{
+  include: typeof ORDER_INCLUDE_WITH_USER;
 }>;
 
 export type OrderItemWithProduct = Prisma.OrderItemGetPayload<{

@@ -61,6 +61,9 @@ export const SUCCESS_MESSAGES = {
   order: {
     created: 'Order placed successfully',
     statusUpdated: 'Order status updated successfully',
+    found: 'Order retrieved successfully',
+    foundAll: 'Orders retrieved successfully',
+    statusFound: 'Order status retrieved successfully',
   },
   settings: {
     updated: 'Settings updated successfully',

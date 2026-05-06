@@ -15,6 +15,8 @@ import {
 } from '../cart/constants/cart.selects';
 import {
   ORDER_INCLUDE,
+  ORDER_INCLUDE_WITH_USER,
+  ORDER_ITEM_INCLUDE,
   OrderItemWithProduct,
   OrderWithItems,
 } from './constants/order.selects';
@@ -27,6 +29,27 @@ import {
   OrderSummaryDto,
 } from './dto/responses/create-order.dto';
 import { UpdateOrderStatusResponseDto } from './dto/responses/update-order-status.dto';
+import {
+  GetMyOrderQueryDto,
+  GetMyOrdersQueryDto,
+  GetOrdersDashboardQueryDto,
+} from './dto/requests/get-orders.dto';
+import {
+  DashboardOrderCardDto,
+  DashboardOrderCustomerDto,
+  GetMyOrderResponseDto,
+  GetMyOrdersResponseDto,
+  GetOrderDashboardResponseDto,
+  GetOrdersDashboardResponseDto,
+  OrderCardDto,
+  OrderItemsPageDto,
+  OrderStatusResponseDto,
+} from './dto/responses/get-orders.dto';
+import { buildCursorResult } from 'src/utils/helpers/build-cursor-result.helper';
+import {
+  buildCursorPageInfo,
+  buildPageInfo,
+} from 'src/utils/helpers/build-page-info.helper';
 
 /* -------------------------------------------------------------------------- */
 /*                              Orders Service                                */
@@ -38,11 +61,7 @@ export class OrdersService {
     private readonly i18nService: I18nService,
     private readonly settingsService: SettingsService,
   ) {}
-
-  /* ======================================================================= */
-  /*                              PUBLIC METHODS                              */
-  /* ======================================================================= */
-
+  /*******************************createOrder*********************************** */
   async createOrder(
     userId: string,
     dto: CreateOrderDto,
@@ -75,7 +94,7 @@ export class OrdersService {
       throw new AppException(ERRORS.order.belowMinAmount);
     }
 
-    // Atomic: generate order number + create order + decrement stock + clear cart
+    //generate order number + create order + decrement stock + clear cart
     const order = await this.databaseService.$transaction(async (tx) => {
       const orderNumber = await this.generateOrderNumber(tx);
 
@@ -109,6 +128,10 @@ export class OrdersService {
         });
       }
 
+      await tx.orderStatusHistory.create({
+        data: { orderId: created.id, status: created.status },
+      });
+
       await tx.cartItem.deleteMany({ where: { cartId: cart.id } });
 
       return created;
@@ -117,6 +140,7 @@ export class OrdersService {
     return this.formatOrder(order, lang);
   }
 
+  /*******************************updateOrderStatus*********************************** */
   async updateOrderStatus(
     orderId: string,
     dto: UpdateOrderStatusDto,
@@ -128,13 +152,248 @@ export class OrdersService {
 
     if (!existing) throw new AppException(ERRORS.order.notFound);
 
-    const updated = await this.databaseService.order.update({
-      where: { id: orderId },
-      data: { status: dto.status },
-      select: { id: true, orderNumber: true, status: true, updatedAt: true },
+    const updated = await this.databaseService.$transaction(async (tx) => {
+      const order = await tx.order.update({
+        where: { id: orderId },
+        data: { status: dto.status },
+        select: { id: true, orderNumber: true, status: true, updatedAt: true },
+      });
+      await tx.orderStatusHistory.create({
+        data: { orderId, status: dto.status },
+      });
+      return order;
     });
 
     return updated;
+  }
+
+  /*******************************findMyOrderStatus (mobile)*********************************** */
+  async findMyOrderStatus(
+    userId: string,
+    orderId: string,
+  ): Promise<OrderStatusResponseDto> {
+    const order = await this.databaseService.order.findFirst({
+      where: { id: orderId, userId },
+      select: {
+        orderNumber: true,
+        status: true,
+        updatedAt: true,
+        statusHistory: {
+          select: { status: true, createdAt: true },
+          orderBy: { createdAt: 'asc' },
+        },
+      },
+    });
+
+    if (!order) throw new AppException(ERRORS.order.notFound);
+
+    return {
+      orderNumber: order.orderNumber,
+      status: order.status,
+      updatedAt: order.updatedAt,
+      history: order.statusHistory,
+    };
+  }
+
+  /*******************************findMyOrders (mobile)*********************************** */
+  async findMyOrders(
+    userId: string,
+    query: GetMyOrdersQueryDto,
+  ): Promise<GetMyOrdersResponseDto> {
+    const { cursor, limit } = query;
+
+    const raw = await this.databaseService.order.findMany({
+      where: { userId },
+      take: limit + 1,
+      ...(cursor && { cursor: { id: cursor }, skip: 1 }),
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      select: {
+        id: true,
+        orderNumber: true,
+        status: true,
+        createdAt: true,
+      },
+    });
+
+    const { nodes, hasNextPage, nextCursor } = buildCursorResult(raw, limit);
+
+    return {
+      pageInfo: buildCursorPageInfo(nextCursor, hasNextPage),
+      nodes: nodes.map(
+        (o): OrderCardDto => ({
+          id: o.id,
+          orderNumber: o.orderNumber,
+          status: o.status,
+          createdAt: o.createdAt,
+        }),
+      ),
+    };
+  }
+
+  /*******************************findMyOrder (mobile)*********************************** */
+  async findMyOrder(
+    userId: string,
+    orderId: string,
+    query: GetMyOrderQueryDto,
+    lang?: LanguageCode,
+  ): Promise<GetMyOrderResponseDto> {
+    const order = await this.databaseService.order.findFirst({
+      where: { id: orderId, userId },
+      select: {
+        id: true,
+        orderNumber: true,
+        status: true,
+        internalNote: true,
+        totalOriginal: true,
+        totalDiscount: true,
+        totalAmount: true,
+        createdAt: true,
+        updatedAt: true,
+        _count: { select: { items: true } },
+      },
+    });
+
+    if (!order) throw new AppException(ERRORS.order.notFound);
+
+    const { cursor, limit } = query;
+
+    const rawItems = await this.databaseService.orderItem.findMany({
+      where: { orderId },
+      take: limit + 1,
+      ...(cursor && { cursor: { id: cursor }, skip: 1 }),
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      include: ORDER_ITEM_INCLUDE,
+    });
+
+    const { nodes, hasNextPage, nextCursor } = buildCursorResult(
+      rawItems,
+      limit,
+    );
+
+    const summary: OrderSummaryDto = {
+      totalOriginal: order.totalOriginal,
+      totalDiscount: order.totalDiscount,
+      totalAmount: order.totalAmount,
+      itemCount: order._count.items,
+    };
+
+    const items: OrderItemsPageDto = {
+      pageInfo: buildCursorPageInfo(nextCursor, hasNextPage),
+      nodes: nodes.map((item) => this.formatItem(item, lang)),
+    };
+
+    return {
+      id: order.id,
+      orderNumber: order.orderNumber,
+      status: order.status,
+      internalNote: order.internalNote,
+      summary,
+      items,
+      createdAt: order.createdAt,
+      updatedAt: order.updatedAt,
+    };
+  }
+
+  /*******************************findAllOrders (dashboard)*********************************** */
+  async findAllOrders(
+    query: GetOrdersDashboardQueryDto,
+  ): Promise<GetOrdersDashboardResponseDto> {
+    const { page, limit, status, search } = query;
+    const skip = (page - 1) * limit;
+
+    const where = {
+      ...(status && { status }),
+      ...(search && {
+        OR: [
+          { orderNumber: { contains: search, mode: 'insensitive' as const } },
+          {
+            user: {
+              username: { contains: search, mode: 'insensitive' as const },
+            },
+          },
+        ],
+      }),
+    };
+
+    const [orders, total] = await Promise.all([
+      this.databaseService.order.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          orderNumber: true,
+          status: true,
+          totalAmount: true,
+          createdAt: true,
+          user: { select: { username: true } },
+          _count: { select: { items: true } },
+        },
+      }),
+      this.databaseService.order.count({ where }),
+    ]);
+
+    return {
+      pageInfo: buildPageInfo(page, limit, total),
+      nodes: orders.map(
+        (o): DashboardOrderCardDto => ({
+          id: o.id,
+          orderNumber: o.orderNumber,
+          status: o.status,
+          totalAmount: o.totalAmount,
+          itemCount: o._count.items,
+          username: o.user.username,
+          createdAt: o.createdAt,
+        }),
+      ),
+    };
+  }
+
+  /*******************************findOneOrder (dashboard)*********************************** */
+  async findOneOrder(
+    orderId: string,
+    lang?: LanguageCode,
+  ): Promise<GetOrderDashboardResponseDto> {
+    const order = await this.databaseService.order.findUnique({
+      where: { id: orderId },
+      include: ORDER_INCLUDE_WITH_USER,
+    });
+
+    if (!order) throw new AppException(ERRORS.order.notFound);
+
+    const items = order.items.map((item: OrderItemWithProduct) =>
+      this.formatItem(item, lang),
+    );
+    const summary: OrderSummaryDto = {
+      totalOriginal: order.totalOriginal,
+      totalDiscount: order.totalDiscount,
+      totalAmount: order.totalAmount,
+      itemCount: items.reduce((sum, i) => sum + i.quantity, 0),
+    };
+
+    const customer: DashboardOrderCustomerDto = {
+      id: order.user.id,
+      username: order.user.username,
+      phoneNumber: order.user.profile?.phoneNumber ?? '',
+      shopName: order.user.profile?.shopName ?? null,
+      address: order.user.profile?.address ?? null,
+      mapsUrl: order.user.profile?.mapsUrl ?? null,
+      city: order.user.profile?.city ?? null,
+      postalCode: order.user.profile?.postalCode ?? null,
+    };
+
+    return {
+      id: order.id,
+      orderNumber: order.orderNumber,
+      status: order.status,
+      internalNote: order.internalNote,
+      items,
+      summary,
+      customer,
+      createdAt: order.createdAt,
+      updatedAt: order.updatedAt,
+    };
   }
 
   /* ======================================================================= */

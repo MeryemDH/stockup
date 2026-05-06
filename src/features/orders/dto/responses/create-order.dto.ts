@@ -43,7 +43,9 @@ export class CreateOrderResponseDto {
   @ApiProperty() id: string;
   @ApiProperty({ example: '#ORD-2026-001' }) orderNumber: string;
   @ApiProperty({ enum: OrderStatus }) status: OrderStatus;
-  @ApiPropertyOptional({ nullable: true }) internalNote: string | null;
+  @ApiPropertyOptional({ nullable: true, type: 'string' }) internalNote:
+    | string
+    | null;
   @ApiProperty({ type: [OrderItemResponseDto] }) items: OrderItemResponseDto[];
   @ApiProperty({ type: OrderSummaryDto }) summary: OrderSummaryDto;
   @ApiProperty() createdAt: Date;
