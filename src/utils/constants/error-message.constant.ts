@@ -378,6 +378,11 @@ export const ERRORS = {
       status: HttpStatus.BAD_REQUEST,
       message: 'Cart is empty',
     },
+    quantityBelowMin: {
+      code: 8005,
+      status: HttpStatus.BAD_REQUEST,
+      message: 'Quantity cannot be less than 1',
+    },
   },
   order: {
     notFound: {

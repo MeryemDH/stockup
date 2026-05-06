@@ -6620,15 +6620,16 @@
       "UpdateCartItemDto": {
         "type": "object",
         "properties": {
-          "quantity": {
+          "delta": {
             "type": "number",
             "example": 2,
-            "minimum": 1,
+            "description": "Positive to increment, negative to decrement. Cannot be 0.",
+            "minimum": -100,
             "maximum": 100
           }
         },
         "required": [
-          "quantity"
+          "delta"
         ]
       },
       "GetMobileCartResponseDto": {
