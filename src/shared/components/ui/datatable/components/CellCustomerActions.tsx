@@ -61,6 +61,8 @@ export function CellCustomerActions({
           e.stopPropagation();
         }}
         className="h-7 w-7 inline-flex items-center justify-center rounded-xl border border-(--border) text-(--muted-foreground) transition-colors hover:text-(--primary) hover:border-(--primary)"
+      disabled
+
       >
         {customer.accountStatus == UserAccountStatus.ACTIVE ? (
           <ShieldOff className="h-3.5 w-3.5" />

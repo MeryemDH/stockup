@@ -13,5 +13,7 @@ type CustomerNode = User;
 
 type ApiGetCustomerNode = PaginateResponse<CustomerNode>;
 type ApiGetCustomerById = { data: CustomerNode };
+type ApiUpdateCustomer = ApiGetCustomerById;
 
-export type { CustomerNode, ApiGetCustomerNode, ApiGetCustomerById };
+
+export type { CustomerNode, ApiGetCustomerNode, ApiGetCustomerById, ApiUpdateCustomer };

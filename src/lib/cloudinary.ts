@@ -29,7 +29,19 @@ const CLOUDINARY_UPLOAD_URL = `https://api.cloudinary.com/v1_1/${import.meta.env
 /*                           Get Cloudinary Signature                         */
 /* -------------------------------------------------------------------------- */
 
-async function getSignature(folder: string): Promise<{
+async function computeFileHash(file: File): Promise<string> {
+  const buffer = await file.arrayBuffer();
+  const hashBuffer = await crypto.subtle.digest('SHA-1', buffer);
+  return Array.from(new Uint8Array(hashBuffer))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('')
+    .slice(0, 20);
+}
+
+async function getSignature(
+  folder: string,
+  publicId: string
+): Promise<{
   signature: string;
   timestamp: number;
   upload_preset: string;
@@ -38,7 +50,8 @@ async function getSignature(folder: string): Promise<{
     const { data } = await apiClient.get('/upload/signature', {
       params: {
         upload_preset: import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET,
-        folder
+        folder,
+        public_id: publicId
       }
     });
     return data;
@@ -59,7 +72,14 @@ async function uploadSingleImage(
   order: number,
   folder: string
 ): Promise<UploadedImage> {
-  const { signature, timestamp, upload_preset } = await getSignature(folder);
+  const fileHash = await computeFileHash(file);
+  const publicId = `${folder.replace(/\/$/, '')}/${fileHash}`;
+
+  const { signature, timestamp, upload_preset } = await getSignature(
+    folder,
+    publicId
+  );
+
   const formData = new FormData();
   formData.append('file', file);
   formData.append('signature', signature);
@@ -67,6 +87,7 @@ async function uploadSingleImage(
   formData.append('api_key', import.meta.env.VITE_CLOUDINARY_API_KEY);
   formData.append('upload_preset', upload_preset);
   formData.append('folder', folder);
+  formData.append('public_id', publicId); // ← nouveau
 
   try {
     const { data } = await axios.post(CLOUDINARY_UPLOAD_URL, formData);
@@ -95,8 +116,23 @@ export async function uploadProductImages(
   if (files.length === 0) throw new Error('Aucun fichier fourni');
   if (files.length > 5) throw new Error('Maximum 5 images autorisées');
 
+  const hashes = await Promise.all(files.map(computeFileHash));
+
+  const seen = new Set<string>();
+  const dedupedFiles = files.filter((_, i) => {
+    if (seen.has(hashes[i])) return false;
+    seen.add(hashes[i]);
+    return true;
+  });
+
+  if (dedupedFiles.length !== files.length) {
+    console.warn(
+      `[uploadProductImages] ${files.length - dedupedFiles.length} doublon(s) ignoré(s)`
+    );
+  }
+
   const results = await Promise.allSettled(
-    files.map((file, index) => uploadSingleImage(file, index, folder))
+    dedupedFiles.map((file, index) => uploadSingleImage(file, index, folder))
   );
 
   const failed = results.filter(
@@ -108,8 +144,7 @@ export async function uploadProductImages(
     throw new Error(`${failed.length} image(s) échouée(s): ${messages}`);
   }
 
-  const success = (results as PromiseFulfilledResult<UploadedImage>[]).map(
+  return (results as PromiseFulfilledResult<UploadedImage>[]).map(
     (r) => r.value
   );
-  return success;
 }

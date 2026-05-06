@@ -25,7 +25,8 @@ type ColumnTypeCustomer =
   | 'CustomerVerifiedBadge'
   | 'CustomerStatusBadge'
   | 'CustomerOrderCount'
-  | 'CustomerActions';
+  | 'CustomerActions'
+  | 'CellLegalStatusBadge';
 
 //*********************************************** COLUMN TYPE ***************************************** */
 type ColumnType = ColumnTypeProduct | ColumnTypeAdminUser | ColumnTypeCustomer;

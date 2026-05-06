@@ -45,7 +45,7 @@ export default function InternalUserInfoPage() {
   const {
     data: userData,
     isPending,
-    isError
+    isError,
   } = useGetInternalUserById({ userId });
   const userNode = userData?.data;
 
@@ -56,8 +56,8 @@ export default function InternalUserInfoPage() {
         showSuccessNotification(i18n.t('forms.success.updated'));
         closeModal();
         setDeactivatingUser(null);
-      }
-    }
+      },
+    },
   });
 
   const { mutate: deleteUsers, isPending: isDeleting } =
@@ -67,8 +67,8 @@ export default function InternalUserInfoPage() {
           showSuccessNotification(i18n.t('forms.success.deleted'));
           closeModal();
           router.navigate({ to: '/internal-users' });
-        }
-      }
+        },
+      },
     });
 
   /* ----------------------------- Guards ------------------------------------ */
@@ -98,7 +98,7 @@ export default function InternalUserInfoPage() {
     if (!deactivatingUser?.id) return;
     updateUser({
       params: { userId: deactivatingUser.id },
-      body: { accountStatus: UserAccountStatus.INACTIVE }
+      body: { accountStatus: UserAccountStatus.INACTIVE },
     });
   };
 
@@ -110,9 +110,10 @@ export default function InternalUserInfoPage() {
   const handleOnclick = () => {
     router.navigate({ to: '/internal-users' });
   };
+
   /* -------------------------------- Render --------------------------------- */
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
       {/* Header */}
       <div className="flex flex-row gap-3">
         <Button variant="ghost" size="icon" onClick={handleOnclick}>
@@ -121,25 +122,27 @@ export default function InternalUserInfoPage() {
         <PageHeader title={i18n.t('users.profile.title')} />
       </div>
 
-      {/* Main grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <InternalUserProfileCard
-          user={userNode}
-          onEdit={handleEdit}
-          onDeactivate={handleDeactivate}
-          onDelete={handleDelete}
-        />
-        <div className="lg:col-span-2 space-y-4">
-          <InternalUserAccount user={userNode} />
-          <div className="glass-card p-6">
-            <h2 className="text-base font-heading font-bold mb-4">
-              {i18n.t('users.profile.recentActivity')}
-            </h2>
-            <RecentActivityCard />
-          </div>
+      {/* Banner profile card — full width */}
+      <InternalUserProfileCard
+        user={userNode}
+        onEdit={handleEdit}
+        onDeactivate={handleDeactivate}
+        onDelete={handleDelete}
+      />
+
+      {/* Bottom sections — 2 columns */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <InternalUserAccount user={userNode} />
+
+        <div className="glass-card p-6">
+          <h2 className="text-base font-heading font-bold mb-4">
+            {i18n.t('users.profile.recentActivity')}
+          </h2>
+          <RecentActivityCard />
         </div>
       </div>
 
+      {/* Modals */}
       <UserDeactivateModal
         open={!!isDeactivateModalOpen}
         onClose={() => {

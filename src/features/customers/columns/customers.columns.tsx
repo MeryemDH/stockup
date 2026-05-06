@@ -51,6 +51,13 @@ export const customersColumns: CustomColumn<CustomerNode>[] = [
     className: 'w-[150px]',
     render: (row) => StatusBadge({ status: row.accountStatus })
   },
+
+    {
+    key: 'legalStatus',
+    title: i18n.t('common.legalStatus'),
+    className: 'w-[150px]',
+    type: 'CellLegalStatusBadge'
+  },
   {
     key: 'createdAt',
     title: i18n.t('users.createdAt'),

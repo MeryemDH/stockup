@@ -40,7 +40,7 @@ export function ProductsGrid({ data, onEdit, onDelete }: ProductsGridProps) {
       {data.map((product) => (
         <motion.div
           key={product.id}
-          className="glass-card overflow-hidden flex flex-col min-h-95"
+          className="glass-card overflow-hidden flex flex-col min-h-full"
           variants={{
             hidden: { opacity: 0, y: 16, scale: 0.97 },
             visible: {
@@ -58,7 +58,7 @@ export function ProductsGrid({ data, onEdit, onDelete }: ProductsGridProps) {
               text: product.productDisplayName,
               language: i18n.language
             })}
-            className="w-full h-60"
+            className="w-full aspect-square object-cover"
           />
           <div className="p-4 flex flex-col flex-1">
             <h4 className="font-bold truncate">

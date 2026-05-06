@@ -210,7 +210,8 @@ export const TRANSLATIONS_EN = {
     selected: 'selected item(s)',
     statusTitle: 'Status',
     statusHint: 'Enable this option to make it visible and usable',
-    popularTitle: 'Popular'
+    popularTitle: 'Popular',
+    legalStatus: 'Legal status',
   },
   logout: {
     title: 'Logout',
@@ -237,7 +238,7 @@ export const TRANSLATIONS_EN = {
     noDescription: 'No description',
     noResults: 'No results',
     noResultsDesc: 'Try adjusting your filters',
-    noCategories: 'No categories yet',
+    noCategories: 'No data available yet',
     noCategoriesDesc: 'Create your first category',
     clickToActivate: 'Click to activate',
     clickToDeactivate: 'Click to deactivate',
@@ -277,7 +278,9 @@ export const TRANSLATIONS_EN = {
     confirm: 'Confirm',
     validation: {
       required: 'This field is required',
-      maxChars: 'Must not exceed {{max}} characters'
+      maxChars: 'Must not exceed {{max}} characters',
+      mustBeNumber: 'Must be a number',
+      mustBeGreaterThan: 'Must be greater than {{value}}'
     },
     unsavedTitle: 'Unsaved Changes',
     unsavedBody: 'Are you sure you want to close? You have unsaved changes.',
@@ -326,17 +329,27 @@ export const TRANSLATIONS_EN = {
     inStock: 'In Stock',
     lowStock: 'Low Stock',
     outOfStock: 'Out of Stock',
+    stockStatusHint: 'Manually sets the status displayed to customers.',
     details: 'Product details',
     active: 'Active product',
     inactive: 'Inactive product',
     info: 'Product information',
     thresholds: {
-      section: 'Order thresholds',
-      maxQty: 'Max qty per order',
-      maxQtyHint: 'Leave empty = no limit',
-      minPrice: 'Minimum order price',
-      minPriceHint: 'Order cannot be placed below this amount',
+      section: 'Thresholds & limits',
+      stockStatus: 'Stock status',
+      stockPreviewHint: 'Preview of the badge shown in the store.',
+      lowStockThreshold: 'Low stock threshold',
+      lowStockHint:
+        'An alert will be triggered when stock reaches this threshold.',
+      lowStockWarning:
+        'Warning: current stock ({{stock}}) is at or below the threshold ({{threshold}}).',
+      maxQty: 'Max quantity per order',
+      maxQtyHint: 'Leave empty to allow unlimited quantity per order.',
       unitLabel: 'units'
+    },
+    steps: {
+      info: 'Informations',
+      config: 'Media & Thresholds'
     }
   },
   images: {
@@ -457,7 +470,17 @@ export const TRANSLATIONS_EN = {
     viewProfile: 'View profile',
     updated: 'Customer updated',
     searchPlaceholder: 'Username, phone, shop...',
-    noMapUrl: 'No location available'
+    noMapUrl: 'No location available',
+    legalStatus: 'Legal verification status',
+    legalDocuments: 'Legal documents',
+    legalDocument: 'Legal document',
+    cinImage: 'National ID (CIN)',
+    pending: 'Pending',
+    approved: 'Approved',
+    rejected: 'Rejected',
+    noDocuments: 'No documents yet',
+    tabInfos: 'Profile informations',
+    tabDocs: 'Legal documents',
   },
   orders: {
     title: 'Orders',

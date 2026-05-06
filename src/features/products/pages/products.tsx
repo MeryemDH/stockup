@@ -54,9 +54,8 @@ export default function ProductsPage() {
   const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
   const [viewMode, setViewMode] = useState<'table' | 'grid'>('table');
   const [selectedProducts, setSelectedProducts] = useState<ProductNode[]>([]);
-  const [editingProduct, setEditingProduct] = useState<ProductNode | null>(
-    null
-  );
+  const [editingProductId, setEditingProductId] = useState<string | null>(null);
+
   const [deletingProduct, setDeletingProduct] = useState<ProductNode | null>(
     null
   );
@@ -75,7 +74,7 @@ export default function ProductsPage() {
   }, [filters]);
 
   useEffect(() => {
-    if (!isProductDrawerOpen) setEditingProduct(null);
+    if (!isProductDrawerOpen) setEditingProductId(null);
   }, [isProductDrawerOpen]);
 
   const { data: products, isPending } = useGetProducts({
@@ -93,6 +92,7 @@ export default function ProductsPage() {
 
   const records = products?.data.nodes ?? [];
   const totalRecords = products?.data.pageInfo?.totalCount ?? 0;
+  const editingProduct = records.find((p) => p.id === editingProductId) ?? null;
 
   const handleExportCsv = async () => {
     if (isExporting) return;
@@ -126,14 +126,12 @@ export default function ProductsPage() {
 
   /******************************** HANDLERS ********************************** */
   const handleCreate = () => {
-    setEditingProduct(null);
+    setEditingProductId(null);
     openDrawer('productDrawer-new');
   };
 
   const handleEdit = (id: string) => {
-    const node = records.find((p) => p.id === id);
-    if (!node) return;
-    setEditingProduct(node);
+    setEditingProductId(id);
     openDrawer(`productDrawer-${id}`);
   };
 
@@ -232,13 +230,16 @@ export default function ProductsPage() {
         ) : (
           <>
             {viewMode === 'table' ? (
-              <ProductsTable
-                data={records}
-                selectedRecords={selectedProducts}
-                onSelectedRecordsChange={setSelectedProducts}
-                onEdit={handleEdit}
-                onDelete={handleDelete}
-              />
+              <>
+                <div className="border-(--border) border-t" />
+                <ProductsTable
+                  data={records}
+                  selectedRecords={selectedProducts}
+                  onSelectedRecordsChange={setSelectedProducts}
+                  onEdit={handleEdit}
+                  onDelete={handleDelete}
+                />
+              </>
             ) : (
               <ProductsGrid
                 data={records}

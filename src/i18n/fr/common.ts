@@ -229,6 +229,7 @@ export const TRANSLATIONS_FR = {
     statusTitle: 'Statut',
     statusHint: 'Activez cette option pour la rendre visible et utilisable',
     popularTitle: 'Populaires',
+    legalStatus: 'Statut Légal'
   },
   logout: {
     title: 'Déconnexion',
@@ -255,7 +256,7 @@ export const TRANSLATIONS_FR = {
     noDescription: 'Aucune description',
     noResults: 'Aucun résultat',
     noResultsDesc: 'Essayez de modifier vos filtres',
-    noCategories: 'Aucune catégorie',
+    noCategories: 'Aucune donnée pour le moment',
     noCategoriesDesc: 'Créez votre première catégorie',
     clickToActivate: 'Cliquer pour activer',
     clickToDeactivate: 'Cliquer pour désactiver',
@@ -295,7 +296,9 @@ export const TRANSLATIONS_FR = {
     confirm: 'Confirmer',
     validation: {
       required: 'Ce champ est requis',
-      maxChars: 'Ne doit pas dépasser {{max}} caractères'
+      maxChars: 'Ne doit pas dépasser {{max}} caractères',
+      mustBeNumber: 'Doit être un nombre',
+      mustBeGreaterThan: 'Doit être supérieur à {{value}}'
     },
     unsavedTitle: 'Modifications non sauvegardées',
     unsavedBody:
@@ -346,17 +349,25 @@ export const TRANSLATIONS_FR = {
     inStock: 'En stock',
     lowStock: 'Stock bas',
     outOfStock: 'Rupture de stock',
+    stockStatusHint: 'Définit manuellement le statut affiché aux clients.',
     details: 'Détails du produit',
     active: 'Produit actif',
     inactive: 'Produit inactif',
     info: 'Informations sur le produit',
-    thresholds: {
-      section: 'Seuils de commande',
-      maxQty: 'Qté max par commande',
-      maxQtyHint: 'Laissez vide = aucune limite',
-      minPrice: 'Prix minimum par commande',
-      minPriceHint: 'La commande ne peut pas passer sous ce montant',
-      unitLabel: 'unités'
+   thresholds: {
+      section: "Seuils & limites",
+      stockStatus: "Statut du stock",
+      stockPreviewHint: "Aperçu du badge affiché en boutique.",
+      lowStockThreshold: "Seuil de stock faible",
+      lowStockHint: "Une alerte sera déclenchée quand le stock atteint ce seuil.",
+      lowStockWarning: "Attention : le stock actuel ({{stock}}) est inférieur ou égal au seuil ({{threshold}}).",
+      maxQty: "Quantité max par commande",
+      maxQtyHint: "Laissez vide pour ne pas limiter la quantité par commande.",
+      unitLabel: "unités"
+    },
+    steps: {
+      info: 'Informations',
+      config: 'Média & Seuils',
     }
   },
   images: {
@@ -478,7 +489,17 @@ export const TRANSLATIONS_FR = {
     viewProfile: 'Voir le profil',
     updated: 'Client modifié',
     searchPlaceholder: 'Username, téléphone, boutique...',
-    noMapUrl: 'Aucune localisation disponible'
+    noMapUrl: 'Aucune localisation disponible',
+    legalStatus: "Statut de vérification légale",
+    legalDocuments: "Documents légaux",
+    legalDocument: "Document légal",
+    cinImage: "Carte d'identité (CIN)",
+    pending: "En attente",
+    approved: "Approuvé",
+    rejected: "Rejeté",
+    noDocuments: 'Aucun document',
+    tabInfos: 'Informations du profil',
+    tabDocs: 'Documents légaux'
   },
   orders: {
     title: 'Commandes',

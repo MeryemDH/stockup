@@ -2,32 +2,36 @@
 /*                                Dependencies                                */
 /* -------------------------------------------------------------------------- */
 
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from '@tanstack/react-router';
 import {
   Phone,
   MapPin,
-  Pencil,
-  ShieldOff,
-  ShieldCheck as ShieldOn,
   ExternalLink,
   Store,
   Calendar,
-  Clock
+  Clock,
+  CreditCard,
+  FileText,
+  LocateFixed
 } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@shared/components/ui/avatar';
 import { useGetCustomerById } from '../api/get-customer';
 import { UserAccountStatus } from '@shared/types/enum';
-import { Badge, Button, StatusBadge } from '@shared/components/ui';
+import { Badge, StatusBadge } from '@shared/components/ui';
 import { toGoogleMapsEmbedUrl } from '@shared/helpers/transform-mapsUrl-embaded';
 import { formatDate } from '@shared/helpers/format-date-helper';
 import { CellCustomerVerifiedBadge } from '@shared/components/ui/datatable/components/CellCustomerVerifiedBadge';
-import { useStore } from '@shared/store';
-import { CustomerDrawer } from './customer-drawer';
+import { DocumentCard } from '@shared/components/ui/legal-document-card';
+import { CellLegalStatusBadge } from '@shared/components/ui/datatable/components/CellLegalStatus';
 
 /* -------------------------------------------------------------------------- */
 /*                                Component                                   */
 /* -------------------------------------------------------------------------- */
+
+type Tab = 'infos' | 'docs';
+
 export default function CustomerInfo() {
   const { customerId } = useParams({
     from: '/_private/customers/$customerId/'
@@ -37,27 +41,25 @@ export default function CustomerInfo() {
   const customer = customerdata?.data;
   const initials = (customer?.username ?? '??').slice(0, 2).toUpperCase();
   const isVerified = customer?.isVerified ?? false;
-  const { openDrawer } = useStore();
+
+  const [activeTab, setActiveTab] = useState<Tab>('infos');
 
   /* ******************************** RENDERING ******************************* */
   return (
     <>
-      {/* LEFT */}
-      <div className="glass-card overflow-y-auto h-full">
-        <div
-          style={{
-            height: 4,
-            background:
-              'linear-gradient(90deg, var(--primary), var(--primary/ 0.5))'
-          }}
-        />
+      <div className="glass-card h-full max-lg:h-auto flex flex-col overflow-hidden">
+        {/* ── Partie scrollable fixe (avatar, badges, tabs, infos) ── */}
         <div className="p-5 flex flex-col items-center text-center gap-3.5">
-          <Avatar className="h-18 w-18">
-            <AvatarFallback className="gradient-primary text-xl font-bold --primary-foreground">
-              {initials}
-            </AvatarFallback>
-          </Avatar>
+          {/* AVATAR */}
+          <div className="relative w-full flex justify-center">
+            <Avatar className="h-16 w-16">
+              <AvatarFallback className="gradient-primary text-xl font-bold">
+                {initials}
+              </AvatarFallback>
+            </Avatar>
+          </div>
 
+          {/* NAME + SHOP */}
           <div>
             <h2 className="font-heading font-bold text-lg text-(--foreground)">
               @{customer?.username}
@@ -69,8 +71,9 @@ export default function CustomerInfo() {
             )}
           </div>
 
+          {/* STATUS BADGES */}
           <div className="flex flex-wrap items-center justify-center gap-1.5">
-            <Badge className="rounded-full text-[10px] font-bold px-2.5 bg-purple-100 text-purple-700 border-purple-500">
+            <Badge className="rounded-full text-[10px] font-bold px-2.5 bg-purple-500/10 text-purple-700 border-purple-500">
               {i18n.t('customers.customer')}
             </Badge>
             <CellCustomerVerifiedBadge isVerified={isVerified} />
@@ -79,87 +82,110 @@ export default function CustomerInfo() {
             />
           </div>
 
-          <div
-            style={{
-              borderTop: '1px solid var(--border)',
-              width: '100%',
-              marginTop: 4
-            }}
-          />
-
-          <div className="w-full text-left space-y-2.5 text-[13px]">
-            {customer?.profile?.phoneNumber && (
-              <div className="flex items-center gap-2.5 text-(--muted-foreground)">
-                <Phone className="h-3.5 w-3.5 shrink-0" />
-                <span className="text-(--foreground)">
-                  {customer.profile.phoneNumber}
-                </span>
-              </div>
-            )}
-            {customer?.profile?.city && (
-              <div className="flex items-center gap-2.5 text-(--muted-foreground)">
-                <MapPin className="h-3.5 w-3.5 shrink-0" />
-                <span className="text-(--foreground)">
-                  {customer.profile.city}
-                  {customer.profile.postalCode &&
-                    ` ${customer.profile.postalCode}`}
-                </span>
-              </div>
-            )}
-            {customer?.profile?.address && (
-              <div className="flex items-start gap-2.5 text-(--muted-foreground)">
-                <MapPin className="h-3.5 w-3.5 shrink-0 mt-0.5" />
-                <span className="text-(--foreground)">
-                  {customer?.profile?.address}
-                </span>
-              </div>
-            )}
-            {customer?.profile?.createdAt && (
-              <div className="flex items-center gap-2.5 text-(--muted-foreground)">
-                <Calendar className="h-3.5 w-3.5 shrink-0" />
-                <span className="text-(--foreground)">
-                  {i18n.t('customers.memberSince')}{' '}
-                  {formatDate(
-                    customer?.createdAt,
-                    'dd MMM yyyy',
-                    i18n.language
-                  )}
-                </span>
-              </div>
-            )}
-            {customer?.updatedAt && (
-              <div className="flex items-center gap-2.5 text-(--muted-foreground)">
-                <Clock className="h-3.5 w-3.5 shrink-0" />
-                <span className="text-(--foreground)">
-                  {i18n.t('customers.updatedAt')}{' '}
-                  {formatDate(
-                    customer?.updatedAt,
-                    'dd MMM yyyy',
-                    i18n.language
-                  )}
-                </span>
-              </div>
-            )}
+          {/* TABS */}
+          <div className="flex w-full border-b border-(--border)">
+            {(['infos', 'docs'] as Tab[]).map((tab) => (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                className="flex-1 py-1.5 text-[11px] transition-colors bg-transparent border-0 cursor-pointer"
+                style={{
+                  color:
+                    activeTab === tab
+                      ? 'var(--primary)'
+                      : 'var(--muted-foreground)',
+                  fontWeight: activeTab === tab ? 500 : 400,
+                  borderBottom:
+                    activeTab === tab
+                      ? '2px solid var(--primary)'
+                      : '2px solid transparent',
+                  marginBottom: -1
+                }}
+              >
+                {tab === 'infos'
+                  ? i18n.t('customers.tabInfos')
+                  : i18n.t('customers.tabDocs')}
+              </button>
+            ))}
           </div>
+        </div>
 
-          {/* MAP SECTION */}
-          {(() => {
-            const embedUrl = customer?.profile?.mapsUrl
-              ? toGoogleMapsEmbedUrl(customer.profile.mapsUrl)
-              : null;
+        {/* ══════════════════════════════════════════
+          TAB 1 — INFOS & MAP  (flex-1 = prend tout l'espace restant)
+      ══════════════════════════════════════════ */}
+        {activeTab === 'infos' && (
+          <div className="flex flex-col flex-1 min-h-0 px-5 pb-5 gap-2.5">
+            {/* INFOS */}
+            <div className="w-full text-left space-y-2.5 text-[13px]">
+              {customer?.profile?.phoneNumber && (
+                <div className="flex items-center gap-2.5 text-(--muted-foreground)">
+                  <Phone className="h-3.5 w-3.5 shrink-0" />
+                  <span className="text-(--foreground)">
+                    {customer.profile.phoneNumber}
+                  </span>
+                </div>
+              )}
+              {customer?.profile?.city && (
+                <div className="flex items-center gap-2.5 text-(--muted-foreground)">
+                  <LocateFixed className="h-3.5 w-3.5 shrink-0" />
+                  <span className="text-(--foreground)">
+                    {customer.profile.city}
+                    {customer.profile.postalCode &&
+                      ` ${customer.profile.postalCode}`}
+                  </span>
+                </div>
+              )}
+              {customer?.profile?.address && (
+                <div className="flex items-start gap-2.5 text-(--muted-foreground)">
+                  <MapPin className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+                  <span className="text-(--foreground)">
+                    {customer?.profile?.address}
+                  </span>
+                </div>
+              )}
+              {customer?.profile?.createdAt && (
+                <div className="flex items-center gap-2.5 text-(--muted-foreground)">
+                  <Calendar className="h-3.5 w-3.5 shrink-0" />
+                  <span className="text-(--foreground)">
+                    {i18n.t('customers.memberSince')}{' '}
+                    {formatDate(
+                      customer?.createdAt,
+                      'dd MMM yyyy',
+                      i18n.language
+                    )}
+                  </span>
+                </div>
+              )}
+              {customer?.updatedAt && (
+                <div className="flex items-center gap-2.5 text-(--muted-foreground)">
+                  <Clock className="h-3.5 w-3.5 shrink-0" />
+                  <span className="text-(--foreground)">
+                    {i18n.t('customers.updatedAt')}{' '}
+                    {formatDate(
+                      customer?.updatedAt,
+                      'dd MMM yyyy',
+                      i18n.language
+                    )}
+                  </span>
+                </div>
+              )}
+            </div>
 
-            return (
-              <>
+            {/* DIVIDER */}
+            <div
+              style={{ borderTop: '1px solid var(--border)', width: '100%' }}
+            />
+
+            {/* MAP — flex-1 : prend tout l'espace vertical restant */}
+            {(() => {
+              const embedUrl = customer?.profile?.mapsUrl
+                ? toGoogleMapsEmbedUrl(customer.profile.mapsUrl)
+                : null;
+
+              return (
                 <div
-                  style={{
-                    borderTop: '1px solid var(--border)',
-                    width: '100%'
-                  }}
-                />
-
-                <div
-                  className="w-full rounded-md overflow-hidden"
-                  style={{ border: '1px solid var(--border)', height: 160 }}
+                  className="w-full rounded-md overflow-hidden relative flex-1"
+                  style={{ border: '1px solid var(--border)', minHeight: 120 }}
                 >
                   {embedUrl ? (
                     <iframe
@@ -186,87 +212,78 @@ export default function CustomerInfo() {
                       </p>
                     </div>
                   )}
+
+                  {customer?.profile?.mapsUrl ? (
+                    <a
+                      href={customer.profile.mapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="absolute top-2 right-2 flex items-center justify-center rounded-md transition-opacity opacity-80 hover:opacity-100"
+                      style={{
+                        width: 26,
+                        height: 26,
+                        background: 'rgba(255,255,255,0.95)',
+                        border: '1px solid rgba(0,0,0,0.1)',
+                        color: 'var(--foreground)',
+                        backdropFilter: 'blur(4px)',
+                        textDecoration: 'none'
+                      }}
+                      title={i18n.t('customers.openInMaps')}
+                    >
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  ) : (
+                    <div
+                      className="absolute top-2 right-2 flex items-center justify-center rounded-md cursor-not-allowed"
+                      style={{
+                        width: 26,
+                        height: 26,
+                        background: 'rgba(255,255,255,0.95)',
+                        border: '1px solid rgba(0,0,0,0.1)',
+                        color: 'var(--muted-foreground)',
+                        opacity: 0.35
+                      }}
+                    >
+                      <ExternalLink className="h-3 w-3" />
+                    </div>
+                  )}
                 </div>
-
-                {customer?.profile?.mapsUrl ? (
-                  <a
-                    href={customer.profile.mapsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-md text-[12px] font-semibold transition-colors text-(--foreground) hover:text-(--primary)"
-                    style={{
-                      background: 'var(--accent)',
-                      border: '1px solid var(--border)'
-                    }}
-                  >
-                    <ExternalLink className="h-3.5 w-3.5" />
-                    {i18n.t('customers.openInMaps')}
-                  </a>
-                ) : (
-                  <Button
-                    disabled
-                    className="w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-md text-[12px] font-semibold cursor-not-allowed"
-                    style={{
-                      background: 'var(--accent)',
-                      border: '1px solid var(--border)',
-                      color: 'var(--muted-foreground)',
-                      opacity: 0.5
-                    }}
-                  >
-                    <ExternalLink className="h-3.5 w-3.5" />
-                    {i18n.t('customers.openInMaps')}
-                  </Button>
-                )}
-              </>
-            );
-          })()}
-
-          {/* BUTTONS */}
-          <div
-            style={{
-              borderTop: '1px solid var(--border)',
-              width: '100%'
-            }}
-          />
-
-          <div className="w-full space-y-2">
-            <Button
-              className="w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-md text-[13px] font-semibold transition-colors text-(--foreground) hover:text-(--primary)"
-              style={{
-                background: 'var(--accent)',
-                border: '1px solid var(--border)'
-              }}
-              onClick={() => openDrawer(`customerDrawer-${customer?.id}`)}
-            >
-              <Pencil className="h-3.5 w-3.5" /> {i18n.t('forms.edit')}
-            </Button>
-            <Button
-              className="w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-md text-[13px] font-semibold transition-colors"
-              style={{
-                background: 'transparent',
-                border: `1px solid var(--${customer?.accountStatus === UserAccountStatus.ACTIVE ? 'destructive' : 'border'})`,
-                color:
-                  customer?.accountStatus === UserAccountStatus.ACTIVE
-                    ? 'var(--destructive)'
-                    : 'var(--foreground)'
-              }}
-            >
-              {customer?.accountStatus === UserAccountStatus.ACTIVE ? (
-                <>
-                  <ShieldOff className="h-3.5 w-3.5" />{' '}
-                  {i18n.t('customers.block')}
-                </>
-              ) : (
-                <>
-                  <ShieldOn className="h-3.5 w-3.5" />{' '}
-                  {i18n.t('customers.unblock')}
-                </>
-              )}
-            </Button>
+              );
+            })()}
           </div>
-        </div>
+        )}
+
+        {/* ══════════════════════════════════════════
+          TAB 2 — LEGAL DOCS
+      ══════════════════════════════════════════ */}
+        {activeTab === 'docs' && (
+          <div className="flex flex-col flex-1 min-h-0 px-5 pb-5 gap-2.5">
+            <div className="flex items-center justify-between mb-2.5">
+              <p className="text-[10px] font-semibold uppercase tracking-[1px] text-(--muted-foreground)">
+                {i18n.t('common.legalStatus')}
+              </p>
+              {customer?.profile?.legalVerificationStatus && (
+                <CellLegalStatusBadge
+                  status={customer.profile.legalVerificationStatus}
+                />
+              )}
+            </div>
+            <div className="grid grid-cols-1 gap-2 flex-1 min-h-0 max-lg:*:h-35">
+              <DocumentCard
+                label={i18n.t('customers.cinImage')}
+                url={customer?.profile?.nationalIdImageUrl}
+                icon={CreditCard}
+              />
+              <DocumentCard
+                label={i18n.t('customers.legalDocument')}
+                url={customer?.profile?.legalDocumentUrl}
+                icon={FileText}
+              />
+            </div>
+          </div>
+        )}
       </div>
-      <CustomerDrawer customer={customer ?? null} />
     </>
   );
 }

@@ -21,6 +21,7 @@ type ProductNode = Product & {
   productDisplayName: localizedText;
   description: localizedText;
   productsCount: number;
+  lowStockThreshold: number;
 };
 
 /* -------------------------------------------------------------------------- */

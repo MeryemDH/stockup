@@ -2,6 +2,7 @@
 /*                                Dependencies                                */
 /* -------------------------------------------------------------------------- */
 import i18n from '@i18n/index';
+import { StockStatus } from '@shared/types/enum';
 import { z } from 'zod';
 
 /* -------------------------------------------------------------------------- */
@@ -40,12 +41,28 @@ export const createProductSchema = () => {
       .int()
       .finite()
       .min(0, requiredMsg),
+    stockStatus: z.nativeEnum(StockStatus).default(StockStatus.IN_STOCK),
 
     images: z.array(z.string()).min(1, requiredMsg),
 
     isActive: z.boolean().default(true),
 
     categoryIds: z.array(z.string()).min(1, requiredMsg),
+    lowStockThreshold: z.preprocess(
+      (v) => {
+        if (v === '' || v === null || v === undefined) return undefined;
+        if (typeof v === 'number' && Number.isNaN(v)) return undefined;
+        return v;
+      },
+      z
+        .number({
+          required_error: requiredMsg,
+          invalid_type_error: mustBeNumber
+        })
+        .int()
+        .finite()
+        .min(1, requiredMsg)
+    ),
 
     maxQuantityPerOrder: z.preprocess(
       (v) => {

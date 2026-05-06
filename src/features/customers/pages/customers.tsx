@@ -35,6 +35,7 @@ export function CustomersPage() {
     null
   );
   const { openDrawer } = useStore();
+  const filterConfigs = useCustomersFilterConfigs();
 
   /* ----------------------------- HOOKS ----------------------------------- */
   const { data: customers, isPending } = useGetCustomers({
@@ -72,11 +73,12 @@ export function CustomersPage() {
   /* ******************************** RENDERING ******************************* */
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-      <PageHeader title={i18n.t('customers.title')} />
+      <PageHeader title={i18n.t('customers.title')}
+       />
 
       <div className="glass-card overflow-hidden">
         <FilterBar
-          filters={useCustomersFilterConfigs()}
+          filters={filterConfigs}
           values={filters}
           onChange={(k, v) => setFilter(k as keyof typeof INITIAL_FILTERS, v)}
           onReset={resetFilters}

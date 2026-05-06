@@ -14,12 +14,22 @@ enum UserRole {
   CUSTOMER = 'CUSTOMER'
 }
 
+enum UserLegalVerificationStatus {
+  PENDING = 'PENDING',
+  APPROVED = 'APPROVED',
+  REJECTED = 'REJECTED'
+}
 //*******************************PRODUCT************************************* */
 
 enum StockStatus {
-  IN_STOCK = "IN_STOCK",
-  LOW_STOCK = "LOW_STOCK",
-  OUT_OF_STOCK = "OUT_OF_STOCK",
+  IN_STOCK = 'IN_STOCK',
+  LOW_STOCK = 'LOW_STOCK',
+  OUT_OF_STOCK = 'OUT_OF_STOCK'
 }
 
-export { UserAccountStatus, UserRole, StockStatus };
+export {
+  UserAccountStatus,
+  UserRole,
+  StockStatus,
+  UserLegalVerificationStatus
+};

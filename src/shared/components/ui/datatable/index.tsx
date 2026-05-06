@@ -31,6 +31,8 @@ import { CellCustomerAvatar } from './components/CellCustomerAvatar';
 import { CustomerNode } from '@features/customers/types';
 import { CellCustomerActions } from './components/CellCustomerActions';
 import { CellCustomerVerifiedBadge } from './components/CellCustomerVerifiedBadge';
+import { CellLegalStatusBadge } from './components/CellLegalStatus';
+import { UserLegalVerificationStatus } from '@shared/types/enum';
 
 /* -------------------------------------------------------------------------- */
 /*                                Types                                */
@@ -152,6 +154,12 @@ function resolveCell<T>(
     case 'CustomerActions':
       return (
         <CellCustomerActions customer={customer} onEdit={actions?.onEdit} />
+      );
+    case 'CellLegalStatusBadge':
+      return (
+        <CellLegalStatusBadge
+          status={customer.profile?.legalVerificationStatus ?? UserLegalVerificationStatus.PENDING}
+        />
       );
 
     default:
