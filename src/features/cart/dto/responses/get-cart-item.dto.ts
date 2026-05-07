@@ -25,7 +25,7 @@ export class CartItemProductResponseDto {
 
 // DTO representing a cart item, including product details and any applied discount
 export class CartItemDiscountDto {
-  @ApiProperty() DiscountId: string;
+  @ApiProperty() discountId: string;
   @ApiProperty({ enum: DiscountType }) discountType: DiscountType;
   @ApiProperty() discountValue: number;
   @ApiProperty() discountAmountPerUnit: number;

@@ -24,6 +24,8 @@ import { InternalUsersModule } from 'src/features/internal-users/internal-users.
 import { CustomersModule } from 'src/features/customers/customers.module';
 import { CartModule } from 'src/features/cart/cart.module';
 import { DiscountsModule } from 'src/features/discounts/discounts.module';
+import { OrdersModule } from 'src/features/orders/orders.module';
+import { SettingsModule } from 'src/features/settings/settings.module';
 
 /* -------------------------------------------------------------------------- */
 /*                                 App Module                                  */
@@ -58,6 +60,8 @@ import { DiscountsModule } from 'src/features/discounts/discounts.module';
     CustomersModule,
     DiscountsModule,
     CartModule,
+    OrdersModule,
+    SettingsModule,
   ],
 
   /* ------------------------------------------------------------------------ */

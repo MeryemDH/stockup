@@ -58,4 +58,15 @@ export const SUCCESS_MESSAGES = {
     updated: 'Cart item updated successfully',
     deleted: 'Cart item(s) deleted successfully',
   },
+  order: {
+    created: 'Order placed successfully',
+    statusUpdated: 'Order status updated successfully',
+    found: 'Order retrieved successfully',
+    foundAll: 'Orders retrieved successfully',
+    statusFound: 'Order status retrieved successfully',
+  },
+  settings: {
+    updated: 'Settings updated successfully',
+    found: 'Settings retrieved successfully',
+  },
 };

@@ -19,14 +19,13 @@ export const CART_ITEM_INCLUDE = {
       },
       Discounts: {
         where: {
-          Discount: {
-            isDisabled: false,
+          discount: {
             startDate: { lte: new Date() },
             endDate: { gte: new Date() },
           },
         },
         include: {
-          Discount: true,
+          discount: true,
         },
         take: 1,
       },

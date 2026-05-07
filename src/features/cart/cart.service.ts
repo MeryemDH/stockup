@@ -231,7 +231,7 @@ export class CartService {
    * The CART_INCLUDE already filters for enabled, non-expired Discounts.
    */
   private getActiveDiscount(item: CartItemWithProduct): {
-    DiscountId: string;
+    discountId: string;
     DiscountName: string;
     discountType: DiscountType;
     discountValue: number;
@@ -239,10 +239,10 @@ export class CartService {
     const pp = item.product.Discounts[0];
     if (!pp) return null;
     return {
-      DiscountId: pp.Discount.id,
-      DiscountName: pp.Discount.name,
-      discountType: pp.Discount.discountType as DiscountType,
-      discountValue: pp.Discount.discountValue,
+      discountId: pp.discount.id,
+      DiscountName: pp.discount.name,
+      discountType: pp.discount.discountType as DiscountType,
+      discountValue: pp.discount.discountValue,
     };
   }
 
@@ -266,7 +266,7 @@ export class CartService {
     let discount: CartItemDiscountDto | null = null;
     if (promo) {
       discount = {
-        DiscountId: promo.DiscountId,
+        discountId: promo.discountId,
         discountType: promo.discountType,
         discountValue: promo.discountValue,
         discountAmountPerUnit,

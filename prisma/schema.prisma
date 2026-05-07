@@ -13,7 +13,6 @@ enum DiscountStatus {
   ACTIVE      //  (startDate <= now <= endDate)
   SCHEDULED   //  (startDate > now)
   EXPIRED     //  (endDate < now)
-  DISABLED    // desactivated manually
 }
 enum DiscountType {
   PERCENTAGE
@@ -53,6 +52,15 @@ enum LegalVerificationStatus {
   PENDING
   APPROVED
   REJECTED
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
 }
 
 /* ************************************************************************ */
@@ -106,13 +114,14 @@ model User {
   categoriesUpdated Category[]     @relation("CategoryUpdatedBy")
   productsCreated   Product[]      @relation("ProductCreatedBy")
   productsUpdated   Product[]      @relation("ProductUpdatedBy")
-  DiscountsCreated Discount[] @relation("DiscountCreatedBy")
-  DiscountsUpdated Discount[] @relation("DiscountUpdatedBy")
+  DiscountsCreated  Discount[]     @relation("DiscountCreatedBy")
+  DiscountsUpdated  Discount[]     @relation("DiscountUpdatedBy")
   
   cart Cart?
   profile           Profile?
   refreshTokens     RefreshToken[]
   resetTokens       ResetToken[]
+  orders            Order[]
 }
 
 model Profile {
@@ -207,6 +216,7 @@ model Product {
   categories          Category[]      @relation("CategoryToProduct")
   Discounts          DiscountProduct[]
   cartItems           CartItem[]
+  orderItems          OrderItem[]
   maxQuantityPerOrder Int?
   lowStockThreshold   Int             @default(10)
 
@@ -238,7 +248,6 @@ model Discount {
   discountValue Float
   startDate     DateTime
   endDate       DateTime
-  isDisabled    Boolean      @default(false)
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
   createdById   String?
@@ -252,12 +261,12 @@ model Discount {
 }
 
 model DiscountProduct {
-  DiscountId String
-  productId   String
-  Discount   Discount @relation(fields: [DiscountId], references: [id], onDelete: Cascade)
-  product     Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  discountId String
+  productId  String
+  discount   Discount @relation(fields: [discountId], references: [id], onDelete: Cascade)
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
 
-  @@id([DiscountId, productId])
+  @@id([discountId, productId])
 }
 /* ************************************************************************ */
 /*                              Cart Model                                  */
@@ -287,4 +296,70 @@ model CartItem {
   @@unique([cartId, productId])
   @@index([cartId])
   @@index([productId])
+}
+
+/* ************************************************************************ */
+/*                           AppSettings Model                              */
+/* ************************************************************************ */
+
+model AppSettings {
+  id             String   @id @default("global")
+  minOrderAmount Float?
+  updatedAt      DateTime @updatedAt
+}
+
+/* ************************************************************************ */
+/*                              Order Model                                 */
+/* ************************************************************************ */
+
+model Order {
+  id            String      @id @default(cuid())
+  orderNumber   String      @unique
+  userId        String
+  status        OrderStatus @default(PENDING)
+  internalNote  String?
+  totalOriginal Float
+  totalDiscount Float       @default(0)
+  totalAmount   Float
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  user          User                 @relation(fields: [userId], references: [id])
+  items         OrderItem[]
+  statusHistory OrderStatusHistory[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([orderNumber])
+}
+
+model OrderItem {
+  id                     String  @id @default(cuid())
+  orderId                String
+  productId              String
+  quantity               Int
+  unitPrice              Float
+  unitPriceAfterDiscount Float
+  discountAmountPerUnit  Float   @default(0)
+  subtotalOriginal       Float
+  subtotalAfterDiscount  Float
+  createdAt              DateTime @default(now())
+  order                  Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product                Product @relation(fields: [productId], references: [id])
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+/* ************************************************************************ */
+/*                         OrderStatusHistory Model                         */
+/* ************************************************************************ */
+
+model OrderStatusHistory {
+  id        String      @id @default(cuid())
+  orderId   String
+  status    OrderStatus
+  createdAt DateTime    @default(now())
+  order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
 }

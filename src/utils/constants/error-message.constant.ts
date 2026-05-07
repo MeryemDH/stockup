@@ -351,6 +351,18 @@ export const ERRORS = {
       status: HttpStatus.BAD_REQUEST,
       message: 'The discount amount exceeds the product price',
     },
+    productsConflictDetails: {
+      code: 7010,
+      status: HttpStatus.BAD_REQUEST,
+      message:
+        'One or more products are already assigned to an overlapping promotion. ' +
+        'A product can only be added if the existing promotion ends before the new one starts.',
+    },
+    invalidEndDate: {
+      code: 7011,
+      status: HttpStatus.BAD_REQUEST,
+      message: 'endDate must be in the future or today',
+    },
   },
   cart: {
     notFound: {

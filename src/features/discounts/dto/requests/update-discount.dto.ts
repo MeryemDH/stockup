@@ -8,7 +8,6 @@ import {
   IsDateString,
   IsOptional,
   Min,
-  IsBoolean,
   IsArray,
 } from 'class-validator';
 import { DiscountType } from '@prisma/client';
@@ -51,12 +50,4 @@ export class UpdateDiscountBodyDto {
   @IsOptional()
   @IsArray()
   productIds?: string[];
-
-  @ApiPropertyOptional({
-    example: true,
-    description: 'true = désactiver, false = réactiver',
-  })
-  @IsOptional()
-  @IsBoolean()
-  isDisabled?: boolean;
 }

@@ -54,15 +54,14 @@ const PRODUCT_DETAILS_SELECT = {
   descriptionKey: TRANSLATION_SELECT,
   Discounts: {
     where: {
-      Discount: {
-        isDisabled: false,
+      discount: {
         startDate: { lte: new Date() },
         endDate: { gte: new Date() },
       },
     },
     take: 1,
     select: {
-      Discount: {
+      discount: {
         select: {
           discountType: true,
           discountValue: true,
