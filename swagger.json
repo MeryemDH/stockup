@@ -3308,7 +3308,7 @@
         ]
       }
     },
-    "/api/v1/Discount": {
+    "/api/v1/discount": {
       "post": {
         "operationId": "DiscountsController_create",
         "parameters": [],
@@ -3410,8 +3410,7 @@
               "enum": [
                 "ACTIVE",
                 "SCHEDULED",
-                "EXPIRED",
-                "DISABLED"
+                "EXPIRED"
               ]
             }
           },
@@ -3570,7 +3569,7 @@
         ]
       }
     },
-    "/api/v1/Discount/mobile": {
+    "/api/v1/discount/mobile": {
       "get": {
         "operationId": "DiscountsController_findAllMobile",
         "parameters": [
@@ -3677,12 +3676,12 @@
         ]
       }
     },
-    "/api/v1/Discount/{DiscountId}": {
+    "/api/v1/discount/{discountId}": {
       "patch": {
         "operationId": "DiscountsController_update",
         "parameters": [
           {
-            "name": "DiscountId",
+            "name": "discountId",
             "required": true,
             "in": "path",
             "schema": {
@@ -6700,7 +6699,7 @@
           "products": {
             "type": "array",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/GetProductDetailsResponseDto"
             }
           },
           "createdAt": {
@@ -6852,11 +6851,6 @@
             "items": {
               "type": "string"
             }
-          },
-          "isDisabled": {
-            "type": "boolean",
-            "example": true,
-            "description": "true = désactiver, false = réactiver"
           }
         }
       },
@@ -6921,7 +6915,7 @@
       "CartItemDiscountDto": {
         "type": "object",
         "properties": {
-          "DiscountId": {
+          "discountId": {
             "type": "string"
           },
           "discountType": {
@@ -6939,7 +6933,7 @@
           }
         },
         "required": [
-          "DiscountId",
+          "discountId",
           "discountType",
           "discountValue",
           "discountAmountPerUnit"

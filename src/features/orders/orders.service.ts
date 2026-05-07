@@ -437,7 +437,7 @@ export class OrdersService {
       }
 
       const unitPrice = item.product.price;
-      const promo = item.product.Discounts[0]?.Discount ?? null;
+      const promo = item.product.Discounts[0]?.discount ?? null;
       const {
         finalPrice: unitPriceAfterDiscount,
         discountAmount: discountAmountPerUnit,

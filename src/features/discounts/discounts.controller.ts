@@ -29,7 +29,7 @@ import { UpdateDiscountBodyDto } from './dto/requests/update-discount.dto';
 import { DeleteDiscountsBodyDto } from './dto/requests/delete-discount.dto';
 import { DiscountsService } from './discounts.service';
 
-@Controller('Discount')
+@Controller(Discount_ROUTE.BASE)
 export class DiscountsController {
   constructor(private readonly discountsService: DiscountsService) {}
 
@@ -82,7 +82,7 @@ export class DiscountsController {
     type: CreateDiscountResponseDto,
   })
   update(
-    @Param('DiscountId') DiscountId: string,
+    @Param('discountId') DiscountId: string,
     @Body() dto: UpdateDiscountBodyDto,
     @CurrentUser() user: SafeUser,
   ): Promise<CreateDiscountResponseDto> {

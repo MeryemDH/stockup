@@ -543,7 +543,7 @@ export class ProductService {
   /* ---------------------- format ----------------------------- */
 
   private format(product: ProductDetailsPayload): ProductFullDto {
-    const activePromo = product.Discounts?.[0]?.Discount ?? null;
+    const activePromo = product.Discounts?.[0]?.discount ?? null;
     const { finalPrice, discountAmount } = applyDiscount(
       product.price,
       activePromo,
@@ -585,7 +585,7 @@ export class ProductService {
     product: ProductDetailsPayload,
     lang?: LanguageCode,
   ): GetProductDetailsResponseDto {
-    const activePromo = product.Discounts?.[0]?.Discount ?? null;
+    const activePromo = product.Discounts?.[0]?.discount ?? null;
 
     const { finalPrice, discountAmount } = applyDiscount(
       product.price,

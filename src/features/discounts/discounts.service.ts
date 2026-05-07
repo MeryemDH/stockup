@@ -50,6 +50,7 @@ export class DiscountsService {
       undefined,
       dto.discountType,
       dto.discountValue,
+      new Date(dto.startDate),
     );
 
     const existing = await this.databaseService.discount.findFirst({
@@ -66,7 +67,6 @@ export class DiscountsService {
         discountValue: dto.discountValue,
         startDate: new Date(dto.startDate),
         endDate: new Date(dto.endDate),
-        isDisabled: false,
         createdById: userId,
         createdAt: new Date(),
         products: {
@@ -119,10 +119,9 @@ export class DiscountsService {
   ): Promise<GetMobileDiscountsResponseDto> {
     const { cursor, search, limit } = query;
     const where = {
-      isDisabled: false,
       AND: [
         { startDate: { lte: new Date() } },
-        { endDate: { gte: new Date() } },
+        { endDate: { gte: this.startOfToday() } },
       ],
       ...(search && {
         products: {
@@ -188,6 +187,7 @@ export class DiscountsService {
       this.validateDates(
         dto.startDate ? new Date(dto.startDate) : existing.startDate,
         dto.endDate ? new Date(dto.endDate) : existing.endDate,
+        !!dto.startDate,
       );
     }
     if (dto.discountValue !== undefined || dto.discountType) {
@@ -197,6 +197,7 @@ export class DiscountsService {
         id,
         effectiveDiscountType,
         effectiveDiscountValue,
+        dto.startDate ? new Date(dto.startDate) : existing.startDate,
       );
     }
 
@@ -206,17 +207,17 @@ export class DiscountsService {
         id,
         effectiveDiscountType,
         effectiveDiscountValue,
+        dto.startDate ? new Date(dto.startDate) : existing.startDate,
       );
     }
     const Discount = await this.databaseService.$transaction(async (tx) => {
-      // Replace produits si envoyés
       if (dto.productIds !== undefined) {
-        await tx.discountProduct.deleteMany({ where: { DiscountId: id } });
+        await tx.discountProduct.deleteMany({ where: { discountId: id } });
         if (dto.productIds.length > 0) {
           await tx.discountProduct.createMany({
             data: dto.productIds.map((productId) => ({
               productId,
-              DiscountId: id,
+              discountId: id,
             })),
             skipDuplicates: true,
           });
@@ -233,7 +234,6 @@ export class DiscountsService {
           }),
           ...(dto.startDate && { startDate: new Date(dto.startDate) }),
           ...(dto.endDate && { endDate: new Date(dto.endDate) }),
-          ...(dto.isDisabled !== undefined && { isDisabled: dto.isDisabled }),
           updatedById: userId,
           updatedAt: new Date(),
         },
@@ -264,7 +264,7 @@ export class DiscountsService {
       }
 
       await tx.discountProduct.deleteMany({
-        where: { DiscountId: { in: DiscountIds } },
+        where: { discountId: { in: DiscountIds } },
       });
 
       const { count } = await tx.discount.deleteMany({
@@ -291,26 +291,25 @@ export class DiscountsService {
     }
   }
 
-  private validateDates(start: Date, end: Date) {
-    const now = new Date();
-
+  private validateDates(start: Date, end: Date, checkStartFuture = true) {
     const startDate = new Date(start);
     const endDate = new Date(end);
 
-    // START < END
-    if (startDate >= endDate) {
+    if (startDate > endDate) {
       throw new AppException(ERRORS.Discount.invalidDates);
     }
-    const startDay = new Date(
-      startDate.getFullYear(),
-      startDate.getMonth(),
-      startDate.getDate(),
-    );
-    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-    // START > NOW
-    if (startDay < today) {
-      throw new AppException(ERRORS.Discount.invalidStartDate);
+    if (checkStartFuture) {
+      const startDay = new Date(
+        startDate.getFullYear(),
+        startDate.getMonth(),
+        startDate.getDate(),
+      );
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      if (startDay < today) {
+        throw new AppException(ERRORS.Discount.invalidStartDate);
+      }
     }
   }
   private async validateProductIds(
@@ -318,6 +317,7 @@ export class DiscountsService {
     excludeDiscountId?: string,
     discountType?: DiscountType,
     discountValue?: number,
+    newStartDate?: Date,
   ) {
     if (!productIds?.length) return;
 
@@ -333,14 +333,12 @@ export class DiscountsService {
     if (products.some((p) => p.stock <= 0)) {
       throw new AppException(ERRORS.Discount.productsOutOfStock);
     }
+
     if (discountType && discountValue !== undefined) {
       const invalid = products.some((p) => {
         if (discountType === DiscountType.AMOUNT) {
           return discountValue >= p.price;
         }
-        // PERCENTAGE : applyDiscount donne finalPrice = price * (1 - value/100)
-        // donc toujours > 0 tant que value < 100, mais value = 100 → finalPrice = 0
-        // selon ta logique métier, tu peux bloquer à >= 100 ou laisser validateDiscount gérer
         return false;
       });
       if (invalid) {
@@ -351,60 +349,64 @@ export class DiscountsService {
     const conflicting = await this.databaseService.discountProduct.findMany({
       where: {
         productId: { in: productIds },
-        Discount: {
-          isDisabled: false,
-          endDate: { gte: new Date() },
+        discount: {
+          endDate: { gte: this.startOfToday() },
           ...(excludeDiscountId && { id: { not: excludeDiscountId } }),
         },
       },
-      select: { productId: true, Discount: { select: { name: true } } },
+      select: {
+        productId: true,
+        discount: {
+          select: { name: true, endDate: true },
+        },
+      },
     });
 
-    if (conflicting.length > 0) {
-      const details = conflicting
-        .map((c) => `produit ${c.productId} → promo "${c.Discount.name}"`)
+    const realConflicts = conflicting.filter((c) => {
+      if (!newStartDate) return true;
+      return newStartDate < c.discount.endDate;
+    });
+
+    if (realConflicts.length > 0) {
+      const details = realConflicts
+        .map((c) => `produit ${c.productId} → promo "${c.discount.name}"`)
         .join(', ');
       throw new AppException(
-        ERRORS.Discount.productsConflict,
-        `${ERRORS.Discount.productsConflict.message} : ${details}`,
+        ERRORS.Discount.productsConflictDetails,
+        `${ERRORS.Discount.productsConflictDetails.message} : ${details}`,
       );
     }
   }
-  /* ----------------------------Compute Status----------------------------- */
-  private computeStatus(
-    startDate: Date,
-    endDate: Date,
-    isDisabled: boolean,
-  ): DiscountStatus {
-    if (isDisabled) return DiscountStatus.DISABLED;
+  /* ----------------------------Start of today (00:00:00)------------------- */
+  private startOfToday(): Date {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }
 
-    const now = new Date();
-    if (now < startDate) return DiscountStatus.SCHEDULED;
-    if (now > endDate) return DiscountStatus.EXPIRED;
+  /* ----------------------------Compute Status----------------------------- */
+  private computeStatus(startDate: Date, endDate: Date): DiscountStatus {
+    const today = this.startOfToday();
+    const startDay = new Date(startDate);
+    startDay.setHours(0, 0, 0, 0);
+    const endDay = new Date(endDate);
+    endDay.setHours(0, 0, 0, 0);
+
+    if (today < startDay) return DiscountStatus.SCHEDULED;
+    if (today > endDay) return DiscountStatus.EXPIRED;
     return DiscountStatus.ACTIVE;
   }
 
   /* ----------------------------Build Status Filter------------------------- */
   private buildStatusFilter(status: DiscountStatus, now: Date) {
+    const today = this.startOfToday();
     switch (status) {
       case DiscountStatus.ACTIVE:
-        return {
-          isDisabled: false,
-          startDate: { lte: now },
-          endDate: { gte: now },
-        };
+        return { startDate: { lte: now }, endDate: { gte: today } };
       case DiscountStatus.SCHEDULED:
-        return {
-          isDisabled: false,
-          startDate: { gt: now },
-        };
+        return { startDate: { gt: now } };
       case DiscountStatus.EXPIRED:
-        return {
-          isDisabled: false,
-          endDate: { lt: now },
-        };
-      case DiscountStatus.DISABLED:
-        return { isDisabled: true };
+        return { endDate: { lt: today } };
       default:
         return {};
     }
@@ -415,11 +417,7 @@ export class DiscountsService {
     promo: DiscountWithProducts,
     lang?: LanguageCode,
   ): CreateDiscountResponseDto {
-    const status = this.computeStatus(
-      promo.startDate,
-      promo.endDate,
-      promo.isDisabled,
-    );
+    const status = this.computeStatus(promo.startDate, promo.endDate);
     return {
       id: promo.id,
       name: promo.name,

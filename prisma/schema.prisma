@@ -13,7 +13,6 @@ enum DiscountStatus {
   ACTIVE      //  (startDate <= now <= endDate)
   SCHEDULED   //  (startDate > now)
   EXPIRED     //  (endDate < now)
-  DISABLED    // desactivated manually
 }
 enum DiscountType {
   PERCENTAGE
@@ -249,7 +248,6 @@ model Discount {
   discountValue Float
   startDate     DateTime
   endDate       DateTime
-  isDisabled    Boolean      @default(false)
   createdAt     DateTime     @default(now())
   updatedAt     DateTime     @updatedAt
   createdById   String?
@@ -263,12 +261,12 @@ model Discount {
 }
 
 model DiscountProduct {
-  DiscountId String
-  productId   String
-  Discount   Discount @relation(fields: [DiscountId], references: [id], onDelete: Cascade)
-  product     Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  discountId String
+  productId  String
+  discount   Discount @relation(fields: [discountId], references: [id], onDelete: Cascade)
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
 
-  @@id([DiscountId, productId])
+  @@id([discountId, productId])
 }
 /* ************************************************************************ */
 /*                              Cart Model                                  */

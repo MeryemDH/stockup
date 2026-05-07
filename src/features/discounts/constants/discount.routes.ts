@@ -50,7 +50,7 @@ export const Discount_ROUTE = {
   },
   /********************UPDATE*********************/
   UPDATE: {
-    path: ':DiscountId',
+    path: ':discountId',
     status: HttpStatus.OK,
     responseMessage: SUCCESS_MESSAGES.Discount.updated,
     description: SUCCESS_MESSAGES.Discount.updated,

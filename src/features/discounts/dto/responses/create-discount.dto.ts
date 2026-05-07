@@ -20,7 +20,7 @@ export class CreateDiscountResponseDto {
   status: DiscountStatus;
   @ApiProperty({})
   productCount: number;
-  @ApiProperty({})
+  @ApiProperty({ type: [GetProductDetailsResponseDto] })
   products: GetProductDetailsResponseDto[];
   @ApiProperty({})
   createdAt: Date;
