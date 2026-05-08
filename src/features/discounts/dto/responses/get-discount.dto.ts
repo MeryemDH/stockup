@@ -2,14 +2,34 @@
 /*                                Dependencies                                */
 /* ************************************************************************** */
 import { ApiProperty } from '@nestjs/swagger';
-import { PaginatedResponseDto } from 'src/common/dto/responses/paginated-response.dto';
+import { PageInfoDto } from 'src/common/dto/responses/paginated-response.dto';
+import { PromotionCategoryDto } from 'src/common/dto/responses/promotion-category.dto';
 import { CreateDiscountResponseDto } from './create-discount.dto';
 
 /* -------------------------------------------------------------------------- */
-/*                     Get All Discounts Response DTO                        */
+/*                          Discount Nodes DTO                                */
 /* -------------------------------------------------------------------------- */
 
-export class GetDiscountsResponseDto extends PaginatedResponseDto<CreateDiscountResponseDto> {
+export class DiscountNodesDto {
   @ApiProperty({ type: [CreateDiscountResponseDto] })
-  declare nodes: CreateDiscountResponseDto[];
+  discounts: CreateDiscountResponseDto[];
+
+  @ApiProperty({
+    type: [PromotionCategoryDto],
+    description:
+      'Catégories ayant au moins un produit avec une promotion active.',
+  })
+  promotionCategories: PromotionCategoryDto[];
+}
+
+/* -------------------------------------------------------------------------- */
+/*                     Get All Discounts Response DTO                         */
+/* -------------------------------------------------------------------------- */
+
+export class GetDiscountsResponseDto {
+  @ApiProperty({ type: PageInfoDto })
+  pageInfo: PageInfoDto;
+
+  @ApiProperty({ type: DiscountNodesDto })
+  nodes: DiscountNodesDto;
 }

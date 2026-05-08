@@ -24,7 +24,9 @@ import {
   ProductDetailsPayload,
 } from './constants/product.selects';
 import { GetMobileProductsResponseDto } from './dto/responses/get-products-mobile.dto';
+import { GetProductsByCategoriesResponseDto } from './dto/responses/get-products-by-categories.dto';
 import { GetMobileQueryWithCategoryDto } from 'src/common/dto/requests/get-mobile-query.dto';
+import { GetProductsByCategoriesQueryDto } from './dto/requests/get-products-by-categories.dto';
 import { buildCursorResult } from 'src/utils/helpers/build-cursor-result.helper';
 import { UpdateProductsResponseDto } from './dto/responses/update-product.dto';
 import { applyDiscount } from 'src/utils/helpers/apply-discount.helper';
@@ -181,6 +183,72 @@ export class ProductService {
     return {
       pageInfo: buildCursorPageInfo(nextCursor, hasNextPage),
       nodes: nodes.map((product) => this.formatMobile(product, lang)),
+    };
+  }
+
+  /*****************************findAllByCategories********************************* */
+  async findAllByCategories(
+    query: GetProductsByCategoriesQueryDto,
+  ): Promise<GetProductsByCategoriesResponseDto> {
+    const { cursor, search, limit, categoryIds } = query;
+
+    const hasCategories = categoryIds && categoryIds.length > 0;
+
+    const productWhere: Prisma.ProductWhereInput = {
+      isActive: true,
+      ...(hasCategories && {
+        categories: { some: { id: { in: categoryIds } } },
+      }),
+      ...(search && {
+        OR: [
+          {
+            displayNameKey: {
+              translations: {
+                some: {
+                  text: {
+                    contains: search,
+                    mode: Prisma.QueryMode.insensitive,
+                  },
+                },
+              },
+            },
+          },
+          {
+            categories: {
+              some: {
+                displayNameKey: {
+                  translations: {
+                    some: {
+                      text: {
+                        contains: search,
+                        mode: Prisma.QueryMode.insensitive,
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        ],
+      }),
+    };
+
+    const products = await this.databaseService.product.findMany({
+      where: productWhere,
+      take: limit + 1,
+      ...(cursor && { cursor: { id: cursor }, skip: 1 }),
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      select: PRODUCT_DETAILS_SELECT,
+    });
+
+    const { nodes, hasNextPage, nextCursor } = buildCursorResult(
+      products,
+      limit,
+    );
+
+    return {
+      pageInfo: buildCursorPageInfo(nextCursor, hasNextPage),
+      nodes: nodes.map((product) => this.formatMobile(product)),
     };
   }
 

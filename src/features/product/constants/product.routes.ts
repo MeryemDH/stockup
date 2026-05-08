@@ -66,6 +66,15 @@ export const PRODUCT_ROUTE = {
     errors: [ERRORS.nest.validation, ERRORS.auth.authRequired],
   },
 
+  /********************FIND-ALL-BY-CATEGORIES*********************/
+  FIND_ALL_BY_CATEGORIES: {
+    dashboardPath: 'dashboard/by-categories',
+    status: HttpStatus.OK,
+    responseMessage: SUCCESS_MESSAGES.product.foundAll,
+    description: SUCCESS_MESSAGES.product.foundAll,
+    errors: [ERRORS.nest.validation, ERRORS.auth.authRequired],
+  },
+
   /********************FIND-POPULAR*********************/
   FIND_POPULAR: {
     mobilePath: 'mobile/popular',

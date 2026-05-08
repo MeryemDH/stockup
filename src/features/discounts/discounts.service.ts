@@ -60,7 +60,7 @@ export class DiscountsService {
       throw new AppException(ERRORS.Discount.alreadyExists);
     }
 
-    const Discount = await this.databaseService.discount.create({
+    const discount = await this.databaseService.discount.create({
       data: {
         name: dto.name,
         discountType: dto.discountType,
@@ -76,7 +76,7 @@ export class DiscountsService {
       include: Discount_INCLUDE,
     });
 
-    return this.formatDiscount(Discount);
+    return this.formatDiscount(discount);
   }
 
   /****************************************findAll***************************************/
@@ -95,7 +95,7 @@ export class DiscountsService {
       }),
     };
 
-    const [Discounts, total] = await Promise.all([
+    const [Discounts, total, promotionCategories] = await Promise.all([
       this.databaseService.discount.findMany({
         where,
         include: Discount_INCLUDE,
@@ -104,11 +104,47 @@ export class DiscountsService {
         take: limit,
       }),
       this.databaseService.discount.count({ where }),
+      this.databaseService.category.findMany({
+        where: {
+          products: {
+            some: {
+              isActive: true,
+              Discounts: {
+                some: {
+                  discount: {
+                    startDate: { lte: now },
+                    endDate: { gte: now },
+                  },
+                },
+              },
+            },
+          },
+        },
+        select: {
+          id: true,
+          displayNameKey: {
+            select: {
+              id: true,
+              translations: {
+                select: { id: true, text: true, language: true },
+              },
+            },
+          },
+        },
+      }),
     ]);
 
     return {
       pageInfo: buildPageInfo(page, limit, total),
-      nodes: Discounts.map((promo) => this.formatDiscount(promo)),
+      nodes: {
+        discounts: Discounts.map((promo) => this.formatDiscount(promo)),
+        promotionCategories: promotionCategories.map((cat) => ({
+          id: cat.id,
+          categoryDisplayName: this.i18nService.buildDisplayName(
+            cat.displayNameKey,
+          )!,
+        })),
+      },
     };
   }
 
@@ -247,28 +283,28 @@ export class DiscountsService {
   /****************************************delete***************************************/
 
   async delete(dto: DeleteDiscountsBodyDto): Promise<{ deletedCount: number }> {
-    const { DiscountIds } = dto;
+    const { discountIds } = dto;
 
-    if (!DiscountIds.length) {
+    if (!discountIds.length) {
       return { deletedCount: 0 };
     }
 
     const deletedCount = await this.databaseService.$transaction(async (tx) => {
       const Discounts = await tx.discount.findMany({
-        where: { id: { in: DiscountIds } },
+        where: { id: { in: discountIds } },
         select: { id: true },
       });
 
-      if (Discounts.length !== DiscountIds.length) {
+      if (Discounts.length !== discountIds.length) {
         throw new AppException(ERRORS.Discount.notFound);
       }
 
       await tx.discountProduct.deleteMany({
-        where: { discountId: { in: DiscountIds } },
+        where: { discountId: { in: discountIds } },
       });
 
       const { count } = await tx.discount.deleteMany({
-        where: { id: { in: DiscountIds } },
+        where: { id: { in: discountIds } },
       });
 
       return count;
@@ -346,6 +382,7 @@ export class DiscountsService {
       }
     }
 
+    // Find products already linked to an active or scheduled discount
     const conflicting = await this.databaseService.discountProduct.findMany({
       where: {
         productId: { in: productIds },
@@ -362,14 +399,21 @@ export class DiscountsService {
       },
     });
 
+    // Allow only if newStartDate is strictly after existingEndDate
+    const isValidDate =
+      newStartDate instanceof Date && !isNaN(newStartDate.getTime());
+
     const realConflicts = conflicting.filter((c) => {
-      if (!newStartDate) return true;
-      return newStartDate < c.discount.endDate;
+      if (!isValidDate) return true;
+      return newStartDate! <= c.discount.endDate;
     });
 
     if (realConflicts.length > 0) {
       const details = realConflicts
-        .map((c) => `produit ${c.productId} → promo "${c.discount.name}"`)
+        .map(
+          (c) =>
+            `product ${c.productId} -> discount "${c.discount.name}" (ends ${c.discount.endDate.toISOString().split('T')[0]})`,
+        )
         .join(', ');
       throw new AppException(
         ERRORS.Discount.productsConflictDetails,
@@ -422,6 +466,7 @@ export class DiscountsService {
       id: promo.id,
       name: promo.name,
       discountValue: promo.discountValue,
+      discountType: promo.discountType,
       startDate: promo.startDate,
       endDate: promo.endDate,
       status,

@@ -30,6 +30,8 @@ import type { SafeUser } from 'src/features/auth/types';
 import { CurrentLang } from 'src/common/decorators/i18n.decorator';
 import { GetMobileProductsResponseDto } from './dto/responses/get-products-mobile.dto';
 import { GetMobileQueryWithCategoryDto } from 'src/common/dto/requests/get-mobile-query.dto';
+import { GetProductsByCategoriesQueryDto } from './dto/requests/get-products-by-categories.dto';
+import { GetProductsByCategoriesResponseDto } from './dto/responses/get-products-by-categories.dto';
 import { DeleteResponseDto } from 'src/common/dto/responses/delete.dto';
 
 /* -------------------------------------------------------------------------- */
@@ -59,7 +61,7 @@ export class ProductController {
   }
   /*************************************findAllMobile***********************************/
 
-  @Roles(Role.CUSTOMER, Role.SUPPORT, Role.ADMIN)
+  @Roles(Role.ADMIN)
   @Get(PRODUCT_ROUTE.FIND_ALL.mobilePath)
   @ResponseMessage(PRODUCT_ROUTE.FIND_ALL.responseMessage)
   @SwaggerResponse({
@@ -73,9 +75,24 @@ export class ProductController {
     return this.productService.findAllMobile(query, lang);
   }
 
+  /*************************************findAllByCategories***********************************/
+
+  @Roles(Role.SUPPORT, Role.ADMIN)
+  @Get(PRODUCT_ROUTE.FIND_ALL_BY_CATEGORIES.dashboardPath)
+  @ResponseMessage(PRODUCT_ROUTE.FIND_ALL_BY_CATEGORIES.responseMessage)
+  @SwaggerResponse({
+    ...PRODUCT_ROUTE.FIND_ALL_BY_CATEGORIES,
+    type: GetProductsByCategoriesResponseDto,
+  })
+  findAllByCategories(
+    @Query() query: GetProductsByCategoriesQueryDto,
+  ): Promise<GetProductsByCategoriesResponseDto> {
+    return this.productService.findAllByCategories(query);
+  }
+
   /*************************************findPopularProducts***********************************/
 
-  @Roles(Role.CUSTOMER, Role.SUPPORT, Role.ADMIN)
+  @Roles(Role.CUSTOMER)
   @Get(PRODUCT_ROUTE.FIND_POPULAR.mobilePath)
   @ResponseMessage(PRODUCT_ROUTE.FIND_POPULAR.responseMessage)
   @SwaggerResponse({
@@ -90,6 +107,7 @@ export class ProductController {
   }
 
   /*************************************findOne***********************************/
+  @Roles(Role.CUSTOMER)
   @Get(PRODUCT_ROUTE.FIND_ONE.path)
   @ResponseMessage(PRODUCT_ROUTE.FIND_ONE.responseMessage)
   @SwaggerResponse({
