@@ -22,6 +22,9 @@ jobs:
 
       - name: Install pnpm
         run: npm install -g pnpm
+        
+      - name: Configure pnpm build approvals
+        run: echo "ignore-scripts=false" >> .npmrc
 
       - name: Install dependencies
         run: pnpm install
