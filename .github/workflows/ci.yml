@@ -1,0 +1,41 @@
+name: Backend CI
+on:
+  push:
+    branches: [ main, develop, feat/*, fix/* ]
+  pull_request:
+    branches: [ main ]
+jobs:
+  ci:
+    name: Install, Lint, Test and Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pnpm
+        run: npm install -g pnpm
+      - name: Configure pnpm
+        run: echo "ignore-scripts=false" >> .npmrc
+      - name: Install dependencies
+        run: pnpm install
+      - name: Generate Prisma client
+        run: pnpm prisma generate
+      - name: Run lint
+        run: pnpm run lint
+      - name: Run tests
+        run: pnpm run test
+        env:
+          NODE_ENV: test
+      - name: Build backend
+        run: pnpm run build
+      - name: Validate build output
+        run: |
+          if [ -f "dist/src/main.js" ]; then
+            echo "Build successful - dist/src/main.js exists"
+          else
+            echo "Build failed - dist/src/main.js not found"
+            exit 1
+          fi
