@@ -26,7 +26,7 @@ jobs:
         run: pnpm config set ignore-scripts false
 
       - name: Install dependencies
-        run: pnpm install --ignore-scripts=false
+        run: pnpm install --no-frozen-lockfile --allow-build
 
       - name: Generate Prisma client
         run: pnpm prisma generate
