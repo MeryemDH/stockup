@@ -1276,6 +1276,113 @@
         ]
       }
     },
+    "/api/v1/products/dashboard/by-categories": {
+      "get": {
+        "operationId": "ProductController_findAllByCategories",
+        "parameters": [
+          {
+            "name": "categoryIds",
+            "required": false,
+            "in": "query",
+            "description": "List of category IDs to filter by. Omit or leave empty to return all categories.",
+            "schema": {
+              "example": [
+                "cat-id-1",
+                "cat-id-2"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Full-text search on product name",
+            "schema": {
+              "example": "café",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Cursor ID for pagination (last seen product ID)",
+            "schema": {
+              "example": "clxyz...",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of items per page",
+            "schema": {
+              "example": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Products retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetProductsByCategoriesResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Product"
+        ]
+      }
+    },
     "/api/v1/products/mobile/popular": {
       "get": {
         "operationId": "ProductController_findPopularProducts",
@@ -5753,6 +5860,25 @@
           "nodes"
         ]
       },
+      "GetProductsByCategoriesResponseDto": {
+        "type": "object",
+        "properties": {
+          "pageInfo": {
+            "$ref": "#/components/schemas/MobilePageInfoDto"
+          },
+          "nodes": {
+            "description": "List of items for the current page.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetProductDetailsResponseDto"
+            }
+          }
+        },
+        "required": [
+          "pageInfo",
+          "nodes"
+        ]
+      },
       "CreateProductResponseDto": {
         "type": "object",
         "properties": {
@@ -6682,6 +6808,13 @@
           "discountValue": {
             "type": "number"
           },
+          "discountType": {
+            "type": "string",
+            "enum": [
+              "PERCENTAGE",
+              "AMOUNT"
+            ]
+          },
           "startDate": {
             "format": "date-time",
             "type": "string"
@@ -6715,6 +6848,7 @@
           "id",
           "name",
           "discountValue",
+          "discountType",
           "startDate",
           "endDate",
           "status",
@@ -6775,6 +6909,50 @@
           "productIds"
         ]
       },
+      "PromotionCategoryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "clxyz...",
+            "description": "Category ID"
+          },
+          "categoryDisplayName": {
+            "description": "Nom de la catégorie avec traductions",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "categoryDisplayName"
+        ]
+      },
+      "DiscountNodesDto": {
+        "type": "object",
+        "properties": {
+          "discounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateDiscountResponseDto"
+            }
+          },
+          "promotionCategories": {
+            "description": "Catégories ayant au moins un produit avec une promotion active.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PromotionCategoryDto"
+            }
+          }
+        },
+        "required": [
+          "discounts",
+          "promotionCategories"
+        ]
+      },
       "GetDiscountsResponseDto": {
         "type": "object",
         "properties": {
@@ -6782,10 +6960,7 @@
             "$ref": "#/components/schemas/PageInfoDto"
           },
           "nodes": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CreateDiscountResponseDto"
-            }
+            "$ref": "#/components/schemas/DiscountNodesDto"
           }
         },
         "required": [
@@ -6861,7 +7036,7 @@
       "DeleteDiscountsBodyDto": {
         "type": "object",
         "properties": {
-          "DiscountIds": {
+          "discountIds": {
             "example": [
               "clx1234abc",
               "clx5678def"
@@ -6874,7 +7049,7 @@
           }
         },
         "required": [
-          "DiscountIds"
+          "discountIds"
         ]
       },
       "CartItemProductResponseDto": {
