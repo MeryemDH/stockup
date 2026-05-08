@@ -27,9 +27,24 @@ enum StockStatus {
   OUT_OF_STOCK = 'OUT_OF_STOCK'
 }
 
+//*******************************DISCOUNTS************************************* */
+
+enum DiscountStatus {
+  ACTIVE = 'ACTIVE',
+  SCHEDULED = 'SCHEDULED',
+  EXPIRED = 'EXPIRED',
+}
+
+enum DiscountType {
+  PERCENTAGE = 'PERCENTAGE',
+  AMOUNT = 'AMOUNT'
+}
+
 export {
   UserAccountStatus,
   UserRole,
   StockStatus,
-  UserLegalVerificationStatus
+  UserLegalVerificationStatus,
+  DiscountStatus,
+  DiscountType
 };

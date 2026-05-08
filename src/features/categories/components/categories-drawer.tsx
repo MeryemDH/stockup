@@ -92,10 +92,11 @@ export function CategoryDrawer({
   const watchDescriptions = watch('descriptions');
   const watchPopular = watch('isPopular');
 
-  const nameError =
-    errors.names?.fr?.message ??
-    errors.names?.en?.message ??
-    errors.names?.ar?.message;
+  const nameErrors = {
+    fr: errors.names?.fr?.message,
+    en: errors.names?.en?.message,
+    ar: errors.names?.ar?.message
+  };
 
   /*********************************HANDLERS************************************ */
   const handleOnClose = () => {
@@ -150,7 +151,7 @@ export function CategoryDrawer({
             en: 'Ex: Accessories, Electronics...',
             ar: 'مثال: إكسسوارات، إلكترونيات...'
           }}
-          error={nameError}
+          error={nameErrors}
         />
 
         <MultiLangRichEditor

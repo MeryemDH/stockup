@@ -56,10 +56,9 @@ export function ThemeToggle({
     <Tooltip>
       <TooltipTrigger asChild>
         <Button
-          variant="ghost"
           size="icon"
           onClick={toggleTheme}
-          className="h-8 w-8 rounded-xl hover:text-white"
+          className="h-8 w-8 rounded-xl hover:bg-(--muted-foreground)/20 transition-colors"
         >
           {theme === 'light' ? (
             <Moon className="h-4 w-4" />

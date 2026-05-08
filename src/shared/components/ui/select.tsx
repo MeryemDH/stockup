@@ -16,7 +16,7 @@ const SelectTrigger = React.forwardRef<
   <SelectPrimitive.Trigger
     ref={ref}
     className={cn(
-      'flex h-10 w-full items-center justify-between rounded-md border border-(--input) bg-(--background) px-3 py-2 text-sm data-placeholder:text-(--muted-foreground) outline-none focus-visible:border-amber-400 focus-visible:ring-3 focus-visible:ring-amber-400/50 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:line-clamp-1',
+      'flex h-10 w-auto min-w-max items-center justify-between rounded-xl border border-(--input) bg-(--background) px-3 py-2 text-sm data-placeholder:text-(--muted-foreground) outline-none focus-visible:border-amber-400 focus-visible:ring-3 focus-visible:ring-amber-400/50 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:whitespace-nowrap',
       className
     )}
     {...props}
@@ -41,7 +41,7 @@ const SelectScrollUpButton = React.forwardRef<
     )}
     {...props}
   >
-    <ChevronUp className="h-4 w-4" />
+    <ChevronUp className="h-4 w-4 " />
   </SelectPrimitive.ScrollUpButton>
 ));
 SelectScrollUpButton.displayName = SelectPrimitive.ScrollUpButton.displayName;
@@ -122,7 +122,7 @@ const SelectItem = React.forwardRef<
   >
     <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
       <SelectPrimitive.ItemIndicator>
-        <Check className="h-4 w-4" />
+        <Check className="h-4 w-4 text-(--primary)" />
       </SelectPrimitive.ItemIndicator>
     </span>
 

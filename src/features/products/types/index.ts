@@ -3,6 +3,7 @@
 /* ************************************************************************** */
 
 // Types
+import { discountEntity } from '@features/discounts/types';
 import { PaginateResponse } from '@shared/types/pagination';
 import { Product } from '@shared/types/products';
 import { localizedText } from '@shared/types/translation';
@@ -22,6 +23,7 @@ type ProductNode = Product & {
   description: localizedText;
   productsCount: number;
   lowStockThreshold: number;
+  discount: discountEntity | null;
 };
 
 /* -------------------------------------------------------------------------- */

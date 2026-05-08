@@ -201,16 +201,20 @@ export default function ProductsPage() {
       />
 
       <div className="glass-card overflow-hidden">
-        <FilterBar
-          filters={useProductsFilterConfigs()}
-          values={filters}
-          onChange={(k, v) => setFilter(k as keyof typeof INITIAL_FILTERS, v)}
-          onReset={resetFilters}
-          activeCount={activeCount}
-        />
-
-        <div className="px-4 py-2 flex justify-end">
-          <ViewToggle value={viewMode} onChange={setViewMode} />
+        <div className="flex items-center justify-between border-b border-(--border)">
+          <FilterBar
+            filters={useProductsFilterConfigs()}
+            values={filters}
+            onChange={(k, v) =>
+              setFilter(k as keyof typeof INITIAL_FILTERS, v)
+            }
+            onReset={resetFilters}
+            activeCount={activeCount}
+            className="flex-1 border-0"
+          />
+          <div className="pr-4">
+            <ViewToggle value={viewMode} onChange={setViewMode} />
+          </div>
         </div>
 
         <AnimatePresence>
@@ -231,7 +235,6 @@ export default function ProductsPage() {
           <>
             {viewMode === 'table' ? (
               <>
-                <div className="border-(--border) border-t" />
                 <ProductsTable
                   data={records}
                   selectedRecords={selectedProducts}

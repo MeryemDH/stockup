@@ -97,6 +97,20 @@ export const TRANSLATIONS_EN = {
       invalidRole: 'Invalid user role provided',
       invalidStatus: 'Invalid account status provided',
       adminModificationForbidden: 'Cannot modify or delete an ADMIN user'
+    },
+    discount: {
+      invalidPercentage: 'Percentage must be between 0 and 100',
+      invalidAmount: 'The discount amount must be positive',
+      invalidDates: 'Start date must be before end date',
+      productsNotFound: 'One or more products not found',
+      productsConflict: 'These products already have an active or scheduled discount',
+      notFound: 'Discount not found',
+      alreadyExists: 'A discount with this name already exists',
+      productsOutOfStock: 'One or more products are out of stock',
+      invalidStartDate: 'Start date must be today or in the future',
+      discountExceedsPrice: 'The discount amount exceeds the product price',
+      productsConflictDetails: 'One or more products are already assigned to an overlapping discount',
+      invalidEndDate: 'End date must be today or in the future'
     }
   },
   auth: {
@@ -113,7 +127,7 @@ export const TRANSLATIONS_EN = {
         }
       },
       form: {
-        welcome: 'Welcome ! ',
+        welcome: 'Welcome',
         welcomeSub: 'Sign in to your StockUp dashboard',
         email: 'Email address',
         emailPlaceholder: 'admin@stockup.fr',
@@ -174,7 +188,8 @@ export const TRANSLATIONS_EN = {
     analytics: 'Analytics',
     reports: 'Reports',
     logout: 'Log out',
-    calendar: 'Calendar'
+    calendar: 'Calendar',
+    promos: 'Discounts'
   },
   common: {
     search: 'Search…',
@@ -211,7 +226,7 @@ export const TRANSLATIONS_EN = {
     statusTitle: 'Status',
     statusHint: 'Enable this option to make it visible and usable',
     popularTitle: 'Popular',
-    legalStatus: 'Legal status',
+    legalStatus: 'Legal status'
   },
   logout: {
     title: 'Logout',
@@ -242,7 +257,6 @@ export const TRANSLATIONS_EN = {
     noCategoriesDesc: 'Create your first category',
     clickToActivate: 'Click to activate',
     clickToDeactivate: 'Click to deactivate',
-    moveFirst: 'Move them to another category first',
     deleteDescription: 'The category {name} will be permanently deleted.',
     popular: 'Popular category',
     popularHint: 'Highlight this category on the homepage'
@@ -431,7 +445,7 @@ export const TRANSLATIONS_EN = {
   },
   customers: {
     title: 'Customers',
-    customer: 'CUSTOMER',
+    customer: 'CLIENT',
     name: 'Name',
     email: 'Email',
     username: 'Username',
@@ -480,7 +494,7 @@ export const TRANSLATIONS_EN = {
     rejected: 'Rejected',
     noDocuments: 'No documents yet',
     tabInfos: 'Profile informations',
-    tabDocs: 'Legal documents',
+    tabDocs: 'Legal documents'
   },
   orders: {
     title: 'Orders',
@@ -505,5 +519,70 @@ export const TRANSLATIONS_EN = {
     maxQtyExceeded: 'Max allowed quantity: {{max}} units',
     minPriceNotReached: 'Minimum required amount: {{min}}',
     thresholdsBlocking: 'One or more thresholds are not met.'
-  }
+  },
+  promos: {
+    title: 'Discounts',
+    new: 'New discount',
+    name: 'Discount name',
+    edit: 'Edit discount',
+    description: 'Description',
+    discount: 'Discount',
+    discountType: 'Discount type',
+    percentage: 'Percentage',
+    fixed: 'Fixed amount',
+    discountValue: 'Value',
+    period: 'Period',
+    startDate: 'Start date',
+    endDate: 'End date',
+    duration: 'Duration',
+    days: 'days',
+    products: 'Products',
+    applicableProducts: 'Applicable products',
+    allProductsOption: 'All active products',
+    allProductsWarning: 'Applies to all active products in the catalog.',
+    allProductsDesc: 'This discount applies to all active products.',
+    productsCount: 'product(s)',
+    productsSelected: 'product(s) selected',
+    allProducts: 'All products',
+    activeStatus: 'Active discount',
+    activeDesc: 'The discount is visible and applied.',
+    inactiveDesc: 'The discount is disabled.',
+    status: {
+      ACTIVE: 'Active',
+      SCHEDULED: 'Scheduled',
+      EXPIRED: 'Expired',
+      DISABLED: 'Disabled',
+    },
+    activate: 'Activate',
+    deactivate: 'Deactivate',
+    activated: 'Discount activated',
+    deactivated: 'Discount deactivated',
+    created: 'Discount created',
+    createdDesc: 'The discount is now available.',
+    updated: 'Discount updated',
+    deleted: 'Discount deleted',
+    createError: 'Unable to create discount.',
+    updateError: 'Unable to update discount.',
+    deleteDescription: 'The discount {name} will be permanently deleted.',
+    deleteSelectedDescription: 'Selected discounts will be permanently deleted.',
+    deleteActiveWarning: 'This discount is currently active and affects products.',
+    viewProducts: 'View products',
+    searchPlaceholder: 'Discount name...',
+    allStatuses: 'All statuses',
+    allTypes: 'All types',
+    noPromos: 'No discounts yet',
+    noPromosDesc: 'Create your first discount',
+    noResults: 'No results',
+    noResultsDesc: 'Try adjusting your filters',
+    categoriesAndProducts: 'Categories & Products',
+    selectCategories: 'Select categories',
+    allCategories: 'All categories',
+    productsInCategories: 'Available products',
+    selectedProducts: 'Selected products',
+    noProductsInCategories: 'No products in these categories',
+    selectAll: 'Select all',
+    deselectAll: 'Deselect all',
+    clearProducts: 'Clear all',
+    searchProducts: 'Search a product...',
+  },
 };

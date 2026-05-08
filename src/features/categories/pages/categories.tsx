@@ -213,7 +213,7 @@ export default function CategoriesPage() {
       </div>
 
       <CategoryDrawer
-        opened={!!drawer}
+        opened={drawer?.startsWith('categoryDrawer') ?? false}
         onClose={closeDrawer}
         category={editingCategory}
       />

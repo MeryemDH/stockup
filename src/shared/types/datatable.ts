@@ -1,8 +1,9 @@
 import { CustomerNode } from '@features/customers/types';
+import { DiscountNode } from '@features/discounts/types';
 import { AdminUserNode } from '@features/internal-users/types';
 import { ProductNode } from '@features/products/types';
 
-type DatatableTypes = ProductNode | AdminUserNode | CustomerNode;
+type DatatableTypes = ProductNode | AdminUserNode | CustomerNode | DiscountNode;
 
 type ColumnTypeProduct =
   | 'StockBadge'
@@ -28,7 +29,17 @@ type ColumnTypeCustomer =
   | 'CustomerActions'
   | 'CellLegalStatusBadge';
 
+type ColumnTypeDiscount =
+  | 'DiscountPeriod'
+  | 'DiscountStatusBadge'
+  | 'DiscountActions'
+  | 'productList';
+
 //*********************************************** COLUMN TYPE ***************************************** */
-type ColumnType = ColumnTypeProduct | ColumnTypeAdminUser | ColumnTypeCustomer;
+type ColumnType =
+  | ColumnTypeProduct
+  | ColumnTypeAdminUser
+  | ColumnTypeCustomer
+  | ColumnTypeDiscount;
 
 export type { ColumnType, DatatableTypes };

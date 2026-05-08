@@ -35,7 +35,6 @@ export function buildDeleteCategoryMeta(
       ? {
           count: category.productsCount!,
           label: t('categories.linkedProducts'),
-          hint: t('categories.moveFirst')
         }
       : undefined;
 

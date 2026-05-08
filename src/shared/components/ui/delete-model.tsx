@@ -1,7 +1,7 @@
 /* -------------------------------------------------------------------------- */
 /*                                Dependencies                                */
 /* -------------------------------------------------------------------------- */
-import { Trash2, Loader2, AlertTriangle } from 'lucide-react';
+import { Trash2, Loader2, ShieldX, CircleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
   AlertDialog,
@@ -87,8 +87,8 @@ export function DeleteModal({
 
         {/* Blocked by dependency */}
         {isBlocked && blockedBy && (
-          <div className="flex items-center gap-2 mx-4 p-2.5 rounded-lg bg-(--destructive-subtle) border border-(--destructive) text-(--destructive) text-xs">
-            <AlertTriangle className="h-4 w-4 shrink-0" />
+          <div className="flex justify-center items-center gap-2 mx-4 p-2.5 rounded-lg bg-(--destructive-subtle) border border-(--destructive) text-(--destructive) text-xs">
+            <ShieldX className="h-4 w-4 shrink-0" />
             <span>
               {i18n.t('common.deleteBlocked', {
                 count: blockedBy.count,
@@ -99,10 +99,10 @@ export function DeleteModal({
           </div>
         )}
 
-        {/* Generic warning (ex: stock restant) */}
+        {/* Generic warning */}
         {warning && (
-          <div className="flex items-center gap-2 mx-4 p-2.5 rounded-lg bg-(--warning)/10 border border-(--warning)/20 text-(--warning) text-xs">
-            <AlertTriangle className="h-4 w-4 shrink-0" />
+          <div className="flex justify-center items-center gap-2 mx-4 p-2.5 rounded-lg bg-(--warning)/10 border border-(--warning)/20 text-(--warning) text-xs">
+            <CircleAlert className="h-4 w-4 shrink-0" />
             {warning.message}
           </div>
         )}
@@ -117,6 +117,7 @@ export function DeleteModal({
             variant="destructive"
             onClick={onConfirm}
             disabled={isDeleting || isBlocked}
+            className="hover:bg-(--destructive-subtle) "
           >
             {isDeleting && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
             {i18n.t('common.delete')}

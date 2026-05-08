@@ -33,12 +33,18 @@ export type CreateCategoryBodyInput = z.infer<
 /* -------------------------------------------------------------------------- */
 /*                                     Api                                    */
 /* -------------------------------------------------------------------------- */
-export const createCategory = ({
+export const createCategory = async ({
   body
 }: {
   body: CreateCategoryBodyInput;
 }): Promise<ApiCreateCategory> => {
-  return apiClient.post('/categories', body);
+  console.log('📤 Create category body:', body);
+
+  const response = await apiClient.post('/categories', body);
+
+  console.log('✅ Create category response:', response.data);
+
+  return response.data;
 };
 
 /* -------------------------------------------------------------------------- */

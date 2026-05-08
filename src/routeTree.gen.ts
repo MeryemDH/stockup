@@ -21,6 +21,7 @@ import { Route as PublicNotFoundIndexImport } from './routes/_public/not-found/i
 import { Route as PrivateProfileIndexImport } from './routes/_private/profile/index'
 import { Route as PrivateProductsIndexImport } from './routes/_private/products/index'
 import { Route as PrivateInternalUsersIndexImport } from './routes/_private/internal-users/index'
+import { Route as PrivateDiscountsIndexImport } from './routes/_private/discounts/index'
 import { Route as PrivateDashboardIndexImport } from './routes/_private/dashboard/index'
 import { Route as PrivateCustomersIndexImport } from './routes/_private/customers/index'
 import { Route as PrivateCategoriesIndexImport } from './routes/_private/categories/index'
@@ -87,6 +88,14 @@ const PrivateInternalUsersIndexRoute = PrivateInternalUsersIndexImport.update({
   getParentRoute: () => PrivateRoute,
 } as any).lazy(() =>
   import('./routes/_private/internal-users/index.lazy').then((d) => d.Route),
+)
+
+const PrivateDiscountsIndexRoute = PrivateDiscountsIndexImport.update({
+  id: '/discounts/',
+  path: '/discounts/',
+  getParentRoute: () => PrivateRoute,
+} as any).lazy(() =>
+  import('./routes/_private/discounts/index.lazy').then((d) => d.Route),
 )
 
 const PrivateDashboardIndexRoute = PrivateDashboardIndexImport.update({
@@ -211,6 +220,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivateDashboardIndexImport
       parentRoute: typeof PrivateImport
     }
+    '/_private/discounts/': {
+      id: '/_private/discounts/'
+      path: '/discounts'
+      fullPath: '/discounts'
+      preLoaderRoute: typeof PrivateDiscountsIndexImport
+      parentRoute: typeof PrivateImport
+    }
     '/_private/internal-users/': {
       id: '/_private/internal-users/'
       path: '/internal-users'
@@ -290,6 +306,7 @@ interface PrivateRouteChildren {
   PrivateCategoriesIndexRoute: typeof PrivateCategoriesIndexRoute
   PrivateCustomersIndexRoute: typeof PrivateCustomersIndexRoute
   PrivateDashboardIndexRoute: typeof PrivateDashboardIndexRoute
+  PrivateDiscountsIndexRoute: typeof PrivateDiscountsIndexRoute
   PrivateInternalUsersIndexRoute: typeof PrivateInternalUsersIndexRoute
   PrivateProductsIndexRoute: typeof PrivateProductsIndexRoute
   PrivateProfileIndexRoute: typeof PrivateProfileIndexRoute
@@ -301,6 +318,7 @@ const PrivateRouteChildren: PrivateRouteChildren = {
   PrivateCategoriesIndexRoute: PrivateCategoriesIndexRoute,
   PrivateCustomersIndexRoute: PrivateCustomersIndexRoute,
   PrivateDashboardIndexRoute: PrivateDashboardIndexRoute,
+  PrivateDiscountsIndexRoute: PrivateDiscountsIndexRoute,
   PrivateInternalUsersIndexRoute: PrivateInternalUsersIndexRoute,
   PrivateProductsIndexRoute: PrivateProductsIndexRoute,
   PrivateProfileIndexRoute: PrivateProfileIndexRoute,
@@ -337,6 +355,7 @@ export interface FileRoutesByFullPath {
   '/categories': typeof PrivateCategoriesIndexRoute
   '/customers': typeof PrivateCustomersIndexRoute
   '/dashboard': typeof PrivateDashboardIndexRoute
+  '/discounts': typeof PrivateDiscountsIndexRoute
   '/internal-users': typeof PrivateInternalUsersIndexRoute
   '/products': typeof PrivateProductsIndexRoute
   '/profile': typeof PrivateProfileIndexRoute
@@ -355,6 +374,7 @@ export interface FileRoutesByTo {
   '/categories': typeof PrivateCategoriesIndexRoute
   '/customers': typeof PrivateCustomersIndexRoute
   '/dashboard': typeof PrivateDashboardIndexRoute
+  '/discounts': typeof PrivateDiscountsIndexRoute
   '/internal-users': typeof PrivateInternalUsersIndexRoute
   '/products': typeof PrivateProductsIndexRoute
   '/profile': typeof PrivateProfileIndexRoute
@@ -375,6 +395,7 @@ export interface FileRoutesById {
   '/_private/categories/': typeof PrivateCategoriesIndexRoute
   '/_private/customers/': typeof PrivateCustomersIndexRoute
   '/_private/dashboard/': typeof PrivateDashboardIndexRoute
+  '/_private/discounts/': typeof PrivateDiscountsIndexRoute
   '/_private/internal-users/': typeof PrivateInternalUsersIndexRoute
   '/_private/products/': typeof PrivateProductsIndexRoute
   '/_private/profile/': typeof PrivateProfileIndexRoute
@@ -395,6 +416,7 @@ export interface FileRouteTypes {
     | '/categories'
     | '/customers'
     | '/dashboard'
+    | '/discounts'
     | '/internal-users'
     | '/products'
     | '/profile'
@@ -412,6 +434,7 @@ export interface FileRouteTypes {
     | '/categories'
     | '/customers'
     | '/dashboard'
+    | '/discounts'
     | '/internal-users'
     | '/products'
     | '/profile'
@@ -430,6 +453,7 @@ export interface FileRouteTypes {
     | '/_private/categories/'
     | '/_private/customers/'
     | '/_private/dashboard/'
+    | '/_private/discounts/'
     | '/_private/internal-users/'
     | '/_private/products/'
     | '/_private/profile/'
@@ -479,6 +503,7 @@ export const routeTree = rootRoute
         "/_private/categories/",
         "/_private/customers/",
         "/_private/dashboard/",
+        "/_private/discounts/",
         "/_private/internal-users/",
         "/_private/products/",
         "/_private/profile/",
@@ -506,6 +531,10 @@ export const routeTree = rootRoute
     },
     "/_private/dashboard/": {
       "filePath": "_private/dashboard/index.tsx",
+      "parent": "/_private"
+    },
+    "/_private/discounts/": {
+      "filePath": "_private/discounts/index.tsx",
       "parent": "/_private"
     },
     "/_private/internal-users/": {

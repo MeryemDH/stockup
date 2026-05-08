@@ -355,7 +355,7 @@ export function ProductDrawer({ product }: ProductDrawerProps) {
 
       {/* Drawer */}
       <div
-        className="fixed inset-y-0 right-0 z-50 w-full max-w-[600px] flex flex-col animate-slide-in-right bg-(--card)"
+        className="fixed inset-y-0 right-0 z-50 w-full max-w-150 flex flex-col animate-slide-in-right bg-(--card)"
         style={{ borderLeft: '1px solid var(--border)' }}
       >
         {/* Header */}

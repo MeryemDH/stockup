@@ -23,6 +23,9 @@ export function MobileNav() {
       '/categories',
       '/customers',
       '/reports',
+      '/discounts',
+      '/internal-users'
+
     ],
     []
   );
@@ -43,7 +46,6 @@ export function MobileNav() {
               className={`flex flex-col items-center gap-1 px-3 py-1 rounded-lg transition-colors hover:bg-gray-500 ${isActive ? 'text-amber-500' : 'text-white/45'}`}
             >
               <item.icon className="h-5 w-5" />
-              <span className="text-[10px] font-semibold">{item.label}</span>
             </Link>
           );
         })}

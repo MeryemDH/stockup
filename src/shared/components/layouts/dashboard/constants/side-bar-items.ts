@@ -2,7 +2,7 @@
 /*                                   Dependencies                             */
 /* -------------------------------------------------------------------------- */
 
-import { BarChart2, Package, ShoppingCart, Tag } from 'lucide-react';
+import { BarChart2, Package, Percent, ShoppingCart, Tag } from 'lucide-react';
 import { UserRole } from '@shared/types/enum';
 import { FileText, Shield, Users } from 'lucide-react';
 import React from 'react';
@@ -44,14 +44,21 @@ const buildSideBarItems = (
   {
     title: t('nav.commerce'),
     items: [
+      { label: t('nav.products'), path: '/products', icon: Package },
+      { label: t('nav.categories'), path: '/categories', icon: Tag },
+      {
+        label: t('nav.promos'),
+        path: '/discounts',
+        icon: Percent,
+        roles: [UserRole.ADMIN, UserRole.SUPPORT]
+      },
+
       {
         label: t('nav.orders'),
         path: '/orders',
         icon: ShoppingCart,
         badge: pendingOrders > 0 ? pendingOrders : undefined
-      },
-      { label: t('nav.products'), path: '/products', icon: Package },
-      { label: t('nav.categories'), path: '/categories', icon: Tag }
+      }
     ]
   },
   {
@@ -71,7 +78,6 @@ const buildSideBarItems = (
     items: [{ label: t('nav.reports'), path: '/reports', icon: FileText }]
   }
 ];
-
 
 /**
  * Check if a user can access a given NavItem.

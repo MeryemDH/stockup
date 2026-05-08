@@ -28,5 +28,10 @@ export const queryKeys = {
     getCustomerById: {
       key: 'customer-by-id'
     }
+  },
+  discounts: {
+    getDiscounts: {
+      key: 'discounts'
+    }
   }
 } as const;

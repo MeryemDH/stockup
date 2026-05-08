@@ -33,6 +33,11 @@ import { CellCustomerActions } from './components/CellCustomerActions';
 import { CellCustomerVerifiedBadge } from './components/CellCustomerVerifiedBadge';
 import { CellLegalStatusBadge } from './components/CellLegalStatus';
 import { UserLegalVerificationStatus } from '@shared/types/enum';
+import { DiscountNode } from '@features/discounts/types';
+import { CellPeriodProgress } from './components/CellPeriodProgress';
+import { CellDiscountStatusBadge } from './components/CellDiscountStatusBadge';
+import { CellDiscountActions } from './components/CellDiscountActions';
+import { CellDiscountProductList } from './components/CellDiscountProductList';
 
 /* -------------------------------------------------------------------------- */
 /*                                Types                                */
@@ -73,6 +78,7 @@ function resolveCell<T>(
   const product = row as ProductNode;
   const adminUsers = row as AdminUserNode;
   const customer = row as CustomerNode;
+  const discount = row as DiscountNode;
 
   switch (col.type as ColumnType) {
     case 'ProductImage':
@@ -158,10 +164,31 @@ function resolveCell<T>(
     case 'CellLegalStatusBadge':
       return (
         <CellLegalStatusBadge
-          status={customer.profile?.legalVerificationStatus ?? UserLegalVerificationStatus.PENDING}
+          status={
+            customer.profile?.legalVerificationStatus ??
+            UserLegalVerificationStatus.PENDING
+          }
         />
       );
-
+    case 'DiscountPeriod':
+      return (
+        <CellPeriodProgress
+          startDate={discount.startDate}
+          endDate={discount.endDate}
+        />
+      );
+    case 'DiscountStatusBadge':
+      return <CellDiscountStatusBadge status={discount.status} />;
+    case 'DiscountActions':
+      return (
+        <CellDiscountActions
+          discount={discount}
+          onEdit={actions?.onEdit}
+          onDelete={actions?.onDelete}
+        />
+      );
+    case 'productList':
+      return <CellDiscountProductList discount={discount} />;
     default:
       return null;
   }
@@ -173,7 +200,6 @@ export function DataTable<T extends { id: string | number }>({
   containerClassName,
   containerStyle,
   viewportHeightOffset,
-
   onEdit,
   onDelete,
   onRowClick,
@@ -210,7 +236,7 @@ export function DataTable<T extends { id: string | number }>({
       containerClassName={containerClassName}
       containerStyle={{ ...computedContainerStyle, ...containerStyle }}
     >
-      <TableHeader>
+      <TableHeader>  
         <TableRow>
           {isSelectable && (
             <TableHead className="w-10">

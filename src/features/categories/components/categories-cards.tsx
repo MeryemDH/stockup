@@ -58,8 +58,7 @@ export function CategoryCard({
       <div className="p-4 flex flex-col gap-3 flex-1">
         <div className="flex items-center justify-between">
           <div
-            className="h-9 w-9 rounded-xl flex items-center justify-center"
-            style={{ background: 'var(--badge-active-bg)' }}
+            className="h-9 w-9 rounded-xl flex items-center justify-center bg-(--badge-active-bg)"
           >
             <Tag className="h-4 w-4 text-[#f08c00]" />
           </div>
@@ -93,7 +92,9 @@ export function CategoryCard({
             </h3>
             <Star
               className={`h-3 w-3 ${
-                category?.isPopular ? 'text-(--primary) fill-(--primary)' : 'text-(--muted-foreground)'
+                category?.isPopular
+                  ? 'text-(--primary) fill-(--primary)'
+                  : 'text-(--muted-foreground)'
               }`}
             />
           </div>
@@ -109,9 +110,8 @@ export function CategoryCard({
           </p>
         </div>
 
-        <div className="h-px border border-gray-200" />
 
-        <div className="flex items-center justify-between text-xs text-(--muted-foreground)">
+        <div className="flex items-center justify-between text-xs text-(--muted-foreground) pb-2 border-b pt-2 border-t">
           <div className="flex items-center gap-1.5">
             <Package className="h-3 w-3 text-(--primary) " />
             <span>
@@ -126,7 +126,6 @@ export function CategoryCard({
           )}
         </div>
 
-        <div className="h-px border border-gray-200" />
 
         <div className="flex items-center gap-2">
           <Button
@@ -135,12 +134,7 @@ export function CategoryCard({
               e.stopPropagation();
               onEdit(category);
             }}
-            className="flex-1 flex items-center justify-center gap-1.5 rounded-xl border py-1.5 text-xs font-semibold transition-all hover:border-(--primary) hover:text-(--primary) hover:bg-(--unread-row-bg) cursor-pointer"
-            style={{
-              background: 'var(--accent)',
-              borderColor: 'var(--border)',
-              color: 'var(--foreground)'
-            }}
+            className="flex-1 flex items-center bg-(--accent) border-(--border) text-(--foreground) justify-center gap-1.5 rounded-xl border py-1.5 text-xs font-semibold transition-all hover:border-(--primary) hover:text-(--primary) hover:bg-(--unread-row-bg) cursor-pointer"
           >
             <Pencil className="h-3 w-3" /> {i18n.t('forms.edit')}
           </Button>
@@ -151,11 +145,7 @@ export function CategoryCard({
               e.stopPropagation();
               onDelete(category);
             }}
-            className="flex items-center justify-center rounded-xl border p-1.5 transition-all hover:border-(--destructive) hover:text-(--destructive) hover:bg-(--destructive-subtle) cursor-pointer"
-            style={{
-              borderColor: 'var(--border)',
-              color: 'var(--muted-foreground)'
-            }}
+            className="flex items-center justify-center border-(--border) text-(--muted-foreground) rounded-xl border p-1.5 transition-all hover:border-(--destructive) hover:text-(--destructive) hover:bg-(--destructive-subtle) cursor-pointer"
           >
             <Trash2 className="h-3.5 w-3.5 " />
           </Button>

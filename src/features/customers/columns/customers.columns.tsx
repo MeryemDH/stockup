@@ -14,7 +14,7 @@ import { StatusBadge } from '@shared/components/ui/status-badge';
 export const customersColumns: CustomColumn<CustomerNode>[] = [
   {
     key: 'customer',
-    title: i18n.t('customers.customer'),
+    title: i18n.t('customers.title'),
     type: 'CustomerAvatar',
     className: 'w-[250px]'
   },

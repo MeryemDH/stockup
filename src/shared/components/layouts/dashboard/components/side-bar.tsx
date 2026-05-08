@@ -11,7 +11,7 @@ import LogoutButton from '@shared/components/ui/logout-button';
 import { useSession } from '@shared/hooks/use-session';
 import { buildSideBarItems, canAccess } from '../constants/side-bar-items';
 import { ChevronLeft } from 'lucide-react';
-import stockUpLogo from '@assets/images/stockup-logo.png';
+import stockUpLogo from '@assets/images/logo-stockUp.png';
 
 /* -------------------------------------------------------------------------- */
 /*                                 Component                                  */
@@ -30,7 +30,7 @@ export function Sidebar() {
       initial={false}
       animate={{ width: sidebarCollapsed ? 72 : 240 }}
       transition={{ duration: 0.2, ease: 'easeInOut' }}
-      className="hidden lg:flex flex-col h-screen fixed left-0 top-0 z-30 overflow-hidden border-r border-white/6 bg-[#0A0D1A]"
+      className="hidden lg:flex flex-col h-screen fixed left-0 top-0 z-30 overflow-hidden border-r border-white/6 bg-[#0A0D1A] rounded-r-2xl shadow-[4px_0_24px_rgba(0,0,0,0.4),4px_0_32px_rgba(240,140,0,0.08)]"
     >
       {/* Logo */}
       <div className="flex items-center justify-between h-16 px-4 border-b border-white/6">
@@ -40,14 +40,16 @@ export function Sidebar() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="flex items-center gap-2.5"
+              className="flex flex-row items-center gap-2.5 "
             >
               <img
                 src={stockUpLogo}
                 alt="Stock Up"
-                className="h-8 w-8 object-contain mx-auto"
+                className="h-10 w-10 object-contain mx-auto mt-2"
               />
-              <span className="font-bold text-lg text-[#F1F3F9]">Stock Up</span>
+              <span className="font-bold text-lg text-[#F1F3F9]">
+                Stock<span className="text-(--primary)"> Up</span>
+              </span>
             </motion.div>
           )}
         </AnimatePresence>
@@ -56,7 +58,7 @@ export function Sidebar() {
           <img
             src={stockUpLogo}
             alt="Stock Up"
-            className="h-8 w-8 object-contain mx-auto"
+            className="h-10 w-10 object-contain mx-auto mt-2"
           />
         )}
 
@@ -68,7 +70,8 @@ export function Sidebar() {
           <ChevronLeft
             className={cn(
               'h-4 w-4 transition-transform',
-              sidebarCollapsed  && 'mr-3'&& 'rotate-180'
+              sidebarCollapsed && 'rotate-180',
+              sidebarCollapsed && 'mr-4'
             )}
           />
         </Button>
