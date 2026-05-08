@@ -22,9 +22,12 @@ jobs:
 
       - name: Install pnpm
         run: npm install -g pnpm
+      
+      - name: Configure pnpm
+        run: pnpm config set ignore-scripts false
 
       - name: Install dependencies
-        run: pnpm install
+        run: pnpm install --ignore-scripts=false
 
       - name: Generate Prisma client
         run: pnpm prisma generate
