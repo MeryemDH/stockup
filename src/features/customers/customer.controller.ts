@@ -10,7 +10,11 @@ import { Role } from 'src/utils/enums';
 import { CUSTOMERS_ROUTE } from './constants/customers.routes';
 import { GetCustomersResponseDto } from './dto/responses/get-customers';
 import { GetCustomersQueryDto } from './dto/requests/get-customers';
-import { CustomerResponseDto } from './dto/responses/get-customer';
+import { PaginationQueryDto } from 'src/common/dto/requests/pagination-query.dto';
+import {
+  CustomerResponseDto,
+  GetCustomerOrdersResponseDto,
+} from './dto/responses/get-customer';
 import { CustomersService } from './customer.service';
 import { UpdateMeBodyDto } from './dto/requests/update-me';
 import { UpdateVerificationStatusDto } from './dto/requests/update-customer';
@@ -71,6 +75,25 @@ export class CustomersController {
     @Query() query: GetCustomersQueryDto,
   ): Promise<GetCustomersResponseDto> {
     return this.customersService.findAllCustomers(query);
+  }
+
+  /*************************************findCustomerOrders***********************************/
+  @Get(CUSTOMERS_ROUTE.FIND_CUSTOMER_ORDERS.path)
+  @ResponseMessage(CUSTOMERS_ROUTE.FIND_CUSTOMER_ORDERS.responseMessage)
+  @SwaggerResponse({
+    ...CUSTOMERS_ROUTE.FIND_CUSTOMER_ORDERS,
+    type: GetCustomerOrdersResponseDto,
+  })
+  @Roles(Role.ADMIN, Role.SUPPORT)
+  findCustomerOrders(
+    @Param('customerId') customerId: string,
+    @Query() query: PaginationQueryDto,
+  ): Promise<GetCustomerOrdersResponseDto> {
+    return this.customersService.findCustomerOrders(
+      customerId,
+      query.page,
+      query.limit,
+    );
   }
 
   /*************************************findOne***********************************/

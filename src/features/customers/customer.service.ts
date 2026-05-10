@@ -9,7 +9,11 @@ import { AppException } from 'src/common/exceptions/app.exception';
 import { ERRORS } from 'src/utils/constants';
 import { GetCustomersQueryDto } from '../customers/dto/requests/get-customers';
 import { GetCustomersResponseDto } from '../customers/dto/responses/get-customers';
-import { CustomerResponseDto } from '../customers/dto/responses/get-customer';
+import {
+  CustomerResponseDto,
+  CustomerOrderSummaryDto,
+  GetCustomerOrdersResponseDto,
+} from '../customers/dto/responses/get-customer';
 import { CUSTOMER_DETAILS_SELECT } from './constants/customers.selects';
 import { UpdateMeBodyDto } from './dto/requests/update-me';
 import { UpdateVerificationStatusDto } from './dto/requests/update-customer';
@@ -62,6 +66,42 @@ export class CustomersService {
     return {
       pageInfo: buildPageInfo(page, limit, totalCount),
       nodes: customers.map((customer) => this.formatCustomer(customer)),
+    };
+  }
+
+  /**************************************findCustomerOrders****************************** */
+  async findCustomerOrders(
+    customerId: string,
+    page: number,
+    limit: number,
+  ): Promise<GetCustomerOrdersResponseDto> {
+    const customer = await this.databaseService.user.findFirst({
+      where: { id: customerId, role: 'CUSTOMER', deletedAt: null },
+      select: { id: true },
+    });
+    if (!customer) throw new AppException(ERRORS.user.userNotFound);
+
+    const skip = (page - 1) * limit;
+    const [orders, total] = await Promise.all([
+      this.databaseService.order.findMany({
+        where: { userId: customerId },
+        select: {
+          id: true,
+          orderNumber: true,
+          status: true,
+          totalAmount: true,
+          createdAt: true,
+        },
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take: limit,
+      }),
+      this.databaseService.order.count({ where: { userId: customerId } }),
+    ]);
+
+    return {
+      pageInfo: buildPageInfo(page, limit, total),
+      nodes: orders as CustomerOrderSummaryDto[],
     };
   }
 

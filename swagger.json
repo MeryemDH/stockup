@@ -3252,6 +3252,101 @@
         ]
       }
     },
+    "/api/v1/customers/{customerId}/orders": {
+      "get": {
+        "operationId": "CustomersController_findCustomerOrders",
+        "parameters": [
+          {
+            "name": "customerId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Customer orders retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetCustomerOrdersResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 404,
+                    "code": 3000,
+                    "message": "User not found"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Customers"
+        ]
+      }
+    },
     "/api/v1/customers/{customerId}": {
       "get": {
         "operationId": "CustomersController_findOneCustomer",
@@ -6759,7 +6854,32 @@
       },
       "UpdateMeBodyDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "shopName": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "postalCode": {
+            "type": "string"
+          },
+          "mapsUrl": {
+            "type": "string"
+          },
+          "nationalIdImageUrl": {
+            "type": "string"
+          },
+          "legalDocumentUrl": {
+            "type": "string"
+          }
+        }
       },
       "GetCustomersResponseDto": {
         "type": "object",
@@ -6771,6 +6891,61 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CustomerResponseDto"
+            }
+          }
+        },
+        "required": [
+          "pageInfo",
+          "nodes"
+        ]
+      },
+      "CustomerOrderSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "orderNumber": {
+            "type": "string",
+            "example": "#ORD-2026-001"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "CONFIRMED",
+              "SHIPPED",
+              "DELIVERED",
+              "CANCELLED",
+              "REFUNDED"
+            ]
+          },
+          "totalAmount": {
+            "type": "number"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "orderNumber",
+          "status",
+          "totalAmount",
+          "createdAt"
+        ]
+      },
+      "GetCustomerOrdersResponseDto": {
+        "type": "object",
+        "properties": {
+          "pageInfo": {
+            "$ref": "#/components/schemas/PageInfoDto"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomerOrderSummaryDto"
             }
           }
         },
@@ -6794,6 +6969,28 @@
         },
         "required": [
           "legalVerificationStatus"
+        ]
+      },
+      "PromotionCategoryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "clxyz...",
+            "description": "Category ID"
+          },
+          "categoryDisplayName": {
+            "description": "Nom de la catégorie avec traductions",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "categoryDisplayName"
         ]
       },
       "CreateDiscountResponseDto": {
@@ -6835,6 +7032,12 @@
               "$ref": "#/components/schemas/GetProductDetailsResponseDto"
             }
           },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PromotionCategoryDto"
+            }
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -6854,6 +7057,7 @@
           "status",
           "productCount",
           "products",
+          "categories",
           "createdAt",
           "updatedAt"
         ]
@@ -6909,50 +7113,6 @@
           "productIds"
         ]
       },
-      "PromotionCategoryDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "example": "clxyz...",
-            "description": "Category ID"
-          },
-          "categoryDisplayName": {
-            "description": "Nom de la catégorie avec traductions",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LocalizedTextDto"
-              }
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "categoryDisplayName"
-        ]
-      },
-      "DiscountNodesDto": {
-        "type": "object",
-        "properties": {
-          "discounts": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CreateDiscountResponseDto"
-            }
-          },
-          "promotionCategories": {
-            "description": "Catégories ayant au moins un produit avec une promotion active.",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PromotionCategoryDto"
-            }
-          }
-        },
-        "required": [
-          "discounts",
-          "promotionCategories"
-        ]
-      },
       "GetDiscountsResponseDto": {
         "type": "object",
         "properties": {
@@ -6960,7 +7120,7 @@
             "$ref": "#/components/schemas/PageInfoDto"
           },
           "nodes": {
-            "$ref": "#/components/schemas/DiscountNodesDto"
+            "$ref": "#/components/schemas/CreateDiscountResponseDto"
           }
         },
         "required": [

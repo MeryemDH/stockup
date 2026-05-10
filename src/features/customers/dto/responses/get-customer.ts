@@ -2,8 +2,25 @@
 /*                                Dependencies                                */
 /* ************************************************************************** */
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { AccountStatus } from 'src/utils/enums';
+import { AccountStatus, OrderStatus } from 'src/utils/enums';
 import { ProfileResponseDto } from '../../../../common/dto/responses/profile.response';
+import { PageInfoDto } from 'src/common/dto/responses/paginated-response.dto';
+
+/* -------------------------------------------------------------------------- */
+/*                       Customer Order Summary DTO                           */
+/* -------------------------------------------------------------------------- */
+export class CustomerOrderSummaryDto {
+  @ApiProperty() id: string;
+  @ApiProperty({ example: '#ORD-2026-001' }) orderNumber: string;
+  @ApiProperty({ enum: OrderStatus }) status: OrderStatus;
+  @ApiProperty() totalAmount: number;
+  @ApiProperty() createdAt: Date;
+}
+
+export class GetCustomerOrdersResponseDto {
+  @ApiProperty({ type: PageInfoDto }) pageInfo: PageInfoDto;
+  @ApiProperty({ type: [CustomerOrderSummaryDto] }) nodes: CustomerOrderSummaryDto[];
+}
 
 /* -------------------------------------------------------------------------- */
 /*                         Get Customer Response DTO                          */
