@@ -95,7 +95,7 @@ export class DiscountsService {
       }),
     };
 
-    const [Discounts, total, promotionCategories] = await Promise.all([
+    const [Discounts, total] = await Promise.all([
       this.databaseService.discount.findMany({
         where,
         include: Discount_INCLUDE,
@@ -136,15 +136,7 @@ export class DiscountsService {
 
     return {
       pageInfo: buildPageInfo(page, limit, total),
-      nodes: {
-        discounts: Discounts.map((promo) => this.formatDiscount(promo)),
-        promotionCategories: promotionCategories.map((cat) => ({
-          id: cat.id,
-          categoryDisplayName: this.i18nService.buildDisplayName(
-            cat.displayNameKey,
-          )!,
-        })),
-      },
+      nodes: Discounts.map((promo) => this.formatDiscount(promo)),
     };
   }
 
@@ -503,9 +495,34 @@ export class DiscountsService {
           },
         };
       }),
+      categories: this.extractUniqueCategories(promo),
       createdAt: promo.createdAt,
       updatedAt: promo.updatedAt,
     };
+  }
+
+  private extractUniqueCategories(promo: DiscountWithProducts) {
+    type CategorySelect = {
+      id: string;
+      displayNameKey: {
+        id: string;
+        translations: { id: string; text: string; language: LanguageCode }[];
+      };
+    };
+    const seen = new Set<string>();
+    return promo.products
+      .flatMap((p) => p.product.categories as CategorySelect[])
+      .filter((cat) => {
+        if (seen.has(cat.id)) return false;
+        seen.add(cat.id);
+        return true;
+      })
+      .map((cat) => ({
+        id: cat.id,
+        categoryDisplayName: this.i18nService.buildDisplayName(
+          cat.displayNameKey,
+        )!,
+      }));
   }
 
   formatMobileDiscount(

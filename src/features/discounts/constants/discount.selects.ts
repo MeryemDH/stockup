@@ -20,6 +20,12 @@ const Discount_INCLUDE = {
           displayNameKey: { include: { translations: true } },
           descriptionKey: { include: { translations: true } },
           images: { take: 1, orderBy: { order: 'asc' as const } },
+          categories: {
+            select: {
+              id: true,
+              displayNameKey: { include: { translations: true } },
+            },
+          },
         },
       },
     },

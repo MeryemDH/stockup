@@ -37,6 +37,20 @@ export const CUSTOMERS_ROUTE = {
       ERRORS.auth.accessDenied,
     ],
   },
+  /********************FIND-CUSTOMER-ORDERS*********************/
+  FIND_CUSTOMER_ORDERS: {
+    path: ':customerId/orders',
+    status: HttpStatus.OK,
+    responseMessage: SUCCESS_MESSAGES.customers.foundOrders,
+    description: SUCCESS_MESSAGES.customers.foundOrders,
+    errors: [
+      ERRORS.nest.validation,
+      ERRORS.user.userNotFound,
+      ERRORS.auth.authRequired,
+      ERRORS.auth.accessDenied,
+    ],
+  },
+
   /********************UPDATE*********************/
   UPDATE_ME: {
     path: 'me/:customerId',

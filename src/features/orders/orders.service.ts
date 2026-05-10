@@ -5,7 +5,7 @@ import { Injectable } from '@nestjs/common';
 import { DatabaseService } from 'src/database/database.service';
 import { I18nService } from 'src/common/modules/i18n/i18n.service';
 import { AppException } from 'src/common/exceptions/app.exception';
-import { LanguageCode } from 'src/utils/enums';
+import { LanguageCode, StockStatus } from 'src/utils/enums';
 import { ERRORS } from 'src/utils/constants';
 import { applyDiscount } from 'src/utils/helpers/apply-discount.helper';
 import { SettingsService } from '../settings/settings.service';
@@ -76,7 +76,10 @@ export class OrdersService {
       throw new AppException(ERRORS.cart.empty);
     }
 
-    const lineItems = await this.buildLineItems(cart.items);
+    const [lineItems, { minOrderAmount }] = await Promise.all([
+      this.buildLineItems(cart.items),
+      this.settingsService.getSettings(),
+    ]);
 
     const totalOriginal = +lineItems
       .reduce((sum, l) => sum + l.subtotalOriginal, 0)
@@ -89,7 +92,6 @@ export class OrdersService {
       .toFixed(2);
     const totalAmount = +(totalOriginal - totalDiscount).toFixed(2);
 
-    const { minOrderAmount } = await this.settingsService.getSettings();
     if (minOrderAmount !== null && totalAmount < minOrderAmount) {
       throw new AppException(ERRORS.order.belowMinAmount);
     }
@@ -121,12 +123,21 @@ export class OrdersService {
         include: ORDER_INCLUDE,
       });
 
-      for (const l of lineItems) {
-        await tx.product.update({
-          where: { id: l.productId },
-          data: { stock: { decrement: l.quantity } },
-        });
-      }
+      await Promise.all(
+        lineItems.map((l) => {
+          const newStock = l.currentStock - l.quantity;
+          const stockStatus =
+            newStock <= 0
+              ? StockStatus.OUT_OF_STOCK
+              : newStock <= l.lowStockThreshold
+                ? StockStatus.LOW_STOCK
+                : StockStatus.IN_STOCK;
+          return tx.product.update({
+            where: { id: l.productId },
+            data: { stock: { decrement: l.quantity }, stockStatus },
+          });
+        }),
+      );
 
       await tx.orderStatusHistory.create({
         data: { orderId: created.id, status: created.status },
@@ -420,7 +431,12 @@ export class OrdersService {
 
     const products = await this.databaseService.product.findMany({
       where: { id: { in: productIds }, isActive: true },
-      select: { id: true, stock: true, maxQuantityPerOrder: true },
+      select: {
+        id: true,
+        stock: true,
+        maxQuantityPerOrder: true,
+        lowStockThreshold: true,
+      },
     });
 
     if (products.length !== productIds.length) {
@@ -451,6 +467,8 @@ export class OrdersService {
       return {
         productId: item.productId,
         quantity: item.quantity,
+        currentStock: product.stock,
+        lowStockThreshold: product.lowStockThreshold,
         unitPrice,
         unitPriceAfterDiscount: +unitPriceAfterDiscount.toFixed(2),
         discountAmountPerUnit: +discountAmountPerUnit.toFixed(2),
