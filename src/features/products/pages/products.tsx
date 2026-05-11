@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Download } from 'lucide-react';
+import { Plus, Download, Package, PackageCheck, PackageX, AlertTriangle } from 'lucide-react';
 import { Button } from '@shared/components/ui/button';
 import { PageHeader } from '@shared/components/ui/page-header';
 import { FilterBar } from '@shared/components/ui/filter-bar';
@@ -16,9 +16,9 @@ import { ViewToggle } from '../../../shared/components/ui/view-toggle';
 import { useFilters } from '@shared/hooks/use-filters';
 import { useGetProducts } from '../api/get-products';
 import { useProductsFilterConfigs } from '../constants/filter-configs';
-import { PAGE_SIZES } from '@shared/constants/page-sizes';
+import { INITIAL_PAGE, PAGE_SIZES } from '@shared/constants/page-sizes';
 import type { ProductNode } from '../types';
-import type { StockStatus } from '@shared/types/enum';
+import { StockStatus } from '@shared/types/enum';
 import { DeleteBar } from '@shared/components/ui/delete-bar';
 import { EmptyState } from '@shared/components/ui/empty-state';
 import { ProductDrawer } from '../components/product-drawer';
@@ -30,18 +30,10 @@ import {
   showSuccessNotification
 } from '@shared/helpers/show-notification.helper';
 import { getLocalizedText } from '@shared/helpers/translate-to-local-language';
-import { INITIAL_PAGE } from '@features/categories/pages/categories';
 import { exportAllProductsCsv } from '../../../shared/helpers/products-csv-export.helper';
+import { KpiGrid } from '@shared/components/ui/kpi-card';
+import { INITIAL_PRODUCT_FILTERS } from '@shared/constants/initial-filters';
 
-/* -------------------------------------------------------------------------- */
-/*                                Constants                                  */
-/* -------------------------------------------------------------------------- */
-const INITIAL_FILTERS = {
-  search: '',
-  stockStatus: '',
-  isActive: '',
-  category: ''
-};
 
 /* -------------------------------------------------------------------------- */
 /*                               Component                                    */
@@ -49,7 +41,7 @@ const INITIAL_FILTERS = {
 export default function ProductsPage() {
   const { i18n } = useTranslation();
   const { filters, setFilter, resetFilters, activeCount } =
-    useFilters(INITIAL_FILTERS);
+    useFilters(INITIAL_PRODUCT_FILTERS);
   const [page, setPage] = useState(INITIAL_PAGE);
   const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
   const [viewMode, setViewMode] = useState<'table' | 'grid'>('table');
@@ -200,13 +192,22 @@ export default function ProductsPage() {
         }
       />
 
+      <KpiGrid
+        cards={[
+          { label: i18n.t('kpi.total'), value: totalRecords, icon: Package, color: 'purple' },
+          { label: i18n.t('kpi.active'), value: records.filter((r) => r.isActive).length, icon: PackageCheck, color: 'success' },
+          { label: i18n.t('kpi.lowStock'), value: records.filter((r) => r.stockStatus === StockStatus.LOW_STOCK).length, icon: AlertTriangle, color: 'warning' },
+          { label: i18n.t('kpi.outOfStock'), value: records.filter((r) => r.stockStatus === StockStatus.OUT_OF_STOCK).length, icon: PackageX, color: 'destructive' },
+        ]}
+      />
+
       <div className="glass-card overflow-hidden">
         <div className="flex items-center justify-between border-b border-(--border)">
           <FilterBar
             filters={useProductsFilterConfigs()}
             values={filters}
             onChange={(k, v) =>
-              setFilter(k as keyof typeof INITIAL_FILTERS, v)
+              setFilter(k as keyof typeof INITIAL_PRODUCT_FILTERS, v)
             }
             onReset={resetFilters}
             activeCount={activeCount}

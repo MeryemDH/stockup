@@ -15,27 +15,30 @@ import { Loader } from '@shared/components/ui/loader';
 import { PAGE_SIZES } from '@shared/constants/page-sizes';
 import { useGetDiscounts } from '../api/get-discounts';
 import { DiscountStatus, DiscountType } from '@shared/types/enum';
+import { KpiGrid } from '@shared/components/ui/kpi-card';
+import { Tag, CheckCircle, CalendarClock, TimerOff } from 'lucide-react';
 import type { DiscountNode } from '../types';
 import { DeleteBar } from '@shared/components/ui/delete-bar';
 import { DeleteModal } from '@shared/components/ui/delete-model';
 import { useStore } from '@shared/store';
 import { useDeleteDiscountsMutation } from '../api/delete-discounts';
-import {
-  showSuccessNotification
-} from '@shared/helpers/show-notification.helper';
-
-const INITIAL_FILTERS = { search: '', status: '', type: '' };
-
+import { showSuccessNotification } from '@shared/helpers/show-notification.helper';
+import { INITIAL_DISCOUNT_FILTERS } from '@shared/constants/initial-filters';
 
 export function DiscountPage() {
   const { i18n } = useTranslation();
-  const { filters, setFilter, resetFilters, activeCount } =
-    useFilters(INITIAL_FILTERS);
+  const { filters, setFilter, resetFilters, activeCount } = useFilters(
+    INITIAL_DISCOUNT_FILTERS
+  );
   const filterConfig = useDiscountFilterConfigs();
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
-  const [selectedDiscounts, setSelectedDiscounts] = useState<DiscountNode[]>([]);
-  const [deletingDiscount, setDeletingDiscount] = useState<DiscountNode | null>(null);
+  const [selectedDiscounts, setSelectedDiscounts] = useState<DiscountNode[]>(
+    []
+  );
+  const [deletingDiscount, setDeletingDiscount] = useState<DiscountNode | null>(
+    null
+  );
 
   const { modal, openModal, closeModal, openDiscountDrawer } = useStore();
   const isDeleteModalOpen =
@@ -134,11 +137,45 @@ export function DiscountPage() {
         }
       />
 
+      <KpiGrid
+        cards={[
+          {
+            label: i18n.t('kpi.total'),
+            value: totalRecords,
+            icon: Tag,
+            color: 'purple'
+          },
+          {
+            label: i18n.t('promos.status.ACTIVE'),
+            value: records.filter((r) => r.status === DiscountStatus.ACTIVE)
+              .length,
+            icon: CheckCircle,
+            color: 'success'
+          },
+          {
+            label: i18n.t('promos.status.SCHEDULED'),
+            value: records.filter((r) => r.status === DiscountStatus.SCHEDULED)
+              .length,
+            icon: CalendarClock,
+            color: 'info'
+          },
+          {
+            label: i18n.t('promos.status.EXPIRED'),
+            value: records.filter((r) => r.status === DiscountStatus.EXPIRED)
+              .length,
+            icon: TimerOff,
+            color: 'destructive'
+          }
+        ]}
+      />
+
       <div className="glass-card overflow-hidden">
         <FilterBar
           filters={filterConfig}
           values={filters}
-          onChange={(k, v) => setFilter(k as keyof typeof INITIAL_FILTERS, v)}
+          onChange={(k, v) =>
+            setFilter(k as keyof typeof INITIAL_DISCOUNT_FILTERS, v)
+          }
           onReset={resetFilters}
           activeCount={activeCount}
           totalResults={totalRecords}

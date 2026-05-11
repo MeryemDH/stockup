@@ -16,7 +16,7 @@ import {
   useCreateDiscount
 } from '../api/create-discount';
 import { useUpdateDiscount } from '../api/update-discount';
-import { computePromoStatus } from '@shared/helpers/computePromoStatus';
+import { computePromoStatus } from '@shared/helpers/compute-promo-status.helper';
 import { showSuccessNotification } from '@shared/helpers/show-notification.helper';
 import { DiscountType } from '@shared/types/enum';
 import { Button } from '@shared/components/ui';
@@ -153,7 +153,7 @@ export function DiscountDrawer() {
       title={isEdit ? t('promos.edit') : t('promos.new')}
       width="xl"
       isSubmitting={isSaving}
-      isDirty={isDirty}
+      isDirty={isEdit ? isDirty : undefined}
       onSubmit={handleSubmit(onSubmit)}
       submitLabel={isEdit ? t('common.save') : t('promos.new')}
     >
@@ -205,32 +205,28 @@ export function DiscountDrawer() {
         )}
       </div>
 
-      <div className="flex flex-wrap items-end gap-3 w-full">
-        <FormFieldWrapper
-          label={t('promos.discountValue')}
-          error={errors.discountValue?.message}
-          required
-          className="flex-1 min-w-0"
-        >
-          <div className="relative w-full">
-            <Input
-              type="number"
-              step={watchType === DiscountType.PERCENTAGE ? 1 : 0.01}
-              max={watchType === DiscountType.PERCENTAGE ? 100 : undefined}
-              {...register('discountValue', { valueAsNumber: true })}
-              placeholder={
-                watchType === DiscountType.PERCENTAGE ? '20' : '15.00'
-              }
-            />
-          </div>
-        </FormFieldWrapper>
-        <span className="gradient-primary h-10 flex items-center text-(--primary-foreground) px-4 py-1.5 rounded-xl text-sm font-bold whitespace-nowrap shrink-0">
-          -
-          {watchType === DiscountType.PERCENTAGE
-            ? `${watchValue} %`
-            : `${watchValue.toFixed(2)} TND`}
-        </span>
-      </div>
+      <FormFieldWrapper
+        label={t('promos.discountValue')}
+        error={errors.discountValue?.message}
+        required
+      >
+        <div className="flex items-center gap-3">
+          <Input
+            type="number"
+            step={watchType === DiscountType.PERCENTAGE ? 1 : 0.01}
+            max={watchType === DiscountType.PERCENTAGE ? 100 : undefined}
+            {...register('discountValue', { valueAsNumber: true })}
+            placeholder={
+              watchType === DiscountType.PERCENTAGE ? '20' : '15.00'
+            }
+          />
+          <span className="gradient-primary h-10 inline-flex items-center text-(--primary-foreground) px-4 py-1.5 rounded-xl text-sm font-bold whitespace-nowrap shrink-0">
+            -{watchType === DiscountType.PERCENTAGE
+              ? ` ${watchValue} %`
+              : ` ${watchValue.toFixed(2)} TND`}
+          </span>
+        </div>
+      </FormFieldWrapper>
 
       <p className="text-[10px] font-semibold uppercase tracking-[1px] text-(--muted-foreground) mb-3 mt-6">
         {t('promos.period')}
@@ -289,8 +285,9 @@ export function DiscountDrawer() {
         initialSelectedProducts={isEdit ? discountDrawerProducts : []}
         onCategoryChange={setSelectedCategoryIds}
         onProductChange={(ids) =>
-          setValue('productIds', ids, { shouldDirty: true })
+          setValue('productIds', ids, { shouldDirty: true, shouldValidate: true })
         }
+        error={errors.productIds?.message ? t('promos.productsRequired') : undefined}
       />
     </FormDrawer>
   );

@@ -7,16 +7,17 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
 import {
   ExternalLink,
-  ShieldCheck,
-  ShieldAlert,
   FileText,
   CreditCard,
   Clock,
   CheckCircle2,
   XCircle,
+  MinusCircle,
   Lock
 } from 'lucide-react';
 import { Input } from '@shared/components/ui/input';
+import { StatusBadge } from '@shared/components/ui/status-badge';
+import { CellCustomerVerifiedBadge } from '@shared/components/ui/datatable/components/CellCustomerVerifiedBadge';
 import {
   customerSchema,
   type CustomerFormValues
@@ -103,7 +104,7 @@ export function CustomerDrawer({ customer }: CustomerDrawerProps) {
           mapsUrl: customer.profile?.mapsUrl ?? '',
           legalVerificationStatus:
             customer.profile?.legalVerificationStatus ??
-            UserLegalVerificationStatus.PENDING
+            UserLegalVerificationStatus.NOT_SUBMITTED
         }
       });
   }, [open, customer, reset]);
@@ -122,7 +123,7 @@ export function CustomerDrawer({ customer }: CustomerDrawerProps) {
     await updateCustomer.mutateAsync({
       params: { customerId: customer.id },
       body: {
-        legalVerificationStatus: data.profile.legalVerificationStatus,
+        legalVerificationStatus: data.profile.legalVerificationStatus
       }
     });
   };
@@ -138,19 +139,25 @@ export function CustomerDrawer({ customer }: CustomerDrawerProps) {
       onSubmit={handleSubmit(onSubmit)}
     >
       {customer && (
-        <div className="flex items-center gap-3 mb-6 pb-4 border-b border-border">
-          <Avatar className="h-10 w-10">
-            <AvatarFallback className="gradient-primary text-xs font-bold --primary-foreground">
-              {initials}
-            </AvatarFallback>
-          </Avatar>
-          <div>
-            <p className="font-medium text-(--foreground)">
-              @{customer.username ?? customer.id}
-            </p>
-            <p className="text-xs text-(--muted-foreground)">
-              {customer.profile?.phoneNumber}
-            </p>
+        <div className="flex items-center justify-between gap-3 mb-6 pb-4 border-b border-border">
+          <div className="flex items-center gap-3">
+            <Avatar className="h-10 w-10">
+              <AvatarFallback className="gradient-primary text-xs font-bold --primary-foreground">
+                {initials}
+              </AvatarFallback>
+            </Avatar>
+            <div>
+              <p className="font-medium text-(--foreground)">
+                @{customer.username ?? customer.id}
+              </p>
+              <p className="text-xs text-(--muted-foreground)">
+                {customer.profile?.phoneNumber}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <CellCustomerVerifiedBadge isVerified={watchIsVerified} />
+            <StatusBadge status={watchAccountStatus ?? UserAccountStatus.ACTIVE} />
           </div>
         </div>
       )}
@@ -198,6 +205,7 @@ export function CustomerDrawer({ customer }: CustomerDrawerProps) {
         <FormFieldWrapper
           label={i18n.t('customers.shopName')}
           error={errors.profile?.shopName?.message}
+          required
         >
           <div className="relative">
             <Input
@@ -211,6 +219,7 @@ export function CustomerDrawer({ customer }: CustomerDrawerProps) {
         <FormFieldWrapper
           label={i18n.t('customers.address')}
           error={errors.profile?.address?.message}
+          required
         >
           <div className="relative">
             <Input
@@ -225,6 +234,7 @@ export function CustomerDrawer({ customer }: CustomerDrawerProps) {
           <FormFieldWrapper
             label={i18n.t('customers.city')}
             error={errors.profile?.city?.message}
+            required
           >
             <div className="relative">
               <Input
@@ -238,6 +248,7 @@ export function CustomerDrawer({ customer }: CustomerDrawerProps) {
           <FormFieldWrapper
             label={i18n.t('customers.postalCode')}
             error={errors.profile?.postalCode?.message}
+            required
           >
             <div className="relative">
               <Input
@@ -252,6 +263,7 @@ export function CustomerDrawer({ customer }: CustomerDrawerProps) {
         <FormFieldWrapper
           label={i18n.t('customers.mapsUrl')}
           error={errors.profile?.mapsUrl?.message}
+          required
         >
           <div className="flex gap-2">
             <div className="relative flex-1">
@@ -281,7 +293,7 @@ export function CustomerDrawer({ customer }: CustomerDrawerProps) {
 
       {/* ── LEGAL DOCUMENTS ── */}
       <p className="text-[10px] font-semibold uppercase tracking-[1px] text-(--muted-foreground) mb-3 mt-6">
-        {i18n.t('customers.legalDocuments') ?? 'Documents légaux'}
+        {i18n.t('customers.legalDocuments')}
       </p>
       <div className="grid grid-cols-2 gap-4 mb-4 h-35">
         <DocumentCard
@@ -299,16 +311,17 @@ export function CustomerDrawer({ customer }: CustomerDrawerProps) {
       {/* ── LEGAL STATUS ── */}
       <div className="flex items-center justify-between mb-2">
         <p className="text-[11px] font-medium text-(--muted-foreground)">
-          {i18n.t('customers.legalStatus') ?? 'Statut de vérification'}
+          {i18n.t('customers.legalStatus')}
         </p>
         {watchLegalStatus && <CellLegalStatusBadge status={watchLegalStatus} />}
       </div>
-      <div className="grid grid-cols-3 gap-2 mb-6">
-        {[
+      <div className="grid grid-cols-4 gap-2">
+        {([
+          UserLegalVerificationStatus.NOT_SUBMITTED,
           UserLegalVerificationStatus.PENDING,
           UserLegalVerificationStatus.APPROVED,
           UserLegalVerificationStatus.REJECTED
-        ].map((status) => (
+        ] as const).map((status) => (
           <Button
             key={status}
             type="button"
@@ -323,11 +336,18 @@ export function CustomerDrawer({ customer }: CustomerDrawerProps) {
                   ? 'bg-green-500/15 border-green-500 text-green-500'
                   : status === UserLegalVerificationStatus.REJECTED
                     ? 'bg-(--destructive)/15 border-(--destructive) text-(--destructive)'
-                    : 'bg-(--warning)/15 border-(--warning) text-(--warning)'
+                    : status === UserLegalVerificationStatus.PENDING
+                      ? 'bg-(--warning)/15 border-(--warning) text-(--warning)'
+                      : 'bg-(--muted)/50 border-(--foreground)/30 text-(--foreground)'
                 : 'bg-(--muted) border-(--border) text-(--muted-foreground) hover:border-(--foreground)/30'
             }`}
           >
-            {status === UserLegalVerificationStatus.PENDING ? (
+            {status === UserLegalVerificationStatus.NOT_SUBMITTED ? (
+              <>
+                <MinusCircle className="inline w-4 h-4 mr-1 text-(--muted-foreground)" />
+                {i18n.t('customers.notSubmitted')}
+              </>
+            ) : status === UserLegalVerificationStatus.PENDING ? (
               <>
                 <Clock className="inline w-4 h-4 mr-1 text-yellow-500" />
                 {i18n.t('customers.pending')}
@@ -345,74 +365,6 @@ export function CustomerDrawer({ customer }: CustomerDrawerProps) {
             )}
           </Button>
         ))}
-      </div>
-
-      {/* ── ACCOUNT STATUS ── */}
-      <p className="text-[10px] font-semibold uppercase tracking-[1px] text-(--muted-foreground) mb-3">
-        {i18n.t('common.status')}
-      </p>
-      <div className="space-y-3">
-        <label className="flex items-center justify-between p-3 rounded-md cursor-pointer bg-(--muted) border border-border">
-          <div className="flex items-center gap-2.5">
-            {watchIsVerified ? (
-              <ShieldCheck
-                className="h-4 w-4"
-                style={{ color: 'var(--primary)' }}
-              />
-            ) : (
-              <ShieldAlert
-                className="h-4 w-4"
-                style={{ color: 'var(--destructive)' }}
-              />
-            )}
-            <div>
-              <p className="text-[13px] font-semibold text-(--foreground)">
-                {watchIsVerified
-                  ? i18n.t('customers.accountVerified')
-                  : i18n.t('customers.accountUnverified')}
-              </p>
-              <p className="text-[11px] text-(--muted-foreground)">
-                {i18n.t('customers.verificationDesc')}
-              </p>
-            </div>
-          </div>
-          <Input
-            type="checkbox"
-            checked={watchIsVerified}
-            onChange={(e) =>
-              setValue('isVerified', e.target.checked, { shouldDirty: true })
-            }
-            className="cursor-pointer accent-(--primary) w-4 h-4"
-          />
-        </label>
-
-        <label className="flex items-center justify-between p-3 rounded-md cursor-pointer bg-(--muted) border border-border">
-          <div>
-            <p className="text-[13px] font-semibold text-(--foreground)">
-              {i18n.t('customers.activeStatus')}
-            </p>
-            <p className="text-[11px] text-(--muted-foreground)">
-              {watchAccountStatus === UserAccountStatus.ACTIVE
-                ? i18n.t('customers.activeDesc')
-                : i18n.t('customers.inactiveDesc')}
-            </p>
-          </div>
-          <Input
-            type="checkbox"
-            readOnly
-            checked={watchAccountStatus === UserAccountStatus.ACTIVE}
-            onChange={(e) =>
-              setValue(
-                'accountStatus',
-                e.target.checked
-                  ? UserAccountStatus.ACTIVE
-                  : UserAccountStatus.INACTIVE,
-                { shouldDirty: true }
-              )
-            }
-            className="cursor-pointer accent-(--primary) w-4 h-4"
-          />
-        </label>
       </div>
     </FormDrawer>
   );

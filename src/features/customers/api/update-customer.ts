@@ -18,6 +18,7 @@ import {
 export const updateCustomerBodyInputSchema = z.object({
   legalVerificationStatus: z
     .enum([
+      UserLegalVerificationStatus.NOT_SUBMITTED,
       UserLegalVerificationStatus.PENDING,
       UserLegalVerificationStatus.APPROVED,
       UserLegalVerificationStatus.REJECTED

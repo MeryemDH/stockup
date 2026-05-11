@@ -26,9 +26,8 @@ export const discountColumns: CustomColumn<DiscountNode>[] = [
     title: i18n.t('promos.discount'),
     className: 'w-[200px]',
     render: (row) => (
-      <span className="font-bold text-(--primary)">
-        {String(row.discountType).toUpperCase() ===
-        DiscountType.PERCENTAGE
+      <span className="gradient-primary  inline-flex items-center text-(--primary-foreground) px-2 py-1 rounded-full text-xs font-semibold whitespace-nowrap shrink-0">
+        {String(row.discountType).toUpperCase() === DiscountType.PERCENTAGE
           ? `- ${row.discountValue} %`
           : `- ${row.discountValue.toFixed(2)} TND`}
       </span>

@@ -23,6 +23,7 @@ type CategoryProductCascadeProps = {
   initialSelectedProducts?: MobileProductNode[];
   onCategoryChange: (ids: string[]) => void;
   onProductChange: (ids: string[]) => void;
+  error?: string;
 };
 
 /* -------------------------------------------------------------------------- */
@@ -33,7 +34,8 @@ export function CategoryProductCascade({
   selectedProductIds,
   initialSelectedProducts = [],
   onCategoryChange,
-  onProductChange
+  onProductChange,
+  error
 }: CategoryProductCascadeProps) {
   const { t, i18n } = useTranslation();
   const [productSearch, setProductSearch] = useState('');
@@ -131,8 +133,8 @@ export function CategoryProductCascade({
       {/* ── Step 1 — Categories ── */}
       <div>
         <div className="flex items-center gap-2 mb-2 text-xs font-semibold text-(--foreground)">
-          <Folder className="h-3.5 w-3.5" /> 
-          <Label required> {t('promos.selectCategories')}</Label>
+          <Folder className="h-3.5 w-3.5" />
+          <Label required error={!!error}> {t('promos.selectCategories')}</Label>
         </div>
         <div className="flex flex-wrap gap-1.5">
           {categories.map((cat) => {
@@ -149,7 +151,9 @@ export function CategoryProductCascade({
                 className={`inline-flex items-center gap-1 px-3 py-1 rounded-full border text-xs font-semibold transition-all ${
                   isSelected
                     ? 'border-(--primary) bg-(--primary)/15 text-(--primary)'
-                    : 'border-border bg-(--accent) text-(--muted-foreground) hover:border-(--primary)/40 hover:text-(--primary)'
+                    : error
+                      ? 'border-(--destructive)/40 bg-(--accent) text-(--muted-foreground) hover:border-(--destructive) hover:text-(--destructive)'
+                      : 'border-border bg-(--accent) text-(--muted-foreground) hover:border-(--primary)/40 hover:text-(--primary)'
                 }`}
               >
                 {name}
@@ -158,6 +162,9 @@ export function CategoryProductCascade({
             );
           })}
         </div>
+        {error && (
+          <p className="text-xs text-(--destructive) animate-fade-in mt-1.5">{error}</p>
+        )}
       </div>
 
       {/* ── Step 2 — Products ── */}

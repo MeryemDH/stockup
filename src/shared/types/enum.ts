@@ -15,6 +15,7 @@ enum UserRole {
 }
 
 enum UserLegalVerificationStatus {
+  NOT_SUBMITTED = 'NOT_SUBMITTED',
   PENDING = 'PENDING',
   APPROVED = 'APPROVED',
   REJECTED = 'REJECTED'
@@ -32,7 +33,7 @@ enum StockStatus {
 enum DiscountStatus {
   ACTIVE = 'ACTIVE',
   SCHEDULED = 'SCHEDULED',
-  EXPIRED = 'EXPIRED',
+  EXPIRED = 'EXPIRED'
 }
 
 enum DiscountType {
@@ -40,11 +41,25 @@ enum DiscountType {
   AMOUNT = 'AMOUNT'
 }
 
+//*******************************ORDERS************************************* */
+
+enum OrderStatus {
+  PENDING = 'PENDING',
+  CONFIRMED = 'CONFIRMED',
+  SHIPPED = 'SHIPPED',
+  DELIVERED = 'DELIVERED',
+  CANCELLED = 'CANCELLED',
+  REFUNDED = 'REFUNDED'
+}
+
+
+
 export {
   UserAccountStatus,
   UserRole,
   StockStatus,
   UserLegalVerificationStatus,
   DiscountStatus,
-  DiscountType
+  DiscountType,
+  OrderStatus
 };

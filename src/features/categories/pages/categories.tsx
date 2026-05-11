@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
-import { Plus } from 'lucide-react';
+import { Plus, Layers, CheckCircle2, Star, Package } from 'lucide-react';
 import { PageHeader } from '@shared/components/ui/page-header';
 import { Button } from '@shared/components/ui/button';
 import { FilterBar } from '@shared/components/ui/filter-bar';
@@ -14,7 +14,7 @@ import { PaginationBar } from '@shared/components/ui/pagination-bar';
 import { useFilters } from '@shared/hooks/use-filters';
 import { CategoryCardGrid } from '../components/categories-grid';
 import { useGetCategories } from '../api/get-categories';
-import { PAGE_SIZES } from '@shared/constants/page-sizes';
+import { INITIAL_PAGE, PAGE_SIZES } from '@shared/constants/page-sizes';
 import { useCategoryFilterConfigs } from '../constants/filter-configs';
 import { getLocalizedText } from '@shared/helpers/translate-to-local-language';
 import { CategoryDrawer } from '../components/categories-drawer';
@@ -26,13 +26,9 @@ import { showSuccessNotification } from '@shared/helpers/show-notification.helpe
 import { parseIsActive } from '@shared/helpers/parse-isActive.helper';
 import { Loader } from '@shared/components/ui/loader';
 import { buildDeleteCategoryMeta } from '@shared/helpers/category-delete.helper';
+import { KpiGrid } from '@shared/components/ui/kpi-card';
+import { INITIAL_CATEGORY_FILTERS } from '@shared/constants/initial-filters';
 
-/* -------------------------------------------------------------------------- */
-/*                                Constants                                  */
-/* -------------------------------------------------------------------------- */
-
-const INITIAL_FILTERS = { name: '', isActive: '', isPopular: '' };
-export const INITIAL_PAGE = 1;
 
 /* -------------------------------------------------------------------------- */
 /*                               Component                                    */
@@ -49,7 +45,7 @@ export default function CategoriesPage() {
   );
 
   const { filters, setFilter, resetFilters, activeCount } =
-    useFilters(INITIAL_FILTERS);
+    useFilters(INITIAL_CATEGORY_FILTERS);
   const {
     drawer,
     openDrawer,
@@ -112,7 +108,7 @@ export default function CategoriesPage() {
 
   /***************************************Handlers************************************** */
   const handleFilterChange = (
-    key: keyof typeof INITIAL_FILTERS,
+    key: keyof typeof INITIAL_CATEGORY_FILTERS,
     value: string
   ) => {
     setFilter(key, value);
@@ -170,12 +166,21 @@ export default function CategoriesPage() {
         }
       />
 
+      <KpiGrid
+        cards={[
+          { label: i18n.t('kpi.total'), value: totalRecords, icon: Layers, color: 'purple' },
+          { label: i18n.t('kpi.active'), value: records.filter((r) => r.isActive).length, icon: CheckCircle2, color: 'success' },
+          { label: i18n.t('kpi.popular'), value: records.filter((r) => r.isPopular).length, icon: Star, color: 'warning' },
+          { label: i18n.t('kpi.withProducts'), value: records.filter((r) => r.productsCount > 0).length, icon: Package, color: 'info' },
+        ]}
+      />
+
       <div className="glass-card overflow-hidden p-4 space-y-4">
         <FilterBar
           filters={filterConfigs}
           values={filters}
           onChange={(k, v) =>
-            handleFilterChange(k as keyof typeof INITIAL_FILTERS, v as string)
+            handleFilterChange(k as keyof typeof INITIAL_CATEGORY_FILTERS, v as string)
           }
           onReset={handleReset}
           activeCount={activeCount}

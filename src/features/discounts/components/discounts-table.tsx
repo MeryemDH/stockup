@@ -38,7 +38,7 @@ export function DiscountsTable({
       key={i18n.language}
       columns={discountColumns}
       data={data}
-      containerStyle={{ height: 'calc(100vh - 300px)' }}
+      containerStyle={{ height: 'calc(100vh - 400px)' }}
       viewportHeightOffset={300}
       onEdit={onEdit}
       onDelete={onDelete}

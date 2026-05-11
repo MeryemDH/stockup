@@ -12,13 +12,16 @@ import { useState } from 'react';
 import { CustomerNode } from '../types';
 import { PAGE_SIZES } from '@shared/constants/page-sizes';
 import { useGetCustomers } from '../api/get-customers';
-import { UserAccountStatus } from '@shared/types/enum';
+import { UserAccountStatus, UserLegalVerificationStatus } from '@shared/types/enum';
 import { Loader } from '@shared/components/ui/loader';
 import { EmptyState } from '@shared/components/ui/empty-state';
 import { PaginationBar } from '@shared/components/ui/pagination-bar';
 import { CustomerDrawer } from '../components/customer-drawer';
 import { useStore } from '@shared/store';
 import { router } from '@shared/provider/RouterProvider';
+import { KpiGrid } from '@shared/components/ui/kpi-card';
+import { Users, UserCheck, ShieldCheck, Clock } from 'lucide-react';
+import { INITIAL_CUSTOMER_FILTERS } from '@shared/constants/initial-filters';
 
 /* -------------------------------------------------------------------------- */
 /*                                Component                                   */
@@ -26,9 +29,8 @@ import { router } from '@shared/provider/RouterProvider';
 
 export function CustomersPage() {
   const { i18n } = useTranslation();
-  const INITIAL_FILTERS = { search: '', accountStatus: '', isVerified: '' };
   const { filters, setFilter, resetFilters, activeCount } =
-    useFilters(INITIAL_FILTERS);
+    useFilters(INITIAL_CUSTOMER_FILTERS);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
   const [selectedCustomer, setSelectedCustomer] = useState<CustomerNode | null>(
@@ -76,11 +78,20 @@ export function CustomersPage() {
       <PageHeader title={i18n.t('customers.title')}
        />
 
+      <KpiGrid
+        cards={[
+          { label: i18n.t('kpi.total'), value: totalRecords, icon: Users, color: 'purple' },
+          { label: i18n.t('kpi.active'), value: records.filter((r) => r.accountStatus === UserAccountStatus.ACTIVE).length, icon: UserCheck, color: 'success' },
+          { label: i18n.t('kpi.verified'), value: records.filter((r) => r.isVerified).length, icon: ShieldCheck, color: 'info' },
+          { label: i18n.t('kpi.pendingLegal'), value: records.filter((r) => r.profile?.legalVerificationStatus === UserLegalVerificationStatus.PENDING).length, icon: Clock, color: 'warning' },
+        ]}
+      />
+
       <div className="glass-card overflow-hidden">
         <FilterBar
           filters={filterConfigs}
           values={filters}
-          onChange={(k, v) => setFilter(k as keyof typeof INITIAL_FILTERS, v)}
+          onChange={(k, v) => setFilter(k as keyof typeof INITIAL_CUSTOMER_FILTERS, v)}
           onReset={resetFilters}
           activeCount={activeCount}
           totalResults={totalRecords}

@@ -49,7 +49,7 @@ export const customersColumns: CustomColumn<CustomerNode>[] = [
     key: 'accountStatus',
     title: i18n.t('common.status'),
     className: 'w-[150px]',
-    render: (row) => StatusBadge({ status: row.accountStatus })
+    render: (row) => <StatusBadge status={row.accountStatus} />
   },
 
     {
@@ -72,8 +72,8 @@ export const customersColumns: CustomColumn<CustomerNode>[] = [
     key: 'orders',
     title: i18n.t('customers.orders'),
     className: 'w-[100px] text-center',
-    render: () => (
-      <span className="text-(--muted-foreground) text-[12px]">N/A</span>
+    render: (row) => (
+      <span className="text-(--muted-foreground) text-[12px]">{row.orderCount}</span>
     )
   },
   {

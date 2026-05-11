@@ -18,7 +18,7 @@ export const CreateDiscountBodySchema = z.object({
   discountValue: z.number().positive(),
   startDate: z.string().min(1),
   endDate: z.string().min(1),
-  productIds: z.array(z.string())
+  productIds: z.array(z.string()).min(1)
 });
 
 

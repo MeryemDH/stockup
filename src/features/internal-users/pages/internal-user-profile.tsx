@@ -138,7 +138,7 @@ export default function InternalUserInfoPage() {
           <h2 className="text-base font-heading font-bold mb-4">
             {i18n.t('users.profile.recentActivity')}
           </h2>
-          <RecentActivityCard />
+          <RecentActivityCard userId={userId} />
         </div>
       </div>
 

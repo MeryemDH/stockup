@@ -11,7 +11,7 @@ const Table = React.forwardRef<
   TableProps
 >(({ className, containerClassName, containerStyle, ...props }, ref) => (
   <div
-    style={{ contain: 'paint', ...containerStyle }}
+    style={{ ...containerStyle }}
     className={cn(
       'relative w-full overflow-auto overscroll-contain scrollbar-discrete',
       containerClassName

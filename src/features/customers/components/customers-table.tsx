@@ -35,7 +35,7 @@ export function CustomersTable({
       key={i18n.language}
       columns={customersColumns}
       data={data}
-      containerStyle={{ height: 'calc(100vh - 290px)' }}
+      containerStyle={{ height: 'calc(100vh - 400px)' }}
       viewportHeightOffset={300}
       onEdit={onEdit}
       onRowClick={onRowClick}

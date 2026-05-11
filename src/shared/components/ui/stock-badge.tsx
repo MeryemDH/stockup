@@ -20,12 +20,7 @@ type StockBadgeProps = {
 export function StockBadge({ stock, stockStatus, showCount = true }: StockBadgeProps) {
   const { i18n } = useTranslation();
 
-  const effectiveStockStatus =
-    stock <= 0
-      ? StockStatus.OUT_OF_STOCK
-      : (stockStatus ?? (stock <= 10 ? StockStatus.LOW_STOCK : StockStatus.IN_STOCK));
-
-  if (effectiveStockStatus === StockStatus.OUT_OF_STOCK) {
+  if (stockStatus === StockStatus.OUT_OF_STOCK) {
     return (
       <Badge
         className="rounded-full text-[11px] font-bold px-3 border"
@@ -39,7 +34,7 @@ export function StockBadge({ stock, stockStatus, showCount = true }: StockBadgeP
       </Badge>
     );
   }
-  if (effectiveStockStatus === StockStatus.LOW_STOCK) {
+  if (stockStatus === StockStatus.LOW_STOCK) {
     return (
       <Badge
         className="rounded-full text-[11px] font-bold px-3 border"

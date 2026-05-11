@@ -162,7 +162,7 @@ export function DatePickerPopup({
   return (
     <div ref={containerRef} style={{ position: 'relative', width: '100%' }}>
       {label && (
-        <Label className="text-sm font-medium mb-1.5 block" required>
+        <Label className="text-sm font-medium mb-1.5 block" required error={!!error}>
           {label}
         </Label>
       )}

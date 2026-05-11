@@ -1,0 +1,26 @@
+const INITIAL_CATEGORY_FILTERS = { name: '', isActive: '', isPopular: '' };
+const INITIAL_CUSTOMER_FILTERS = {
+  search: '',
+  accountStatus: '',
+  isVerified: ''
+};
+const INITIAL_DISCOUNT_FILTERS = { search: '', status: '', type: '' };
+const INITIAL_INTERNAL_USERS_FILTERS = {
+  search: '',
+  accountStatus: '',
+  role: ''
+};
+const INITIAL_PRODUCT_FILTERS = {
+  search: '',
+  stockStatus: '',
+  isActive: '',
+  category: ''
+};
+
+export {
+  INITIAL_CATEGORY_FILTERS,
+  INITIAL_CUSTOMER_FILTERS,
+  INITIAL_DISCOUNT_FILTERS,
+  INITIAL_INTERNAL_USERS_FILTERS,
+  INITIAL_PRODUCT_FILTERS
+};

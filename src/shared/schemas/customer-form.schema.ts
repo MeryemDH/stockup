@@ -25,6 +25,7 @@ export const customerSchema = z.object({
     legalDocumentUrl: z.string().url().optional().or(z.literal('')),
     legalVerificationStatus: z
       .enum([
+        UserLegalVerificationStatus.NOT_SUBMITTED,
         UserLegalVerificationStatus.PENDING,
         UserLegalVerificationStatus.APPROVED,
         UserLegalVerificationStatus.REJECTED
