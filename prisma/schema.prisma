@@ -49,6 +49,7 @@ enum LanguageCode {
 }
 
 enum LegalVerificationStatus {
+  NOT_SUBMITTED
   PENDING
   APPROVED
   REJECTED
@@ -134,7 +135,7 @@ model Profile {
   shopName                String              @unique
   nationalIdImageUrl      String?
   legalDocumentUrl        String?
-  legalVerificationStatus LegalVerificationStatus @default(PENDING)
+  legalVerificationStatus LegalVerificationStatus @default(NOT_SUBMITTED)
   notificationChannel     NotificationChannel @default(SMS)
   city                    String?
   mapsUrl                 String?

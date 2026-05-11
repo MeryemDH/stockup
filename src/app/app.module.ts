@@ -26,6 +26,7 @@ import { CartModule } from 'src/features/cart/cart.module';
 import { DiscountsModule } from 'src/features/discounts/discounts.module';
 import { OrdersModule } from 'src/features/orders/orders.module';
 import { SettingsModule } from 'src/features/settings/settings.module';
+import { DashboardModule } from 'src/features/dashboard/dashboard.module';
 
 /* -------------------------------------------------------------------------- */
 /*                                 App Module                                  */
@@ -66,6 +67,7 @@ import { SettingsModule } from 'src/features/settings/settings.module';
     CartModule,
     OrdersModule,
     SettingsModule,
+    DashboardModule,
   ],
 
   /* ------------------------------------------------------------------------ */

@@ -70,4 +70,8 @@ export const SUCCESS_MESSAGES = {
     updated: 'Settings updated successfully',
     found: 'Settings retrieved successfully',
   },
+  dashboard: {
+    recentActivity: 'Recent activity retrieved successfully',
+    userActivity: 'User activity retrieved successfully',
+  },
 };
