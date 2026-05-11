@@ -28,7 +28,7 @@ export function PasswordInput({
   autoComplete
 }: PasswordInputProps) {
   const [show, setShow] = useState(false);
-  const { t } = useTranslation();
+  const { i18n } = useTranslation();
   const toast = useAppToast();
 
   const handleGenerate = () => {
@@ -36,13 +36,13 @@ export function PasswordInput({
     onChange(pwd);
     onConfirmSync?.(pwd);
     setShow(true);
-    toast.success(t('password.generated'), t('password.generatedDesc'));
+    toast.success(i18n.t('password.generated'), i18n.t('password.generatedDesc'));
   };
 
   const handleCopy = () => {
     if (!value) return;
     navigator.clipboard.writeText(value);
-    toast.success(t('password.copied'), t('password.copiedDesc'));
+    toast.success(i18n.t('password.copied'), i18n.t('password.copiedDesc'));
   };
 
   return (
@@ -53,7 +53,7 @@ export function PasswordInput({
             type={show ? 'text' : 'password'}
             value={value}
             onChange={(e) => onChange(e.target.value)}
-            placeholder={placeholder ?? t('password.placeholder')}
+            placeholder={placeholder ?? i18n.t('password.placeholder')}
             disabled={disabled}
             autoComplete={autoComplete}
             className="w-full h-10 rounded-(--radius) border border-(--input) bg-(--background) px-3.5 py-2.5 text-sm text-(--foreground) placeholder:text-(--muted-foreground) focus-visible:outline-none focus-visible:border-(--primary)"
@@ -80,8 +80,8 @@ export function PasswordInput({
               onClick={handleCopy}
               disabled={disabled}
               className="absolute right-2.5 top-1/2 -translate-y-1/2 bg-transparent border-none text-(--muted-foreground) hover:text-(--primary) cursor-pointer p-1 flex items-center transition-colors disabled:cursor-not-allowed disabled:opacity-50 z-10"
-              aria-label={t('password.copy')}
-              title={t('password.copy')}
+              aria-label={i18n.t('password.copy')}
+              title={i18n.t('password.copy')}
             >
               <ClipboardCopy className="h-4 w-4" />
             </button>
@@ -95,7 +95,7 @@ export function PasswordInput({
             style={{ fontFamily: 'var(--font)' }}
             disabled={disabled}
           >
-            <RefreshCw className="h-3.5 w-3.5" /> {t('password.generate')}
+            <RefreshCw className="h-3.5 w-3.5" /> {i18n.t('password.generate')}
           </button>
         )}
       </div>

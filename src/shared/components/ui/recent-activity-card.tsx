@@ -151,7 +151,7 @@ function EmptyState() {
 /* -------------------------------------------------------------------------- */
 /*                          General activity feed                             */
 /* -------------------------------------------------------------------------- */
-function GeneralActivityFeed() {
+function GeneralActivityFeed({ className }: { className?: string }) {
   const { data, isLoading } = useRecentActivity({ limit: 15 });
   const items = data?.data?.items ?? [];
 
@@ -159,7 +159,7 @@ function GeneralActivityFeed() {
   if (items.length === 0) return <EmptyState />;
 
   return (
-    <div className="overflow-y-auto max-h-80 pr-1">
+    <div className={`overflow-y-auto scrollbar-discrete pr-1 ${className ?? 'max-h-80'}`}>
       {items.map((item, idx) => (
         <GeneralActivityRow key={`${item.type}-${item.userId}-${idx}`} item={item} />
       ))}
@@ -170,7 +170,7 @@ function GeneralActivityFeed() {
 /* -------------------------------------------------------------------------- */
 /*                         User-specific activity feed                        */
 /* -------------------------------------------------------------------------- */
-function UserSpecificActivityFeed({ userId }: { userId: string }) {
+function UserSpecificActivityFeed({ userId, className }: { userId: string; className?: string }) {
   const { data, isLoading } = useUserActivity({ userId, limit: 15 });
   const items = data?.data?.items ?? [];
 
@@ -178,7 +178,7 @@ function UserSpecificActivityFeed({ userId }: { userId: string }) {
   if (items.length === 0) return <EmptyState />;
 
   return (
-    <div className="overflow-y-auto max-h-80 pr-1">
+    <div className={`overflow-y-auto scrollbar-discrete pr-1 ${className ?? 'max-h-80'}`}>
       {items.map((item, idx) => (
         <UserActivityRow key={`${item.type}-${item.entityId}-${idx}`} item={item} />
       ))}
@@ -189,7 +189,7 @@ function UserSpecificActivityFeed({ userId }: { userId: string }) {
 /* -------------------------------------------------------------------------- */
 /*                           Main exported component                          */
 /* -------------------------------------------------------------------------- */
-export function RecentActivityCard({ userId }: { userId?: string }) {
-  if (userId) return <UserSpecificActivityFeed userId={userId} />;
-  return <GeneralActivityFeed />;
+export function RecentActivityCard({ userId, className }: { userId?: string; className?: string }) {
+  if (userId) return <UserSpecificActivityFeed userId={userId} className={className} />;
+  return <GeneralActivityFeed className={className} />;
 }

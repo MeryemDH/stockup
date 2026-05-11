@@ -7,7 +7,7 @@ import { queryKeys } from '@shared/constants/query-keys';
 /*                         General recent activity types                      */
 /* -------------------------------------------------------------------------- */
 export type ActivityType = 'NEW_ORDER' | 'NEW_CUSTOMER' | 'ORDER_STATUS_CHANGED';
-export type ActorType = 'CUSTOMER' | 'STAFF';
+export type ActorType = 'CUSTOMER' | 'SUPPORT';
 
 export type ActivityItem = {
   type: ActivityType;

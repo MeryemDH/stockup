@@ -627,7 +627,7 @@ export const TRANSLATIONS_FR = {
     recentActivity: 'Activité récente',
     noActivity: 'Aucune activité récente',
     customerActivity: 'Client',
-    staffActivity: 'Équipe',
+    staffActivity: 'Support',
     newOrder: 'a passé une nouvelle commande',
     newCustomer: 'a rejoint en tant que nouveau client',
     orderStatusChanged: 'Statut de commande mis à jour :',

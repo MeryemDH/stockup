@@ -154,6 +154,33 @@
     border-color: var(--border);
   }
 
+  /* Ghost scrollbar — thin, only visible on hover */
+  .scrollbar-ghost {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+  .scrollbar-ghost:hover {
+    scrollbar-color: var(--border) transparent;
+  }
+  .scrollbar-ghost::-webkit-scrollbar {
+    width: 3px;
+    height: 3px;
+  }
+  .scrollbar-ghost::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .scrollbar-ghost::-webkit-scrollbar-thumb {
+    background: transparent;
+    border-radius: 999px;
+    transition: background 0.2s;
+  }
+  .scrollbar-ghost:hover::-webkit-scrollbar-thumb {
+    background: var(--border);
+  }
+  .scrollbar-ghost:hover::-webkit-scrollbar-thumb:hover {
+    background: var(--muted-foreground);
+  }
+
   /* Discrete scrollbars (tables, panels, drawers) */
   .scrollbar-discrete {
     scrollbar-width: thin;

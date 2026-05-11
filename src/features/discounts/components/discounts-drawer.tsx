@@ -40,7 +40,7 @@ const FORM_DEFAULTS: CreateDiscountBodyInput = {
 /*                                 Component                                  */
 /* -------------------------------------------------------------------------- */
 export function DiscountDrawer() {
-  const { t } = useTranslation();
+  const { i18n } = useTranslation();
   const {
     drawer,
     discountDrawerMode: mode,
@@ -96,14 +96,14 @@ export function DiscountDrawer() {
   const { mutateAsync: createDiscount, isPending: isCreating } =
     useCreateDiscount({
       mutationConfig: {
-        onSuccess: () => showSuccessNotification(t('promos.created'))
+        onSuccess: () => showSuccessNotification(i18n.t('promos.created'))
       }
     });
 
   const { mutateAsync: updateDiscount, isPending: isUpdating } =
     useUpdateDiscount({
       mutationConfig: {
-        onSuccess: () => showSuccessNotification(t('promos.updated'))
+        onSuccess: () => showSuccessNotification(i18n.t('promos.updated'))
       }
     });
 
@@ -150,19 +150,19 @@ export function DiscountDrawer() {
     <FormDrawer
       open={open}
       onClose={closeDrawer}
-      title={isEdit ? t('promos.edit') : t('promos.new')}
+      title={isEdit ? i18n.t('promos.edit') : i18n.t('promos.new')}
       width="xl"
       isSubmitting={isSaving}
       isDirty={isEdit ? isDirty : undefined}
       onSubmit={handleSubmit(onSubmit)}
-      submitLabel={isEdit ? t('common.save') : t('promos.new')}
+      submitLabel={isEdit ? i18n.t('common.save') : i18n.t('promos.new')}
     >
       <p className="text-[10px] font-semibold uppercase tracking-[1px] text-(--muted-foreground) mb-3">
-        {t('promos.name')}
+        {i18n.t('promos.name')}
       </p>
       <div className="space-y-4">
         <FormFieldWrapper
-          label={t('promos.name')}
+          label={i18n.t('promos.name')}
           error={errors.name?.message}
           required
         >
@@ -174,7 +174,7 @@ export function DiscountDrawer() {
       </div>
 
       <p className="text-[10px] font-semibold uppercase tracking-[1px] text-(--muted-foreground) mb-3 mt-6">
-        {t('promos.discountType')}
+        {i18n.t('promos.discountType')}
       </p>
       <div className="flex gap-2 mb-4">
         {([DiscountType.PERCENTAGE, DiscountType.AMOUNT] as const).map(
@@ -193,11 +193,11 @@ export function DiscountDrawer() {
             >
               {type === DiscountType.PERCENTAGE ? (
                 <>
-                  <Percent className="h-3.5 w-3.5" /> {t('promos.percentage')}
+                  <Percent className="h-3.5 w-3.5" /> {i18n.t('promos.percentage')}
                 </>
               ) : (
                 <>
-                  <DollarSign className="h-3.5 w-3.5" /> {t('promos.fixed')}
+                  <DollarSign className="h-3.5 w-3.5" /> {i18n.t('promos.fixed')}
                 </>
               )}
             </Button>
@@ -206,7 +206,7 @@ export function DiscountDrawer() {
       </div>
 
       <FormFieldWrapper
-        label={t('promos.discountValue')}
+        label={i18n.t('promos.discountValue')}
         error={errors.discountValue?.message}
         required
       >
@@ -229,7 +229,7 @@ export function DiscountDrawer() {
       </FormFieldWrapper>
 
       <p className="text-[10px] font-semibold uppercase tracking-[1px] text-(--muted-foreground) mb-3 mt-6">
-        {t('promos.period')}
+        {i18n.t('promos.period')}
       </p>
       <div className="grid grid-cols-2 gap-4">
         <DatePickerPopup
@@ -244,8 +244,8 @@ export function DiscountDrawer() {
               setValue('endDate', '', { shouldValidate: true });
             }
           }}
-          label={`${t('promos.startDate')} `}
-          placeholder={t('promos.startDate')}
+          label={`${i18n.t('promos.startDate')} `}
+          placeholder={i18n.t('promos.startDate')}
           minDate={todayISO}
           maxDate={watchEnd || undefined}
           error={errors.startDate?.message}
@@ -258,8 +258,8 @@ export function DiscountDrawer() {
               shouldDirty: true
             })
           }
-          label={`${t('promos.endDate')} `}
-          placeholder={t('promos.endDate')}
+          label={`${i18n.t('promos.endDate')} `}
+          placeholder={i18n.t('promos.endDate')}
           minDate={watchStart || todayISO}
           error={errors.endDate?.message}
         />
@@ -268,7 +268,7 @@ export function DiscountDrawer() {
         <div className="flex items-center gap-3 mt-2 text-xs text-(--muted-foreground)">
           <Clock className="h-3.5 w-3.5" />
           <span>
-            {t('promos.duration')}: {duration} {t('promos.days')}
+            {i18n.t('promos.duration')}: {duration} {i18n.t('promos.days')}
           </span>
           {liveStatus && (
             <CellDiscountStatusBadge status={liveStatus} size="sm" />
@@ -277,7 +277,7 @@ export function DiscountDrawer() {
       )}
 
       <p className="text-[10px] font-semibold uppercase tracking-[1px] text-(--muted-foreground) mb-3 mt-6">
-        {t('promos.categoriesAndProducts')}
+        {i18n.t('promos.categoriesAndProducts')}
       </p>
       <CategoryProductCascade
         selectedCategoryIds={selectedCategoryIds}
@@ -287,7 +287,7 @@ export function DiscountDrawer() {
         onProductChange={(ids) =>
           setValue('productIds', ids, { shouldDirty: true, shouldValidate: true })
         }
-        error={errors.productIds?.message ? t('promos.productsRequired') : undefined}
+        error={errors.productIds?.message ? i18n.t('promos.productsRequired') : undefined}
       />
     </FormDrawer>
   );

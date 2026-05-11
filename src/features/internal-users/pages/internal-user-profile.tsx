@@ -14,7 +14,6 @@ import { AdminUserNode } from '../types';
 import { PageHeader } from '@shared/components/ui/page-header';
 import { UserDeactivateModal } from '@shared/components/ui/desactivate-model';
 import { InternalUserProfileCard } from '../components/internal-user-profile-card';
-import { InternalUserAccount } from '../components/internal-users-account';
 import { RecentActivityCard } from '@shared/components/ui/recent-activity-card';
 import { useGetInternalUserById } from '../api/get-internal.user';
 import { useUpdateInternalUser } from '../api/update-internal-users';
@@ -113,32 +112,37 @@ export default function InternalUserInfoPage() {
 
   /* -------------------------------- Render --------------------------------- */
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-4">
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="flex flex-col gap-4 "
+      style={{ height: 'calc(100dvh - 100px)' }}
+    >
       {/* Header */}
-      <div className="flex flex-row gap-3">
+      <div className="flex flex-row gap-3 shrink-0">
         <Button variant="ghost" size="icon" onClick={handleOnclick}>
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <PageHeader title={i18n.t('users.profile.title')} />
       </div>
 
-      {/* Banner profile card — full width */}
-      <InternalUserProfileCard
-        user={userNode}
-        onEdit={handleEdit}
-        onDeactivate={handleDeactivate}
-        onDelete={handleDelete}
-      />
+      {/* Banner profile card — full width, fixed height */}
+      <div className="shrink-0">
+        <InternalUserProfileCard
+          user={userNode}
+          onEdit={handleEdit}
+          onDeactivate={handleDeactivate}
+          onDelete={handleDelete}
+        />
+      </div>
 
-      {/* Bottom sections — 2 columns */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <InternalUserAccount user={userNode} />
-
-        <div className="glass-card p-6">
-          <h2 className="text-base font-heading font-bold mb-4">
-            {i18n.t('users.profile.recentActivity')}
-          </h2>
-          <RecentActivityCard userId={userId} />
+      {/* Recent activity — fills remaining height with adaptive scroll */}
+      <div className="glass-card p-6 flex-1 min-h-0 flex flex-col overflow-hidden">
+        <h2 className="text-base font-heading font-bold mb-4 shrink-0">
+          {i18n.t('users.profile.recentActivity')}
+        </h2>
+        <div className="flex-1 min-h-0">
+          <RecentActivityCard userId={userId} className="h-full" />
         </div>
       </div>
 

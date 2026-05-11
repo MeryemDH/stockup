@@ -607,7 +607,7 @@ export const TRANSLATIONS_EN = {
     recentActivity: 'Recent Activity',
     noActivity: 'No recent activity',
     customerActivity: 'Customer',
-    staffActivity: 'Staff',
+    staffActivity: 'Support',
     newOrder: 'placed a new order',
     newCustomer: 'joined as a new customer',
     orderStatusChanged: 'Order status updated to',
