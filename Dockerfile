@@ -26,7 +26,7 @@ RUN npm install -g pnpm
 
 COPY package*.json pnpm-lock.yaml ./
 
-RUN pnpm install --prod
+RUN pnpm install --prod --config.unsafe-perm=true
 
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/prisma ./prisma
