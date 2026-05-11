@@ -26,4 +26,7 @@ export const CUSTOMER_DETAILS_SELECT = {
       updatedAt: true,
     },
   },
+  _count: {
+    select: { orders: true },
+  },
 };

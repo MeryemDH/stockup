@@ -5055,6 +5055,74 @@
           "Settings"
         ]
       }
+    },
+    "/api/v1/dashboard/recent-activity": {
+      "get": {
+        "operationId": "DashboardController_getRecentActivity",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recent activity retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecentActivityResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Dashboard"
+        ]
+      }
+    },
+    "/api/v1/dashboard/user-activity/{userId}": {
+      "get": {
+        "operationId": "DashboardController_getUserActivity",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User activity retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserActivityResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Dashboard"
+        ]
+      }
     }
   },
   "info": {
@@ -6833,6 +6901,9 @@
           "profile": {
             "$ref": "#/components/schemas/ProfileResponseDto"
           },
+          "orderCount": {
+            "type": "number"
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -6848,6 +6919,7 @@
           "email",
           "isVerified",
           "accountStatus",
+          "orderCount",
           "createdAt",
           "updatedAt"
         ]
@@ -6961,6 +7033,7 @@
             "type": "string",
             "description": "The new legal verification status of the customer",
             "enum": [
+              "NOT_SUBMITTED",
               "PENDING",
               "APPROVED",
               "REJECTED"
@@ -8014,6 +8087,116 @@
             "nullable": true
           }
         }
+      },
+      "ActivityItemDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "NEW_ORDER",
+              "NEW_CUSTOMER",
+              "ORDER_STATUS_CHANGED"
+            ]
+          },
+          "actorType": {
+            "type": "string",
+            "enum": [
+              "CUSTOMER",
+              "SUPPORT"
+            ]
+          },
+          "username": {
+            "type": "string",
+            "example": "john_doe"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "orderNumber": {
+            "type": "string",
+            "example": "#ORD-2026-001"
+          },
+          "orderStatus": {
+            "type": "string",
+            "example": "CONFIRMED"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "actorType",
+          "username",
+          "userId",
+          "createdAt"
+        ]
+      },
+      "RecentActivityResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityItemDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "UserActivityItemDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "CREATED_PRODUCT",
+              "UPDATED_PRODUCT",
+              "CREATED_CATEGORY",
+              "UPDATED_CATEGORY",
+              "CREATED_DISCOUNT",
+              "UPDATED_DISCOUNT"
+            ]
+          },
+          "entityId": {
+            "type": "string"
+          },
+          "entityName": {
+            "type": "string",
+            "example": "Running Shoes"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "entityId",
+          "entityName",
+          "createdAt"
+        ]
+      },
+      "UserActivityResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserActivityItemDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
       }
     }
   }

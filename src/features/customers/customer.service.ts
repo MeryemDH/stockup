@@ -3,7 +3,7 @@
 /* ************************************************************************** */
 import { Injectable } from '@nestjs/common';
 import { DatabaseService } from 'src/database/database.service';
-import { Prisma } from '@prisma/client';
+import { LegalVerificationStatus, Prisma } from '@prisma/client';
 import { buildPageInfo } from 'src/utils/helpers/build-page-info.helper';
 import { AppException } from 'src/common/exceptions/app.exception';
 import { ERRORS } from 'src/utils/constants';
@@ -197,6 +197,7 @@ export class CustomersService {
             ...(nationalIdImageUrl !== undefined && { nationalIdImageUrl }),
             ...(legalDocumentUrl !== undefined && {
               legalDocumentUrl,
+              legalVerificationStatus: LegalVerificationStatus.PENDING,
             }),
           },
         },
@@ -241,6 +242,7 @@ export class CustomersService {
             updatedAt: customer.profile.updatedAt,
           }
         : null,
+      orderCount: customer._count?.orders ?? 0,
       createdAt: customer.createdAt,
       updatedAt: customer.updatedAt,
     };

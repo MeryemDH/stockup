@@ -19,7 +19,8 @@ export class CustomerOrderSummaryDto {
 
 export class GetCustomerOrdersResponseDto {
   @ApiProperty({ type: PageInfoDto }) pageInfo: PageInfoDto;
-  @ApiProperty({ type: [CustomerOrderSummaryDto] }) nodes: CustomerOrderSummaryDto[];
+  @ApiProperty({ type: [CustomerOrderSummaryDto] })
+  nodes: CustomerOrderSummaryDto[];
 }
 
 /* -------------------------------------------------------------------------- */
@@ -43,6 +44,9 @@ export class CustomerResponseDto {
 
   @ApiPropertyOptional({ type: ProfileResponseDto })
   profile?: ProfileResponseDto | null;
+
+  @ApiProperty()
+  orderCount: number;
 
   @ApiProperty()
   createdAt: Date;
