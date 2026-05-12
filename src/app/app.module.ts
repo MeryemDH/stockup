@@ -27,7 +27,8 @@ import { DiscountsModule } from 'src/features/discounts/discounts.module';
 import { OrdersModule } from 'src/features/orders/orders.module';
 import { SettingsModule } from 'src/features/settings/settings.module';
 import { DashboardModule } from 'src/features/dashboard/dashboard.module';
-
+import { InteractionModule } from 'src/features/interaction/interaction.module';
+import { RecommendationModule } from 'src/features/recommendation/recommendation.module';
 /* -------------------------------------------------------------------------- */
 /*                                 App Module                                  */
 /* -------------------------------------------------------------------------- */
@@ -68,6 +69,8 @@ import { DashboardModule } from 'src/features/dashboard/dashboard.module';
     OrdersModule,
     SettingsModule,
     DashboardModule,
+    InteractionModule,
+    RecommendationModule,
   ],
 
   /* ------------------------------------------------------------------------ */

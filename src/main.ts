@@ -18,6 +18,7 @@ import { HttpExceptionFilter } from './common/filters/http-exception.filter';
 import { TrimPipe } from './common/pipes/trim.pipe';
 import { setupSwagger } from './config/swagger.config';
 import cookieParser from 'cookie-parser';
+import { truncate } from 'fs/promises';
 
 /* -------------------------------------------------------------------------- */
 /*                               Bootstrap App                                */
@@ -57,7 +58,7 @@ async function bootstrap() {
    * Allows frontend applications to access the API
    */
   app.enableCors({
-    origin: [process.env.FRONTEND_URL],
+    origin: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization'],
     credentials: true,

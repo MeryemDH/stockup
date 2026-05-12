@@ -74,4 +74,9 @@ export const SUCCESS_MESSAGES = {
     recentActivity: 'Recent activity retrieved successfully',
     userActivity: 'User activity retrieved successfully',
   },
+  interaction: {
+  created: 'Interaction tracked successfully',
+  retrievedAll: 'Interactions retrieved successfully',
+  dashboardRetrieved: 'Interactions analytics retrieved successfully',
+},
 };

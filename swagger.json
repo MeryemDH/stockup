@@ -5123,6 +5123,306 @@
           "Dashboard"
         ]
       }
+    },
+    "/api/v1/interactions": {
+      "post": {
+        "operationId": "InteractionController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateInteractionBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Track a user interaction with a product",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateInteractionResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  },
+                  {
+                    "status": 404,
+                    "code": 4001,
+                    "message": "Product not found"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Interaction"
+        ]
+      }
+    },
+    "/api/v1/interactions/me": {
+      "get": {
+        "operationId": "InteractionController_findMyInteractions",
+        "parameters": [
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "productId",
+            "required": false,
+            "in": "query",
+            "description": "Filter interactions by product ID",
+            "schema": {
+              "example": "clx-product-id",
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "required": false,
+            "in": "query",
+            "description": "Filter interactions by action",
+            "schema": {
+              "example": "VIEW",
+              "type": "string",
+              "enum": [
+                "VIEW",
+                "CLICK",
+                "ADD_TO_CART",
+                "PURCHASE",
+                "FAVORITE",
+                "SEARCH"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Retrieve current user interactions",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetInteractionsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  },
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Interaction"
+        ]
+      }
+    },
+    "/api/v1/interactions/dashboard": {
+      "get": {
+        "operationId": "InteractionController_findDashboardInteractions",
+        "parameters": [
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "productId",
+            "required": false,
+            "in": "query",
+            "description": "Filter interactions by product ID",
+            "schema": {
+              "example": "clx-product-id",
+              "type": "string"
+            }
+          },
+          {
+            "name": "action",
+            "required": false,
+            "in": "query",
+            "description": "Filter interactions by action",
+            "schema": {
+              "example": "VIEW",
+              "type": "string",
+              "enum": [
+                "VIEW",
+                "CLICK",
+                "ADD_TO_CART",
+                "PURCHASE",
+                "FAVORITE",
+                "SEARCH"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Retrieve interactions for dashboard analytics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetInteractionsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  },
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Interaction"
+        ]
+      }
     }
   },
   "info": {
@@ -8196,6 +8496,104 @@
         },
         "required": [
           "items"
+        ]
+      },
+      "CreateInteractionResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "clx123interactionid",
+            "description": "Interaction unique identifier"
+          },
+          "userId": {
+            "type": "string",
+            "example": "clx-user-id",
+            "description": "User ID who performed the interaction"
+          },
+          "productId": {
+            "type": "string",
+            "example": "clx-product-id",
+            "description": "Product ID related to the interaction"
+          },
+          "action": {
+            "type": "string",
+            "example": "VIEW",
+            "description": "Interaction action"
+          },
+          "metadata": {
+            "type": "object",
+            "example": {
+              "source": "product_page"
+            },
+            "description": "Optional metadata"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-03-02T00:00:00.000Z",
+            "description": "Creation date"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "productId",
+          "action",
+          "createdAt"
+        ]
+      },
+      "CreateInteractionBodyDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "example": "clx-product-id",
+            "description": "Product ID related to the interaction"
+          },
+          "action": {
+            "type": "string",
+            "example": "VIEW",
+            "enum": [
+              "VIEW",
+              "CLICK",
+              "ADD_TO_CART",
+              "PURCHASE",
+              "FAVORITE",
+              "SEARCH"
+            ],
+            "description": "Type of user interaction"
+          },
+          "metadata": {
+            "type": "object",
+            "example": {
+              "source": "product_page",
+              "categoryId": "clx-category-id"
+            },
+            "description": "Optional contextual information about the interaction"
+          }
+        },
+        "required": [
+          "productId",
+          "action"
+        ]
+      },
+      "GetInteractionsResponseDto": {
+        "type": "object",
+        "properties": {
+          "pageInfo": {
+            "$ref": "#/components/schemas/PageInfoDto"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CreateInteractionResponseDto"
+            }
+          }
+        },
+        "required": [
+          "pageInfo",
+          "nodes"
         ]
       }
     }
