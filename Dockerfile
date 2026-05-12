@@ -14,7 +14,8 @@ WORKDIR /app
 ENV NODE_ENV=production
 RUN npm install -g pnpm
 COPY package*.json pnpm-lock.yaml .npmrc pnpm-workspace.yaml ./
-RUN pnpm install --prod --config.unsafe-perm=true
+RUN echo -e "onlyBuiltDependencies[]=@nestjs/core\nonlyBuiltDependencies[]=@prisma/engines\nonlyBuiltDependencies[]=prisma\nonlyBuiltDependencies[]=@scarf/scarf" >> .npmrc && \
+    pnpm install --prod --config.unsafe-perm=true
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/prisma.config.ts ./prisma.config.ts
