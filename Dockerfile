@@ -20,4 +20,4 @@ COPY package*.json ./
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=10s --start-period=15s --retries=3 \
   CMD wget -qO- http://localhost:3000/api/v1/health || exit 1
-CMD ["sh", "-c", "node node_modules/.bin/prisma migrate deploy --schema prisma/schema.prisma && node dist/src/main"]
+CMD ["sh", "-c", "node node_modules/prisma/build/index.js migrate deploy --schema prisma/schema.prisma && node dist/src/main"]
