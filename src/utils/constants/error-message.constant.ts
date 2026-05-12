@@ -415,7 +415,7 @@ export const ERRORS = {
     belowMinAmount: {
       code: 9003,
       status: HttpStatus.BAD_REQUEST,
-      message: 'Order total is below the minimum required amount',
+      message: 'Order total is below the minimum required amount {{min}}',
     },
   },
 } as const satisfies Record<string, Record<string, Error>>;

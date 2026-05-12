@@ -93,7 +93,10 @@ export class OrdersService {
     const totalAmount = +(totalOriginal - totalDiscount).toFixed(2);
 
     if (minOrderAmount !== null && totalAmount < minOrderAmount) {
-      throw new AppException(ERRORS.order.belowMinAmount);
+      throw new AppException(
+        ERRORS.order.belowMinAmount,
+        `Order total is below the minimum required amount of ${minOrderAmount} TND.`,
+      );
     }
 
     //generate order number + create order + decrement stock + clear cart
@@ -338,6 +341,7 @@ export class OrdersService {
           status: true,
           totalAmount: true,
           createdAt: true,
+          internalNote: true,
           user: { select: { username: true } },
           _count: { select: { items: true } },
         },
@@ -355,6 +359,7 @@ export class OrdersService {
           totalAmount: o.totalAmount,
           itemCount: o._count.items,
           username: o.user.username,
+          internalNote: o.internalNote,
           createdAt: o.createdAt,
         }),
       ),
@@ -386,6 +391,7 @@ export class OrdersService {
     const customer: DashboardOrderCustomerDto = {
       id: order.user.id,
       username: order.user.username,
+      isVerified: order.user.isVerified,
       phoneNumber: order.user.profile?.phoneNumber ?? '',
       shopName: order.user.profile?.shopName ?? null,
       address: order.user.profile?.address ?? null,

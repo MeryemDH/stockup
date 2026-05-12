@@ -75,6 +75,9 @@ export class DashboardOrderCardDto {
   @ApiProperty() totalAmount: number;
   @ApiProperty() itemCount: number;
   @ApiProperty() username: string;
+  @ApiPropertyOptional({ nullable: true, type: 'string' }) internalNote:
+    | string
+    | null;
   @ApiProperty() createdAt: Date;
 }
 
@@ -93,11 +96,12 @@ export class DashboardOrderCustomerDto {
   @ApiProperty() id: string;
   @ApiProperty() username: string;
   @ApiProperty() phoneNumber: string;
-  @ApiProperty() shopName: string | null;
-  @ApiProperty() address: string | null;
-  @ApiProperty() mapsUrl: string | null;
-  @ApiProperty() city: string | null;
-  @ApiProperty() postalCode: string | null;
+  @ApiProperty() isVerified: boolean;
+  @ApiProperty({ type: 'string', nullable: true }) shopName: string | null;
+  @ApiProperty({ type: 'string', nullable: true }) address: string | null;
+  @ApiProperty({ type: 'string', nullable: true }) mapsUrl: string | null;
+  @ApiProperty({ type: 'string', nullable: true }) city: string | null;
+  @ApiProperty({ type: 'string', nullable: true }) postalCode: string | null;
 }
 
 export class GetOrderDashboardResponseDto {

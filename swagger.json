@@ -7929,6 +7929,10 @@
           "username": {
             "type": "string"
           },
+          "internalNote": {
+            "type": "string",
+            "nullable": true
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -7974,26 +7978,35 @@
           "phoneNumber": {
             "type": "string"
           },
+          "isVerified": {
+            "type": "boolean"
+          },
           "shopName": {
-            "type": "object"
+            "type": "string",
+            "nullable": true
           },
           "address": {
-            "type": "object"
+            "type": "string",
+            "nullable": true
           },
           "mapsUrl": {
-            "type": "object"
+            "type": "string",
+            "nullable": true
           },
           "city": {
-            "type": "object"
+            "type": "string",
+            "nullable": true
           },
           "postalCode": {
-            "type": "object"
+            "type": "string",
+            "nullable": true
           }
         },
         "required": [
           "id",
           "username",
           "phoneNumber",
+          "isVerified",
           "shopName",
           "address",
           "mapsUrl",
