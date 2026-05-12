@@ -5,7 +5,7 @@ WORKDIR /app
 
 RUN npm install -g pnpm
 
-COPY package*.json pnpm-lock.yaml ./
+COPY package*.json pnpm-lock.yaml .npmrc pnpm-workspace.yaml ./
 
 RUN pnpm install
 
@@ -24,7 +24,7 @@ ENV NODE_ENV=production
 
 RUN npm install -g pnpm
 
-COPY package*.json pnpm-lock.yaml ./
+COPY package*.json pnpm-lock.yaml .npmrc pnpm-workspace.yaml ./
 
 RUN pnpm install --prod --config.unsafe-perm=true
 
