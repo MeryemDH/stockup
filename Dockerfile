@@ -3,9 +3,7 @@ FROM node:22-alpine AS builder
 
 WORKDIR /app
 
-RUN npm install -g pnpm
-
-COPY package*.json pnpm-lock.yaml .npmrc pnpm-workspace.yaml ./
+RUN npm install -g pCOPY package*.json pnpm-lock.yaml .npmrc pnpm-workspace.yaml ./
 
 RUN pnpm install
 
@@ -25,10 +23,9 @@ ENV NODE_ENV=production
 RUN npm install -g pnpm
 
 COPY package*.json pnpm-lock.yaml .npmrc pnpm-workspace.yaml ./
-
-RUN pnpm install --prod --config.unsafe-perm=true
-
-COPY --from=builder /app/dist ./dist
+eRUN pnpm install --prod --coRUN pnpm install --prod --config.unsafe-perm=true
+RURUN pnpm install --prod
+t ./dist
 COPY --from=builder /app/prisma ./prisma
 COPY --from=builder /app/prisma.config.ts ./prisma.config.ts
 COPY --from=builder /app/node_modules ./node_modules
