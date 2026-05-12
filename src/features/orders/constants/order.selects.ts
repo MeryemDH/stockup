@@ -36,6 +36,7 @@ export const ORDER_INCLUDE_WITH_USER = {
     select: {
       id: true,
       username: true,
+      isVerified: true,
       profile: {
         select: {
           phoneNumber: true,
