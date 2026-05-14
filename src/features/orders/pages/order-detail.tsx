@@ -1,3 +1,6 @@
+/* -------------------------------------------------------------------------- */
+/*                                   Dependencies                             */
+/* -------------------------------------------------------------------------- */
 import { useTranslation } from 'react-i18next';
 import { useParams } from '@tanstack/react-router';
 import { motion } from 'framer-motion';
@@ -34,10 +37,12 @@ import { toGoogleMapsEmbedUrl } from '@shared/helpers/transform-mapsUrl-embaded'
 export function OrderDetailPage() {
   const { orderId } = useParams({ from: '/_private/orders/$orderId/' });
   const { i18n } = useTranslation();
+  const { openDrawer, closeDrawer, drawer } = useStore();
 
+/******************************* HOOKS ******************************* */
   const { data, isPending } = useGetOrderById({ orderId });
   const order = data?.data;
-  const { openDrawer, closeDrawer, drawer } = useStore();
+
 
   if (isPending) return <Loader />;
   if (!order) return null;
@@ -53,6 +58,8 @@ export function OrderDetailPage() {
     username: customer.username,
     createdAt: order.createdAt
   };
+
+/********************************* HANDLERS ******************************* */
 
   const handleBack = () => router.navigate({ to: '/orders' });
   const handleOpenStatusDrawer = () =>

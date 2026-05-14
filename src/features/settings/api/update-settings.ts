@@ -1,9 +1,12 @@
+/* -------------------------------------------------------------------------- */
+/*                                   Dependencies                             */
+/* -------------------------------------------------------------------------- */
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 import { apiClient } from '@lib/api-client';
 import { TMutationConfig } from '@lib/react-query';
 import { queryKeys } from '@shared/constants/query-keys';
-import type { Settings } from './get-settings';
+import { Settings } from '../types';
 
 /* -------------------------------------------------------------------------- */
 /*                                   Schema                                   */

@@ -1,3 +1,6 @@
+/* -------------------------------------------------------------------------- */
+/*                                   Dependencies                             */
+/* -------------------------------------------------------------------------- */
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
@@ -31,16 +34,21 @@ import {
 import { INITIAL_ORDERS_FILTERS } from '@shared/constants/initial-filters';
 import { Button } from '@shared/components/ui/button';
 
+/* -------------------------------------------------------------------------- */
+/*                                  Component                                 */
+/* -------------------------------------------------------------------------- */
 export function OrdersPage() {
   const { i18n } = useTranslation();
-  const { filters, setFilter, resetFilters, activeCount } = useFilters(
-    INITIAL_ORDERS_FILTERS
-  );
-  const filterConfig = useOrderFilterConfigs();
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
   const [selectedOrder, setSelectedOrder] = useState<OrderNode | null>(null);
   const { openModal, closeModal, isModalOpen } = useStore();
+
+  /******************************* HOOKS ******************************* */
+  const { filters, setFilter, resetFilters, activeCount } = useFilters(
+    INITIAL_ORDERS_FILTERS
+  );
+  const filterConfig = useOrderFilterConfigs();
 
   const { data: ordersData, isPending } = useGetOrders({
     queryParamsInput: {
@@ -54,12 +62,13 @@ export function OrdersPage() {
   const records = ordersData?.data.nodes ?? [];
   const totalRecords = ordersData?.data?.pageInfo?.totalCount ?? 0;
 
+  /******************************* HANDLERS ******************************* */
   const handleEdit = (id: string) => {
     const order = records.find((r) => r.id === id) ?? null;
     setSelectedOrder(order);
   };
   const handleOpenThresholds = () => openModal('orderThresholds');
-
+  /******************************* RENDERING ******************************* */
   return (
     <>
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>

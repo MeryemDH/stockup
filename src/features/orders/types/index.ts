@@ -6,6 +6,8 @@ import { localizedText } from '@shared/types/translation';
 /*                                   Types                                    */
 /* -------------------------------------------------------------------------- */
 
+
+
 type OrderNode = Pick<
   Order,
   'id' | 'orderNumber' | 'status' | 'internalNote' | 'totalAmount' | 'createdAt'

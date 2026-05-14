@@ -611,6 +611,7 @@ export function ProductDrawer({ product }: ProductDrawerProps) {
                     <FormFieldWrapper
                       label={i18n.t('products.thresholds.lowStockThreshold')}
                       error={errors.lowStockThreshold?.message}
+                      required
                     >
                       <div className="flex items-center gap-2">
                         <Input

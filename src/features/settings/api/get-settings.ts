@@ -1,20 +1,14 @@
+
+/* -------------------------------------------------------------------------- */
+/*                                   Dependencies                             */
+/* -------------------------------------------------------------------------- */
+
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import { apiClient } from '@lib/api-client';
 import { QueryConfig } from '@lib/react-query';
 import { queryKeys } from '@shared/constants/query-keys';
+import { ApiGetSettings } from '../types';
 
-/* -------------------------------------------------------------------------- */
-/*                                   Types                                    */
-/* -------------------------------------------------------------------------- */
-
-export type Settings = {
-  minOrderAmount: number | null;
-  updatedAt: string;
-};
-
-type ApiGetSettings = {
-  data: Settings;
-};
 
 /* -------------------------------------------------------------------------- */
 /*                                     Api                                    */

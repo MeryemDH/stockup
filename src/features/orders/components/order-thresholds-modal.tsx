@@ -41,12 +41,7 @@ export function OrderThresholdsModal({
 
   const [minAmount, setMinAmount] = useState<string>('');
 
-  useEffect(() => {
-    if (settings) {
-      setMinAmount(settings.minOrderAmount?.toString() ?? '');
-    }
-  }, [settings]);
-
+  /******************************* HOOKS ******************************* */
   const { mutate: save, isPending } = useUpdateSettingsMutation({
     mutationConfig: {
       onSuccess: () => {
@@ -56,13 +51,21 @@ export function OrderThresholdsModal({
     }
   });
 
+  useEffect(() => {
+    if (settings) {
+      setMinAmount(settings.minOrderAmount?.toString() ?? '');
+    }
+  }, [settings]);
+
+  const isDirty = minAmount !== (settings?.minOrderAmount?.toString() ?? '');
+
+  /******************************* HANDLERS ******************************* */
   const handleSave = () => {
     const parsed = minAmount === '' ? null : parseFloat(minAmount);
     save({ minOrderAmount: parsed });
   };
 
-  const isDirty = minAmount !== (settings?.minOrderAmount?.toString() ?? '');
-
+  /********************************* RENDERING ******************************* */
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="glass-card-solid max-w-md">
@@ -105,7 +108,12 @@ export function OrderThresholdsModal({
         </div>
 
         <DialogFooter className="gap-2">
-          <Button variant="outline" className='rounded-full hover:bg-(--muted-foreground)/20' onClick={onClose} disabled={isPending}>
+          <Button
+            variant="outline"
+            className="rounded-full hover:bg-(--muted-foreground)/20"
+            onClick={onClose}
+            disabled={isPending}
+          >
             {i18n.t('common.cancel')}
           </Button>
           <Button

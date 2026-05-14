@@ -1,3 +1,6 @@
+/* -------------------------------------------------------------------------- */
+/*                                   Dependencies                             */
+/* -------------------------------------------------------------------------- */
 import { useTranslation } from 'react-i18next';
 import {
   Clock,
@@ -14,33 +17,37 @@ import { OrderStatus } from '@shared/types/enum';
 /* -------------------------------------------------------------------------- */
 
 const LIFECYCLE_STEPS: { status: OrderStatus; icon: React.ElementType }[] = [
-  { status: OrderStatus.PENDING,   icon: Clock       },
+  { status: OrderStatus.PENDING, icon: Clock },
   { status: OrderStatus.CONFIRMED, icon: CheckCircle },
-  { status: OrderStatus.SHIPPED,   icon: Truck       },
-  { status: OrderStatus.DELIVERED, icon: Package     }
+  { status: OrderStatus.SHIPPED, icon: Truck },
+  { status: OrderStatus.DELIVERED, icon: Package }
 ];
 
 const TERMINAL_STEPS: { status: OrderStatus; icon: React.ElementType }[] = [
-  { status: OrderStatus.CANCELLED, icon: XCircle    },
-  { status: OrderStatus.REFUNDED,  icon: RefreshCcw }
+  { status: OrderStatus.CANCELLED, icon: XCircle },
+  { status: OrderStatus.REFUNDED, icon: RefreshCcw }
 ];
 
 const STATUS_ORDER: Record<OrderStatus, number> = {
-  [OrderStatus.PENDING]:   0,
+  [OrderStatus.PENDING]: 0,
   [OrderStatus.CONFIRMED]: 1,
-  [OrderStatus.SHIPPED]:   2,
+  [OrderStatus.SHIPPED]: 2,
   [OrderStatus.DELIVERED]: 3,
   [OrderStatus.CANCELLED]: -1,
-  [OrderStatus.REFUNDED]:  -1
+  [OrderStatus.REFUNDED]: -1
 };
 
 /* -------------------------------------------------------------------------- */
-/*                                  Component                                 */
+/*                                  Types                                     */
 /* -------------------------------------------------------------------------- */
 
 type OrderLifecycleProps = {
   status: OrderStatus;
 };
+
+/* -------------------------------------------------------------------------- */
+/*                                  Component                                 */
+/* -------------------------------------------------------------------------- */
 
 export function OrderLifecycle({ status }: OrderLifecycleProps) {
   const { i18n } = useTranslation();
@@ -53,7 +60,7 @@ export function OrderLifecycle({ status }: OrderLifecycleProps) {
     const terminalStep = TERMINAL_STEPS.find((s) => s.status === status)!;
     const Icon = terminalStep.icon;
     const isRefunded = status === OrderStatus.REFUNDED;
-
+    /********************************* RENDERING ******************************* */
     return (
       <div
         className={`w-full rounded-xl border px-4 py-3 flex items-center gap-3 ${
@@ -92,9 +99,9 @@ export function OrderLifecycle({ status }: OrderLifecycleProps) {
   return (
     <div className="flex justify-center items-center gap-0">
       {LIFECYCLE_STEPS.map(({ status: stepStatus, icon: Icon }, idx) => {
-        const isDone    = currentIndex > idx;
+        const isDone = currentIndex > idx;
         const isCurrent = currentIndex === idx;
-        const isLast    = idx === LIFECYCLE_STEPS.length - 1;
+        const isLast = idx === LIFECYCLE_STEPS.length - 1;
 
         return (
           <div key={stepStatus} className="flex items-center ">
@@ -113,7 +120,9 @@ export function OrderLifecycle({ status }: OrderLifecycleProps) {
               </div>
               <span
                 className={`text-[10px] font-medium whitespace-nowrap ${
-                  isDone || isCurrent ? 'text-(--primary)' : 'text-(--muted-foreground)'
+                  isDone || isCurrent
+                    ? 'text-(--primary)'
+                    : 'text-(--muted-foreground)'
                 }`}
               >
                 {i18n.t(`orders.${stepStatus.toLowerCase()}`)}
