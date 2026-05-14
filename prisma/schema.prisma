@@ -485,7 +485,9 @@ model Recommendation {
   userId    String   @map("user_id")
   productId String   @map("product_id")
   score     Float
-  reason    String?
+  //source    String   // ITEM_BASED_CF, USER_BASED_CF, HYBRID, WEIGHTED_SCORING
+  reason    String?  // VIEW, CLICK, ADD_TO_CART, PURCHASE
+
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 

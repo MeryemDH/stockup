@@ -417,5 +417,18 @@ export const ERRORS = {
       status: HttpStatus.BAD_REQUEST,
       message: 'Order total is below the minimum required amount {{min}}',
     },
+    
   },
+  recommendation: {
+  notFound: {
+    code: 10000,
+    message: 'No recommendations found for this user',
+    status: HttpStatus.NOT_FOUND,
+  },
+  noInteractionsFound: {
+    code: 10001,
+    message: 'No interactions found to compute recommendations',
+    status: HttpStatus.BAD_REQUEST,
+  },
+},
 } as const satisfies Record<string, Record<string, Error>>;

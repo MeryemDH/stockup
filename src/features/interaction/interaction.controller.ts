@@ -24,6 +24,9 @@ import { InteractionService } from './interaction.service';
 export class InteractionController {
   constructor(private readonly interactionService: InteractionService) {}
 
+  /**
+   * Create a new product interaction for the current customer.
+   */
   @Post(INTERACTION_ROUTE.CREATE.path)
   @Roles(Role.CUSTOMER)
   @ResponseMessage(INTERACTION_ROUTE.CREATE.responseMessage)
@@ -38,6 +41,9 @@ export class InteractionController {
     return this.interactionService.create(user.id, createInteractionBodyDto);
   }
 
+  /**
+   * Get the interactions of the current customer.
+   */
   @Get(INTERACTION_ROUTE.FIND_MY.path)
   @Roles(Role.CUSTOMER)
   @ResponseMessage(INTERACTION_ROUTE.FIND_MY.responseMessage)
@@ -52,6 +58,9 @@ export class InteractionController {
     return this.interactionService.findMyInteractions(user.id, query);
   }
 
+  /**
+   * Get all interactions for dashboard analytics.
+   */
   @Get(INTERACTION_ROUTE.DASHBOARD.path)
   @Roles(Role.ADMIN, Role.SUPPORT)
   @ResponseMessage(INTERACTION_ROUTE.DASHBOARD.responseMessage)

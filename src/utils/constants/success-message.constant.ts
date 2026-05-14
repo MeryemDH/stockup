@@ -79,4 +79,8 @@ export const SUCCESS_MESSAGES = {
   retrievedAll: 'Interactions retrieved successfully',
   dashboardRetrieved: 'Interactions analytics retrieved successfully',
 },
+recommendation: {
+  retrievedAll: 'Recommendations retrieved successfully',
+  dashboardRetrieved: 'Recommendations retrieved successfully',
+},
 };

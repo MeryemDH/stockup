@@ -5247,8 +5247,7 @@
                 "CLICK",
                 "ADD_TO_CART",
                 "PURCHASE",
-                "FAVORITE",
-                "SEARCH"
+                "FAVORITE"
               ]
             }
           }
@@ -5357,8 +5356,7 @@
                 "CLICK",
                 "ADD_TO_CART",
                 "PURCHASE",
-                "FAVORITE",
-                "SEARCH"
+                "FAVORITE"
               ]
             }
           }
@@ -5421,6 +5419,303 @@
         },
         "tags": [
           "Interaction"
+        ]
+      }
+    },
+    "/api/v1/recommendations/me": {
+      "get": {
+        "operationId": "RecommendationController_findMyRecommendations",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number",
+            "schema": {
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of recommendations per page",
+            "schema": {
+              "default": 10,
+              "example": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "userId",
+            "required": false,
+            "in": "query",
+            "description": "Filter recommendations by user ID — dashboard only",
+            "schema": {
+              "example": "clx-user-id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Retrieve personalized recommendations for the current user",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetRecommendationsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  },
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Recommendation"
+        ]
+      }
+    },
+    "/api/v1/recommendations/products/{productId}": {
+      "get": {
+        "operationId": "RecommendationController_findProductRecommendations",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number",
+            "schema": {
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of recommendations per page",
+            "schema": {
+              "default": 10,
+              "example": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "userId",
+            "required": false,
+            "in": "query",
+            "description": "Filter recommendations by user ID — dashboard only",
+            "schema": {
+              "example": "clx-user-id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Retrieve item-based recommendations for a specific product",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetRecommendationsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Recommendation"
+        ]
+      }
+    },
+    "/api/v1/recommendations/dashboard": {
+      "get": {
+        "operationId": "RecommendationController_findDashboardRecommendations",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number",
+            "schema": {
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of recommendations per page",
+            "schema": {
+              "default": 10,
+              "example": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "userId",
+            "required": false,
+            "in": "query",
+            "description": "Filter recommendations by user ID — dashboard only",
+            "schema": {
+              "example": "clx-user-id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Retrieve all recommendations across all users for dashboard analytics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetRecommendationsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  },
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Recommendation"
         ]
       }
     }
@@ -8572,8 +8867,7 @@
               "CLICK",
               "ADD_TO_CART",
               "PURCHASE",
-              "FAVORITE",
-              "SEARCH"
+              "FAVORITE"
             ],
             "description": "Type of user interaction"
           },
@@ -8601,6 +8895,232 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CreateInteractionResponseDto"
+            }
+          }
+        },
+        "required": [
+          "pageInfo",
+          "nodes"
+        ]
+      },
+      "RecommendationProductCategoryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "example": "Boissons"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "RecommendationTranslationDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string",
+            "example": "Shampoing"
+          },
+          "language": {
+            "type": "string",
+            "example": "FR"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "language"
+        ]
+      },
+      "RecommendationLocalizedTextDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecommendationTranslationDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "translations"
+        ]
+      },
+      "RecommendationProductImageDto": {
+        "type": "object",
+        "properties": {
+          "cloudinaryId": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "order": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "cloudinaryId",
+          "url",
+          "order"
+        ]
+      },
+      "RecommendationProductDiscountDto": {
+        "type": "object",
+        "properties": {
+          "originalPrice": {
+            "type": "number"
+          },
+          "discountType": {
+            "type": "object",
+            "example": "PERCENTAGE"
+          },
+          "discountValue": {
+            "type": "object",
+            "example": 10
+          },
+          "discountAmount": {
+            "type": "number"
+          },
+          "finalPrice": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "originalPrice",
+          "discountAmount",
+          "finalPrice"
+        ]
+      },
+      "RecommendationProductDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "displayNameId": {
+            "type": "string"
+          },
+          "descriptionId": {
+            "type": "object"
+          },
+          "stockStatus": {
+            "type": "string",
+            "example": "IN_STOCK"
+          },
+          "price": {
+            "type": "object"
+          },
+          "stock": {
+            "type": "object"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "object"
+          },
+          "updatedAt": {
+            "type": "object"
+          },
+          "maxQuantityPerOrder": {
+            "type": "object"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecommendationProductCategoryDto"
+            }
+          },
+          "productDisplayName": {
+            "$ref": "#/components/schemas/RecommendationLocalizedTextDto"
+          },
+          "description": {
+            "$ref": "#/components/schemas/RecommendationLocalizedTextDto"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecommendationProductImageDto"
+            }
+          },
+          "discount": {
+            "$ref": "#/components/schemas/RecommendationProductDiscountDto"
+          }
+        },
+        "required": [
+          "id",
+          "displayNameId",
+          "stockStatus",
+          "isActive",
+          "categories",
+          "images"
+        ]
+      },
+      "RecommendationItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "productId": {
+            "type": "string"
+          },
+          "score": {
+            "type": "number"
+          },
+          "reason": {
+            "type": "string",
+            "example": "ITEM_BASED_CF",
+            "description": "Recommendation reason"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "product": {
+            "$ref": "#/components/schemas/RecommendationProductDto"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "productId",
+          "score",
+          "createdAt",
+          "updatedAt",
+          "product"
+        ]
+      },
+      "GetRecommendationsResponseDto": {
+        "type": "object",
+        "properties": {
+          "pageInfo": {
+            "$ref": "#/components/schemas/PageInfoDto"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecommendationItemDto"
             }
           }
         },

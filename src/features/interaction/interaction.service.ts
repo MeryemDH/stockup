@@ -12,6 +12,7 @@ import { CreateInteractionBodyDto } from './dto/requests/create-interaction-body
 import { GetInteractionsQueryDto } from './dto/requests/get-interactions-query.dto';
 import { CreateInteractionResponseDto } from './dto/responses/create-interaction.dto';
 import { GetInteractionsResponseDto } from './dto/responses/get-interactions.dto';
+import { RecommendationService } from '../recommendation/recommendation.service';
 
 /* -------------------------------------------------------------------------- */
 /*                             Interaction Service                            */
@@ -19,26 +20,37 @@ import { GetInteractionsResponseDto } from './dto/responses/get-interactions.dto
 
 @Injectable()
 export class InteractionService {
-  constructor(private readonly databaseService: DatabaseService) {}
+  constructor(
+    private readonly databaseService: DatabaseService,
+    private readonly recommendationService: RecommendationService,
+  ) {}
 
+  /**
+   * Creates a new interaction for a user on a product.
+   *
+   * Validates upfront that the target product exists and is active (isActive: true).
+   * The `metadata` field is a free Json object that stores the action context:
+   * position in the list, source (search/category/home), time spent, etc.
+   * This contextual data enriches the recommendation scoring later on.
+   */
   async create(
     userId: string,
     createInteractionBodyDto: CreateInteractionBodyDto,
   ): Promise<CreateInteractionResponseDto> {
+    // Ensure the target product exists and is active before logging the interaction
     const product = await this.databaseService.product.findFirst({
       where: {
         id: createInteractionBodyDto.productId,
         isActive: true,
       },
-      select: {
-        id: true,
-      },
+      select: { id: true },
     });
 
     if (!product) {
       throw new AppException(ERRORS.product.productNotFound);
     }
 
+    // Create the interaction — metadata defaults to {} if not provided
     const interaction = await this.databaseService.interaction.create({
       data: {
         userId,
@@ -46,9 +58,9 @@ export class InteractionService {
         action: createInteractionBodyDto.action,
         metadata: (createInteractionBodyDto.metadata ??
           {}) as Prisma.InputJsonValue,
-      },
+      },  
       select: {
-        id: true,
+        id: true, 
         userId: true,
         productId: true,
         action: true,
@@ -56,32 +68,43 @@ export class InteractionService {
         createdAt: true,
       },
     });
+    /// Trigger recommendation computation asynchronously after logging the interaction
+    this.recommendationService.compute(userId).catch((err) => {
+      console.error('Recommendation compute failed:', err);
+    });
 
     return this.format(interaction);
   }
 
+  /**
+   * Returns the paginated interactions of the currently logged-in user.
+   *
+   * The `userId` is always included in the where clause → a customer can never
+   * access another user's interactions (strong data isolation).
+   * Optional filters: productId (interactions on a specific product),
+   * action (filter by type: VIEW, ADD_TO_CART, etc.).
+   */
   async findMyInteractions(
     userId: string,
     query: GetInteractionsQueryDto,
   ): Promise<GetInteractionsResponseDto> {
     const { page, limit, productId, action } = query;
-    const skip = (page - 1) * limit;
-    
+    const skip = (page - 1) * limit; // Offset calculation for pagination
 
+    // userId always present → enforces per-user data isolation
     const where: Prisma.InteractionWhereInput = {
       userId,
       ...(productId && { productId }),
       ...(action && { action }),
     };
 
+    // Run data fetch and total count in parallel for performance
     const [interactions, totalCount] = await Promise.all([
       this.databaseService.interaction.findMany({
         where,
         skip,
         take: limit,
-        orderBy: {
-          createdAt: 'desc',
-        },
+        orderBy: { createdAt: 'desc' }, // Most recent first
         select: {
           id: true,
           userId: true,
@@ -91,9 +114,7 @@ export class InteractionService {
           createdAt: true,
         },
       }),
-      this.databaseService.interaction.count({
-        where,
-      }),
+      this.databaseService.interaction.count({ where }),
     ]);
 
     return {
@@ -102,25 +123,33 @@ export class InteractionService {
     };
   }
 
+  /**
+   * Returns all interactions across all users without any userId filter.
+   * Intended for admin/support dashboard use — global behavior analysis.
+   *
+   * Same pagination mechanism as findMyInteractions, but the where clause
+   * does not include userId → full cross-user visibility.
+   * This data can also be used to train or adjust the recommendation engine.
+   */
   async findDashboardInteractions(
     query: GetInteractionsQueryDto,
   ): Promise<GetInteractionsResponseDto> {
     const { page, limit, productId, action } = query;
     const skip = (page - 1) * limit;
 
+    // No userId filter → all interactions are accessible
     const where: Prisma.InteractionWhereInput = {
       ...(productId && { productId }),
       ...(action && { action }),
     };
 
+    // Run data fetch and total count in parallel for performance
     const [interactions, totalCount] = await Promise.all([
       this.databaseService.interaction.findMany({
         where,
         skip,
         take: limit,
-        orderBy: {
-          createdAt: 'desc',
-        },
+        orderBy: { createdAt: 'desc' },
         select: {
           id: true,
           userId: true,
@@ -130,9 +159,7 @@ export class InteractionService {
           createdAt: true,
         },
       }),
-      this.databaseService.interaction.count({
-        where,
-      }),
+      this.databaseService.interaction.count({ where }),
     ]);
 
     return {
@@ -141,6 +168,11 @@ export class InteractionService {
     };
   }
 
+  /**
+   * Formats a raw Prisma interaction record into the response DTO.
+   * Explicitly casts `Prisma.JsonValue` to `Record<string, unknown>`
+   * to match the expected DTO type.
+   */
   private format(interaction: {
     id: string;
     userId: string;

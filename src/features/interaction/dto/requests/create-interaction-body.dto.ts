@@ -15,7 +15,6 @@ export const INTERACTION_ACTIONS = [
   'ADD_TO_CART',
   'PURCHASE',
   'FAVORITE',
-  'SEARCH',
 ] as const;
 
 export type InteractionAction = (typeof INTERACTION_ACTIONS)[number];
