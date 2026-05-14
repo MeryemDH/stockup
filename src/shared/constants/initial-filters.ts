@@ -1,4 +1,4 @@
-const INITIAL_CATEGORY_FILTERS = { name: '', isActive: '', isPopular: '' };
+const INITIAL_CATEGORY_FILTERS = { search: '', isActive: '', isPopular: '' };
 const INITIAL_CUSTOMER_FILTERS = {
   search: '',
   accountStatus: '',
@@ -16,11 +16,13 @@ const INITIAL_PRODUCT_FILTERS = {
   isActive: '',
   category: ''
 };
+const INITIAL_ORDERS_FILTERS = { search: '', status: '' };
 
 export {
   INITIAL_CATEGORY_FILTERS,
   INITIAL_CUSTOMER_FILTERS,
   INITIAL_DISCOUNT_FILTERS,
   INITIAL_INTERNAL_USERS_FILTERS,
-  INITIAL_PRODUCT_FILTERS
+  INITIAL_PRODUCT_FILTERS,
+  INITIAL_ORDERS_FILTERS
 };

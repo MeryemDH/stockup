@@ -44,7 +44,7 @@ export default function InternalUserInfoPage() {
   const {
     data: userData,
     isPending,
-    isError,
+    isError
   } = useGetInternalUserById({ userId });
   const userNode = userData?.data;
 
@@ -55,8 +55,8 @@ export default function InternalUserInfoPage() {
         showSuccessNotification(i18n.t('forms.success.updated'));
         closeModal();
         setDeactivatingUser(null);
-      },
-    },
+      }
+    }
   });
 
   const { mutate: deleteUsers, isPending: isDeleting } =
@@ -66,8 +66,8 @@ export default function InternalUserInfoPage() {
           showSuccessNotification(i18n.t('forms.success.deleted'));
           closeModal();
           router.navigate({ to: '/internal-users' });
-        },
-      },
+        }
+      }
     });
 
   /* ----------------------------- Guards ------------------------------------ */
@@ -97,7 +97,7 @@ export default function InternalUserInfoPage() {
     if (!deactivatingUser?.id) return;
     updateUser({
       params: { userId: deactivatingUser.id },
-      body: { accountStatus: UserAccountStatus.INACTIVE },
+      body: { accountStatus: UserAccountStatus.INACTIVE }
     });
   };
 
@@ -120,7 +120,11 @@ export default function InternalUserInfoPage() {
     >
       {/* Header */}
       <div className="flex flex-row gap-3 shrink-0">
-        <Button variant="ghost" size="icon" onClick={handleOnclick}>
+        <Button
+          className="text-(--muted-foreground) hover:text-(--foreground)"
+          size="icon"
+          onClick={handleOnclick}
+        >
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <PageHeader title={i18n.t('users.profile.title')} />

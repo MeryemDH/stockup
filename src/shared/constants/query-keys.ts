@@ -37,9 +37,22 @@ export const queryKeys = {
       key: 'discounts'
     }
   },
+  orders: {
+    getOrders: {
+      key: 'orders'
+    },
+    getOrderById: {
+      key: 'order-by-id'
+    }
+  },
   dashboard: {
     recentActivity: {
       key: 'dashboard-recent-activity'
+    }
+  },
+  settings: {
+    getSettings: {
+      key: 'settings'
     }
   }
 } as const;

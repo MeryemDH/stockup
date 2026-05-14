@@ -54,7 +54,7 @@ export function UserDeactivateModal({
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="sm:justify-center gap-2">
-          <Button variant="ghost" onClick={onClose} disabled={isLoading}>
+          <Button variant='outline' className='hover:bg-(--muted-foreground)/20' onClick={onClose} disabled={isLoading}>
             {i18n.t('common.cancel')}
           </Button>
           <Button

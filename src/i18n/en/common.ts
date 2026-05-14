@@ -103,13 +103,15 @@ export const TRANSLATIONS_EN = {
       invalidAmount: 'The discount amount must be positive',
       invalidDates: 'Start date must be before end date',
       productsNotFound: 'One or more products not found',
-      productsConflict: 'These products already have an active or scheduled discount',
+      productsConflict:
+        'These products already have an active or scheduled discount',
       notFound: 'Discount not found',
       alreadyExists: 'A discount with this name already exists',
       productsOutOfStock: 'One or more products are out of stock',
       invalidStartDate: 'Start date must be today or in the future',
       discountExceedsPrice: 'The discount amount exceeds the product price',
-      productsConflictDetails: 'One or more products are already assigned to an overlapping discount',
+      productsConflictDetails:
+        'One or more products are already assigned to an overlapping discount',
       invalidEndDate: 'End date must be today or in the future'
     }
   },
@@ -514,7 +516,46 @@ export const TRANSLATIONS_EN = {
     shipped: 'Shipped',
     delivered: 'Delivered',
     cancelled: 'Cancelled',
-    refunded: 'Refunded'
+    refunded: 'Refunded',
+    orderNumber: 'Order Number',
+    searchPlaceholder: 'Order number, customer...',
+    allStatuses: 'All statuses',
+    view: 'View order',
+    currentStatus: 'Current status',
+    newStatus: 'New status',
+    current: 'current',
+    statusUpdated: 'Order status updated',
+    internalNote: 'Internal note',
+    notePlaceholder: 'e.g. Shipped via DHL, tracking: XXXX...',
+    desc: {
+      pending: 'Order received, awaiting processing',
+      confirmed: 'Order validated and being prepared',
+      shipped: 'Order handed to carrier',
+      delivered: 'Order delivered to customer',
+      cancelled: 'Order cancelled',
+      refunded: 'Refund processed'
+    },
+    qty: 'Qty',
+    subtotal: 'Subtotal',
+    discount: 'Discount',
+    viewOnMaps: 'View on Maps',
+    dates: 'Dates',
+    createdAt: 'Created at',
+    updatedAt: 'Updated at',
+    customerInfo: 'Customer',
+    shippingInfo: 'Shipping',
+    noAddress: 'No address provided',
+    noMapsUrl: 'No location available',
+    thresholds: {
+      setting: 'Set Thresholds',
+      title: 'Global Min price per order threshold',
+      subtitle: 'Applied when product has no specific threshold set.',
+      defaultMinPrice: 'Minimum order price (default)',
+      minOrderAmount: 'Minimum order amount',
+      hint: 'Leave empty to disable the minimum order amount.',
+      saveButton: 'Save thresholds',
+      saved: 'Thresholds saved'
+    }
   },
   orderErrors: {
     maxQtyExceeded: 'Max allowed quantity: {{max}} units',
@@ -534,7 +575,7 @@ export const TRANSLATIONS_EN = {
     scheduled: 'Scheduled',
     expired: 'Expired',
     popular: 'Popular',
-    withProducts: 'With Products',
+    withProducts: 'With Products'
   },
   promos: {
     title: 'Discounts',
@@ -567,7 +608,7 @@ export const TRANSLATIONS_EN = {
       ACTIVE: 'Active',
       SCHEDULED: 'Scheduled',
       EXPIRED: 'Expired',
-      DISABLED: 'Disabled',
+      DISABLED: 'Disabled'
     },
     activate: 'Activate',
     deactivate: 'Deactivate',
@@ -580,8 +621,10 @@ export const TRANSLATIONS_EN = {
     createError: 'Unable to create discount.',
     updateError: 'Unable to update discount.',
     deleteDescription: 'The discount {name} will be permanently deleted.',
-    deleteSelectedDescription: 'Selected discounts will be permanently deleted.',
-    deleteActiveWarning: 'This discount is currently active and affects products.',
+    deleteSelectedDescription:
+      'Selected discounts will be permanently deleted.',
+    deleteActiveWarning:
+      'This discount is currently active and affects products.',
     viewProducts: 'View products',
     searchPlaceholder: 'Discount name...',
     allStatuses: 'All statuses',
@@ -600,7 +643,7 @@ export const TRANSLATIONS_EN = {
     deselectAll: 'Deselect all',
     clearProducts: 'Clear all',
     searchProducts: 'Search a product...',
-    productsRequired: 'Please select at least one product',
+    productsRequired: 'Please select at least one product'
   },
   dashboard: {
     title: 'Dashboard',
@@ -616,6 +659,6 @@ export const TRANSLATIONS_EN = {
     createdCategory: 'Created category',
     updatedCategory: 'Updated category',
     createdDiscount: 'Created discount',
-    updatedDiscount: 'Updated discount',
-  },
+    updatedDiscount: 'Updated discount'
+  }
 };

@@ -23,6 +23,7 @@ import { Button } from '@shared/components/ui';
 import { CellDiscountStatusBadge } from '@shared/components/ui/datatable/components/CellDiscountStatusBadge';
 import { CategoryProductCascade } from '@shared/components/ui/category-product-cascade';
 import { useStore } from '@shared/store';
+import { type DiscountEditPromo } from '../types';
 
 /* -------------------------------------------------------------------------- */
 /*                                 Constants                                  */
@@ -39,20 +40,18 @@ const FORM_DEFAULTS: CreateDiscountBodyInput = {
 /* -------------------------------------------------------------------------- */
 /*                                 Component                                  */
 /* -------------------------------------------------------------------------- */
-export function DiscountDrawer() {
+type DiscountDrawerProps = {
+  promo?: DiscountEditPromo | null;
+};
+
+export function DiscountDrawer({ promo = null }: DiscountDrawerProps) {
   const { i18n } = useTranslation();
-  const {
-    drawer,
-    discountDrawerMode: mode,
-    selectedPromo: promo,
-    discountDrawerProducts,
-    closeDrawer
-  } = useStore();
+  const { drawer, closeDrawer } = useStore();
 
   const open =
     drawer === 'discountDrawer-new' ||
     (drawer?.startsWith('discountDrawer-') ?? false);
-  const isEdit = mode === 'edit';
+  const isEdit = !!promo;
 
   const todayISO = new Date().toISOString().split('T')[0];
 
@@ -282,7 +281,7 @@ export function DiscountDrawer() {
       <CategoryProductCascade
         selectedCategoryIds={selectedCategoryIds}
         selectedProductIds={watchProductIds}
-        initialSelectedProducts={isEdit ? discountDrawerProducts : []}
+        initialSelectedProducts={isEdit ? (promo?.selectedProducts ?? []) : []}
         onCategoryChange={setSelectedCategoryIds}
         onProductChange={(ids) =>
           setValue('productIds', ids, { shouldDirty: true, shouldValidate: true })

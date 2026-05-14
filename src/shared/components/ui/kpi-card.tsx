@@ -6,7 +6,7 @@ import { type LucideIcon } from 'lucide-react';
 /* -------------------------------------------------------------------------- */
 /*                                   Types                                    */
 /* -------------------------------------------------------------------------- */
-type ColorVariant = 'primary' | 'success' | 'warning' | 'destructive' | 'info' | 'purple';
+type ColorVariant = 'primary' | 'success' | 'warning' | 'destructive' | 'info' | 'purple' | 'muted' | 'coral';
 
 type KpiCardProps = {
   label: string;
@@ -17,6 +17,7 @@ type KpiCardProps = {
 
 type KpiGridProps = {
   cards: KpiCardProps[];
+  columns?: number;
 };
 
 /* -------------------------------------------------------------------------- */
@@ -59,6 +60,18 @@ const colorStyles: Record<ColorVariant, { icon: string; value: string; bg: strin
     icon: 'text-[hsl(270,60%,65%)]',
     value: 'text-[hsl(270,60%,65%)]',
   },
+  muted: {
+    bg: 'bg-[hsla(0,0%,50%,0.12)]',
+    border: 'border-[hsla(0,0%,50%,0.25)]',
+    icon: 'text-[hsl(0,0%,60%)]',
+    value: 'text-[hsl(0,0%,60%)]',
+  },
+  coral: {
+    bg: 'bg-[hsla(50,95%,50%,0.12)]',
+    border: 'border-[hsla(50,95%,50%,0.3)]',
+    icon: 'text-[hsl(45,95%,45%)]',
+    value: 'text-[hsl(45,95%,45%)]',
+  },
 };
 
 /* -------------------------------------------------------------------------- */
@@ -84,10 +97,13 @@ export function KpiCard({ label, value, icon: Icon, color = 'primary' }: KpiCard
 /* -------------------------------------------------------------------------- */
 /*                              KpiGrid Component                             */
 /* -------------------------------------------------------------------------- */
-export function KpiGrid({ cards }: KpiGridProps) {
+export function KpiGrid({ cards, columns }: KpiGridProps) {
   return (
     /******************************* RENDERING ********************************/
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3">
+    <div
+      className={columns ? 'grid gap-3 mb-3' : 'grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3'}
+      style={columns ? { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` } : undefined}
+    >
       {cards.map((card) => (
         <KpiCard key={card.label} {...card} />
       ))}

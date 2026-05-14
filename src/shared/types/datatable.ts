@@ -27,7 +27,8 @@ type ColumnTypeCustomer =
   | 'CustomerStatusBadge'
   | 'CustomerOrderCount'
   | 'CustomerActions'
-  | 'CellLegalStatusBadge';
+  | 'CellLegalStatusBadge'
+  | 'CustomerOrderActions';
 
 type ColumnTypeDiscount =
   | 'DiscountPeriod'
@@ -35,11 +36,19 @@ type ColumnTypeDiscount =
   | 'DiscountActions'
   | 'productList';
 
+type ColumnTypeOrder =
+  | 'OrderStatusBadge'
+  | 'OrderActions'
+  | 'OrderDate'
+  | 'OrderTotal'
+  | 'OrderItemCount';
+
 //*********************************************** COLUMN TYPE ***************************************** */
 type ColumnType =
   | ColumnTypeProduct
   | ColumnTypeAdminUser
   | ColumnTypeCustomer
-  | ColumnTypeDiscount;
+  | ColumnTypeDiscount
+  | ColumnTypeOrder;
 
 export type { ColumnType, DatatableTypes };

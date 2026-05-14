@@ -17,7 +17,7 @@ import { useGetDiscounts } from '../api/get-discounts';
 import { DiscountStatus, DiscountType } from '@shared/types/enum';
 import { KpiGrid } from '@shared/components/ui/kpi-card';
 import { Tag, CheckCircle, CalendarClock, TimerOff } from 'lucide-react';
-import type { DiscountNode } from '../types';
+import type { DiscountNode, DiscountEditPromo } from '../types';
 import { DeleteBar } from '@shared/components/ui/delete-bar';
 import { DeleteModal } from '@shared/components/ui/delete-model';
 import { useStore } from '@shared/store';
@@ -39,8 +39,9 @@ export function DiscountPage() {
   const [deletingDiscount, setDeletingDiscount] = useState<DiscountNode | null>(
     null
   );
+  const [editingPromo, setEditingPromo] = useState<DiscountEditPromo | null>(null);
 
-  const { modal, openModal, closeModal, openDiscountDrawer } = useStore();
+  const { modal, openModal, closeModal, openDrawer } = useStore();
   const isDeleteModalOpen =
     modal === 'deleteDiscounts' || modal?.startsWith('deleteDiscount-');
 
@@ -69,12 +70,15 @@ export function DiscountPage() {
       }
     });
 
-  const handleNew = () => openDiscountDrawer('create');
+  const handleNew = () => {
+    setEditingPromo(null);
+    openDrawer('discountDrawer-new');
+  };
 
   const handleEdit = (id: string) => {
     const discount = records.find((d) => d.id === id);
     if (!discount) return;
-    openDiscountDrawer('edit', {
+    setEditingPromo({
       id: discount.id,
       name: discount.name,
       discountType: discount.discountType,
@@ -95,6 +99,7 @@ export function DiscountPage() {
         discount: null
       }))
     });
+    openDrawer(`discountDrawer-${id}`);
   };
 
   const handleDelete = (id: string) => {
@@ -216,7 +221,7 @@ export function DiscountPage() {
         )}
       </div>
 
-      <DiscountDrawer />
+      <DiscountDrawer promo={editingPromo} />
 
       <DeleteModal
         open={!!isDeleteModalOpen}

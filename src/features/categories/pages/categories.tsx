@@ -16,7 +16,6 @@ import { CategoryCardGrid } from '../components/categories-grid';
 import { useGetCategories } from '../api/get-categories';
 import { INITIAL_PAGE, PAGE_SIZES } from '@shared/constants/page-sizes';
 import { useCategoryFilterConfigs } from '../constants/filter-configs';
-import { getLocalizedText } from '@shared/helpers/translate-to-local-language';
 import { CategoryDrawer } from '../components/categories-drawer';
 import { CategoryNode } from '../types';
 import { useStore } from '@shared/store';
@@ -44,6 +43,7 @@ export default function CategoriesPage() {
     null
   );
 
+  const filterConfigs = useCategoryFilterConfigs();
   const { filters, setFilter, resetFilters, activeCount } =
     useFilters(INITIAL_CATEGORY_FILTERS);
   const {
@@ -65,7 +65,7 @@ export default function CategoriesPage() {
       queryParamsInput: {
         page,
         limit: pageSize,
-        name: filters.name || undefined,
+        search: filters.search ,
         isActive: parseIsActive(filters.isActive),
         isPopular: parseIsActive(filters.isPopular)
       }
@@ -85,26 +85,7 @@ export default function CategoriesPage() {
 
   const records = categories?.data.nodes ?? [];
   const totalRecords = categories?.data.pageInfo?.totalCount ?? 0;
-  const filterConfigs = useCategoryFilterConfigs(
-    records
-      .map((cat) => {
-        const label =
-          getLocalizedText({
-            text: cat.categoryDisplayName,
-            language: i18n.language
-          }) ?? '';
-        return label.trim() ? { label, value: label.trim() } : null;
-      })
-      .filter(
-        (options): options is { label: string; value: string } =>
-          options !== null
-      )
-      .filter(
-        (options, idx, arr) =>
-          arr.findIndex((o) => o.value === options.value) === idx
-      )
-      .sort((a, b) => a.label.localeCompare(b.label, i18n.language))
-  );
+ 
 
   /***************************************Handlers************************************** */
   const handleFilterChange = (

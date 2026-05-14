@@ -5,7 +5,7 @@
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
-import stockUpLogo from '@assets/images/stockup-logo.png';
+import stockUpLogo from '@assets/images/logoprincipal2.png';
 import { router } from '@shared/provider/RouterProvider';
 import CheckEmailInbox from '../components/check-email-inbox';
 import { useCountdown } from '@shared/hooks/use-countdown';

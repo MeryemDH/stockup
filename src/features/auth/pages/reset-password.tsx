@@ -4,7 +4,7 @@
 
 import { motion } from 'framer-motion';
 import { router } from '@shared/provider/RouterProvider';
-import stockUpLogo from '@assets/images/stockup-logo.png';
+import stockUpLogo from '@assets/images/logoprincipal2.png';
 import ResetPasswordForm from '../components/reset-password';
 
 /* -------------------------------------------------------------------------- */

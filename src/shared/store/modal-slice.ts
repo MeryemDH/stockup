@@ -34,6 +34,7 @@ export type DiscountModalKey =
 export type ModalKey =
   | `deleteCategory-${string}`
   | 'signOut'
+  | 'orderThresholds'
   | ProductModalKey
   | UserModalKey
   | DiscountModalKey;

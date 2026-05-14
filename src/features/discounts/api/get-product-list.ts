@@ -4,45 +4,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 import { apiClient } from '@lib/api-client';
-import { localizedText } from '@shared/types/translation';
-import { StockStatus } from '@shared/types/enum';
+import { ProductListResponse } from '../types';
 
-/* -------------------------------------------------------------------------- */
-/*                                   Types                                    */
-/* -------------------------------------------------------------------------- */
-type MobileProductDiscount = {
-  discountType: string;
-  discountValue: number;
-  originalPrice: number;
-  discountAmount: number;
-  finalPrice: number;
-};
-
-type MobileProductImage = {
-  cloudinaryId: string;
-  url: string;
-  order: number;
-};
-
-export type MobileProductNode = {
-  id: string;
-  productDisplayName: localizedText;
-  description: localizedText;
-  stockStatus: StockStatus;
-  stock: number;
-  maxQuantityPerOrder: number;
-  price: number;
-  images: MobileProductImage[];
-  discount: MobileProductDiscount | null;
-};
-
-type MobileProductsResponse = {
-  pageInfo: {
-    nextCursor: string | null;
-    hasNextPage: boolean;
-  };
-  nodes: MobileProductNode[];
-};
 
 /* -------------------------------------------------------------------------- */
 /*                                   Schemas                                  */
@@ -61,7 +24,7 @@ export type GetMobileProductsParams = z.infer<typeof getMobileProductsParamsSche
 /* -------------------------------------------------------------------------- */
 export const getMobileProducts = async (
   params: GetMobileProductsParams
-): Promise<MobileProductsResponse> => {
+): Promise<ProductListResponse> => {
   const normalized = getMobileProductsParamsSchema.parse(params);
 
   const response = await apiClient.get('/products/dashboard/by-categories', {

@@ -11,18 +11,29 @@ import LogoutButton from '@shared/components/ui/logout-button';
 import { useSession } from '@shared/hooks/use-session';
 import { buildSideBarItems, canAccess } from '../constants/side-bar-items';
 import { ChevronLeft } from 'lucide-react';
-import stockUpLogo from '@assets/images/logo-stockUp.png';
+import { useGetOrders } from '@features/orders/api/get-orders';
+import { OrderStatus } from '@shared/types/enum';
+import stockUpLogo from '@assets/images/logoprincipal2.png';
+import  stockUpLogoIcon from '@assets/images/logo-icon-principal.png';
 
 /* -------------------------------------------------------------------------- */
 /*                                 Component                                  */
 /* -------------------------------------------------------------------------- */
+
 
 export function Sidebar() {
   const { i18n } = useTranslation();
   const sidebarCollapsed = useStore((s) => s.sidebarCollapsed);
   const toggleSidebar = useStore((s) => s.toggleSidebar);
   const { user } = useSession();
-  const groups = buildSideBarItems(i18n.t, 23);
+
+  /* ******************************** HOOKS ******************************* */
+  const { data: pendingData } = useGetOrders({
+    queryParamsInput: { status: OrderStatus.PENDING, limit: 1 }
+  });
+  const pendingCount = pendingData?.data.pageInfo.totalCount ?? 0;
+  
+  const groups = buildSideBarItems(i18n.t, pendingCount);
   /* ******************************** RENDERING ******************************* */
 
   return (
@@ -40,23 +51,20 @@ export function Sidebar() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="flex flex-row items-center gap-2.5 "
+              className="flex-1 flex items-center justify-center"
             >
               <img
                 src={stockUpLogo}
                 alt="Stock Up"
-                className="h-10 w-10 object-contain mx-auto mt-2"
+                className="h-20 w-35 object-contain ml-4"
               />
-              <span className="font-bold text-lg text-[#F1F3F9]">
-                Stock<span className="text-(--primary)"> Up</span>
-              </span>
             </motion.div>
           )}
         </AnimatePresence>
 
         {sidebarCollapsed && (
           <img
-            src={stockUpLogo}
+            src={stockUpLogoIcon}
             alt="Stock Up"
             className="h-10 w-10 object-contain mx-auto mt-2"
           />
@@ -71,7 +79,7 @@ export function Sidebar() {
             className={cn(
               'h-4 w-4 transition-transform',
               sidebarCollapsed && 'rotate-180',
-              sidebarCollapsed && 'mr-4'
+              sidebarCollapsed && 'mr-4 mt-4'
             )}
           />
         </Button>

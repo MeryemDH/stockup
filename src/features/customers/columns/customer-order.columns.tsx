@@ -6,8 +6,6 @@ import { formatCurrency } from '@shared/helpers/convert-price-to-currency-fomat'
 import i18n from '@i18n/index';
 import { CustomerOrderSummaryNode } from '../types';
 import { OrderStatusBadge } from '@shared/components/ui/datatable/components/CellOrderStatusBadge';
-import { Button } from '@shared/components/ui';
-import { Eye } from 'lucide-react';
 
 
 
@@ -51,17 +49,10 @@ export const customerOrderColumns: CustomColumn<CustomerOrderSummaryNode>[] = [
       </span>
     )
   },
-   {
+  {
     key: 'actions',
     title: i18n.t('common.actions'),
-    className: 'w-[80px]',
-    render: () => (
-      <Button
-        size="icon"
-        className="h-7 w-7 rounded-xl border border-(--border) text-(--muted-foreground) hover:text-(--primary) hover:border-(--primary)"
-      >
-        <Eye className="h-3.5 w-3.5" />
-      </Button>
-    )
+    type: 'CustomerOrderActions',
+    className: 'w-[80px]'
   }
 ];

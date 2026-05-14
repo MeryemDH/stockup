@@ -110,7 +110,7 @@ export function DeleteModal({
         {children}
 
         <AlertDialogFooter className="sm:justify-center gap-2">
-          <Button variant="ghost" onClick={onClose}>
+          <Button  className='hover:bg-(--muted-foreground)/20' onClick={onClose}>
             {i18n.t('common.cancel')}
           </Button>
           <Button

@@ -56,9 +56,8 @@ export function CustomerProfilePage() {
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
         <div className="flex items-center gap-3 mb-3">
           <Button
-            variant="ghost"
             size="icon"
-            className="text-(--muted-foreground)"
+            className="text-(--muted-foreground) hover:text-(--foreground)"
             onClick={handleOnclick}
           >
             <ArrowLeft className="h-5 w-5" />

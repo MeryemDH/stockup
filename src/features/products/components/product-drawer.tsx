@@ -690,10 +690,10 @@ export function ProductDrawer({ product }: ProductDrawerProps) {
           {step === 0 ? (
             <Button
               type="button"
-              variant="ghost"
               size="lg"
+              variant="outline"
               onClick={handleClose}
-              className="rounded-full"
+              className="rounded-full hover:bg-(--muted-foreground)/20"
             >
               {i18n.t('common.cancel')}
             </Button>

@@ -5,14 +5,12 @@ import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Folder, CheckCircle2, Package, Loader2, Search } from 'lucide-react';
 import { useGetCategories } from '@features/categories/api/get-categories';
-import {
-  useGetMobileProducts,
-  type MobileProductNode
-} from '../../../features/discounts/api/get-mobile-products';
+import { useGetMobileProducts } from '../../../features/discounts/api/get-product-list';
 import { Checkbox } from './checkbox';
 import { getLocalizedText } from '@shared/helpers/translate-to-local-language';
 import { formatCurrency } from '@shared/helpers/convert-price-to-currency-fomat';
 import { Label } from './label';
+import { ProductListNode } from '@features/discounts/types';
 
 /* -------------------------------------------------------------------------- */
 /*                                   Types                                    */
@@ -20,7 +18,7 @@ import { Label } from './label';
 type CategoryProductCascadeProps = {
   selectedCategoryIds: string[];
   selectedProductIds: string[];
-  initialSelectedProducts?: MobileProductNode[];
+  initialSelectedProducts?: ProductListNode[];
   onCategoryChange: (ids: string[]) => void;
   onProductChange: (ids: string[]) => void;
   error?: string;
@@ -77,8 +75,8 @@ export function CategoryProductCascade({
   const fetchedProducts = productsData?.nodes ?? [];
 
   /* ─── Displayed products: selected first, then rest from fetched ─────────── */
-  const baseProducts: MobileProductNode[] = (() => {
-    const searchFilter = (p: MobileProductNode) => {
+  const baseProducts: ProductListNode[] = (() => {
+    const searchFilter = (p: ProductListNode) => {
       if (!productSearch.trim()) return true;
       const name = getLocalizedText({
         text: p.productDisplayName,
@@ -99,7 +97,7 @@ export function CategoryProductCascade({
   })();
 
   // Selected products pinned to the top
-  const displayedProducts: MobileProductNode[] = [
+  const displayedProducts: ProductListNode[] = [
     ...baseProducts.filter((p) => selectedProductIds.includes(p.id)),
     ...baseProducts.filter((p) => !selectedProductIds.includes(p.id))
   ];
@@ -134,7 +132,10 @@ export function CategoryProductCascade({
       <div>
         <div className="flex items-center gap-2 mb-2 text-xs font-semibold text-(--foreground)">
           <Folder className="h-3.5 w-3.5" />
-          <Label required error={!!error}> {t('promos.selectCategories')}</Label>
+          <Label required error={!!error}>
+            {' '}
+            {t('promos.selectCategories')}
+          </Label>
         </div>
         <div className="flex flex-wrap gap-1.5">
           {categories.map((cat) => {
@@ -163,7 +164,9 @@ export function CategoryProductCascade({
           })}
         </div>
         {error && (
-          <p className="text-xs text-(--destructive) animate-fade-in mt-1.5">{error}</p>
+          <p className="text-xs text-(--destructive) animate-fade-in mt-1.5">
+            {error}
+          </p>
         )}
       </div>
 

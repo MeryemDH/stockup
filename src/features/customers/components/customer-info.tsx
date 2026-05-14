@@ -176,7 +176,7 @@ export default function CustomerInfo() {
               style={{ borderTop: '1px solid var(--border)', width: '100%' }}
             />
 
-            {/* MAP — flex-1 : prend tout l'espace vertical restant */}
+            {/* MAP */}
             {(() => {
               const embedUrl = customer?.profile?.mapsUrl
                 ? toGoogleMapsEmbedUrl(customer.profile.mapsUrl)
@@ -185,7 +185,7 @@ export default function CustomerInfo() {
               return (
                 <div
                   className="w-full rounded-md overflow-hidden relative flex-1"
-                  style={{ border: '1px solid var(--border)', minHeight: 120 }}
+                  style={{ border: '1px solid var(--border)', minHeight: 110 }}
                 >
                   {embedUrl ? (
                     <iframe

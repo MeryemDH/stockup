@@ -38,6 +38,11 @@ import { CellPeriodProgress } from './components/CellPeriodProgress';
 import { CellDiscountStatusBadge } from './components/CellDiscountStatusBadge';
 import { CellDiscountActions } from './components/CellDiscountActions';
 import { CellDiscountProductList } from './components/CellDiscountProductList';
+import { OrderNode } from '@features/orders/types';
+import { OrderStatusBadge } from './components/CellOrderStatusBadge';
+import { CellOrderActions } from './components/CellOrderActions';
+import { CustomerOrderSummaryNode } from '@features/customers/types';
+import { CellCustomerOrderActions } from './components/CellCustomerOrderActions';
 
 /* -------------------------------------------------------------------------- */
 /*                                Types                                */
@@ -79,6 +84,8 @@ function resolveCell<T>(
   const adminUsers = row as AdminUserNode;
   const customer = row as CustomerNode;
   const discount = row as DiscountNode;
+  const order = row as OrderNode;
+  const customerOrder = row as CustomerOrderSummaryNode;
 
   switch (col.type as ColumnType) {
     case 'ProductImage':
@@ -161,6 +168,8 @@ function resolveCell<T>(
       return (
         <CellCustomerActions customer={customer} onEdit={actions?.onEdit} />
       );
+    case 'CustomerOrderActions':
+      return <CellCustomerOrderActions order={customerOrder} />;
     case 'CellLegalStatusBadge':
       return (
         <CellLegalStatusBadge
@@ -189,6 +198,28 @@ function resolveCell<T>(
       );
     case 'productList':
       return <CellDiscountProductList discount={discount} />;
+
+    case 'OrderStatusBadge':
+      return <OrderStatusBadge status={order.status} />;
+    case 'OrderDate':
+      return (
+        <span className="text-sm text-(--muted-foreground)">
+          {new Date(order.createdAt).toLocaleDateString(i18n.language, {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric'
+          })}
+        </span>
+      );
+    case 'OrderItemCount':
+      return (
+        <span className="inline-flex items-center justify-center h-6 w-6 rounded-full bg-(--muted) text-xs font-semibold">
+          {order.itemCount}
+        </span>
+      );
+    case 'OrderActions':
+      return <CellOrderActions order={order} onEdit={actions?.onEdit} />;
+
     default:
       return null;
   }

@@ -57,7 +57,7 @@ function LogoutConfirmModal({ open, onClose }: LogoutConfirmModalProps) {
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter className="sm:justify-center gap-2">
-          <Button variant="ghost" onClick={onClose}>
+          <Button variant="outline" className='hover:bg-(--muted-foreground)/20' onClick={onClose}>
             {i18n.t('common.cancel')}
           </Button>
           <Button
