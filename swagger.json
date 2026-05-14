@@ -1848,6 +1848,15 @@
             }
           },
           {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Search by category name (any language)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "isActive",
             "required": false,
             "in": "query",
@@ -4295,6 +4304,139 @@
         ]
       }
     },
+    "/api/v1/settings": {
+      "get": {
+        "operationId": "SettingsController_getSettings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Settings retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Settings"
+        ]
+      },
+      "patch": {
+        "operationId": "SettingsController_updateSettings",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSettingsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Settings updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Settings"
+        ]
+      }
+    },
     "/api/v1/orders": {
       "post": {
         "operationId": "OrdersController_createOrder",
@@ -4920,139 +5062,6 @@
         },
         "tags": [
           "Orders"
-        ]
-      }
-    },
-    "/api/v1/settings": {
-      "get": {
-        "operationId": "SettingsController_getSettings",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Settings retrieved successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SettingsResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Possible client errors",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "status": {
-                        "type": "number",
-                        "example": 400
-                      },
-                      "code": {
-                        "type": "number",
-                        "example": 1003
-                      },
-                      "message": {
-                        "type": "string",
-                        "example": "Validation error"
-                      }
-                    }
-                  }
-                },
-                "example": [
-                  {
-                    "status": 401,
-                    "code": 2002,
-                    "message": "Authorization is required"
-                  },
-                  {
-                    "status": 403,
-                    "code": 2007,
-                    "message": "Access denied permissions required"
-                  }
-                ]
-              }
-            }
-          }
-        },
-        "tags": [
-          "Settings"
-        ]
-      },
-      "patch": {
-        "operationId": "SettingsController_updateSettings",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateSettingsDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Settings updated successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/SettingsResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Possible client errors",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "status": {
-                        "type": "number",
-                        "example": 400
-                      },
-                      "code": {
-                        "type": "number",
-                        "example": 1003
-                      },
-                      "message": {
-                        "type": "string",
-                        "example": "Validation error"
-                      }
-                    }
-                  }
-                },
-                "example": [
-                  {
-                    "status": 400,
-                    "code": 1003,
-                    "message": "Validation error"
-                  },
-                  {
-                    "status": 401,
-                    "code": 2002,
-                    "message": "Authorization is required"
-                  },
-                  {
-                    "status": 403,
-                    "code": 2007,
-                    "message": "Access denied permissions required"
-                  }
-                ]
-              }
-            }
-          }
-        },
-        "tags": [
-          "Settings"
         ]
       }
     },
@@ -8007,13 +8016,19 @@
           },
           "itemCount": {
             "type": "number"
+          },
+          "minOrderAmount": {
+            "type": "number",
+            "nullable": true,
+            "description": "Minimum order amount required to place an order"
           }
         },
         "required": [
           "totalOriginal",
           "totalDiscount",
           "totalAfterDiscount",
-          "itemCount"
+          "itemCount",
+          "minOrderAmount"
         ]
       },
       "AddToCartResponseDto": {
@@ -8115,6 +8130,36 @@
         "required": [
           "cartItemIds"
         ]
+      },
+      "SettingsResponseDto": {
+        "type": "object",
+        "properties": {
+          "minOrderAmount": {
+            "type": "object",
+            "example": 500,
+            "nullable": true,
+            "description": "Montant minimum par commande (null = pas de minimum)"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "updatedAt"
+        ]
+      },
+      "UpdateSettingsDto": {
+        "type": "object",
+        "properties": {
+          "minOrderAmount": {
+            "type": "object",
+            "example": 500,
+            "description": "Montant minimum (en DZD) requis pour passer une commande. Mettre à null pour désactiver.",
+            "minimum": 0,
+            "nullable": true
+          }
+        }
       },
       "OrderItemProductDto": {
         "type": "object",
@@ -8665,36 +8710,6 @@
           "createdAt",
           "updatedAt"
         ]
-      },
-      "SettingsResponseDto": {
-        "type": "object",
-        "properties": {
-          "minOrderAmount": {
-            "type": "object",
-            "example": 500,
-            "nullable": true,
-            "description": "Montant minimum par commande (null = pas de minimum)"
-          },
-          "updatedAt": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "updatedAt"
-        ]
-      },
-      "UpdateSettingsDto": {
-        "type": "object",
-        "properties": {
-          "minOrderAmount": {
-            "type": "object",
-            "example": 500,
-            "description": "Montant minimum (en DZD) requis pour passer une commande. Mettre à null pour désactiver.",
-            "minimum": 0,
-            "nullable": true
-          }
-        }
       },
       "ActivityItemDto": {
         "type": "object",

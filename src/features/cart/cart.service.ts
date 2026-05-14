@@ -11,11 +11,7 @@ import {
   CartItemWithProduct,
   CartWithItems,
 } from './constants/cart.selects';
-import {
-  AddToCartDto,
-  // UpdateCartItemDto,
-  // RemoveCartItemsDto,
-} from './dto/requests/add-to-cart.dto';
+import { AddToCartDto } from './dto/requests/add-to-cart.dto';
 import { AddToCartResponseDto } from './dto/responses/add-to-cart.dto';
 import {
   CartItemDiscountDto,
@@ -31,6 +27,7 @@ import {
 import { buildCursorPageInfo } from 'src/utils/helpers/build-page-info.helper';
 import { deleteCartItemsBodyDto } from './dto/requests/delete-cart-items.dto';
 import { DeleteResponseDto } from 'src/common/dto/responses/delete.dto';
+import { SettingsService } from 'src/features/settings/settings.service';
 
 /* -------------------------------------------------------------------------- */
 /*                               Cart Service                                 */
@@ -40,6 +37,7 @@ export class CartService {
   constructor(
     private readonly databaseService: DatabaseService,
     private readonly i18nService: I18nService,
+    private readonly settingsService: SettingsService,
   ) {}
 
   /*************************************create-cart***********************************/
@@ -111,7 +109,10 @@ export class CartService {
   ): Promise<GetMobileCartResponseDto> {
     const { limit, cursor } = query;
 
-    const cart = await this.findOrCreateCart(userId);
+    const [cart, { minOrderAmount }] = await Promise.all([
+      this.findOrCreateCart(userId),
+      this.settingsService.getSettings(),
+    ]);
 
     const rawItems = await this.databaseService.cartItem.findMany({
       where: { cartId: cart.id },
@@ -131,7 +132,7 @@ export class CartService {
     return {
       pageInfo: buildCursorPageInfo(nextCursor, hasNextPage),
       nodes,
-      summary: this.buildSummary(nodes),
+      summary: this.buildSummary(nodes, minOrderAmount),
     };
   }
 
@@ -299,7 +300,10 @@ export class CartService {
   }
 
   /* ----------------------------Summary--------------------------------- */
-  private buildSummary(items: CartItemDto[]): CartSummaryDto {
+  private buildSummary(
+    items: CartItemDto[],
+    minOrderAmount: number | null = null,
+  ): CartSummaryDto {
     const totalOriginal = items.reduce((sum, i) => sum + i.subtotalOriginal, 0);
     const totalDiscount = items.reduce((sum, i) => sum + i.subtotalDiscount, 0);
     const totalAfterDiscount = totalOriginal - totalDiscount;
@@ -309,6 +313,7 @@ export class CartService {
       totalDiscount: +totalDiscount.toFixed(2),
       totalAfterDiscount: +totalAfterDiscount.toFixed(2),
       itemCount: items.reduce((sum, i) => sum + i.quantity, 0),
+      minOrderAmount,
     };
   }
 
