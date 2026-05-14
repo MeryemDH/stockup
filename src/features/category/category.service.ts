@@ -51,14 +51,16 @@ export class CategoryService {
   async findAll(
     query: GetCategoriesQueryDto,
   ): Promise<GetCategoriesResponseDto> {
-    const { page, limit, name, isActive, isPopular } = query;
+    const { page, limit, name, search, isActive, isPopular } = query;
     const skip = (page - 1) * limit;
 
+    const searchTerm = search ?? name;
+
     const where: Prisma.CategoryWhereInput = {
-      ...(name && {
+      ...(searchTerm && {
         displayNameKey: {
           translations: {
-            some: { text: { contains: name, mode: 'insensitive' } },
+            some: { text: { contains: searchTerm, mode: 'insensitive' } },
           },
         },
       }),

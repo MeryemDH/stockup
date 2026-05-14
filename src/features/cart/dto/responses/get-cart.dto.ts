@@ -21,6 +21,12 @@ export class CartSummaryDto {
   totalAfterDiscount: number;
 
   @ApiProperty() itemCount: number;
+
+  @ApiProperty({
+    nullable: true,
+    description: 'Minimum order amount required to place an order',
+  })
+  minOrderAmount: number | null;
 }
 
 // DTO representing the response for fetching the cart, including paginated items and summary
