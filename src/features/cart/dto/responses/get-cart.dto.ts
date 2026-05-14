@@ -23,6 +23,7 @@ export class CartSummaryDto {
   @ApiProperty() itemCount: number;
 
   @ApiProperty({
+    type: Number,
     nullable: true,
     description: 'Minimum order amount required to place an order',
   })

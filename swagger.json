@@ -7423,7 +7423,7 @@
             "type": "number"
           },
           "minOrderAmount": {
-            "type": "object",
+            "type": "number",
             "nullable": true,
             "description": "Minimum order amount required to place an order"
           }
