@@ -9,9 +9,7 @@ import { buildPageInfo } from 'src/utils/helpers/build-page-info.helper';
 import { LanguageCode } from 'src/utils/enums';
 
 import { ACTION_WEIGHTS } from './constants/action-weights.constant';
-import { computeWeightedScores } from './algorithms/weighted-scoring.algorithm';
 import {
-  computeItemBasedScores,
   computeSimilarItemsForProduct,
   UserProductMatrix,
 } from './algorithms/item-based-cf.algorithm';
@@ -24,7 +22,6 @@ import {
 } from './dto/responses/get-recommendations.dto';
 
 import {
-  RecommendationLocalizedTextDto,
   RecommendationProductDiscountDto,
   RecommendationProductDto,
 } from './dto/responses/get-recommendation.dto';
@@ -38,36 +35,21 @@ import {
 /*                           Recommendation Service                           */
 /* -------------------------------------------------------------------------- */
 
-const HYBRID_WEIGHTS = {
-  weighted: 0.5,
-  itemBased: 0.2,
-  userBased: 0.3,
-};
-
-type RecommendationReason =
-  | 'WEIGHTED_SCORING'
-  | 'ITEM_BASED_CF'
-  | 'USER_BASED_CF'
-  | 'HYBRID'
-  | string;
-
-type CombinedScore = {
-  score: number;
-  reason: RecommendationReason;
-};
-
-type ScoreInput = {
-  productId: string;
-  score: number;
-  reason: string;
-};
-
 @Injectable()
 export class RecommendationService {
   constructor(private readonly databaseService: DatabaseService) {}
 
+  /* ------------------------------------------------------------------------ */
+  /*                         Compute User-Based CF                             */
+  /* ------------------------------------------------------------------------ */
+
   async compute(userId: string): Promise<void> {
     const allInteractions = await this.databaseService.interaction.findMany({
+      where: {
+        action: {
+          in: ['ADD_TO_CART', 'PURCHASE'],
+        },
+      },
       select: {
         userId: true,
         productId: true,
@@ -80,43 +62,39 @@ export class RecommendationService {
     );
 
     if (userInteractions.length === 0) {
-      await this.savePopularProductsAsRecommendations(userId);
+      await this.databaseService.recommendation.deleteMany({
+        where: { userId },
+      });
+
       return;
     }
 
     const matrix = this.buildUserProductMatrix(allInteractions);
 
-    const weightedScores = computeWeightedScores(userInteractions);
-    const itemBasedScores = computeItemBasedScores(userId, matrix);
-    const userBasedScores = computeUserBasedScores(userId, matrix);
-
-    const hybridScores = this.combineScores(
-      weightedScores,
-      itemBasedScores,
-      userBasedScores,
+    const userBasedScores = computeUserBasedScores(
+      userId,
+      matrix,
+      3, // topK: take the 3 most similar users
+      50, // topN: calculate up to 50 candidates before pagination
+      0.2, // minSimilarity
+      2, // minCommonProducts: at least 2 common products
     );
 
-    /**
-     * Section "Recommandé pour vous":
-     * - VIEW / CLICK peuvent rester
-     * - ADD_TO_CART doit plutôt être dans "Reprendre panier"
-     * - PURCHASE doit plutôt être dans "Commander à nouveau"
-     */
-    const excludedProductIds = new Set(
-      userInteractions
-        .filter((interaction) =>
-          ['ADD_TO_CART', 'PURCHASE'].includes(interaction.action),
-        )
-        .map((interaction) => interaction.productId),
-    );
+    await this.databaseService.recommendation.deleteMany({
+      where: { userId },
+    });
 
-    const candidateProductIds = Object.keys(hybridScores).filter(
-      (productId) => !excludedProductIds.has(productId),
-    );
+    if (userBasedScores.length === 0) {
+      return;
+    }
+
+    const candidateProductIds = userBasedScores.map((item) => item.productId);
 
     const activeProducts = await this.databaseService.product.findMany({
       where: {
-        id: { in: candidateProductIds },
+        id: {
+          in: candidateProductIds,
+        },
         isActive: true,
       },
       select: {
@@ -128,40 +106,35 @@ export class RecommendationService {
       activeProducts.map((product) => product.id),
     );
 
-    await this.databaseService.recommendation.deleteMany({
-      where: {
-        userId,
-        productId: {
-          in: Array.from(excludedProductIds),
-        },
-      },
-    });
-
     await Promise.all(
-      Object.entries(hybridScores)
-        .filter(([productId]) => activeProductIds.has(productId))
-        .map(([productId, { score, reason }]) =>
+      userBasedScores
+        .filter((item) => activeProductIds.has(item.productId))
+        .map((item) =>
           this.databaseService.recommendation.upsert({
             where: {
               userId_productId: {
                 userId,
-                productId,
+                productId: item.productId,
               },
             },
             update: {
-              score,
-              reason,
+              score: item.score,
+              reason: 'USER_BASED_CF',
             },
             create: {
               userId,
-              productId,
-              score,
-              reason,
+              productId: item.productId,
+              score: item.score,
+              reason: 'USER_BASED_CF',
             },
           }),
         ),
     );
   }
+
+  /* ------------------------------------------------------------------------ */
+  /*                         Find My Recommendations                           */
+  /* ------------------------------------------------------------------------ */
 
   async findMyRecommendations(
     userId: string,
@@ -172,8 +145,15 @@ export class RecommendationService {
     const limit = query.limit ?? 10;
     const skip = (page - 1) * limit;
 
+    /**
+     * Recompute before returning recommendations.
+     * This keeps Home recommendations fresh after add to cart and purchases.
+     */
+    await this.compute(userId);
+
     const where: Prisma.RecommendationWhereInput = {
       userId,
+      reason: 'USER_BASED_CF',
       product: {
         isActive: true,
       },
@@ -205,75 +185,84 @@ export class RecommendationService {
     };
   }
 
+  /* ------------------------------------------------------------------------ */
+  /*                       Find Product Recommendations                         */
+  /* ------------------------------------------------------------------------ */
 
- async findProductRecommendations(
-  productId: string,
-  query: GetRecommendationsQueryDto,
-  lang: LanguageCode,
-): Promise<GetRecommendationsResponseDto> {
-  const page = query.page ?? 1;
-  const limit = query.limit ?? 10;
-  const skip = (page - 1) * limit;
+  async findProductRecommendations(
+    productId: string,
+    query: GetRecommendationsQueryDto,
+    lang: LanguageCode,
+  ): Promise<GetRecommendationsResponseDto> {
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 10;
+    const skip = (page - 1) * limit;
 
-  const matrix = await this.buildProductDetailsUserProductMatrix();
+    const matrix = await this.buildProductDetailsUserProductMatrix();
 
-  const similarities = computeSimilarItemsForProduct(
-    productId,
-    matrix,
-    50,
-  );
+    const similarities = computeSimilarItemsForProduct(
+      productId,
+      matrix,
+      50,
+      0.1,
+      1,
+    );
 
-  const paginatedSimilarities = similarities.slice(skip, skip + limit);
+    const paginatedSimilarities = similarities.slice(skip, skip + limit);
 
-  const productIds = paginatedSimilarities.map((item) => item.productId);
+    const productIds = paginatedSimilarities.map((item) => item.productId);
 
-  if (productIds.length === 0) {
+    if (productIds.length === 0) {
+      return {
+        pageInfo: buildPageInfo(page, limit, 0),
+        nodes: [],
+      };
+    }
+
+    const select = buildRecommendationSelect();
+
+    const products = await this.databaseService.product.findMany({
+      where: {
+        id: {
+          in: productIds,
+        },
+        isActive: true,
+      },
+      select: select.product.select,
+    });
+
+    const productMap = new Map(
+      products.map((product) => [product.id, product]),
+    );
+
+    const nodes: RecommendationItemDto[] = [];
+
+    for (const similarity of paginatedSimilarities) {
+      const product = productMap.get(similarity.productId);
+
+      if (!product) continue;
+
+      nodes.push({
+        id: `product-recommendation-${product.id}`,
+        userId: '',
+        productId: product.id,
+        score: similarity.score,
+        reason: similarity.reason,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+        product: this.formatProductForFlutter(product, lang),
+      });
+    }
+
     return {
-      pageInfo: buildPageInfo(page, limit, 0),
-      nodes: [],
+      pageInfo: buildPageInfo(page, limit, similarities.length),
+      nodes,
     };
   }
 
-  const select = buildRecommendationSelect();
-
-  const products = await this.databaseService.product.findMany({
-    where: {
-      id: {
-        in: productIds,
-      },
-      isActive: true,
-    },
-    select: select.product.select,
-  });
-
-  const productMap = new Map(
-    products.map((product) => [product.id, product]),
-  );
-
-  const nodes: RecommendationItemDto[] = [];
-
-  for (const similarity of paginatedSimilarities) {
-    const product = productMap.get(similarity.productId);
-
-    if (!product) continue;
-
-    nodes.push({
-      id: `product-recommendation-${product.id}`,
-      userId: '',
-      productId: product.id,
-      score: similarity.score,
-      reason: similarity.reason,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      product: this.formatProductForFlutter(product, lang),
-    });
-  }
-
-  return {
-    pageInfo: buildPageInfo(page, limit, similarities.length),
-    nodes,
-  };
-}
+  /* ------------------------------------------------------------------------ */
+  /*                        Find Dashboard Recommendations                      */
+  /* ------------------------------------------------------------------------ */
 
   async findDashboardRecommendations(
     query: GetRecommendationsQueryDto,
@@ -316,42 +305,70 @@ export class RecommendationService {
     };
   }
 
+  /* ------------------------------------------------------------------------ */
+  /*                  Build Matrix For Product Details Item-Based CF            */
+  /* ------------------------------------------------------------------------ */
 
-
-
-
-
-
- private async buildProductDetailsUserProductMatrix(): Promise<UserProductMatrix> {
-  const interactions = await this.databaseService.interaction.findMany({
-    where: {
-      action: {
-        in: ['ADD_TO_CART', 'PURCHASE'],
+  private async buildProductDetailsUserProductMatrix(): Promise<UserProductMatrix> {
+    const interactions = await this.databaseService.interaction.findMany({
+      where: {
+        action: 'PURCHASE',
       },
-    },
-    select: {
-      userId: true,
-      productId: true,
-      action: true,
-    },
-  });
+      select: {
+        productId: true,
+        metadata: true,
+      },
+    });
 
-  const matrix: UserProductMatrix = {};
+    const ordersMap: Record<string, Record<string, number>> = {};
 
-  for (const interaction of interactions) {
-    if (!matrix[interaction.userId]) {
-      matrix[interaction.userId] = {};
+    for (const interaction of interactions) {
+      const productId = interaction.productId;
+
+      if (!productId) continue;
+
+      const metadata = interaction.metadata as {
+        orderId?: string;
+        quantity?: number;
+      } | null;
+
+      const orderId = metadata?.orderId;
+
+      /**
+       * If there is no orderId, we cannot know which products
+       * were bought together.
+       */
+      if (!orderId) continue;
+
+      if (!ordersMap[orderId]) {
+        ordersMap[orderId] = {};
+      }
+
+      const quantity = metadata?.quantity ?? 1;
+
+      ordersMap[orderId][productId] =
+        (ordersMap[orderId][productId] ?? 0) + quantity;
     }
 
-    const weight = interaction.action === 'PURCHASE' ? 10 : 5;
+    const matrix: UserProductMatrix = {};
 
-    matrix[interaction.userId][interaction.productId] =
-      (matrix[interaction.userId][interaction.productId] ?? 0) + weight;
+    for (const [orderId, products] of Object.entries(ordersMap)) {
+      const productIds = Object.keys(products);
+
+      /**
+       * An order with only one product creates no item-based relation.
+       */
+      if (productIds.length < 2) continue;
+
+      matrix[orderId] = products;
+    }
+
+    return matrix;
   }
 
-  return matrix;
-}
-
+  /* ------------------------------------------------------------------------ */
+  /*                    Build Matrix For Home User-Based CF                     */
+  /* ------------------------------------------------------------------------ */
 
   private buildUserProductMatrix(
     interactions: { userId: string; productId: string; action: string }[],
@@ -371,175 +388,9 @@ export class RecommendationService {
     return matrix;
   }
 
-  private combineScores(
-    weightedScores: ScoreInput[],
-    itemBasedScores: ScoreInput[],
-    userBasedScores: ScoreInput[],
-  ): Record<string, CombinedScore> {
-    const combined: Record<string, CombinedScore> = {};
-
-    const contributions: Record<
-      string,
-      {
-        weighted: number;
-        itemBased: number;
-        userBased: number;
-        weightedReason?: string;
-      }
-    > = {};
-
-    const normalize = (scores: ScoreInput[]) => {
-      if (scores.length === 0) return [];
-
-      const max = Math.max(...scores.map((score) => score.score), 1);
-
-      return scores.map((score) => ({
-        ...score,
-        score: score.score / max,
-      }));
-    };
-
-    const normalizedWeighted = normalize(weightedScores);
-    const normalizedItemBased = normalize(itemBasedScores);
-    const normalizedUserBased = normalize(userBasedScores);
-
-    for (const { productId, score, reason } of normalizedWeighted) {
-      const contribution = HYBRID_WEIGHTS.weighted * score;
-
-      combined[productId] ??= {
-        score: 0,
-        reason,
-      };
-
-      contributions[productId] ??= {
-        weighted: 0,
-        itemBased: 0,
-        userBased: 0,
-      };
-
-      combined[productId].score += contribution;
-      contributions[productId].weighted += contribution;
-      contributions[productId].weightedReason = reason;
-    }
-
-    for (const { productId, score } of normalizedItemBased) {
-      const contribution = HYBRID_WEIGHTS.itemBased * score;
-
-      combined[productId] ??= {
-        score: 0,
-        reason: 'ITEM_BASED_CF',
-      };
-
-      contributions[productId] ??= {
-        weighted: 0,
-        itemBased: 0,
-        userBased: 0,
-      };
-
-      combined[productId].score += contribution;
-      contributions[productId].itemBased += contribution;
-    }
-
-    for (const { productId, score } of normalizedUserBased) {
-      const contribution = HYBRID_WEIGHTS.userBased * score;
-
-      combined[productId] ??= {
-        score: 0,
-        reason: 'USER_BASED_CF',
-      };
-
-      contributions[productId] ??= {
-        weighted: 0,
-        itemBased: 0,
-        userBased: 0,
-      };
-
-      combined[productId].score += contribution;
-      contributions[productId].userBased += contribution;
-    }
-
-    for (const [productId, contribution] of Object.entries(contributions)) {
-      const activeSources = [
-        contribution.weighted > 0 ? 'WEIGHTED_SCORING' : null,
-        contribution.itemBased > 0 ? 'ITEM_BASED_CF' : null,
-        contribution.userBased > 0 ? 'USER_BASED_CF' : null,
-      ].filter(Boolean);
-
-      if (activeSources.length > 1) {
-        combined[productId].reason = 'HYBRID';
-        continue;
-      }
-
-      if (contribution.weighted > 0) {
-        combined[productId].reason =
-          contribution.weightedReason ?? 'WEIGHTED_SCORING';
-      } else if (contribution.itemBased > 0) {
-        combined[productId].reason = 'ITEM_BASED_CF';
-      } else if (contribution.userBased > 0) {
-        combined[productId].reason = 'USER_BASED_CF';
-      }
-    }
-
-    return combined;
-  }
-
-  private async savePopularProductsAsRecommendations(
-    userId: string,
-  ): Promise<void> {
-    const popularProducts = await this.databaseService.interaction.groupBy({
-      by: ['productId'],
-      _count: {
-        productId: true,
-      },
-      orderBy: {
-        _count: {
-          productId: 'desc',
-        },
-      },
-      take: 10,
-    });
-
-    const activeProducts = await this.databaseService.product.findMany({
-      where: {
-        id: {
-          in: popularProducts.map((product) => product.productId),
-        },
-        isActive: true,
-      },
-      select: {
-        id: true,
-      },
-    });
-
-    const activeProductIds = new Set(
-      activeProducts.map((product) => product.id),
-    );
-
-    await Promise.all(
-      popularProducts
-        .filter(({ productId }) => activeProductIds.has(productId))
-        .map(({ productId, _count }) =>
-          this.databaseService.recommendation.upsert({
-            where: {
-              userId_productId: {
-                userId,
-                productId,
-              },
-            },
-            update: {
-              score: _count.productId,
-              reason: 'POPULAR',
-            },
-            create: {
-              userId,
-              productId,
-              score: _count.productId,
-              reason: 'POPULAR',
-            },
-          }),
-        ),
-    );
-  }
+  /* ------------------------------------------------------------------------ */
+  /*                              Formatters                                   */
+  /* ------------------------------------------------------------------------ */
 
   private formatRecommendation(
     recommendation: RecommendationWithProduct,
@@ -574,7 +425,7 @@ export class RecommendationService {
       price: product.price,
       stock: product.stock,
       isActive: product.isActive,
-      createdAt: product.createdAt,   
+      createdAt: product.createdAt,
       updatedAt: product.updatedAt,
       maxQuantityPerOrder: product.maxQuantityPerOrder ?? null,
 

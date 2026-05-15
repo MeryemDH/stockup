@@ -150,6 +150,8 @@ export function computeSimilarItemsForProduct(
   targetProductId: string,
   matrix: UserProductMatrix,
   topN: number = 5,
+  minScore: number = 0.1,
+  minCommonOrders: number = 1,
 ): ItemSimilarity[] {
   const productVectors: Record<string, Record<string, number>> = {};
 

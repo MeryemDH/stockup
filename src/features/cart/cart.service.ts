@@ -75,8 +75,10 @@ export class CartService {
       });
     }
 
-    const updated = await this.reloadCart(cart.id);
-    return this.formatCart(updated, lang);
+const [{ minOrderAmount }, updated] = await Promise.all([
+    this.settingsService.getSettings(),
+    this.reloadCart(cart.id),
+  ]);    return this.formatCart(updated, lang, minOrderAmount);
   }
 
   /* *************************************update-cart***********************************/
@@ -84,6 +86,7 @@ export class CartService {
     userId: string,
     itemId: string,
     dto: UpdateCartItemDto,
+    lang?: LanguageCode,
   ): Promise<AddToCartResponseDto> {
     const item = await this.findOwnedItem(userId, itemId);
     const newQty = item.quantity + dto.delta;
@@ -98,8 +101,12 @@ export class CartService {
       data: { quantity: newQty, updatedAt: new Date() },
     });
 
-    const cart = await this.reloadCart(item.cartId);
-    return this.formatCart(cart);
+     const [{ minOrderAmount }, cart] = await Promise.all([
+    this.settingsService.getSettings(),
+    this.reloadCart(item.cartId),
+  ]);
+
+  return this.formatCart(cart, lang, minOrderAmount);
   }
   /*********************************findAllMobile*********************************** */
   async getCart(
@@ -320,12 +327,14 @@ export class CartService {
   private formatCart(
     cart: CartWithItems,
     lang?: LanguageCode,
+      minOrderAmount: number | null = null,
+
   ): AddToCartResponseDto {
     const items = cart.items.map((item) => this.formatItem(item, lang));
     return {
       id: cart.id,
       items,
-      summary: this.buildSummary(items),
+      summary: this.buildSummary(items, minOrderAmount),
       updatedAt: cart.updatedAt,
     };
   }
