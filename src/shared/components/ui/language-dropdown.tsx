@@ -54,7 +54,7 @@ export function LanguageDropdown({ compact }: LanguageDropdownProps) {
 
       {isOpen && (
         <div
-          className="absolute right-0 top-full mt-1 z-50 min-w-[140px] rounded-[10px] border border-border p-1"
+          className="absolute right-0 top-full mt-1 z-50 min-w-35 rounded-[10px] border border-border p-1"
           style={{ 
             backgroundColor: 'var(--card)',
             boxShadow: 'var(--shadow-md)', 

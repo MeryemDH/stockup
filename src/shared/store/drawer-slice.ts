@@ -28,7 +28,6 @@ export type DrawerKey =
   | CustomerDrawerKey
   | DiscountDrawerKey
   | OrderStatusDrawerKey;
-
 export type TDrawerSlice = {
   drawer: DrawerKey | null;
   openDrawer: (key: DrawerKey) => void;

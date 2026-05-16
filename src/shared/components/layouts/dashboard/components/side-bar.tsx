@@ -14,12 +14,11 @@ import { ChevronLeft } from 'lucide-react';
 import { useGetOrders } from '@features/orders/api/get-orders';
 import { OrderStatus } from '@shared/types/enum';
 import stockUpLogo from '@assets/images/logoprincipal2.png';
-import  stockUpLogoIcon from '@assets/images/logo-icon-principal.png';
+import stockUpLogoIcon from '@assets/images/logo-icon-principal.png';
 
 /* -------------------------------------------------------------------------- */
 /*                                 Component                                  */
 /* -------------------------------------------------------------------------- */
-
 
 export function Sidebar() {
   const { i18n } = useTranslation();
@@ -32,7 +31,7 @@ export function Sidebar() {
     queryParamsInput: { status: OrderStatus.PENDING, limit: 1 }
   });
   const pendingCount = pendingData?.data.pageInfo.totalCount ?? 0;
-  
+
   const groups = buildSideBarItems(i18n.t, pendingCount);
   /* ******************************** RENDERING ******************************* */
 

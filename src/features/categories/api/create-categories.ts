@@ -38,13 +38,9 @@ export const createCategory = async ({
 }: {
   body: CreateCategoryBodyInput;
 }): Promise<ApiCreateCategory> => {
-  console.log('📤 Create category body:', body);
 
-  const response = await apiClient.post('/categories', body);
+  return await apiClient.post('/categories', body);
 
-  console.log('✅ Create category response:', response.data);
-
-  return response.data;
 };
 
 /* -------------------------------------------------------------------------- */
