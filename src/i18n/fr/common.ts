@@ -682,5 +682,13 @@ export const TRANSLATIONS_FR = {
     updatedCategory: 'Catégorie modifiée',
     createdDiscount: 'Promotion créée',
     updatedDiscount: 'Promotion modifiée'
+  },
+  notifications: {
+    title: 'Notifications',
+    markAllRead: 'Tout marquer lu',
+    unread: 'Non lues',
+    all: 'Toutes',
+    empty: 'Aucune notification',
+    loadMore: 'Charger plus'
   }
 };

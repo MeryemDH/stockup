@@ -660,5 +660,13 @@ export const TRANSLATIONS_EN = {
     updatedCategory: 'Updated category',
     createdDiscount: 'Created discount',
     updatedDiscount: 'Updated discount'
-  }
+  },
+  notifications: {
+    title: 'Notifications',
+    markAllRead: 'Mark all read',
+    unread: 'Unread',
+    all: 'All',
+    empty: 'No notifications',
+    loadMore: 'Load more',
+  },
 };
