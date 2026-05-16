@@ -418,4 +418,23 @@ export const ERRORS = {
       message: 'Order total is below the minimum required amount {{min}}',
     },
   },
+
+  /* ── customNotification (10xxx) ─────────────────────────────────── */
+  customNotification: {
+    notFound: {
+      code: 10000,
+      message: 'Custom notification not found',
+      status: HttpStatus.NOT_FOUND,
+    },
+    cannotEditSent: {
+      code: 10001,
+      message: 'Cannot modify a notification that has already been sent',
+      status: HttpStatus.CONFLICT,
+    },
+    scheduledInPast: {
+      code: 10002,
+      message: 'Scheduled date must be in the future',
+      status: HttpStatus.BAD_REQUEST,
+    },
+  },
 } as const satisfies Record<string, Record<string, Error>>;
