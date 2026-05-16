@@ -14,141 +14,74 @@ import i18n from '@i18n/index';
  * This ensures error messages are localized based on the selected language.
  *
  * */
-
 const GLOBAL_ERRORS = [
-  {
-    code: 1000,
-    message: () => i18n.t('errors.nest.notFound')
-  },
-  {
-    code: 1001,
-    message: () => i18n.t('errors.nest.unauthorized')
-  },
-  {
-    code: 1002,
-    message: () => i18n.t('errors.nest.accessDenied')
-  },
-  {
-    code: 1003,
-    message: () => i18n.t('errors.nest.validation')
-  },
-  {
-    code: 1004,
-    message: () => i18n.t('errors.nest.unexpectedError')
-  },
-  {
-    code: 2000,
-    message: () => i18n.t('errors.auth.wrongCredentials')
-  },
-  {
-    code: 2001,
-    message: () => i18n.t('errors.auth.authRequired')
-  },
-  {
-    code: 2002,
-    message: () => i18n.t('errors.auth.authWrongFormat')
-  },
-  {
-    code: 2003,
-    message: () => i18n.t('errors.auth.emailIsAlreadyUsed')
-  },
-  {
-    code: 2004,
-    message: () => i18n.t('errors.auth.missingRefreshToken')
-  },
-  {
-    code: 2005,
-    message: () => i18n.t('errors.auth.invalidRefreshToken')
-  },
-  {
-    code: 2006,
-    message: () => i18n.t('errors.auth.accessDenied')
-  },
-  {
-    code: 2008,
-    message: () => i18n.t('errors.auth.emailIsAlreadyVerified')
-  },
+  /* ── nest (1xxx) ───────────────── */
+  { code: 1000, message: () => i18n.t('errors.nest.notFound') },
+  { code: 1001, message: () => i18n.t('errors.nest.unauthorized') },
+  { code: 1002, message: () => i18n.t('errors.nest.accessDenied') },
+  { code: 1003, message: () => i18n.t('errors.nest.validation') },
+  { code: 1004, message: () => i18n.t('errors.nest.unexpectedError') },
+
+  /* ── auth (2xxx) ───────────────── */
+  { code: 2000, message: () => i18n.t('errors.auth.wrongCredentials') },
+  { code: 2001, message: () => i18n.t('errors.auth.invalidCredentials') },
+  { code: 2002, message: () => i18n.t('errors.auth.authRequired') },
+  { code: 2003, message: () => i18n.t('errors.auth.authWrongFormat') },
+  { code: 2004, message: () => i18n.t('errors.auth.emailIsAlreadyUsed') },
+  { code: 2005, message: () => i18n.t('errors.auth.missingRefreshToken') },
+  { code: 2006, message: () => i18n.t('errors.auth.invalidRefreshToken') },
+  { code: 2007, message: () => i18n.t('errors.auth.accessDenied') },
+  { code: 2008, message: () => i18n.t('errors.auth.emailIsAlreadyVerified') },
   {
     code: 2009,
-    message: () => i18n.t('errors.auth.pinCodeResendLimit')
-  },
-  {
-    code: 2010,
-    message: () => i18n.t('errors.auth.pinCodeIsExpired')
-  },
-  {
-    code: 2011,
-    message: () => i18n.t('errors.auth.invalidPinCode')
-  },
-  {
-    code: 2012,
-    message: () => i18n.t('errors.auth.emailIsNotVerified')
-  },
-  {
-    code: 2013,
     message: () => i18n.t('errors.auth.resetPasswordTokenIsNotExpired')
   },
   {
-    code: 2014,
+    code: 2010,
     message: () => i18n.t('errors.auth.invalidResetPasswordToken')
   },
   {
-    code: 2015,
+    code: 2011,
     message: () => i18n.t('errors.auth.resetPasswordTokenIsExpired')
   },
+  { code: 2012, message: () => i18n.t('errors.auth.invalidResetCredentials') },
+  { code: 2013, message: () => i18n.t('errors.auth.samePassword') },
+  { code: 2014, message: () => i18n.t('errors.auth.phoneNumberIsAlreadyUsed') },
+  { code: 2015, message: () => i18n.t('errors.auth.accountInactive') },
+  { code: 2016, message: () => i18n.t('errors.auth.invalidTokenPayload') },
+  { code: 2017, message: () => i18n.t('errors.auth.accessTokenExpired') },
+  { code: 2018, message: () => i18n.t('errors.auth.jwtAccessSecretMissing') },
+  { code: 2019, message: () => i18n.t('errors.auth.jwtRefreshSecretMissing') },
+
+  /* ── user (3xxx) ───────────────── */
+  { code: 3000, message: () => i18n.t('errors.user.userNotFound') },
+
+  /* ── product (4xxx) ────────────── */
+  { code: 4000, message: () => i18n.t('errors.product.productAlreadyExists') },
+  { code: 4001, message: () => i18n.t('errors.product.productNotFound') },
+  { code: 4002, message: () => i18n.t('errors.product.productIdsNotFound') },
+
+  /* ── category (5xxx) ───────────── */
+  { code: 5000, message: () => i18n.t('errors.category.categoryNotFound') },
   {
-    code: 2016,
-    message: () => i18n.t('errors.auth.samePassword')
+    code: 5001,
+    message: () => i18n.t('errors.category.categoryNameAlreadyUsed')
   },
+  { code: 5002, message: () => i18n.t('errors.category.categoryIdsNotFound') },
+  { code: 5003, message: () => i18n.t('errors.category.categoryHasProducts') },
   {
-    code: 2017,
-    message: () => i18n.t('errors.auth.nextEmailNotFound')
-  },
-  {
-    code: 2018,
-    message: () => i18n.t('errors.auth.phoneNumberIsAlreadyUsed')
-  },
-  {
-    code: 2019,
-    message: () => i18n.t('errors.auth.invalidCurrentPassword')
-  },
-  {
-    code: 2020,
-    message: () => i18n.t('errors.auth.externalApiKeyRequired')
-  },
-  {
-    code: 2021,
-    message: () => i18n.t('errors.auth.invalidExternalApiKey')
-  },
-  {
-    code: 2022,
-    message: () => i18n.t('errors.auth.deleteAccountTokenIsNotExpired')
-  },
-  {
-    code: 2023,
-    message: () => i18n.t('errors.auth.invalidDeleteAccountToken')
-  },
-  {
-    code: 2024,
-    message: () => i18n.t('errors.auth.deleteAccountTokenIsExpired')
-  },
-  {
-    code: 3000,
-    message: () => i18n.t('errors.user.notFound')
-  },
-  {
-    code: 3001,
-    message: () => i18n.t('errors.user.mismatchRoleEstablishment')
-  },
-  {
-    code: 3002,
-    message: () => i18n.t('errors.user.updateFailed')
+    code: 5004,
+    message: () => i18n.t('errors.category.categoryHasProductsdesactivated')
   },
 
-  {
-    code: 5000,
-    message: () => i18n.t('errors.userProfile.notFound')
-  }
+  /* ── internal-user (6xxx) ───────────── */
+
+  { code: 6000, message: () => i18n.t('errors.internalUser.notFound') },
+  { code: 6001, message: () => i18n.t('errors.internalUser.alreadyExists') },
+  { code: 6002, message: () => i18n.t('errors.internalUser.idsNotFound')},
+  { code: 6003, message: () => i18n.t('errors.internalUser.invalidRole')},
+  { code: 6004, message: () => i18n.t('errors.internalUser.invalidStatus')},
+  { code: 6005, message: () => i18n.t('errors.internalUser.adminModificationForbidden')}
 ];
 
 export default GLOBAL_ERRORS;

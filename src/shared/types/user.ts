@@ -1,24 +1,13 @@
-
 /* ------------------------------------------------------------------------ */
 /*                                 Types                                   */
 /* ------------------------------------------------------------------------ */
 import { UserAccountStatus, UserRole } from '@shared/types/enum';
-type UserProfile = {
-  id: string;
-  userId: string;
-  firstName?: string;
-  lastName?: string;
-  phoneNumber?: string;
-  address?: string;
-  city?: string;
-  country?: string;
-  createdAt: string;
-  updatedAt: string;
-};
 
 type User = {
   id: string;
   email: string;
+  username: string;
+  isVerified: boolean;
   role: UserRole;
   accountStatus: UserAccountStatus;
   createdAt: string;
@@ -26,4 +15,16 @@ type User = {
   profile?: UserProfile;
 };
 
-export type { User, UserProfile };
+type UserProfile = {
+  id: string;
+  phoneNumber: string;
+  shopName: string;
+  address: string;
+  city: string;
+  postalCode: string;
+  mapsUrl: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type { User };

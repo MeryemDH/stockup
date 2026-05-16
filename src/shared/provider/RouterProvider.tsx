@@ -11,6 +11,9 @@ import {
 // Stores
 import { useStore } from '@shared/store';
 
+// Hooks
+import { useI18nSync } from '@shared/hooks/use-i18n-sync';
+
 // Providers
 import { queryClient } from '@lib/react-query';
 import { routeTree } from '../../routeTree.gen';
@@ -43,7 +46,9 @@ declare module '@tanstack/react-router' {
 
 export default function RouterProvider() {
   const { authenticatedUser } = useStore();
-
+  
+  // Synchronize i18n language with store on mount and when it changes
+  useI18nSync();
   return (
     <NativeRouterProvider
       router={router}
