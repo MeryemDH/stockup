@@ -174,7 +174,11 @@ export class CategoryController {
    * Hard-deletes one or more categories.
    *
    * @param deleteCategoriesBodyDto - The request with category IDs array.
+<<<<<<< HEAD
    * @returns A Promise with a DeleteResponseDto containing deleted count.
+=======
+   * @returns A Promise with a DeleteCategoriesResponseDto containing deleted count.
+>>>>>>> origin/main
    * @throws AppException if one or more category IDs do not exist.
    */
   delete(

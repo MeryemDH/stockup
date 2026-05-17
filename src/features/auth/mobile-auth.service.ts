@@ -342,7 +342,6 @@ export class MobileAuthService {
       user: this.formatUser(user),
     };
   }
-
   /*************************************signOut***********************************/
   async mobileSignOut(
     refreshToken: string | undefined,
