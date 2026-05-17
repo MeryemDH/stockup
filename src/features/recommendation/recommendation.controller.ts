@@ -14,6 +14,7 @@ import { RECOMMENDATION_ROUTE } from './constants/recommendation.routes';
 import { GetRecommendationsQueryDto } from './dto/requests/get-recommendations-query.dto';
 import { GetRecommendationsResponseDto } from './dto/responses/get-recommendations.dto';
 import { RecommendationService } from './recommendation.service';
+import { GetRecommendationSectionsResponseDto } from './dto/responses/get-recommendation-sections.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                         Recommendation Controller                          */
@@ -41,6 +42,27 @@ export class RecommendationController {
       lang,
     );
   }
+
+    @Get(RECOMMENDATION_ROUTE.FIND_MY_SECTIONS.path)
+@Roles(Role.CUSTOMER)
+@ResponseMessage(RECOMMENDATION_ROUTE.FIND_MY_SECTIONS.responseMessage)
+@SwaggerResponse({
+  ...RECOMMENDATION_ROUTE.FIND_MY_SECTIONS,
+  type: GetRecommendationSectionsResponseDto,
+})
+findMyRecommendationSections(
+  @Query() query: GetRecommendationsQueryDto,
+  @CurrentUser() user: SafeUser,
+  @CurrentLang() lang: LanguageCode,
+): Promise<GetRecommendationSectionsResponseDto> {
+  return this.recommendationService.findMyRecommendationSections(
+    user.id,
+    query,
+    lang,
+  );
+}
+
+
 @Get(RECOMMENDATION_ROUTE.FIND_BY_PRODUCT.path)
 @Roles(Role.CUSTOMER)
 @ResponseMessage(RECOMMENDATION_ROUTE.FIND_BY_PRODUCT.responseMessage)
@@ -72,4 +94,6 @@ findProductRecommendations(
   ): Promise<GetRecommendationsResponseDto> {
     return this.recommendationService.findDashboardRecommendations(query, lang);
   }
+
+
 }

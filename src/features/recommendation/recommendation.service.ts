@@ -30,6 +30,7 @@ import {
   buildRecommendationSelect,
   RecommendationWithProduct,
 } from './constants/recommendation.include';
+import { GetRecommendationSectionsResponseDto } from './dto/responses/get-recommendation-sections.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                           Recommendation Service                           */
@@ -57,18 +58,6 @@ export class RecommendationService {
       },
     });
 
-    const userInteractions = allInteractions.filter(
-      (interaction) => interaction.userId === userId,
-    );
-
-    if (userInteractions.length === 0) {
-      await this.databaseService.recommendation.deleteMany({
-        where: { userId },
-      });
-
-      return;
-    }
-
     const matrix = this.buildUserProductMatrix(allInteractions);
 
     const userBasedScores = computeUserBasedScores(
@@ -80,15 +69,25 @@ export class RecommendationService {
       2, // minCommonProducts: at least 2 common products
     );
 
+    const frequentlyReorderedScores =
+      await this.computeFrequentlyReorderedScores(userId, 20);
+
+    const allScores = [...userBasedScores, ...frequentlyReorderedScores];
+
     await this.databaseService.recommendation.deleteMany({
-      where: { userId },
+      where: {
+        userId,
+        reason: {
+          in: ['USER_BASED_CF', 'FREQUENTLY_REORDERED'],
+        },
+      },
     });
 
-    if (userBasedScores.length === 0) {
+    if (allScores.length === 0) {
       return;
     }
 
-    const candidateProductIds = userBasedScores.map((item) => item.productId);
+    const candidateProductIds = allScores.map((item) => item.productId);
 
     const activeProducts = await this.databaseService.product.findMany({
       where: {
@@ -106,32 +105,25 @@ export class RecommendationService {
       activeProducts.map((product) => product.id),
     );
 
+    const activeScores = allScores.filter((item) =>
+      activeProductIds.has(item.productId),
+    );
+
     await Promise.all(
-      userBasedScores
-        .filter((item) => activeProductIds.has(item.productId))
-        .map((item) =>
-          this.databaseService.recommendation.upsert({
-            where: {
-              userId_productId: {
-                userId,
-                productId: item.productId,
-              },
-            },
-            update: {
-              score: item.score,
-              reason: 'USER_BASED_CF',
-            },
-            create: {
-              userId,
-              productId: item.productId,
-              score: item.score,
-              reason: 'USER_BASED_CF',
-            },
-          }),
-        ),
+      activeScores.map((item) =>
+        this.databaseService.recommendation.create({
+          data: {
+            userId,
+            productId: item.productId,
+            score: item.score,
+            reason: item.reason,
+          },
+        }),
+      ),
     );
   }
 
+  
   /* ------------------------------------------------------------------------ */
   /*                         Find My Recommendations                           */
   /* ------------------------------------------------------------------------ */
@@ -184,6 +176,96 @@ export class RecommendationService {
       ),
     };
   }
+
+
+ /* ------------------------------------------------------------------------ */
+/*                     Find My Recommendation Sections                       */
+/* ------------------------------------------------------------------------ */
+
+async findMyRecommendationSections(
+  userId: string,
+  query: GetRecommendationsQueryDto,
+  lang: LanguageCode,
+): Promise<GetRecommendationSectionsResponseDto> {
+  const page = query.page ?? 1;
+  const limit = query.limit ?? 10;
+  const skip = (page - 1) * limit;
+
+  /**
+   * Recompute before returning recommendation sections.
+   * This keeps Home recommendations fresh after add to cart and purchases.
+   */
+  await this.compute(userId);
+
+  const select = buildRecommendationSelect();
+
+  const userBasedWhere: Prisma.RecommendationWhereInput = {
+    userId,
+    reason: 'USER_BASED_CF',
+    product: {
+      isActive: true,
+    },
+  };
+
+  const frequentlyReorderedWhere: Prisma.RecommendationWhereInput = {
+    userId,
+    reason: 'FREQUENTLY_REORDERED',
+    product: {
+      isActive: true,
+    },
+  };
+
+  const [
+    userBasedRecommendations,
+    userBasedTotalCount,
+    frequentlyReorderedRecommendations,
+    frequentlyReorderedTotalCount,
+  ] = await Promise.all([
+    this.databaseService.recommendation.findMany({
+      where: userBasedWhere,
+      skip,
+      take: limit,
+      orderBy: {
+        score: 'desc',
+      },
+      select,
+    }),
+
+    this.databaseService.recommendation.count({
+      where: userBasedWhere,
+    }),
+
+    this.databaseService.recommendation.findMany({
+      where: frequentlyReorderedWhere,
+      skip,
+      take: limit,
+      orderBy: {
+        score: 'desc',
+      },
+      select,
+    }),
+
+    this.databaseService.recommendation.count({
+      where: frequentlyReorderedWhere,
+    }),
+  ]);
+
+  return {
+    userBased: {
+      pageInfo: buildPageInfo(page, limit, userBasedTotalCount),
+      nodes: userBasedRecommendations.map((recommendation) =>
+        this.formatRecommendation(recommendation, lang),
+      ),
+    },
+
+    frequentlyReordered: {
+      pageInfo: buildPageInfo(page, limit, frequentlyReorderedTotalCount),
+      nodes: frequentlyReorderedRecommendations.map((recommendation) =>
+        this.formatRecommendation(recommendation, lang),
+      ),
+    },
+  };
+}
 
   /* ------------------------------------------------------------------------ */
   /*                       Find Product Recommendations                         */
@@ -482,5 +564,45 @@ export class RecommendationService {
       translations[0]?.text ??
       ''
     );
+  }
+
+  private async computeFrequentlyReorderedScores(
+    userId: string,
+    topN: number = 20,
+  ): Promise<{ productId: string; score: number; reason: string }[]> {
+    const orderItems = await this.databaseService.orderItem.findMany({
+      where: {
+        order: {
+          userId,
+        },
+        product: {
+          isActive: true,
+        },
+      },
+      select: {
+        productId: true,
+        quantity: true,
+      },
+    });
+
+    if (orderItems.length === 0) {
+      return [];
+    }
+
+    const scoreMap: Record<string, number> = {};
+
+    for (const item of orderItems) {
+      scoreMap[item.productId] =
+        (scoreMap[item.productId] ?? 0) + (item.quantity ?? 1);
+    }
+
+    return Object.entries(scoreMap)
+      .map(([productId, score]) => ({
+        productId,
+        score,
+        reason: 'FREQUENTLY_REORDERED',
+      }))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, topN);
   }
 }

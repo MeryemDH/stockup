@@ -46,4 +46,16 @@ FIND_BY_PRODUCT: {
       ERRORS.nest.validation,
     ],
   },
+  FIND_MY_SECTIONS: {
+  path: 'me/sections',
+  status: HttpStatus.OK,
+  responseMessage: SUCCESS_MESSAGES.recommendation.retrievedAll,
+  description: 'Retrieve personalized recommendations grouped by section',
+  errors: [
+    ERRORS.auth.authRequired,
+    ERRORS.auth.accessDenied,
+    ERRORS.nest.validation,
+  ],
+},
+
 };
