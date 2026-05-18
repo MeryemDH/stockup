@@ -433,8 +433,21 @@ export const ERRORS = {
     },
     scheduledInPast: {
       code: 10002,
-      message: 'Scheduled date must be in the future',
+      message: 'Scheduled date cannot be in the past',
       status: HttpStatus.BAD_REQUEST,
+    },
+    scheduledBeforeCurrent: {
+      code: 10003,
+      message: 'New scheduled date must be after the current scheduled date',
+      status: HttpStatus.BAD_REQUEST,
+    },
+  },
+  /* ── notification (11xxx) ───────────────────────────────────────── */
+  notification: {
+    notFound: {
+      code: 11000,
+      message: 'One or more notifications not found',
+      status: HttpStatus.NOT_FOUND,
     },
   },
 } as const satisfies Record<string, Record<string, Error>>;

@@ -1,6 +1,13 @@
+/* ************************************************************************** */
+/*                                Dependencies                                */
+/* ************************************************************************** */
+
 import { ApiProperty } from '@nestjs/swagger';
 import { StockStatus } from 'src/utils/enums';
 
+/* -------------------------------------------------------------------------- */
+/*                                Stock Alert Product Item                               */
+/* -------------------------------------------------------------------------- */
 export class StockAlertProductDto {
   @ApiProperty() id: string;
   @ApiProperty() name: string;
@@ -14,5 +21,6 @@ export class StockAlertsResponseDto {
   @ApiProperty({ type: Number }) totalAlerts: number;
   @ApiProperty({ type: Number }) lowStock: number;
   @ApiProperty({ type: Number }) outOfStock: number;
-  @ApiProperty({ type: [StockAlertProductDto] }) products: StockAlertProductDto[];
+  @ApiProperty({ type: [StockAlertProductDto] })
+  products: StockAlertProductDto[];
 }

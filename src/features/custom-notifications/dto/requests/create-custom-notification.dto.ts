@@ -1,5 +1,4 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
 import {
   IsDateString,
   IsNotEmpty,
@@ -7,7 +6,6 @@ import {
   IsString,
   IsUrl,
   MinLength,
-  ValidateIf,
 } from 'class-validator';
 
 export class CreateCustomNotificationDto {
@@ -16,6 +14,12 @@ export class CreateCustomNotificationDto {
   @IsNotEmpty()
   @MinLength(2)
   titleFr: string;
+
+  @ApiProperty({ example: 'Special offer' })
+  @IsString()
+  @IsNotEmpty()
+  @MinLength(2)
+  titleEn: string;
 
   @ApiProperty({ example: 'عرض خاص' })
   @IsString()
@@ -27,6 +31,11 @@ export class CreateCustomNotificationDto {
   @IsString()
   @IsNotEmpty()
   bodyFr: string;
+
+  @ApiProperty({ example: 'Enjoy 20% off the entire collection.' })
+  @IsString()
+  @IsNotEmpty()
+  bodyEn: string;
 
   @ApiProperty({ example: 'استمتع بخصم 20% على المجموعة كاملة.' })
   @IsString()

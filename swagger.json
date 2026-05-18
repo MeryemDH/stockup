@@ -30,17 +30,12 @@
           }
         },
         "responses": {
-          "204": {
+          "201": {
             "description": ""
           }
         },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
         "tags": [
-          "notifications"
+          "Notifications"
         ]
       },
       "delete": {
@@ -56,17 +51,12 @@
           }
         ],
         "responses": {
-          "204": {
+          "200": {
             "description": ""
           }
         },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
         "tags": [
-          "notifications"
+          "Notifications"
         ]
       }
     },
@@ -137,13 +127,37 @@
             }
           }
         },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
         "tags": [
-          "notifications"
+          "Notifications"
+        ]
+      },
+      "delete": {
+        "operationId": "NotificationsController_deleteNotifications",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteNotificationsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Notification(s) deleted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Notifications"
         ]
       }
     },
@@ -163,13 +177,8 @@
             }
           }
         },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
         "tags": [
-          "notifications"
+          "Notifications"
         ]
       }
     },
@@ -191,13 +200,8 @@
             "description": ""
           }
         },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
         "tags": [
-          "notifications"
+          "Notifications"
         ]
       }
     },
@@ -210,13 +214,8 @@
             "description": ""
           }
         },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
         "tags": [
-          "notifications"
+          "Notifications"
         ]
       }
     },
@@ -229,13 +228,8 @@
             "description": ""
           }
         },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
         "tags": [
-          "notifications"
+          "Notifications"
         ]
       }
     },
@@ -259,19 +253,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CustomNotificationDto"
+                  "$ref": "#/components/schemas/CreateCustomNotificationResponseDto"
                 }
               }
             }
           }
         },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
         "tags": [
-          "custom-notifications"
+          "CustomNotifications"
         ]
       },
       "get": {
@@ -305,6 +294,15 @@
                 "FAILED"
               ]
             }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "Offre",
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -319,13 +317,8 @@
             }
           }
         },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
         "tags": [
-          "custom-notifications"
+          "CustomNotifications"
         ]
       },
       "delete": {
@@ -346,13 +339,8 @@
             "description": ""
           }
         },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
         "tags": [
-          "custom-notifications"
+          "CustomNotifications"
         ]
       }
     },
@@ -391,13 +379,8 @@
             }
           }
         },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
         "tags": [
-          "custom-notifications"
+          "CustomNotifications"
         ]
       }
     },
@@ -5683,6 +5666,246 @@
           "count"
         ]
       },
+      "DeleteResponseDto": {
+        "type": "object",
+        "properties": {
+          "deletedCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "deletedCount"
+        ]
+      },
+      "DeleteNotificationsDto": {
+        "type": "object",
+        "properties": {
+          "notificationsIds": {
+            "example": [
+              "id1",
+              "id2"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "notificationsIds"
+        ]
+      },
+      "CreateCustomNotificationResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "titleKeyId": {
+            "type": "string"
+          },
+          "bodyKeyId": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "scheduledAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SCHEDULED",
+              "SENT",
+              "FAILED"
+            ]
+          },
+          "createdById": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "titleKeyId",
+          "bodyKeyId",
+          "scheduledAt",
+          "status",
+          "createdById",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CreateCustomNotificationDto": {
+        "type": "object",
+        "properties": {
+          "titleFr": {
+            "type": "string",
+            "example": "Offre spéciale"
+          },
+          "titleEn": {
+            "type": "string",
+            "example": "Special offer"
+          },
+          "titleAr": {
+            "type": "string",
+            "example": "عرض خاص"
+          },
+          "bodyFr": {
+            "type": "string",
+            "example": "Profitez de -20% sur toute la collection."
+          },
+          "bodyEn": {
+            "type": "string",
+            "example": "Enjoy 20% off the entire collection."
+          },
+          "bodyAr": {
+            "type": "string",
+            "example": "استمتع بخصم 20% على المجموعة كاملة."
+          },
+          "imageUrl": {
+            "type": "string",
+            "example": "https://cdn.example.com/promo.jpg"
+          },
+          "scheduledAt": {
+            "type": "string",
+            "example": "2026-05-20T09:00:00.000Z"
+          }
+        },
+        "required": [
+          "titleFr",
+          "titleEn",
+          "titleAr",
+          "bodyFr",
+          "bodyEn",
+          "bodyAr",
+          "scheduledAt"
+        ]
+      },
+      "PageInfoDto": {
+        "type": "object",
+        "properties": {
+          "currentPage": {
+            "type": "number",
+            "example": 1
+          },
+          "totalCount": {
+            "type": "number",
+            "example": 50
+          },
+          "totalPages": {
+            "type": "number",
+            "example": 5
+          },
+          "hasNextPage": {
+            "type": "boolean",
+            "example": true
+          },
+          "hasPreviousPage": {
+            "type": "boolean",
+            "example": false
+          }
+        },
+        "required": [
+          "currentPage",
+          "totalCount",
+          "totalPages",
+          "hasNextPage",
+          "hasPreviousPage"
+        ]
+      },
+      "LanguageDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "FR",
+              "EN",
+              "AR"
+            ],
+            "example": "FR",
+            "description": "Code de la langue (enum)"
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "TranslationItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "uuid-translation-id",
+            "description": "Identifiant unique de la traduction"
+          },
+          "text": {
+            "type": "string",
+            "example": "Électronique",
+            "description": "Texte traduit"
+          },
+          "language": {
+            "description": "Langue de la traduction",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LanguageDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "language"
+        ]
+      },
+      "LocalizedTextDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "uuid-localized-text-id",
+            "description": "Identifiant du texte localisé"
+          },
+          "originalText": {
+            "type": "string",
+            "example": "Electronics",
+            "description": "Texte original"
+          },
+          "originalLanguage": {
+            "description": "Langue originale",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LanguageDto"
+              }
+            ]
+          },
+          "translations": {
+            "description": "Liste des traductions disponibles",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TranslationItemDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "originalText",
+          "originalLanguage",
+          "translations"
+        ]
+      },
       "CustomNotificationDto": {
         "type": "object",
         "properties": {
@@ -5690,10 +5913,10 @@
             "type": "string"
           },
           "titleI18n": {
-            "type": "object"
+            "$ref": "#/components/schemas/LocalizedTextDto"
           },
           "bodyI18n": {
-            "type": "object"
+            "$ref": "#/components/schemas/LocalizedTextDto"
           },
           "imageUrl": {
             "type": "string",
@@ -5738,74 +5961,6 @@
           "updatedAt"
         ]
       },
-      "CreateCustomNotificationDto": {
-        "type": "object",
-        "properties": {
-          "titleFr": {
-            "type": "string",
-            "example": "Offre spéciale"
-          },
-          "titleAr": {
-            "type": "string",
-            "example": "عرض خاص"
-          },
-          "bodyFr": {
-            "type": "string",
-            "example": "Profitez de -20% sur toute la collection."
-          },
-          "bodyAr": {
-            "type": "string",
-            "example": "استمتع بخصم 20% على المجموعة كاملة."
-          },
-          "imageUrl": {
-            "type": "string",
-            "example": "https://cdn.example.com/promo.jpg"
-          },
-          "scheduledAt": {
-            "type": "string",
-            "example": "2026-05-20T09:00:00.000Z"
-          }
-        },
-        "required": [
-          "titleFr",
-          "titleAr",
-          "bodyFr",
-          "bodyAr",
-          "scheduledAt"
-        ]
-      },
-      "PageInfoDto": {
-        "type": "object",
-        "properties": {
-          "currentPage": {
-            "type": "number",
-            "example": 1
-          },
-          "totalCount": {
-            "type": "number",
-            "example": 50
-          },
-          "totalPages": {
-            "type": "number",
-            "example": 5
-          },
-          "hasNextPage": {
-            "type": "boolean",
-            "example": true
-          },
-          "hasPreviousPage": {
-            "type": "boolean",
-            "example": false
-          }
-        },
-        "required": [
-          "currentPage",
-          "totalCount",
-          "totalPages",
-          "hasNextPage",
-          "hasPreviousPage"
-        ]
-      },
       "GetCustomNotificationsResponseDto": {
         "type": "object",
         "properties": {
@@ -5831,6 +5986,10 @@
             "type": "string",
             "example": "Offre spéciale"
           },
+          "titleEn": {
+            "type": "string",
+            "example": "Special offer"
+          },
           "titleAr": {
             "type": "string",
             "example": "عرض خاص"
@@ -5838,6 +5997,10 @@
           "bodyFr": {
             "type": "string",
             "example": "Profitez de -20% sur toute la collection."
+          },
+          "bodyEn": {
+            "type": "string",
+            "example": "Enjoy 20% off the entire collection."
           },
           "bodyAr": {
             "type": "string",
@@ -6348,88 +6511,6 @@
         "required": [
           "resetPasswordToken",
           "newPassword"
-        ]
-      },
-      "LanguageDto": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "string",
-            "enum": [
-              "FR",
-              "EN",
-              "AR"
-            ],
-            "example": "FR",
-            "description": "Code de la langue (enum)"
-          }
-        },
-        "required": [
-          "code"
-        ]
-      },
-      "TranslationItemDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "example": "uuid-translation-id",
-            "description": "Identifiant unique de la traduction"
-          },
-          "text": {
-            "type": "string",
-            "example": "Électronique",
-            "description": "Texte traduit"
-          },
-          "language": {
-            "description": "Langue de la traduction",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LanguageDto"
-              }
-            ]
-          }
-        },
-        "required": [
-          "id",
-          "text",
-          "language"
-        ]
-      },
-      "LocalizedTextDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "example": "uuid-localized-text-id",
-            "description": "Identifiant du texte localisé"
-          },
-          "originalText": {
-            "type": "string",
-            "example": "Electronics",
-            "description": "Texte original"
-          },
-          "originalLanguage": {
-            "description": "Langue originale",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LanguageDto"
-              }
-            ]
-          },
-          "translations": {
-            "description": "Liste des traductions disponibles",
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/TranslationItemDto"
-            }
-          }
-        },
-        "required": [
-          "id",
-          "originalText",
-          "originalLanguage",
-          "translations"
         ]
       },
       "Categories": {
@@ -7073,17 +7154,6 @@
             }
           }
         }
-      },
-      "DeleteResponseDto": {
-        "type": "object",
-        "properties": {
-          "deletedCount": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "deletedCount"
-        ]
       },
       "DeleteProductsBodyDto": {
         "type": "object",

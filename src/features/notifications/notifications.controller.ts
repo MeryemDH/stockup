@@ -22,8 +22,10 @@ import { Roles } from 'src/common/decorators/roles.decorator';
 import { ResponseMessage } from 'src/common/decorators/response-message.decorator';
 import { SwaggerResponse } from 'src/common/decorators/swagger-response.decorator';
 import type { SafeUser } from 'src/features/auth/types';
+import { DeleteNotificationsDto } from './dto/requests/delete-notifications.dto';
 import { GetNotificationsQueryDto } from './dto/requests/get-notifications.dto';
 import { RegisterDeviceTokenDto } from './dto/requests/register-device-token.dto';
+import { DeleteResponseDto } from 'src/common/dto/responses/delete.dto';
 import { NotificationsService } from './notifications.service';
 import { SseProvider } from './providers/sse.provider';
 import { NOTIFICATION_ROUTE } from './constants/notification.routes';
@@ -44,7 +46,6 @@ export class NotificationsController {
   /* ─── Mobile only: register FCM token ───────────────────────────────── */
   @Post(NOTIFICATION_ROUTE.REGISTER_TOKEN.path)
   @Roles(Role.CUSTOMER)
-  @HttpCode(HttpStatus.NO_CONTENT)
   @ResponseMessage(NOTIFICATION_ROUTE.REGISTER_TOKEN.responseMessage)
   registerToken(
     @CurrentUser() user: SafeUser,
@@ -56,7 +57,6 @@ export class NotificationsController {
   /* ─── Mobile only: unregister FCM token (logout) ────────────────────── */
   @Delete(NOTIFICATION_ROUTE.REMOVE_TOKEN.path)
   @Roles(Role.CUSTOMER)
-  @HttpCode(HttpStatus.NO_CONTENT)
   @ResponseMessage(NOTIFICATION_ROUTE.REMOVE_TOKEN.responseMessage)
   removeToken(
     @CurrentUser() user: SafeUser,
@@ -112,6 +112,18 @@ export class NotificationsController {
   @ResponseMessage(NOTIFICATION_ROUTE.MARK_ALL_READ.responseMessage)
   markAllAsRead(@CurrentUser() user: SafeUser): Promise<void> {
     return this.notificationsService.markAllAsRead(user.id);
+  }
+
+  /* ─── All roles: delete one or many notifications ───────────────────── */
+  @Delete(NOTIFICATION_ROUTE.DELETE.path)
+  @Roles(Role.CUSTOMER, Role.ADMIN, Role.SUPPORT)
+  @ResponseMessage(NOTIFICATION_ROUTE.DELETE.responseMessage)
+  @SwaggerResponse({ ...NOTIFICATION_ROUTE.DELETE, type: DeleteResponseDto })
+  deleteNotifications(
+    @CurrentUser() user: SafeUser,
+    @Body() dto: DeleteNotificationsDto,
+  ): Promise<DeleteResponseDto> {
+    return this.notificationsService.deleteNotifications(user.id, dto);
   }
 
   /* ─── Admin & Support only: SSE real-time stream ────────────────────── */

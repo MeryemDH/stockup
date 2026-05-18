@@ -82,6 +82,7 @@ export const SUCCESS_MESSAGES = {
     unreadCount: 'Unread count retrieved successfully',
     markedRead: 'Notification marked as read',
     markedAllRead: 'All notifications marked as read',
+    deleted: 'Notification(s) deleted successfully',
   },
   customNotifications: {
     created: 'Custom notification scheduled successfully',

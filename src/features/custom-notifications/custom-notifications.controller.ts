@@ -13,7 +13,6 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from 'src/common/decorators/current-user.decorator';
 import { Roles } from 'src/common/decorators/roles.decorator';
 import { ResponseMessage } from 'src/common/decorators/response-message.decorator';
@@ -25,17 +24,15 @@ import { CreateCustomNotificationDto } from './dto/requests/create-custom-notifi
 import { UpdateCustomNotificationDto } from './dto/requests/update-custom-notification.dto';
 import { DeleteManyCustomNotificationsDto } from './dto/requests/delete-many-custom-notifications.dto';
 import { GetCustomNotificationsDto } from './dto/requests/get-custom-notifications.dto';
-import {
-  CustomNotificationDto,
-  GetCustomNotificationsResponseDto,
-} from './dto/responses/custom-notification.dto';
+import { CreateCustomNotificationResponseDto } from './dto/responses/custom-notification.dto';
+import type { SafeUser } from '../auth/types';
+import { GetCustomNotificationsResponseDto } from './dto/responses/get-custom-notifications.dto';
+import { CustomNotificationDto } from './dto/responses/update-custom-notification.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                       Custom Notifications Controller                      */
 /* -------------------------------------------------------------------------- */
 
-@ApiTags('custom-notifications')
-@ApiBearerAuth()
 @Roles(Role.ADMIN)
 @Controller(CUSTOM_NOTIFICATIONS_ROUTE.BASE)
 export class CustomNotificationsController {
@@ -46,13 +43,13 @@ export class CustomNotificationsController {
   @ResponseMessage(CUSTOM_NOTIFICATIONS_ROUTE.CREATE.responseMessage)
   @SwaggerResponse({
     ...CUSTOM_NOTIFICATIONS_ROUTE.CREATE,
-    type: CustomNotificationDto,
+    type: CreateCustomNotificationResponseDto,
   })
   create(
-    @CurrentUser('id') userId: string,
+    @CurrentUser() user: SafeUser,
     @Body() dto: CreateCustomNotificationDto,
-  ): Promise<CustomNotificationDto> {
-    return this.service.create(userId, dto);
+  ): Promise<CreateCustomNotificationResponseDto> {
+    return this.service.create(user.id, dto);
   }
 
   /* ─── GET / — paginated list ────────────────────────────────────────── */

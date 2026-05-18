@@ -3,10 +3,14 @@
 /* ************************************************************************** */
 import { Injectable, Logger } from '@nestjs/common';
 import { NotificationType } from '@prisma/client';
+import { AppException } from 'src/common/exceptions/app.exception';
+import { ERRORS } from 'src/utils/constants/error-message.constant';
 import { LanguageCode } from 'src/utils/enums';
 import { buildCursorPageInfo } from 'src/utils/helpers/build-page-info.helper';
 import { buildCursorResult } from 'src/utils/helpers/build-cursor-result.helper';
 import { DatabaseService } from 'src/database/database.service';
+import { DeleteResponseDto } from 'src/common/dto/responses/delete.dto';
+import { DeleteNotificationsDto } from './dto/requests/delete-notifications.dto';
 import { GetNotificationsQueryDto } from './dto/requests/get-notifications.dto';
 import { RegisterDeviceTokenDto } from './dto/requests/register-device-token.dto';
 import { NotificationDto } from './dto/responses/notification.dto';
@@ -149,6 +153,27 @@ export class NotificationsService {
       where: { userId, isRead: false },
       data: { isRead: true, readAt: new Date() },
     });
+  }
+
+  /* ──────────────────────── deleteNotifications ──────────────────────────── */
+
+  async deleteNotifications(
+    userId: string,
+    dto: DeleteNotificationsDto,
+  ): Promise<DeleteResponseDto> {
+    const found = await this.db.notification.findMany({
+      where: { id: { in: dto.notificationsIds }, userId },
+      select: { id: true },
+    });
+
+    if (found.length !== dto.notificationsIds.length) {
+      throw new AppException(ERRORS.notification.notFound);
+    }
+
+    const { count } = await this.db.notification.deleteMany({
+      where: { id: { in: dto.notificationsIds }, userId },
+    });
+    return { deletedCount: count };
   }
 
   /* ───────────────────────── registerDeviceToken ─────────────────────────── */

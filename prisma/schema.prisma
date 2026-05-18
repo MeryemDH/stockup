@@ -91,14 +91,16 @@ enum OrderStatus {
 
 
 model TranslationKey {
-  id                   String        @id @default(cuid())
-  createdAt            DateTime      @default(now())
-  updatedAt            DateTime      @updatedAt
-  categoryDescriptions Category[]    @relation("CategoryDescription")
-  categoryDisplayNames Category[]    @relation("CategoryDisplayName")
-  productDescriptions  Product[]     @relation("ProductDescription")
-  productDisplayNames  Product[]     @relation("ProductDisplayName")
-  translations         Translation[]
+  id                        String               @id @default(cuid())
+  createdAt                 DateTime             @default(now())
+  updatedAt                 DateTime             @updatedAt
+  categoryDescriptions      Category[]           @relation("CategoryDescription")
+  categoryDisplayNames      Category[]           @relation("CategoryDisplayName")
+  productDescriptions       Product[]            @relation("ProductDescription")
+  productDisplayNames       Product[]            @relation("ProductDisplayName")
+  customNotificationTitles  CustomNotification[] @relation("CustomNotificationTitle")
+  customNotificationBodies  CustomNotification[] @relation("CustomNotificationBody")
+  translations              Translation[]
 }
 
 model Translation {
@@ -237,17 +239,19 @@ model Notification {
 /* ************************************************************************ */
 
 model CustomNotification {
-  id          String                    @id @default(cuid())
-  titleI18n   Json                      // { fr: string, ar: string }
-  bodyI18n    Json                      // { fr: string, ar: string }
+  id          String                   @id @default(cuid())
+  titleKeyId  String
+  titleKey    TranslationKey           @relation("CustomNotificationTitle", fields: [titleKeyId], references: [id])
+  bodyKeyId   String
+  bodyKey     TranslationKey           @relation("CustomNotificationBody", fields: [bodyKeyId], references: [id])
   imageUrl    String?
   scheduledAt DateTime
-  status      CustomNotificationStatus  @default(SCHEDULED)
+  status      CustomNotificationStatus @default(SCHEDULED)
   sentAt      DateTime?
   createdById String
-  createdBy   User                      @relation(fields: [createdById], references: [id])
-  createdAt   DateTime                  @default(now())
-  updatedAt   DateTime                  @updatedAt
+  createdBy   User                     @relation(fields: [createdById], references: [id])
+  createdAt   DateTime                 @default(now())
+  updatedAt   DateTime                 @updatedAt
 
   @@index([status, scheduledAt])
 }

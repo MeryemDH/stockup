@@ -52,6 +52,14 @@ export const NOTIFICATION_ROUTE = {
     errors: [],
   },
 
+  DELETE: {
+    path: '',
+    status: HttpStatus.NO_CONTENT,
+    responseMessage: SUCCESS_MESSAGES.notifications.deleted,
+    description: SUCCESS_MESSAGES.notifications.deleted,
+    errors: [],
+  },
+
   STREAM: {
     path: 'stream',
     status: HttpStatus.OK,
