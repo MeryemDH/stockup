@@ -419,14 +419,51 @@ export const ERRORS = {
     },
     
   },
-  recommendation: {
+ 
+
+  /* ── customNotification (10xxx) ─────────────────────────────────── */
+  customNotification: {
+    notFound: {
+      code: 10000,
+      message: 'Custom notification not found',
+      status: HttpStatus.NOT_FOUND,
+    },
+    cannotEditSent: {
+      code: 10001,
+      message: 'Cannot modify a notification that has already been sent',
+      status: HttpStatus.CONFLICT,
+    },
+    scheduledInPast: {
+      code: 10002,
+      message: 'Scheduled date cannot be in the past',
+      status: HttpStatus.BAD_REQUEST,
+    },
+    scheduledBeforeCurrent: {
+      code: 10003,
+      message: 'New scheduled date must be after the current scheduled date',
+      status: HttpStatus.BAD_REQUEST,
+    },
+  },
+  /* ── notification (11xxx) ───────────────────────────────────────── */
+  notification: {
+    notFound: {
+      code: 11000,
+      message: 'One or more notifications not found',
+      status: HttpStatus.NOT_FOUND,
+    },
+  },
+    /* ── Recommendation (11xxx) ───────────────────────────────────────── */
+
+   recommendation: {
   notFound: {
-    code: 10000,
+    code: 12000,
     message: 'No recommendations found for this user',
     status: HttpStatus.NOT_FOUND,
   },
+      /* ── Interactions (13xxx) ───────────────────────────────────────── */
+
   noInteractionsFound: {
-    code: 10001,
+    code: 13000,
     message: 'No interactions found to compute recommendations',
     status: HttpStatus.BAD_REQUEST,
   },

@@ -4,7 +4,6 @@
 
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from '../features/auth/auth.module';
@@ -54,7 +53,6 @@ import { RecommendationModule } from 'src/features/recommendation/recommendation
       envFilePath: `.env.${process.env.NODE_ENV || 'development'}`,
       load: [databaseConfig, authConfig, twilioConfig],
     }),
-
     DatabaseModule,
     AuthModule,
     ProductModule,
