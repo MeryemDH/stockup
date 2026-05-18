@@ -240,18 +240,6 @@ model ResetToken {
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
-<<<<<<< HEAD
-
-/**
- * ***********************************************************************
- */
-/**
- * Category Model
- */
-/**
- * ***********************************************************************
- */
-=======
 /* ************************************************************************ */
 /*                           DeviceToken Model                              */
 /* ************************************************************************ */
@@ -314,7 +302,6 @@ model CustomNotification {
 /* ************************************************************************ */
 /*                            Category Model                                */
 /* ************************************************************************ */
->>>>>>> origin/hotfix/rebase-recommendations-interactions
 
 model Category {
   id             String          @id @default(cuid())
