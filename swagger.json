@@ -5132,27 +5132,6 @@
           "Dashboard"
         ]
       }
-    },
-    "/api/v1/dashboard/stock-alerts": {
-      "get": {
-        "operationId": "DashboardController_getStockAlerts",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Stock alerts retrieved successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/StockAlertsResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "Dashboard"
-        ]
-      }
     }
   },
   "info": {
@@ -8246,64 +8225,6 @@
         },
         "required": [
           "items"
-        ]
-      },
-      "StockAlertProductDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "stock": {
-            "type": "number"
-          },
-          "stockStatus": {
-            "type": "string",
-            "enum": [
-              "LOW_STOCK",
-              "OUT_OF_STOCK"
-            ]
-          },
-          "imageUrl": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "stock",
-          "stockStatus",
-          "imageUrl"
-        ]
-      },
-      "StockAlertsResponseDto": {
-        "type": "object",
-        "properties": {
-          "totalAlerts": {
-            "type": "number"
-          },
-          "lowStock": {
-            "type": "number"
-          },
-          "outOfStock": {
-            "type": "number"
-          },
-          "products": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/StockAlertProductDto"
-            }
-          }
-        },
-        "required": [
-          "totalAlerts",
-          "lowStock",
-          "outOfStock",
-          "products"
         ]
       }
     }
