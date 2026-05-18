@@ -329,14 +329,21 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/DeleteManyCustomNotificationsDto"
+                "$ref": "#/components/schemas/DeleteNotificationsDto"
               }
             }
           }
         },
         "responses": {
-          "204": {
-            "description": ""
+          "200": {
+            "description": "Custom notification(s) deleted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteResponseDto"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -6015,24 +6022,6 @@
             "example": "2026-05-20T09:00:00.000Z"
           }
         }
-      },
-      "DeleteManyCustomNotificationsDto": {
-        "type": "object",
-        "properties": {
-          "ids": {
-            "example": [
-              "cuid1",
-              "cuid2"
-            ],
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "ids"
-        ]
       },
       "SignInResponseDto": {
         "type": "object",

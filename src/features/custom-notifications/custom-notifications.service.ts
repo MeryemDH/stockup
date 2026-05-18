@@ -17,11 +17,12 @@ import { I18nService } from 'src/common/modules/i18n/i18n.service';
 import { FcmProvider } from '../notifications/providers/fcm.provider';
 import { CreateCustomNotificationDto } from './dto/requests/create-custom-notification.dto';
 import { UpdateCustomNotificationDto } from './dto/requests/update-custom-notification.dto';
-import { DeleteManyCustomNotificationsDto } from './dto/requests/delete-many-custom-notifications.dto';
 import { GetCustomNotificationsDto } from './dto/requests/get-custom-notifications.dto';
 import type { CreateCustomNotificationResponseDto } from './dto/responses/custom-notification.dto';
 import { GetCustomNotificationsResponseDto } from './dto/responses/get-custom-notifications.dto';
 import { CustomNotificationDto } from './dto/responses/update-custom-notification.dto';
+import { DeleteResponseDto } from 'src/common/dto/responses/delete.dto';
+import { DeleteNotificationsDto } from '../notifications/dto/requests/delete-notifications.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                         Custom Notifications Service                       */
@@ -212,14 +213,18 @@ export class CustomNotificationsService {
 
   /* ─── Delete (one or many) ────────────────────────────────────────────── */
 
-  async delete(dto: DeleteManyCustomNotificationsDto): Promise<void> {
+  async delete(dto: DeleteNotificationsDto): Promise<DeleteResponseDto> {
     const notifs = (await this.db.customNotification.findMany({
-      where: { id: { in: dto.ids } },
+      where: { id: { in: dto.notificationsIds } },
       select: { titleKeyId: true, bodyKeyId: true },
     })) as Array<{ titleKeyId: string; bodyKeyId: string }>;
 
+    if (notifs.length !== dto.notificationsIds.length) {
+      throw new AppException(ERRORS.customNotification.notFound);
+    }
+
     await this.db.customNotification.deleteMany({
-      where: { id: { in: dto.ids } },
+      where: { id: { in: dto.notificationsIds } },
     });
 
     await Promise.all(
@@ -228,6 +233,8 @@ export class CustomNotificationsService {
         this.i18n.deleteTranslationKey(n.bodyKeyId),
       ]),
     );
+
+    return { deletedCount: notifs.length };
   }
 
   /* ─── Cron: dispatch scheduled notifications every minute ────────────── */

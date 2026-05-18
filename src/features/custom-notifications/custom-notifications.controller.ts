@@ -6,8 +6,6 @@ import {
   Controller,
   Delete,
   Get,
-  HttpCode,
-  HttpStatus,
   Param,
   Patch,
   Post,
@@ -22,12 +20,13 @@ import { CustomNotificationsService } from './custom-notifications.service';
 import { CUSTOM_NOTIFICATIONS_ROUTE } from './constants/custom-notifications.routes';
 import { CreateCustomNotificationDto } from './dto/requests/create-custom-notification.dto';
 import { UpdateCustomNotificationDto } from './dto/requests/update-custom-notification.dto';
-import { DeleteManyCustomNotificationsDto } from './dto/requests/delete-many-custom-notifications.dto';
 import { GetCustomNotificationsDto } from './dto/requests/get-custom-notifications.dto';
 import { CreateCustomNotificationResponseDto } from './dto/responses/custom-notification.dto';
 import type { SafeUser } from '../auth/types';
 import { GetCustomNotificationsResponseDto } from './dto/responses/get-custom-notifications.dto';
 import { CustomNotificationDto } from './dto/responses/update-custom-notification.dto';
+import { DeleteResponseDto } from 'src/common/dto/responses/delete.dto';
+import { DeleteNotificationsDto } from '../notifications/dto/requests/delete-notifications.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                       Custom Notifications Controller                      */
@@ -81,9 +80,12 @@ export class CustomNotificationsController {
 
   /* ─── DELETE / — delete one or many by ids in body ─────────────────── */
   @Delete()
-  @HttpCode(HttpStatus.NO_CONTENT)
   @ResponseMessage(CUSTOM_NOTIFICATIONS_ROUTE.DELETE.responseMessage)
-  delete(@Body() dto: DeleteManyCustomNotificationsDto): Promise<void> {
+  @SwaggerResponse({
+    ...CUSTOM_NOTIFICATIONS_ROUTE.DELETE,
+    type: DeleteResponseDto,
+  })
+  delete(@Body() dto: DeleteNotificationsDto): Promise<DeleteResponseDto> {
     return this.service.delete(dto);
   }
 }

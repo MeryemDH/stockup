@@ -26,7 +26,7 @@ export const CUSTOM_NOTIFICATIONS_ROUTE = {
   },
   DELETE: {
     path: '',
-    status: HttpStatus.NO_CONTENT,
+    status: HttpStatus.OK,
     responseMessage: SUCCESS_MESSAGES.customNotifications.deleted,
     description: SUCCESS_MESSAGES.customNotifications.deleted,
     errors: [],
