@@ -2,7 +2,6 @@
 /*                                Dependencies                                */
 /* ************************************************************************** */
 import { Injectable } from '@nestjs/common';
-import { EventEmitter2 } from '@nestjs/event-emitter';
 import { DatabaseService } from 'src/database/database.service';
 import { I18nService } from 'src/common/modules/i18n/i18n.service';
 import { AppException } from 'src/common/exceptions/app.exception';
@@ -51,7 +50,6 @@ import {
   buildCursorPageInfo,
   buildPageInfo,
 } from 'src/utils/helpers/build-page-info.helper';
-import { NOTIFICATION_EVENTS } from '../notifications/constants/notification-events.constant';
 
 /* -------------------------------------------------------------------------- */
 /*                              Orders Service                                */
@@ -62,7 +60,6 @@ export class OrdersService {
     private readonly databaseService: DatabaseService,
     private readonly i18nService: I18nService,
     private readonly settingsService: SettingsService,
-    private readonly eventEmitter: EventEmitter2,
   ) {}
   /*******************************createOrder*********************************** */
   async createOrder(
@@ -154,32 +151,6 @@ export class OrdersService {
       return created;
     });
 
-    this.eventEmitter.emit(NOTIFICATION_EVENTS.ORDER_PLACED, {
-      userId,
-      orderNumber: order.orderNumber,
-      totalAmount: order.totalAmount,
-    });
-    this.eventEmitter.emit(NOTIFICATION_EVENTS.NEW_ORDER, {
-      customerId: userId,
-      orderNumber: order.orderNumber,
-      totalAmount: order.totalAmount,
-    });
-
-    // Emit stock alerts for products whose level dropped after this order
-    for (const l of lineItems) {
-      const newStock = l.currentStock - l.quantity;
-      if (newStock <= 0) {
-        this.eventEmitter.emit(NOTIFICATION_EVENTS.OUT_OF_STOCK, {
-          productId: l.productId,
-        });
-      } else if (newStock <= l.lowStockThreshold) {
-        this.eventEmitter.emit(NOTIFICATION_EVENTS.LOW_STOCK, {
-          productId: l.productId,
-          stock: newStock,
-        });
-      }
-    }
-
     return this.formatOrder(order, lang);
   }
 
@@ -205,12 +176,6 @@ export class OrdersService {
         data: { orderId, status: dto.status },
       });
       return order;
-    });
-
-    this.eventEmitter.emit(NOTIFICATION_EVENTS.ORDER_STATUS_CHANGED, {
-      userId: existing.userId,
-      orderNumber: existing.orderNumber,
-      newStatus: dto.status,
     });
 
     return updated;
