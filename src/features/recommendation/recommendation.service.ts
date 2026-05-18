@@ -123,7 +123,6 @@ export class RecommendationService {
     );
   }
 
-  
   /* ------------------------------------------------------------------------ */
   /*                         Find My Recommendations                           */
   /* ------------------------------------------------------------------------ */
@@ -177,95 +176,94 @@ export class RecommendationService {
     };
   }
 
+  /* ------------------------------------------------------------------------ */
+  /*                     Find My Recommendation Sections                       */
+  /* ------------------------------------------------------------------------ */
 
- /* ------------------------------------------------------------------------ */
-/*                     Find My Recommendation Sections                       */
-/* ------------------------------------------------------------------------ */
+  async findMyRecommendationSections(
+    userId: string,
+    query: GetRecommendationsQueryDto,
+    lang: LanguageCode,
+  ): Promise<GetRecommendationSectionsResponseDto> {
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 10;
+    const skip = (page - 1) * limit;
 
-async findMyRecommendationSections(
-  userId: string,
-  query: GetRecommendationsQueryDto,
-  lang: LanguageCode,
-): Promise<GetRecommendationSectionsResponseDto> {
-  const page = query.page ?? 1;
-  const limit = query.limit ?? 10;
-  const skip = (page - 1) * limit;
+    /**
+     * Recompute before returning recommendation sections.
+     * This keeps Home recommendations fresh after add to cart and purchases.
+     */
+    await this.compute(userId);
 
-  /**
-   * Recompute before returning recommendation sections.
-   * This keeps Home recommendations fresh after add to cart and purchases.
-   */
-  await this.compute(userId);
+    const select = buildRecommendationSelect();
 
-  const select = buildRecommendationSelect();
-
-  const userBasedWhere: Prisma.RecommendationWhereInput = {
-    userId,
-    reason: 'USER_BASED_CF',
-    product: {
-      isActive: true,
-    },
-  };
-
-  const frequentlyReorderedWhere: Prisma.RecommendationWhereInput = {
-    userId,
-    reason: 'FREQUENTLY_REORDERED',
-    product: {
-      isActive: true,
-    },
-  };
-
-  const [
-    userBasedRecommendations,
-    userBasedTotalCount,
-    frequentlyReorderedRecommendations,
-    frequentlyReorderedTotalCount,
-  ] = await Promise.all([
-    this.databaseService.recommendation.findMany({
-      where: userBasedWhere,
-      skip,
-      take: limit,
-      orderBy: {
-        score: 'desc',
+    const userBasedWhere: Prisma.RecommendationWhereInput = {
+      userId,
+      reason: 'USER_BASED_CF',
+      product: {
+        isActive: true,
       },
-      select,
-    }),
+    };
 
-    this.databaseService.recommendation.count({
-      where: userBasedWhere,
-    }),
-
-    this.databaseService.recommendation.findMany({
-      where: frequentlyReorderedWhere,
-      skip,
-      take: limit,
-      orderBy: {
-        score: 'desc',
+    const frequentlyReorderedWhere: Prisma.RecommendationWhereInput = {
+      userId,
+      reason: 'FREQUENTLY_REORDERED',
+      product: {
+        isActive: true,
       },
-      select,
-    }),
+    };
 
-    this.databaseService.recommendation.count({
-      where: frequentlyReorderedWhere,
-    }),
-  ]);
+    const [
+      userBasedRecommendations,
+      userBasedTotalCount,
+      frequentlyReorderedRecommendations,
+      frequentlyReorderedTotalCount,
+    ] = await Promise.all([
+      this.databaseService.recommendation.findMany({
+        where: userBasedWhere,
+        skip,
+        take: limit,
+        orderBy: {
+          score: 'desc',
+        },
+        select,
+      }),
 
-  return {
-    userBased: {
-      pageInfo: buildPageInfo(page, limit, userBasedTotalCount),
-      nodes: userBasedRecommendations.map((recommendation) =>
-        this.formatRecommendation(recommendation, lang),
-      ),
-    },
+      this.databaseService.recommendation.count({
+        where: userBasedWhere,
+      }),
 
-    frequentlyReordered: {
-      pageInfo: buildPageInfo(page, limit, frequentlyReorderedTotalCount),
-      nodes: frequentlyReorderedRecommendations.map((recommendation) =>
-        this.formatRecommendation(recommendation, lang),
-      ),
-    },
-  };
-}
+      this.databaseService.recommendation.findMany({
+        where: frequentlyReorderedWhere,
+        skip,
+        take: limit,
+        orderBy: {
+          score: 'desc',
+        },
+        select,
+      }),
+
+      this.databaseService.recommendation.count({
+        where: frequentlyReorderedWhere,
+      }),
+    ]);
+
+    return {
+      userBased: {
+        pageInfo: buildPageInfo(page, limit, userBasedTotalCount),
+        nodes: userBasedRecommendations.map((recommendation) =>
+          this.formatRecommendation(recommendation, lang),
+        ),
+      },
+
+      frequentlyReordered: {
+        pageInfo: buildPageInfo(page, limit, frequentlyReorderedTotalCount),
+        nodes: frequentlyReorderedRecommendations.map((recommendation) =>
+          this.formatRecommendation(recommendation, lang),
+        ),
+      },
+    };
+  }
 
   /* ------------------------------------------------------------------------ */
   /*                       Find Product Recommendations                         */

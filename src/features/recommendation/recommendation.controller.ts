@@ -43,44 +43,43 @@ export class RecommendationController {
     );
   }
 
-    @Get(RECOMMENDATION_ROUTE.FIND_MY_SECTIONS.path)
-@Roles(Role.CUSTOMER)
-@ResponseMessage(RECOMMENDATION_ROUTE.FIND_MY_SECTIONS.responseMessage)
-@SwaggerResponse({
-  ...RECOMMENDATION_ROUTE.FIND_MY_SECTIONS,
-  type: GetRecommendationSectionsResponseDto,
-})
-findMyRecommendationSections(
-  @Query() query: GetRecommendationsQueryDto,
-  @CurrentUser() user: SafeUser,
-  @CurrentLang() lang: LanguageCode,
-): Promise<GetRecommendationSectionsResponseDto> {
-  return this.recommendationService.findMyRecommendationSections(
-    user.id,
-    query,
-    lang,
-  );
-}
+  @Get(RECOMMENDATION_ROUTE.FIND_MY_SECTIONS.path)
+  @Roles(Role.CUSTOMER)
+  @ResponseMessage(RECOMMENDATION_ROUTE.FIND_MY_SECTIONS.responseMessage)
+  @SwaggerResponse({
+    ...RECOMMENDATION_ROUTE.FIND_MY_SECTIONS,
+    type: GetRecommendationSectionsResponseDto,
+  })
+  findMyRecommendationSections(
+    @Query() query: GetRecommendationsQueryDto,
+    @CurrentUser() user: SafeUser,
+    @CurrentLang() lang: LanguageCode,
+  ): Promise<GetRecommendationSectionsResponseDto> {
+    return this.recommendationService.findMyRecommendationSections(
+      user.id,
+      query,
+      lang,
+    );
+  }
 
-
-@Get(RECOMMENDATION_ROUTE.FIND_BY_PRODUCT.path)
-@Roles(Role.CUSTOMER)
-@ResponseMessage(RECOMMENDATION_ROUTE.FIND_BY_PRODUCT.responseMessage)
-@SwaggerResponse({
-  ...RECOMMENDATION_ROUTE.FIND_BY_PRODUCT,
-  type: GetRecommendationsResponseDto,
-})
-findProductRecommendations(
-  @Param('productId') productId: string,
-  @Query() query: GetRecommendationsQueryDto,
-  @CurrentLang() lang: LanguageCode,
-): Promise<GetRecommendationsResponseDto> {
-  return this.recommendationService.findProductRecommendations(
-    productId,
-    query,
-    lang,
-  );
-}
+  @Get(RECOMMENDATION_ROUTE.FIND_BY_PRODUCT.path)
+  @Roles(Role.CUSTOMER)
+  @ResponseMessage(RECOMMENDATION_ROUTE.FIND_BY_PRODUCT.responseMessage)
+  @SwaggerResponse({
+    ...RECOMMENDATION_ROUTE.FIND_BY_PRODUCT,
+    type: GetRecommendationsResponseDto,
+  })
+  findProductRecommendations(
+    @Param('productId') productId: string,
+    @Query() query: GetRecommendationsQueryDto,
+    @CurrentLang() lang: LanguageCode,
+  ): Promise<GetRecommendationsResponseDto> {
+    return this.recommendationService.findProductRecommendations(
+      productId,
+      query,
+      lang,
+    );
+  }
   @Get(RECOMMENDATION_ROUTE.DASHBOARD.path)
   @Roles(Role.ADMIN, Role.SUPPORT)
   @ResponseMessage(RECOMMENDATION_ROUTE.DASHBOARD.responseMessage)
@@ -94,6 +93,4 @@ findProductRecommendations(
   ): Promise<GetRecommendationsResponseDto> {
     return this.recommendationService.findDashboardRecommendations(query, lang);
   }
-
-
 }

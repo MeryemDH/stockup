@@ -1,4 +1,4 @@
-﻿-- CustomNotification: replace titleI18n/bodyI18n (Json) with TranslationKey FK relations
+-- CustomNotification: replace titleI18n/bodyI18n (Json) with TranslationKey FK relations
 
 ALTER TABLE "CustomNotification" DROP COLUMN "titleI18n";
 ALTER TABLE "CustomNotification" DROP COLUMN "bodyI18n";

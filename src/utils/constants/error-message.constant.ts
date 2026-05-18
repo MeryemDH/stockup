@@ -449,24 +449,21 @@ export const ERRORS = {
       message: 'One or more notifications not found',
       status: HttpStatus.NOT_FOUND,
     },
-    
   },
   /* ── Recommendation (12xxx) ───────────────────────────────────────── */
 
-   recommendation: {
-  notFound: {
-    code: 12000,
-    message: 'No recommendations found for this user',
-    status: HttpStatus.NOT_FOUND,
-  },
-      /* ── Interactions (13xxx) ───────────────────────────────────────── */
+  recommendation: {
+    notFound: {
+      code: 12000,
+      message: 'No recommendations found for this user',
+      status: HttpStatus.NOT_FOUND,
+    },
+    /* ── Interactions (13xxx) ───────────────────────────────────────── */
 
-  noInteractionsFound: {
-    code: 13000,
-    message: 'No interactions found to compute recommendations',
-    status: HttpStatus.BAD_REQUEST,
+    noInteractionsFound: {
+      code: 13000,
+      message: 'No interactions found to compute recommendations',
+      status: HttpStatus.BAD_REQUEST,
+    },
   },
-
-   }
-  
 } as const satisfies Record<string, Record<string, Error>>;
