@@ -139,48 +139,35 @@ model Translation {
  */
 
 model User {
-  id                String        @id @default(cuid())
-  email             String?       @unique
+  id                String               @id @default(cuid())
+  email             String?              @unique
   password          String
-  role              Role          @default(CUSTOMER)
-  createdAt         DateTime      @default(now())
-  updatedAt         DateTime      @updatedAt
+  role              Role                 @default(CUSTOMER)
+  createdAt         DateTime             @default(now())
+  updatedAt         DateTime             @updatedAt
   deletedAt         DateTime?
-  accountStatus     AccountStatus @default(ACTIVE)
+  accountStatus     AccountStatus        @default(ACTIVE)
   passwordChangedAt DateTime?
-  isVerified        Boolean       @default(false)
+  isVerified        Boolean              @default(false)
   pinCode           String?
   pinExpiresAt      DateTime?
   username          String
-  categoriesCreated Category[]    @relation("CategoryCreatedBy")
-  categoriesUpdated Category[]    @relation("CategoryUpdatedBy")
-  productsCreated   Product[]     @relation("ProductCreatedBy")
-  productsUpdated   Product[]     @relation("ProductUpdatedBy")
-  DiscountsCreated  Discount[]    @relation("DiscountCreatedBy")
-  DiscountsUpdated  Discount[]    @relation("DiscountUpdatedBy")
-
-  cart            Cart?
-  profile         Profile?
-  refreshTokens   RefreshToken[]
-  resetTokens     ResetToken[]
-  orders          Order[]
-  interactions    Interaction[]
-  recommendations Recommendation[]
-  categoriesCreated Category[]     @relation("CategoryCreatedBy")
-  categoriesUpdated Category[]     @relation("CategoryUpdatedBy")
-  productsCreated   Product[]      @relation("ProductCreatedBy")
-  productsUpdated   Product[]      @relation("ProductUpdatedBy")
-  DiscountsCreated  Discount[]     @relation("DiscountCreatedBy")
-  DiscountsUpdated  Discount[]     @relation("DiscountUpdatedBy")
-  
-  cart                  Cart?
-  profile               Profile?
-  refreshTokens         RefreshToken[]
-  resetTokens           ResetToken[]
-  orders                Order[]
-  deviceTokens          DeviceToken[]
-  notifications         Notification[]
-  customNotifications   CustomNotification[]
+  categoriesCreated Category[]           @relation("CategoryCreatedBy")
+  categoriesUpdated Category[]           @relation("CategoryUpdatedBy")
+  productsCreated   Product[]            @relation("ProductCreatedBy")
+  productsUpdated   Product[]            @relation("ProductUpdatedBy")
+  DiscountsCreated  Discount[]           @relation("DiscountCreatedBy")
+  DiscountsUpdated  Discount[]           @relation("DiscountUpdatedBy")
+  cart              Cart?
+  profile           Profile?
+  refreshTokens     RefreshToken[]
+  resetTokens       ResetToken[]
+  orders            Order[]
+  interactions      Interaction[]
+  recommendations   Recommendation[]
+  deviceTokens      DeviceToken[]
+  notifications     Notification[]
+  customNotifications CustomNotification[]
 }
 
 model Profile {

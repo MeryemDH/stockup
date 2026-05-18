@@ -1,4 +1,4 @@
--- ① Créer le type et les nouvelles tables D'ABORD
+-- Ã¢â€˜Â  CrÃƒÂ©er le type et les nouvelles tables D'ABORD
 CREATE TYPE "LanguageCode" AS ENUM ('FR', 'EN', 'AR');
 
 CREATE TABLE "TranslationKey" (
@@ -18,14 +18,14 @@ CREATE TABLE "Translation" (
     CONSTRAINT "Translation_pkey" PRIMARY KEY ("id")
 );
 
--- ② Ajouter les nouvelles colonnes comme NULLABLE d'abord
+-- Ã¢â€˜Â¡ Ajouter les nouvelles colonnes comme NULLABLE d'abord
 ALTER TABLE "Category" ADD COLUMN "descriptionId" TEXT;
 ALTER TABLE "Category" ADD COLUMN "displayNameId" TEXT;  -- nullable pour l'instant
 
 ALTER TABLE "Product" ADD COLUMN "descriptionId" TEXT;
 ALTER TABLE "Product" ADD COLUMN "displayNameId" TEXT;   -- nullable pour l'instant
 
--- ③ BACKFILL : créer un TranslationKey + Translation FR pour chaque ligne existante
+-- Ã¢â€˜Â¢ BACKFILL : crÃƒÂ©er un TranslationKey + Translation FR pour chaque ligne existante
 DO $$
 DECLARE
   rec RECORD;
@@ -60,17 +60,17 @@ BEGIN
 
 END $$;
 
--- ④ Maintenant on peut passer en NOT NULL (toutes les lignes ont une valeur)
+-- Ã¢â€˜Â£ Maintenant on peut passer en NOT NULL (toutes les lignes ont une valeur)
 ALTER TABLE "Category" ALTER COLUMN "displayNameId" SET NOT NULL;
 ALTER TABLE "Product"  ALTER COLUMN "displayNameId" SET NOT NULL;
 
--- ⑤ Supprimer les anciennes colonnes (données migrées, on peut drop)
+-- Ã¢â€˜Â¤ Supprimer les anciennes colonnes (donnÃƒÂ©es migrÃƒÂ©es, on peut drop)
 DROP INDEX "Category_name_key";
 DROP INDEX "Product_name_key";
 ALTER TABLE "Category" DROP COLUMN "name", DROP COLUMN "description";
 ALTER TABLE "Product"  DROP COLUMN "name", DROP COLUMN "description";
 
--- ⑥ Index et foreign keys
+-- Ã¢â€˜Â¥ Index et foreign keys
 CREATE INDEX "Translation_language_idx" ON "Translation"("language");
 CREATE UNIQUE INDEX "Translation_translationKeyId_language_key" ON "Translation"("translationKeyId", "language");
 CREATE INDEX "Category_displayNameId_idx" ON "Category"("displayNameId");
