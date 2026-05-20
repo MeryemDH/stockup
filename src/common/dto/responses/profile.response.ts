@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 /* ************************************************************************** */
 /*                                Dependencies                                */
 /* ************************************************************************** */
@@ -7,6 +8,10 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 /* -------------------------------------------------------------------------- */
 /*                          Profile Response DTO                             */
 /* -------------------------------------------------------------------------- */
+=======
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+
+>>>>>>> origin/main
 export class ProfileResponseDto {
   @ApiProperty()
   id: string;
@@ -29,6 +34,7 @@ export class ProfileResponseDto {
   @ApiPropertyOptional()
   mapsUrl?: string;
 
+<<<<<<< HEAD
   @ApiPropertyOptional()
   nationalIdImageUrl?: string;
 
@@ -38,6 +44,8 @@ export class ProfileResponseDto {
   @ApiPropertyOptional()
   legalVerificationStatus?: string;
 
+=======
+>>>>>>> origin/main
   @ApiProperty()
   createdAt: Date;
 

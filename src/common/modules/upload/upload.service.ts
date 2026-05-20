@@ -23,7 +23,10 @@ export class UploadService {
 
     if (query.upload_preset) params.upload_preset = query.upload_preset;
     if (query.folder) params.folder = query.folder;
+<<<<<<< HEAD
     if (query.public_id) params.public_id = query.public_id;
+=======
+>>>>>>> origin/main
 
     const toSign = Object.keys(params)
       .sort()

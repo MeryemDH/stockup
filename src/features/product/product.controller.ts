@@ -17,6 +17,10 @@ import { UpdateProductBodyDto } from './dto/requests/update-product.dto';
 import { DeleteProductsBodyDto } from './dto/requests/delete-products.dto';
 import { GetProductsQueryDto } from './dto/requests/get-products.dto';
 import { CreateProductResponseDto } from './dto/responses/create-product.dto';
+<<<<<<< HEAD
+=======
+import { DeleteProductsResponseDto } from './dto/responses/delete-products.dto';
+>>>>>>> origin/main
 import { GetProductDetailsResponseDto } from './dto/responses/get-product.dto';
 import { GetProductsResponseDto } from './dto/responses/get-products.dto';
 import { UpdateProductsResponseDto } from './dto/responses/update-product.dto';
@@ -29,10 +33,14 @@ import { LanguageCode, Role } from 'src/utils/enums';
 import type { SafeUser } from 'src/features/auth/types';
 import { CurrentLang } from 'src/common/decorators/i18n.decorator';
 import { GetMobileProductsResponseDto } from './dto/responses/get-products-mobile.dto';
+<<<<<<< HEAD
 import { GetMobileQueryWithCategoryDto } from 'src/common/dto/requests/get-mobile-query.dto';
 import { GetProductsByCategoriesQueryDto } from './dto/requests/get-products-by-categories.dto';
 import { GetProductsByCategoriesResponseDto } from './dto/responses/get-products-by-categories.dto';
 import { DeleteResponseDto } from 'src/common/dto/responses/delete.dto';
+=======
+import { GetMobileQueryDto } from 'src/common/dto/requests/get-mobile-querry.dto';
+>>>>>>> origin/main
 
 /* -------------------------------------------------------------------------- */
 /*                             Product Controller                             */
@@ -69,12 +77,17 @@ export class ProductController {
     type: GetMobileProductsResponseDto,
   })
   findAllMobile(
+<<<<<<< HEAD
     @Query() query: GetMobileQueryWithCategoryDto,
+=======
+    @Query() query: GetMobileQueryDto,
+>>>>>>> origin/main
     @CurrentLang() lang: LanguageCode,
   ): Promise<GetMobileProductsResponseDto> {
     return this.productService.findAllMobile(query, lang);
   }
 
+<<<<<<< HEAD
   /*************************************findAllByCategories***********************************/
 
   @Roles(Role.SUPPORT, Role.ADMIN)
@@ -93,6 +106,11 @@ export class ProductController {
   /*************************************findPopularProducts***********************************/
 
   @Roles(Role.CUSTOMER)
+=======
+  /*************************************findPopularProducts***********************************/
+
+  @Roles(Role.CUSTOMER, Role.SUPPORT, Role.ADMIN)
+>>>>>>> origin/main
   @Get(PRODUCT_ROUTE.FIND_POPULAR.mobilePath)
   @ResponseMessage(PRODUCT_ROUTE.FIND_POPULAR.responseMessage)
   @SwaggerResponse({
@@ -100,7 +118,11 @@ export class ProductController {
     type: GetMobileProductsResponseDto,
   })
   findPopularProducts(
+<<<<<<< HEAD
     @Query() query: GetMobileQueryWithCategoryDto,
+=======
+    @Query() query: GetMobileQueryDto,
+>>>>>>> origin/main
     @CurrentLang() lang: LanguageCode,
   ): Promise<GetMobileProductsResponseDto> {
     return this.productService.findPopularProducts(query, lang);
@@ -179,7 +201,11 @@ export class ProductController {
    */
   delete(
     @Body() deleteProductsBodyDto: DeleteProductsBodyDto,
+<<<<<<< HEAD
   ): Promise<DeleteResponseDto> {
+=======
+  ): Promise<DeleteProductsResponseDto> {
+>>>>>>> origin/main
     return this.productService.delete(deleteProductsBodyDto);
   }
 }

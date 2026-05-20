@@ -98,6 +98,7 @@ export class CreateProductBodyDto {
   @Type(() => Number)
   stock: number;
 
+<<<<<<< HEAD
   @ApiProperty({
     description: 'Stock status of the product',
     example: StockStatus.IN_STOCK,
@@ -121,6 +122,13 @@ export class CreateProductBodyDto {
     example: 5,
     minimum: 0,
   })
+=======
+  @ApiPropertyOptional({
+    description: 'Quantité maximale autorisée par commande (must be >= 0)',
+    example: 5,
+    minimum: 0,
+  })
+>>>>>>> origin/main
   @IsOptional()
   @IsNumber(
     {},
@@ -128,7 +136,11 @@ export class CreateProductBodyDto {
   )
   @Min(0, { message: VALIDATION_MESSAGES.product.maxQuantityPerOrder.min })
   @Type(() => Number)
+<<<<<<< HEAD
   maxQuantityPerOrder?: number | null;
+=======
+  maxQuantityPerOrder?: number;
+>>>>>>> origin/main
 
   @ApiProperty({
     description: 'Whether the product is active and visible',

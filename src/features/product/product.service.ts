@@ -3,12 +3,16 @@
 /* ************************************************************************ */
 
 import { Injectable } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
+import { LanguageCode, Prisma } from '@prisma/client';
 import { DatabaseService } from 'src/database/database.service';
 import { CreateProductBodyDto } from './dto/requests/create-product.dto';
 import { UpdateProductBodyDto } from './dto/requests/update-product.dto';
 import { DeleteProductsBodyDto } from './dto/requests/delete-products.dto';
 import { CreateProductResponseDto } from './dto/responses/create-product.dto';
+<<<<<<< HEAD
+=======
+import { DeleteProductsResponseDto } from './dto/responses/delete-products.dto';
+>>>>>>> origin/main
 import { AppException } from 'src/common/exceptions/app.exception';
 import { ERRORS } from 'src/utils/constants';
 import { GetProductDetailsResponseDto } from './dto/responses/get-product.dto';
@@ -24,6 +28,7 @@ import {
   ProductDetailsPayload,
 } from './constants/product.selects';
 import { GetMobileProductsResponseDto } from './dto/responses/get-products-mobile.dto';
+<<<<<<< HEAD
 import { GetProductsByCategoriesResponseDto } from './dto/responses/get-products-by-categories.dto';
 import { GetMobileQueryWithCategoryDto } from 'src/common/dto/requests/get-mobile-query.dto';
 import { GetProductsByCategoriesQueryDto } from './dto/requests/get-products-by-categories.dto';
@@ -33,6 +38,11 @@ import { applyDiscount } from 'src/utils/helpers/apply-discount.helper';
 import { LanguageCode } from 'src/utils/enums';
 import { DeleteResponseDto } from 'src/common/dto/responses/delete.dto';
 import { ProductFullDto } from './dto/responses/product-full.dto';
+=======
+import { GetMobileQueryDto } from 'src/common/dto/requests/get-mobile-querry.dto';
+import { buildCursorResult } from 'src/utils/helpers/build-cursor-result.helper';
+import { UpdateProductsResponseDto } from './dto/responses/update-product.dto';
+>>>>>>> origin/main
 
 /* -------------------------------------------------------------------------- */
 /*                              Product Service                               */
@@ -108,7 +118,11 @@ export class ProductService {
 
   /*********************************findAllMobile*********************************** */
   async findAllMobile(
+<<<<<<< HEAD
     query: GetMobileQueryWithCategoryDto,
+=======
+    query: GetMobileQueryDto,
+>>>>>>> origin/main
     lang: LanguageCode,
   ): Promise<GetMobileProductsResponseDto> {
     const { cursor, search, limit, category } = query;
@@ -186,6 +200,7 @@ export class ProductService {
     };
   }
 
+<<<<<<< HEAD
   /*****************************findAllByCategories********************************* */
   async findAllByCategories(
     query: GetProductsByCategoriesQueryDto,
@@ -255,6 +270,11 @@ export class ProductService {
   /********************************findPopularProducts************************************* */
   async findPopularProducts(
     query: GetMobileQueryWithCategoryDto,
+=======
+  /********************************findPopularProducts************************************* */
+  async findPopularProducts(
+    query: GetMobileQueryDto,
+>>>>>>> origin/main
     lang: LanguageCode,
   ): Promise<GetMobileProductsResponseDto> {
     const { cursor, limit } = query;
@@ -330,10 +350,20 @@ export class ProductService {
     // ── Step 1 : Validate categories ─────────────────────────────────
     await this.validateCategories(categoryIds);
 
+<<<<<<< HEAD
     const displayNameId = await this.i18nService.createTranslationKey(
       this.i18nService.extractFromFlat(createProductBodyDto, 'displayName'),
     );
 
+=======
+    // ── Step 2 : Compute stock status ────────────────────────────────
+    const stockStatus = getStockStatus(productData.stock);
+
+    const displayNameId = await this.i18nService.createTranslationKey(
+      this.i18nService.extractFromFlat(createProductBodyDto, 'displayName'),
+    );
+
+>>>>>>> origin/main
     const hasDescription =
       createProductBodyDto.descriptionInFr ||
       createProductBodyDto.descriptionInEn ||
@@ -352,9 +382,14 @@ export class ProductService {
         descriptionId,
         price: productData.price,
         stock: productData.stock,
+<<<<<<< HEAD
         stockStatus: productData.stockStatus,
         lowStockThreshold: productData.lowStockThreshold,
         maxQuantityPerOrder: productData.maxQuantityPerOrder ?? null,
+=======
+        stockStatus,
+        maxQuantityPerOrder: productData.maxQuantityPerOrder,
+>>>>>>> origin/main
         isActive: productData.isActive ?? true,
         createdById: userId,
         categories: {
@@ -378,8 +413,12 @@ export class ProductService {
       price: product.price,
       stock: product.stock,
       stockStatus: product.stockStatus,
+<<<<<<< HEAD
       maxQuantityPerOrder: product.maxQuantityPerOrder ?? null,
       lowStockThreshold: product.lowStockThreshold ?? null,
+=======
+      maxQuantityPerOrder: product.maxQuantityPerOrder,
+>>>>>>> origin/main
       isActive: product.isActive,
       createdAt: product.createdAt,
       updatedAt: product.updatedAt,
@@ -416,6 +455,7 @@ export class ProductService {
     updateProductBodyDto: UpdateProductBodyDto,
     userId: string,
   ): Promise<UpdateProductsResponseDto> {
+<<<<<<< HEAD
     const {
       categoryIds,
       images,
@@ -426,16 +466,28 @@ export class ProductService {
       lowStockThreshold,
       stockStatus,
     } = updateProductBodyDto;
+=======
+    const { categoryIds, images, price, stock, isActive, maxQuantityPerOrder } =
+      updateProductBodyDto;
+>>>>>>> origin/main
 
     // ── Step 1 : Check product exists ────────────────────────────────
     const existingProduct = await this.findProductOrThrow(productId);
 
+<<<<<<< HEAD
     // ── Step 2 : Validate categories if provided ─────────────────────
+=======
+    // ── Step 3 : Validate categories if provided ─────────────────────
+>>>>>>> origin/main
     if (categoryIds?.length) {
       await this.validateCategories(categoryIds);
     }
 
+<<<<<<< HEAD
     // ── Step 3 : Update translations displayName ──────────────────────
+=======
+    // ── Step 4 : update traductions displayName ───────────
+>>>>>>> origin/main
     const nameInput = this.i18nService.extractFromFlat(
       updateProductBodyDto,
       'displayName',
@@ -446,6 +498,32 @@ export class ProductService {
         nameInput,
       );
     }
+<<<<<<< HEAD
+=======
+
+    // ── Step 5 : update traductions description ───────────
+    const descInput = this.i18nService.extractFromFlat(
+      updateProductBodyDto,
+      'description',
+    );
+    if (Object.values(descInput).some(Boolean)) {
+      if (existingProduct.descriptionId) {
+        await this.i18nService.updateTranslationKey(
+          existingProduct.descriptionId,
+          descInput,
+        );
+      } else {
+        const descriptionId =
+          await this.i18nService.createTranslationKey(descInput);
+        await this.databaseService.product.update({
+          where: { id: productId },
+          data: { descriptionId },
+        });
+      }
+    }
+    // ── Step 4 : Recompute stockStatus if stock is updated ───────────
+    const stockStatus = stock !== undefined ? getStockStatus(stock) : undefined;
+>>>>>>> origin/main
 
     // ── Step 4 : Update translations description ──────────────────────
     const descInput = this.i18nService.extractFromFlat(
@@ -477,7 +555,10 @@ export class ProductService {
         ...(isActive !== undefined && { isActive }),
         ...(stockStatus !== undefined && { stockStatus }),
         ...(maxQuantityPerOrder !== undefined && { maxQuantityPerOrder }),
+<<<<<<< HEAD
         ...(lowStockThreshold !== undefined && { lowStockThreshold }),
+=======
+>>>>>>> origin/main
         updatedById: userId,
         ...(categoryIds && {
           categories: { set: categoryIds.map((id) => ({ id })) },
@@ -510,7 +591,11 @@ export class ProductService {
    */
   async delete(
     deleteProductsBodyDto: DeleteProductsBodyDto,
+<<<<<<< HEAD
   ): Promise<DeleteResponseDto> {
+=======
+  ): Promise<DeleteProductsResponseDto> {
+>>>>>>> origin/main
     const { productIds } = deleteProductsBodyDto;
 
     if (!productIds.length) {
@@ -610,6 +695,7 @@ export class ProductService {
 
   /* ---------------------- format ----------------------------- */
 
+<<<<<<< HEAD
   private format(product: ProductDetailsPayload): ProductFullDto {
     const activePromo = product.Discounts?.[0]?.discount ?? null;
     const { finalPrice, discountAmount } = applyDiscount(
@@ -624,6 +710,17 @@ export class ProductService {
       stockStatus: product.stockStatus,
       maxQuantityPerOrder: product.maxQuantityPerOrder ?? null,
       lowStockThreshold: product.lowStockThreshold,
+=======
+  private format(product: ProductDetailsPayload): UpdateProductsResponseDto {
+    return {
+      id: product.id,
+      displayNameId: product.displayNameId,
+      descriptionId: product.descriptionId ?? undefined,
+      price: product.price,
+      stock: product.stock,
+      stockStatus: product.stockStatus,
+      maxQuantityPerOrder: product.maxQuantityPerOrder,
+>>>>>>> origin/main
       isActive: product.isActive,
       createdAt: product.createdAt,
       updatedAt: product.updatedAt,
@@ -640,6 +737,7 @@ export class ProductService {
             c.displayNameKey,
           )!,
         })) ?? [],
+<<<<<<< HEAD
       discount: {
         originalPrice: product.price,
         discountType: activePromo?.discountType ?? null,
@@ -647,12 +745,15 @@ export class ProductService {
         discountAmount,
         finalPrice,
       },
+=======
+>>>>>>> origin/main
     };
   }
   private formatMobile(
     product: ProductDetailsPayload,
     lang?: LanguageCode,
   ): GetProductDetailsResponseDto {
+<<<<<<< HEAD
     const activePromo = product.Discounts?.[0]?.discount ?? null;
 
     const { finalPrice, discountAmount } = applyDiscount(
@@ -660,12 +761,17 @@ export class ProductService {
       activePromo,
     );
 
+=======
+>>>>>>> origin/main
     return {
       id: product.id,
       price: product.price,
       stockStatus: product.stockStatus,
+<<<<<<< HEAD
       stock: product.stock,
       maxQuantityPerOrder: product.maxQuantityPerOrder ?? null,
+=======
+>>>>>>> origin/main
       productDisplayName: this.i18nService.buildDisplayName(
         product.displayNameKey,
         lang,
@@ -674,6 +780,7 @@ export class ProductService {
         this.i18nService.buildDisplayName(product.descriptionKey, lang) ??
         undefined,
       images: product.images ?? [],
+<<<<<<< HEAD
       discount: {
         originalPrice: product.price,
         discountType: activePromo?.discountType ?? null,
@@ -681,6 +788,8 @@ export class ProductService {
         discountAmount,
         finalPrice,
       },
+=======
+>>>>>>> origin/main
     };
   }
 }

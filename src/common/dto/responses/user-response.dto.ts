@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 /* ************************************************************************** */
 /*                                Dependencies                                */
 /* ************************************************************************** */
@@ -8,6 +9,11 @@ import { ApiProperty } from '@nestjs/swagger';
 /*                           User Response DTO                                */
 /* -------------------------------------------------------------------------- */
 export class UserResponse {
+=======
+import { ApiProperty } from '@nestjs/swagger';
+
+export class UserMapperResponse {
+>>>>>>> origin/main
   @ApiProperty({
     type: 'string',
     format: 'cuid',
