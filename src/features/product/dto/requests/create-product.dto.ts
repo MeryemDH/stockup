@@ -30,35 +30,35 @@ export class ProductImageDto {
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  cloudinaryId: string;
+  cloudinaryId!: string;
 
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
-  url: string;
+  url!: string;
 
   @ApiProperty()
   @IsNumber()
-  order: number;
+  order!: number;
 }
 
 export class CreateProductBodyDto {
   @ApiProperty({})
   @IsString({ message: VALIDATION_MESSAGES.product.name.string })
   @IsNotEmpty({ message: VALIDATION_MESSAGES.product.name.required })
-  displayNameInFr: string;
+  displayNameInFr!: string;
 
   @ApiProperty({})
   @IsString({ message: VALIDATION_MESSAGES.product.name.string })
   @IsNotEmpty({ message: VALIDATION_MESSAGES.product.name.required })
   @MaxLength(100, { message: VALIDATION_MESSAGES.product.name.max })
-  displayNameInAr: string;
+  displayNameInAr!: string;
 
   @ApiProperty({})
   @IsString({ message: VALIDATION_MESSAGES.product.name.string })
   @IsNotEmpty({ message: VALIDATION_MESSAGES.product.name.required })
   @MaxLength(100, { message: VALIDATION_MESSAGES.product.name.max })
-  displayNameInEn: string;
+  displayNameInEn!: string;
 
   @ApiPropertyOptional({})
   @IsString({ message: VALIDATION_MESSAGES.product.description.string })
@@ -86,7 +86,7 @@ export class CreateProductBodyDto {
   @IsNumber({}, { message: VALIDATION_MESSAGES.product.price.number })
   @Min(0, { message: VALIDATION_MESSAGES.product.price.min })
   @Type(() => Number)
-  price: number;
+  price!: number;
 
   @ApiProperty({
     description: 'Available stock quantity (must be >= 0)',
@@ -96,7 +96,7 @@ export class CreateProductBodyDto {
   @IsNumber({}, { message: VALIDATION_MESSAGES.product.stock.number })
   @Min(0, { message: VALIDATION_MESSAGES.product.stock.min })
   @Type(() => Number)
-  stock: number;
+  stock!: number;
 
   @ApiProperty({
     description: 'Stock status of the product',
@@ -104,7 +104,7 @@ export class CreateProductBodyDto {
     enum: StockStatus,
   })
   @IsEnum(StockStatus)
-  stockStatus: StockStatus;
+  stockStatus!: StockStatus;
 
   @ApiProperty({
     description:
@@ -136,7 +136,7 @@ export class CreateProductBodyDto {
   })
   @IsBoolean({ message: VALIDATION_MESSAGES.product.isActive.boolean })
   @IsNotEmpty({ message: VALIDATION_MESSAGES.product.isActive.required })
-  isActive: boolean;
+  isActive!: boolean;
 
   @ApiProperty({
     description:
@@ -153,7 +153,7 @@ export class CreateProductBodyDto {
     each: true,
     message: VALIDATION_MESSAGES.category.categoryIds.string,
   })
-  categoryIds: string[];
+  categoryIds!: string[];
 
   @ApiProperty({
     type: 'array',
@@ -172,5 +172,5 @@ export class CreateProductBodyDto {
   @ValidateNested({ each: true })
   @IsNotEmpty({ message: VALIDATION_MESSAGES.product.images.required })
   @Type(() => ProductImageDto)
-  images: ProductImageDto[];
+  images!: ProductImageDto[];
 }

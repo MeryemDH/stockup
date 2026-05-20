@@ -14,7 +14,7 @@ export class ResendPinBodyDto {
   })
   @IsNotEmpty({ message: 'Verification token is required' })
   @IsString()
-  verificationToken: string;
+  verificationToken!: string;
 
   @ApiProperty({
     example: 'signup',
@@ -23,5 +23,5 @@ export class ResendPinBodyDto {
   })
   @IsString()
   @IsNotEmpty({ message: 'Flow is required' })
-  flow: 'signup' | 'forgot-password';
+  flow!: 'signup' | 'forgot-password';
 }

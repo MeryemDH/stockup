@@ -12,5 +12,5 @@ export class ForgotPasswordBodyDto {
   @ApiProperty({ example: 'user@example.com' })
   @IsEmail({}, { message: VALIDATION_MESSAGES.email.invalid })
   @IsNotEmpty({ message: VALIDATION_MESSAGES.email.required })
-  email: string;
+  email!: string;
 }

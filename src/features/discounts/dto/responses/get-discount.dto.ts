@@ -11,8 +11,8 @@ import { CreateDiscountResponseDto } from './create-discount.dto';
 
 export class GetDiscountsResponseDto {
   @ApiProperty({ type: PageInfoDto })
-  pageInfo: PageInfoDto;
+  pageInfo!: PageInfoDto;
 
   @ApiProperty({ type: CreateDiscountResponseDto })
-  nodes: CreateDiscountResponseDto[];
+  nodes!: CreateDiscountResponseDto[];
 }

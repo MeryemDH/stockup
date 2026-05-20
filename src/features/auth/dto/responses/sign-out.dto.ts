@@ -8,5 +8,5 @@ import { ApiProperty } from '@nestjs/swagger';
 /* -------------------------------------------------------------------------- */
 export class SignOutResponseDto {
   @ApiProperty({ example: true })
-  refreshTokenIsCleared: boolean;
+  refreshTokenIsCleared!: boolean;
 }

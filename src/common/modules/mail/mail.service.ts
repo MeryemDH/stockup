@@ -2,7 +2,7 @@
 /*                              Dependencies                                  */
 /* ************************************************************************** */
 
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { MailerService } from '@nestjs-modules/mailer';
 import { ConfigService } from '@nestjs/config';
 import { buildResetLink, sendMail } from 'src/utils/helpers/mail.helper';
@@ -27,10 +27,20 @@ export const MAIL_CONSTANTS = {
 /* -------------------------------------------------------------------------- */
 @Injectable()
 export class MailService {
+  private readonly logger = new Logger(MailService.name);
+  private readonly isConfigured: boolean;
+
   constructor(
     private readonly mailerService: MailerService,
     private readonly config: ConfigService,
-  ) {}
+  ) {
+    this.isConfigured = !!config.get<string>('MAIL_HOST');
+    if (!this.isConfigured) {
+      this.logger.warn(
+        'Mail credentials not configured — emails will be simulated',
+      );
+    }
+  }
 
   /**
    * Sends a password-reset email containing a one-time link.
@@ -49,6 +59,14 @@ export class MailService {
     const { SUBJECT, EXPIRES_IN_MINUTES } = MAIL_CONSTANTS.RESET_PASSWORD;
 
     const resetLink = buildResetLink(resetPasswordToken, this.config);
+
+    if (!this.isConfigured) {
+      this.logger.debug(
+        `[Mail][SIMULATED] ${SUBJECT} → ${email} | link: ${resetLink}`,
+      );
+      return;
+    }
+
     const html = resetPasswordTemplate({
       resetLink,
       expiresInMinutes: EXPIRES_IN_MINUTES,
@@ -62,11 +80,14 @@ export class MailService {
     password: string,
     role: string,
   ): Promise<void> {
-    const signInUrl = this.config.get<string>('FRONTEND_SIGNIN_URL');
-
-    if (!signInUrl) {
-      throw new Error('FRONTEND_SIGNIN_URL is not configured');
+    if (!this.isConfigured) {
+      this.logger.debug(
+        `[Mail][SIMULATED] ${MAIL_CONSTANTS.CREATE_INTERNAL_USER.SUBJECT} → ${email}`,
+      );
+      return;
     }
+
+    const signInUrl = this.config.getOrThrow<string>('FRONTEND_SIGNIN_URL');
     const html = createInternalUserTemplate({
       signInUrl,
       username,

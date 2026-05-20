@@ -12,19 +12,19 @@ export class UserActivityItemDto {
       'UPDATED_DISCOUNT',
     ],
   })
-  type: UserActivityType;
+  type!: UserActivityType;
 
   @ApiProperty()
-  entityId: string;
+  entityId!: string;
 
   @ApiProperty({ example: 'Running Shoes' })
-  entityName: string;
+  entityName!: string;
 
   @ApiProperty()
-  createdAt: Date;
+  createdAt!: Date;
 }
 
 export class UserActivityResponseDto {
   @ApiProperty({ type: [UserActivityItemDto] })
-  items: UserActivityItemDto[];
+  items!: UserActivityItemDto[];
 }

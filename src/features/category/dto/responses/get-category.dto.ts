@@ -14,13 +14,13 @@ export class GetCategoryDetailsResponseDto {
     example: 'uuid-category-id',
     description: 'Identifiant de la catégorie',
   })
-  id: string;
+  id!: string;
 
   @ApiProperty({
     example: 'uuid-display-name-id',
     description: 'ID du nom affiché (i18n)',
   })
-  displayNameId: string;
+  displayNameId!: string;
 
   @ApiPropertyOptional({
     example: 'uuid-description-id',
@@ -32,31 +32,31 @@ export class GetCategoryDetailsResponseDto {
     example: true,
     description: 'Indique si la catégorie est active',
   })
-  isActive: boolean;
+  isActive!: boolean;
 
   @ApiProperty({
     example: true,
     description: 'Indique si la catégorie est populaire',
   })
-  isPopular: boolean;
+  isPopular!: boolean;
 
   @ApiProperty({
     example: '2026-01-01T10:00:00.000Z',
     description: 'Date de création',
   })
-  createdAt: Date;
+  createdAt!: Date;
 
   @ApiProperty({
     example: '2026-01-02T10:00:00.000Z',
     description: 'Date de mise à jour',
   })
-  updatedAt: Date;
+  updatedAt!: Date;
 
   @ApiProperty({
     type: LocalizedTextDto,
     description: 'Nom de la catégorie avec traductions',
   })
-  categoryDisplayName: LocalizedTextDto;
+  categoryDisplayName!: LocalizedTextDto;
 
   @ApiPropertyOptional({
     type: LocalizedTextDto,

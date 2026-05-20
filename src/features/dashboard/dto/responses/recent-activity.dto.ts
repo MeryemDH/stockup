@@ -3,16 +3,16 @@ import type { ActivityType, ActorType } from '../../types';
 
 export class ActivityItemDto {
   @ApiProperty({ enum: ['NEW_ORDER', 'NEW_CUSTOMER', 'ORDER_STATUS_CHANGED'] })
-  type: ActivityType;
+  type!: ActivityType;
 
   @ApiProperty({ enum: ['CUSTOMER', 'SUPPORT'] })
-  actorType: ActorType;
+  actorType!: ActorType;
 
   @ApiProperty({ example: 'john_doe' })
-  username: string;
+  username!: string;
 
   @ApiProperty()
-  userId: string;
+  userId!: string;
 
   @ApiPropertyOptional()
   orderId?: string;
@@ -24,10 +24,10 @@ export class ActivityItemDto {
   orderStatus?: string;
 
   @ApiProperty()
-  createdAt: Date;
+  createdAt!: Date;
 }
 
 export class RecentActivityResponseDto {
   @ApiProperty({ type: [ActivityItemDto] })
-  items: ActivityItemDto[];
+  items!: ActivityItemDto[];
 }

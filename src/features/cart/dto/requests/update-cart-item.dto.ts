@@ -18,5 +18,5 @@ export class UpdateCartItemDto {
   @Min(-100)
   @Max(100)
   @NotEquals(0)
-  delta: number;
+  delta!: number;
 }

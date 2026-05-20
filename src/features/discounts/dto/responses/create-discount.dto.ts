@@ -8,27 +8,27 @@ import { PromotionCategoryDto } from 'src/common/dto/responses/promotion-categor
 
 export class CreateDiscountResponseDto {
   @ApiProperty({})
-  id: string;
+  id!: string;
   @ApiProperty({})
-  name: string;
+  name!: string;
   @ApiProperty({})
-  discountValue: number;
+  discountValue!: number;
   @ApiProperty({ enum: DiscountType })
-  discountType: DiscountType;
+  discountType!: DiscountType;
   @ApiProperty({})
-  startDate: Date;
+  startDate!: Date;
   @ApiProperty({})
-  endDate: Date;
+  endDate!: Date;
   @ApiProperty({})
-  status: DiscountStatus;
+  status!: DiscountStatus;
   @ApiProperty({})
-  productCount: number;
+  productCount!: number;
   @ApiProperty({ type: [GetProductDetailsResponseDto] })
-  products: GetProductDetailsResponseDto[];
+  products!: GetProductDetailsResponseDto[];
   @ApiProperty({ type: [PromotionCategoryDto] })
-  categories: PromotionCategoryDto[];
+  categories!: PromotionCategoryDto[];
   @ApiProperty({})
-  createdAt: Date;
+  createdAt!: Date;
   @ApiProperty({})
-  updatedAt: Date;
+  updatedAt!: Date;
 }

@@ -9,5 +9,5 @@ import { ApiProperty } from '@nestjs/swagger';
 
 export class DeleteResponseDto {
   @ApiProperty({})
-  deletedCount: number;
+  deletedCount!: number;
 }

@@ -22,7 +22,7 @@ export class ResetPasswordBodyDto {
   })
   @IsString()
   @IsNotEmpty({ message: VALIDATION_MESSAGES.resetToken.required })
-  resetPasswordToken: string;
+  resetPasswordToken!: string;
 
   @ApiProperty({
     description: 'The new password. Minimum 8 characters.',
@@ -33,5 +33,5 @@ export class ResetPasswordBodyDto {
   @MinLength(8, { message: VALIDATION_MESSAGES.password.minLength })
   @MaxLength(50, { message: VALIDATION_MESSAGES.password.maxLength })
   @Matches(PASSWORD_REGEX, { message: VALIDATION_MESSAGES.password.weak })
-  newPassword: string;
+  newPassword!: string;
 }

@@ -13,7 +13,7 @@ export class LanguageDto {
     example: LanguageCode.FR,
     description: 'Code de la langue (enum)',
   })
-  code: LanguageCode;
+  code!: LanguageCode;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -25,42 +25,42 @@ export class TranslationItemDto {
     example: 'uuid-translation-id',
     description: 'Identifiant unique de la traduction',
   })
-  id: string;
+  id!: string;
 
   @ApiProperty({
     example: 'Électronique',
     description: 'Texte traduit',
   })
-  text: string;
+  text!: string;
 
   @ApiProperty({
     type: LanguageDto,
     description: 'Langue de la traduction',
   })
-  language: LanguageDto;
+  language!: LanguageDto;
 }
 export class LocalizedTextDto {
   @ApiProperty({
     example: 'uuid-localized-text-id',
     description: 'Identifiant du texte localisé',
   })
-  id: string;
+  id!: string;
 
   @ApiProperty({
     example: 'Electronics',
     description: 'Texte original',
   })
-  originalText: string;
+  originalText!: string;
 
   @ApiProperty({
     type: LanguageDto,
     description: 'Langue originale',
   })
-  originalLanguage: LanguageDto;
+  originalLanguage!: LanguageDto;
 
   @ApiProperty({
     type: [TranslationItemDto],
     description: 'Liste des traductions disponibles',
   })
-  translations: TranslationItemDto[];
+  translations!: TranslationItemDto[];
 }

@@ -21,19 +21,19 @@ export class CreateCategoryBodyDto {
   @IsString({ message: VALIDATION_MESSAGES.category.name.string })
   @IsNotEmpty({ message: VALIDATION_MESSAGES.category.name.required })
   @MaxLength(100, { message: VALIDATION_MESSAGES.category.name.max })
-  displayNameInFr: string;
+  displayNameInFr!: string;
 
   @ApiProperty({})
   @IsString({ message: VALIDATION_MESSAGES.category.name.string })
   @IsNotEmpty({ message: VALIDATION_MESSAGES.category.name.required })
   @MaxLength(100, { message: VALIDATION_MESSAGES.category.name.max })
-  displayNameInAr: string;
+  displayNameInAr!: string;
 
   @ApiProperty({})
   @IsString({ message: VALIDATION_MESSAGES.category.name.string })
   @IsNotEmpty({ message: VALIDATION_MESSAGES.category.name.required })
   @MaxLength(100, { message: VALIDATION_MESSAGES.category.name.max })
-  displayNameInEn: string;
+  displayNameInEn!: string;
 
   @ApiPropertyOptional({})
   @IsOptional()

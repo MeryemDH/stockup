@@ -11,11 +11,11 @@ import { LocalizedTextDto } from './localized-text.dto';
 
 export class PromotionCategoryDto {
   @ApiProperty({ example: 'clxyz...', description: 'Category ID' })
-  id: string;
+  id!: string;
 
   @ApiProperty({
     type: LocalizedTextDto,
     description: 'Nom de la catégorie avec traductions',
   })
-  categoryDisplayName: LocalizedTextDto;
+  categoryDisplayName!: LocalizedTextDto;
 }

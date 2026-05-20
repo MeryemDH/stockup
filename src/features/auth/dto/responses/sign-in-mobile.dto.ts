@@ -10,11 +10,11 @@ import { GetMeResponseDto as User } from './me.dto';
 
 export class MobileSignInResponseDto {
   @ApiProperty()
-  accessToken: string;
+  accessToken!: string;
 
   @ApiProperty()
-  refreshToken: string;
+  refreshToken!: string;
 
   @ApiProperty({ type: () => User })
-  user: User;
+  user!: User;
 }

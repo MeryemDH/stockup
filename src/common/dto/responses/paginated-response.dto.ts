@@ -9,19 +9,19 @@ import { ApiProperty } from '@nestjs/swagger';
 
 export class PageInfoDto {
   @ApiProperty({ example: 1 })
-  currentPage: number;
+  currentPage!: number;
 
   @ApiProperty({ example: 50 })
-  totalCount: number;
+  totalCount!: number;
 
   @ApiProperty({ example: 5 })
-  totalPages: number;
+  totalPages!: number;
 
   @ApiProperty({ example: true })
-  hasNextPage: boolean;
+  hasNextPage!: boolean;
 
   @ApiProperty({ example: false })
-  hasPreviousPage: boolean;
+  hasPreviousPage!: boolean;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -30,6 +30,6 @@ export class PageInfoDto {
 
 export class PaginatedResponseDto<T> {
   @ApiProperty({ type: PageInfoDto })
-  pageInfo: PageInfoDto;
-  nodes: T[];
+  pageInfo!: PageInfoDto;
+  nodes!: T[];
 }

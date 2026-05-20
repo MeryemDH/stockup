@@ -11,10 +11,10 @@ import { ApiProperty } from '@nestjs/swagger';
 export class AddToCartDto {
   @ApiProperty({ example: 'clx123abc', description: 'Product ID to add' })
   @IsString()
-  productId: string;
+  productId!: string;
 
   @ApiProperty({ example: 1, minimum: 1, maximum: 100 })
   @IsInt()
   @Min(1)
-  quantity: number;
+  quantity!: number;
 }
