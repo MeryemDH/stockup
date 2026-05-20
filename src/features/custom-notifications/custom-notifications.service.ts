@@ -8,7 +8,7 @@ import {
   LanguageCode,
   NotificationType,
   Role,
-} from '@prisma/client';
+} from 'src/utils/enums';
 import { DatabaseService } from 'src/database/database.service';
 import { AppException } from 'src/common/exceptions/app.exception';
 import { ERRORS } from 'src/utils/constants';
@@ -18,36 +18,19 @@ import { FcmProvider } from '../notifications/providers/fcm.provider';
 import { CreateCustomNotificationDto } from './dto/requests/create-custom-notification.dto';
 import { UpdateCustomNotificationDto } from './dto/requests/update-custom-notification.dto';
 import { GetCustomNotificationsDto } from './dto/requests/get-custom-notifications.dto';
-import type { CreateCustomNotificationResponseDto } from './dto/responses/custom-notification.dto';
-import { GetCustomNotificationsResponseDto } from './dto/responses/get-custom-notifications.dto';
-import { CustomNotificationDto } from './dto/responses/update-custom-notification.dto';
+import type { CreateCustomNotificationResponseDto } from './dto/responses/create-custom-notification.dto';
+import {
+  CustomNotificationDto,
+  GetCustomNotificationsResponseDto,
+} from './dto/responses/get-custom-notifications.dto';
 import { DeleteResponseDto } from 'src/common/dto/responses/delete.dto';
 import { DeleteNotificationsDto } from '../notifications/dto/requests/delete-notifications.dto';
+import { NOTIF_INCLUDE, RawCustomNotification, RawTranslation } from './types';
+import { UpdateCustomNotificationResponseDto } from './dto/responses/update-custom-notification.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                         Custom Notifications Service                       */
 /* -------------------------------------------------------------------------- */
-
-type RawTranslation = { id: string; language: LanguageCode; text: string };
-type RawTranslationKey = { id: string; translations: RawTranslation[] };
-
-const NOTIF_INCLUDE = {
-  titleKey: { include: { translations: true } },
-  bodyKey: { include: { translations: true } },
-};
-
-type RawCustomNotification = {
-  id: string;
-  titleKey: RawTranslationKey;
-  bodyKey: RawTranslationKey;
-  imageUrl: string | null;
-  scheduledAt: Date;
-  status: CustomNotificationStatus;
-  sentAt: Date | null;
-  createdById: string;
-  createdAt: Date;
-  updatedAt: Date;
-};
 
 @Injectable()
 export class CustomNotificationsService {
@@ -139,7 +122,7 @@ export class CustomNotificationsService {
       }),
     };
 
-    const [total, items] = await Promise.all([
+    const [total, items, pushRecipientCount] = await Promise.all([
       this.db.customNotification.count({ where }),
       this.db.customNotification.findMany({
         where,
@@ -148,11 +131,14 @@ export class CustomNotificationsService {
         orderBy: { scheduledAt: 'desc' },
         include: NOTIF_INCLUDE,
       }),
+      this.db.deviceToken.count({ where: { isActive: true } }),
     ]);
 
     return {
       pageInfo: buildPageInfo(page, limit, total),
-      nodes: (items as RawCustomNotification[]).map((n) => this.format(n)),
+      nodes: (items as RawCustomNotification[]).map((n) =>
+        this.format(n, pushRecipientCount),
+      ),
     };
   }
 
@@ -161,7 +147,7 @@ export class CustomNotificationsService {
   async update(
     id: string,
     dto: UpdateCustomNotificationDto,
-  ): Promise<CustomNotificationDto> {
+  ): Promise<UpdateCustomNotificationResponseDto> {
     const existing = await this.db.customNotification.findUnique({
       where: { id },
       select: {
@@ -208,7 +194,17 @@ export class CustomNotificationsService {
       include: NOTIF_INCLUDE,
     });
 
-    return this.format(updated as RawCustomNotification);
+    return {
+      id: updated.id,
+      titleKeyId: updated.titleKeyId,
+      bodyKeyId: updated.bodyKeyId,
+      imageUrl: updated.imageUrl,
+      scheduledAt: updated.scheduledAt,
+      status: updated.status,
+      createdById: updated.createdById,
+      createdAt: updated.createdAt,
+      updatedAt: updated.updatedAt,
+    };
   }
 
   /* ─── Delete (one or many) ────────────────────────────────────────────── */
@@ -241,85 +237,101 @@ export class CustomNotificationsService {
 
   @Cron(CronExpression.EVERY_MINUTE)
   async dispatchScheduled(): Promise<void> {
-    const due = await this.db.customNotification.findMany({
-      where: {
-        status: CustomNotificationStatus.SCHEDULED,
-        scheduledAt: { lte: new Date() },
-      },
-      include: NOTIF_INCLUDE,
-    });
+    try {
+      const due = await this.db.customNotification.findMany({
+        where: {
+          status: CustomNotificationStatus.SCHEDULED,
+          scheduledAt: { lte: new Date() },
+        },
+        include: NOTIF_INCLUDE,
+      });
 
-    if (due.length === 0) return;
+      if (due.length === 0) return;
 
-    const activeCustomers = await this.db.user.findMany({
-      where: { role: Role.CUSTOMER, accountStatus: 'ACTIVE' },
-      select: {
-        id: true,
-        deviceTokens: { where: { isActive: true }, select: { token: true } },
-      },
-    });
+      const activeCustomers = await this.db.user.findMany({
+        where: { role: Role.CUSTOMER, accountStatus: 'ACTIVE' },
+        select: {
+          id: true,
+          deviceTokens: { where: { isActive: true }, select: { token: true } },
+        },
+      });
 
-    const tokens = activeCustomers.flatMap((u) =>
-      u.deviceTokens.map((d) => d.token),
-    );
-    const userIds = activeCustomers.map((u) => u.id);
-
-    for (const notif of due as RawCustomNotification[]) {
-      const titleFr = this.getText(
-        notif.titleKey.translations,
-        LanguageCode.FR,
+      const tokens = activeCustomers.flatMap((u) =>
+        u.deviceTokens.map((d) => d.token),
       );
-      const titleEn = this.getText(
-        notif.titleKey.translations,
-        LanguageCode.EN,
-      );
-      const titleAr = this.getText(
-        notif.titleKey.translations,
-        LanguageCode.AR,
-      );
-      const bodyFr = this.getText(notif.bodyKey.translations, LanguageCode.FR);
-      const bodyEn = this.getText(notif.bodyKey.translations, LanguageCode.EN);
-      const bodyAr = this.getText(notif.bodyKey.translations, LanguageCode.AR);
+      const userIds = activeCustomers.map((u) => u.id);
 
-      const titleI18n = { fr: titleFr, en: titleEn, ar: titleAr };
-      const bodyI18n = { fr: bodyFr, en: bodyEn, ar: bodyAr };
+      for (const notif of due as RawCustomNotification[]) {
+        const titleFr = this.getText(
+          notif.titleKey.translations,
+          LanguageCode.FR,
+        );
+        const titleEn = this.getText(
+          notif.titleKey.translations,
+          LanguageCode.EN,
+        );
+        const titleAr = this.getText(
+          notif.titleKey.translations,
+          LanguageCode.AR,
+        );
+        const bodyFr = this.getText(
+          notif.bodyKey.translations,
+          LanguageCode.FR,
+        );
+        const bodyEn = this.getText(
+          notif.bodyKey.translations,
+          LanguageCode.EN,
+        );
+        const bodyAr = this.getText(
+          notif.bodyKey.translations,
+          LanguageCode.AR,
+        );
 
-      try {
-        if (tokens.length > 0) {
-          await this.fcm.sendToTokens(
-            tokens,
-            { fr: titleFr, en: titleEn, ar: titleAr },
-            { fr: bodyFr, en: bodyEn, ar: bodyAr },
-            { ...(notif.imageUrl && { imageUrl: notif.imageUrl }) },
+        const titleI18n = { fr: titleFr, en: titleEn, ar: titleAr };
+        const bodyI18n = { fr: bodyFr, en: bodyEn, ar: bodyAr };
+
+        try {
+          if (tokens.length > 0) {
+            await this.fcm.sendToTokens(
+              tokens,
+              { fr: titleFr, en: titleEn, ar: titleAr },
+              { fr: bodyFr, en: bodyEn, ar: bodyAr },
+              { ...(notif.imageUrl && { imageUrl: notif.imageUrl }) },
+            );
+          }
+
+          if (userIds.length > 0) {
+            await this.db.notification.createMany({
+              data: userIds.map((userId) => ({
+                userId,
+                type: NotificationType.PROMOTION,
+                titleI18n,
+                bodyI18n,
+              })),
+            });
+          }
+
+          await this.db.customNotification.update({
+            where: { id: notif.id },
+            data: { status: CustomNotificationStatus.SENT, sentAt: new Date() },
+          });
+
+          this.logger.log(
+            `Custom notification ${notif.id} dispatched to ${tokens.length} token(s), ${userIds.length} in-app record(s) created`,
           );
-        }
-
-        if (userIds.length > 0) {
-          await this.db.notification.createMany({
-            data: userIds.map((userId) => ({
-              userId,
-              type: NotificationType.PROMOTION,
-              titleI18n,
-              bodyI18n,
-            })),
+        } catch (err) {
+          this.logger.error(`Failed to dispatch notification ${notif.id}`, err);
+          await this.db.customNotification.update({
+            where: { id: notif.id },
+            data: { status: CustomNotificationStatus.FAILED },
           });
         }
-
-        await this.db.customNotification.update({
-          where: { id: notif.id },
-          data: { status: CustomNotificationStatus.SENT, sentAt: new Date() },
-        });
-
-        this.logger.log(
-          `Custom notification ${notif.id} dispatched to ${tokens.length} token(s), ${userIds.length} in-app record(s) created`,
-        );
-      } catch (err) {
-        this.logger.error(`Failed to dispatch notification ${notif.id}`, err);
-        await this.db.customNotification.update({
-          where: { id: notif.id },
-          data: { status: CustomNotificationStatus.FAILED },
-        });
       }
+    } catch (err) {
+      this.logger.warn(
+        'dispatchScheduled skipped — DB connection error',
+        err instanceof Error ? err.message : err,
+      );
     }
   }
 
@@ -329,7 +341,10 @@ export class CustomNotificationsService {
     return translations.find((t) => t.language === lang)?.text ?? '';
   }
 
-  private format(n: RawCustomNotification): CustomNotificationDto {
+  private format(
+    n: RawCustomNotification,
+    pushRecipientCount?: number,
+  ): CustomNotificationDto {
     return {
       id: n.id,
       titleI18n: this.i18n.buildDisplayName(n.titleKey)!,
@@ -338,6 +353,10 @@ export class CustomNotificationsService {
       scheduledAt: n.scheduledAt,
       status: n.status,
       sentAt: n.sentAt,
+      pushRecipientCount:
+        n.status === CustomNotificationStatus.SENT
+          ? (pushRecipientCount ?? null)
+          : null,
       createdById: n.createdById,
       createdAt: n.createdAt,
       updatedAt: n.updatedAt,

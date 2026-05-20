@@ -21,12 +21,12 @@ import { CUSTOM_NOTIFICATIONS_ROUTE } from './constants/custom-notifications.rou
 import { CreateCustomNotificationDto } from './dto/requests/create-custom-notification.dto';
 import { UpdateCustomNotificationDto } from './dto/requests/update-custom-notification.dto';
 import { GetCustomNotificationsDto } from './dto/requests/get-custom-notifications.dto';
-import { CreateCustomNotificationResponseDto } from './dto/responses/custom-notification.dto';
+import { CreateCustomNotificationResponseDto } from './dto/responses/create-custom-notification.dto';
 import type { SafeUser } from '../auth/types';
 import { GetCustomNotificationsResponseDto } from './dto/responses/get-custom-notifications.dto';
-import { CustomNotificationDto } from './dto/responses/update-custom-notification.dto';
 import { DeleteResponseDto } from 'src/common/dto/responses/delete.dto';
 import { DeleteNotificationsDto } from '../notifications/dto/requests/delete-notifications.dto';
+import { UpdateCustomNotificationResponseDto } from './dto/responses/update-custom-notification.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                       Custom Notifications Controller                      */
@@ -69,12 +69,12 @@ export class CustomNotificationsController {
   @ResponseMessage(CUSTOM_NOTIFICATIONS_ROUTE.UPDATE.responseMessage)
   @SwaggerResponse({
     ...CUSTOM_NOTIFICATIONS_ROUTE.UPDATE,
-    type: CustomNotificationDto,
+    type: UpdateCustomNotificationResponseDto,
   })
   update(
     @Param('id') id: string,
     @Body() dto: UpdateCustomNotificationDto,
-  ): Promise<CustomNotificationDto> {
+  ): Promise<UpdateCustomNotificationResponseDto> {
     return this.service.update(id, dto);
   }
 

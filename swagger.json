@@ -380,7 +380,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CustomNotificationDto"
+                  "$ref": "#/components/schemas/UpdateCustomNotificationResponseDto"
                 }
               }
             }
@@ -5796,6 +5796,7 @@
           "bodyFr",
           "bodyEn",
           "bodyAr",
+          "imageUrl",
           "scheduledAt"
         ]
       },
@@ -5945,6 +5946,10 @@
             "type": "object",
             "nullable": true
           },
+          "pushRecipientCount": {
+            "type": "number",
+            "nullable": true
+          },
           "createdById": {
             "type": "string"
           },
@@ -5963,6 +5968,7 @@
           "bodyI18n",
           "scheduledAt",
           "status",
+          "pushRecipientCount",
           "createdById",
           "createdAt",
           "updatedAt"
@@ -5984,6 +5990,57 @@
         "required": [
           "pageInfo",
           "nodes"
+        ]
+      },
+      "UpdateCustomNotificationResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "titleKeyId": {
+            "type": "string"
+          },
+          "bodyKeyId": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "scheduledAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SCHEDULED",
+              "SENT",
+              "FAILED"
+            ]
+          },
+          "createdById": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "titleKeyId",
+          "bodyKeyId",
+          "scheduledAt",
+          "status",
+          "createdById",
+          "createdAt",
+          "updatedAt"
         ]
       },
       "UpdateCustomNotificationDto": {

@@ -1,7 +1,7 @@
 /* ************************************************************************** */
 /*                                Dependencies                                */
 /* ************************************************************************** */
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 import { Role } from '@prisma/client';
 import { NotificationType } from 'src/utils/enums';
@@ -34,6 +34,8 @@ const ORDER_STATUS_LABELS: Record<
 
 @Injectable()
 export class NotificationListener {
+  private readonly logger = new Logger(NotificationListener.name);
+
   constructor(
     private readonly notificationsService: NotificationsService,
     private readonly db: DatabaseService,
@@ -46,23 +48,30 @@ export class NotificationListener {
     orderNumber,
     totalAmount,
   }: OrderPlacedEvent) {
-    await this.notificationsService.send({
-      userId,
-      type: NotificationType.ORDER_PLACED,
-      titleI18n: {
-        fr: 'Commande confirmée',
-        en: 'Order confirmed',
-        ar: 'تم تأكيد الطلب',
-      },
-      bodyI18n: {
-        fr: `Votre commande ${orderNumber} (${totalAmount.toFixed(2)} TND) a bien été reçue.`,
-        en: `Your order ${orderNumber} (${totalAmount.toFixed(2)} TND) has been received.`,
-        ar: `تم استلام طلبك ${orderNumber} (${totalAmount.toFixed(2)} دينار) بنجاح.`,
-      },
-      data: { orderNumber },
-      channel: 'MOBILE',
-      delivery: 'BOTH',
-    });
+    try {
+      await this.notificationsService.send({
+        userId,
+        type: NotificationType.ORDER_PLACED,
+        titleI18n: {
+          fr: 'Commande confirmée',
+          en: 'Order confirmed',
+          ar: 'تم تأكيد الطلب',
+        },
+        bodyI18n: {
+          fr: `Votre commande ${orderNumber} (${totalAmount.toFixed(2)} TND) a bien été reçue.`,
+          en: `Your order ${orderNumber} (${totalAmount.toFixed(2)} TND) has been received.`,
+          ar: `تم استلام طلبك ${orderNumber} (${totalAmount.toFixed(2)} دينار) بنجاح.`,
+        },
+        data: { orderNumber },
+        channel: 'MOBILE',
+        delivery: 'BOTH',
+      });
+    } catch (err) {
+      this.logger.warn(
+        'handleOrderPlaced failed',
+        err instanceof Error ? err.message : err,
+      );
+    }
   }
 
   /* ─── Customer: order status changed ────────────────────────────────────── */
@@ -72,29 +81,36 @@ export class NotificationListener {
     orderNumber,
     newStatus,
   }: OrderStatusChangedEvent) {
-    const label = ORDER_STATUS_LABELS[newStatus] ?? {
-      fr: newStatus.toLowerCase(),
-      en: newStatus.toLowerCase(),
-      ar: newStatus.toLowerCase(),
-    };
+    try {
+      const label = ORDER_STATUS_LABELS[newStatus] ?? {
+        fr: newStatus.toLowerCase(),
+        en: newStatus.toLowerCase(),
+        ar: newStatus.toLowerCase(),
+      };
 
-    await this.notificationsService.send({
-      userId,
-      type: NotificationType.ORDER_STATUS_CHANGED,
-      titleI18n: {
-        fr: 'Statut de commande mis à jour',
-        en: 'Order status updated',
-        ar: 'تحديث حالة الطلب',
-      },
-      bodyI18n: {
-        fr: `Votre commande ${orderNumber} est maintenant ${label.fr}.`,
-        en: `Your order ${orderNumber} is now ${label.en}.`,
-        ar: `طلبك ${orderNumber} أصبح الآن ${label.ar}.`,
-      },
-      data: { orderNumber, status: newStatus },
-      channel: 'MOBILE',
-      delivery: 'BOTH',
-    });
+      await this.notificationsService.send({
+        userId,
+        type: NotificationType.ORDER_STATUS_CHANGED,
+        titleI18n: {
+          fr: 'Statut de commande mis à jour',
+          en: 'Order status updated',
+          ar: 'تحديث حالة الطلب',
+        },
+        bodyI18n: {
+          fr: `Votre commande ${orderNumber} est maintenant ${label.fr}.`,
+          en: `Your order ${orderNumber} is now ${label.en}.`,
+          ar: `طلبك ${orderNumber} أصبح الآن ${label.ar}.`,
+        },
+        data: { orderNumber, status: newStatus },
+        channel: 'MOBILE',
+        delivery: 'BOTH',
+      });
+    } catch (err) {
+      this.logger.warn(
+        'handleOrderStatusChanged failed',
+        err instanceof Error ? err.message : err,
+      );
+    }
   }
 
   /* ─── Staff: new order placed by customer ───────────────────────────────── */
@@ -104,138 +120,159 @@ export class NotificationListener {
     orderNumber,
     totalAmount,
   }: NewOrderEvent) {
-    const [customer, staff] = await Promise.all([
-      this.db.user.findUnique({
-        where: { id: customerId },
-        select: { username: true },
-      }),
-      this.db.user.findMany({
-        where: {
-          role: { in: [Role.ADMIN, Role.SUPPORT] },
-          accountStatus: 'ACTIVE',
-        },
-        select: { id: true },
-      }),
-    ]);
-
-    const name = customer?.username ?? 'Un client';
-    const amount = totalAmount.toFixed(2);
-
-    await Promise.all(
-      staff.map((u) =>
-        this.notificationsService.send({
-          userId: u.id,
-          type: NotificationType.NEW_ORDER,
-          titleI18n: {
-            fr: 'Nouvelle commande',
-            en: 'New order',
-            ar: 'طلب جديد',
-          },
-          bodyI18n: {
-            fr: `${name} a passé la commande ${orderNumber} — ${amount} TND.`,
-            en: `${name} placed order ${orderNumber} — ${amount} TND.`,
-            ar: `قام ${name} بتقديم الطلب ${orderNumber} — ${amount} دينار.`,
-          },
-          data: { orderNumber },
-          channel: 'WEB',
-          delivery: 'BOTH',
+    try {
+      const [customer, staff] = await Promise.all([
+        this.db.user.findUnique({
+          where: { id: customerId },
+          select: { username: true },
         }),
-      ),
-    );
+        this.db.user.findMany({
+          where: {
+            role: { in: [Role.ADMIN, Role.SUPPORT] },
+            accountStatus: 'ACTIVE',
+          },
+          select: { id: true },
+        }),
+      ]);
+
+      const name = customer?.username ?? 'Un client';
+      const amount = totalAmount.toFixed(2);
+
+      await Promise.all(
+        staff.map((u) =>
+          this.notificationsService.send({
+            userId: u.id,
+            type: NotificationType.NEW_ORDER,
+            titleI18n: {
+              fr: 'Nouvelle commande',
+              en: 'New order',
+              ar: 'طلب جديد',
+            },
+            bodyI18n: {
+              fr: `${name} a passé la commande ${orderNumber} — ${amount} TND.`,
+              en: `${name} placed order ${orderNumber} — ${amount} TND.`,
+              ar: `قام ${name} بتقديم الطلب ${orderNumber} — ${amount} دينار.`,
+            },
+            data: { orderNumber },
+            channel: 'WEB',
+            delivery: 'BOTH',
+          }),
+        ),
+      );
+    } catch (err) {
+      this.logger.warn(
+        'handleNewOrder failed',
+        err instanceof Error ? err.message : err,
+      );
+    }
   }
 
   /* ─── Admin: product low on stock ───────────────────────────────────────── */
   @OnEvent(NOTIFICATION_EVENTS.LOW_STOCK)
   async handleLowStock({ productId, stock }: LowStockEvent) {
-    const [product, admins] = await Promise.all([
-      this.db.product.findUnique({
-        where: { id: productId },
-        select: {
-          displayNameKey: {
-            select: {
-              translations: { select: { text: true, language: true } },
+    try {
+      const [product, admins] = await Promise.all([
+        this.db.product.findUnique({
+          where: { id: productId },
+          select: {
+            displayNameKey: {
+              select: {
+                translations: { select: { text: true, language: true } },
+              },
             },
           },
-        },
-      }),
-      this.db.user.findMany({
-        where: { role: Role.ADMIN, accountStatus: 'ACTIVE' },
-        select: { id: true },
-      }),
-    ]);
-
-    const name = this.resolveProductName(
-      product?.displayNameKey?.translations ?? [],
-    );
-
-    await Promise.all(
-      admins.map((u) =>
-        this.notificationsService.send({
-          userId: u.id,
-          type: NotificationType.LOW_STOCK,
-          titleI18n: {
-            fr: 'Stock faible',
-            en: 'Low stock alert',
-            ar: 'تحذير: مخزون منخفض',
-          },
-          bodyI18n: {
-            fr: `"${name.fr}" — seulement ${stock} unité(s) restante(s).`,
-            en: `"${name.en}" — only ${stock} unit(s) remaining.`,
-            ar: `"${name.ar}" — لم يتبق سوى ${stock} وحدة.`,
-          },
-          data: { productId },
-          channel: 'WEB',
-          delivery: 'BOTH',
         }),
-      ),
-    );
+        this.db.user.findMany({
+          where: { role: Role.ADMIN, accountStatus: 'ACTIVE' },
+          select: { id: true },
+        }),
+      ]);
+
+      const name = this.resolveProductName(
+        product?.displayNameKey?.translations ?? [],
+      );
+
+      await Promise.all(
+        admins.map((u) =>
+          this.notificationsService.send({
+            userId: u.id,
+            type: NotificationType.LOW_STOCK,
+            titleI18n: {
+              fr: 'Stock faible',
+              en: 'Low stock alert',
+              ar: 'تحذير: مخزون منخفض',
+            },
+            bodyI18n: {
+              fr: `"${name.fr}" — seulement ${stock} unité(s) restante(s).`,
+              en: `"${name.en}" — only ${stock} unit(s) remaining.`,
+              ar: `"${name.ar}" — لم يتبق سوى ${stock} وحدة.`,
+            },
+            data: { productId },
+            channel: 'WEB',
+            delivery: 'BOTH',
+          }),
+        ),
+      );
+    } catch (err) {
+      this.logger.warn(
+        'handleLowStock failed',
+        err instanceof Error ? err.message : err,
+      );
+    }
   }
 
   /* ─── Admin: product out of stock (rupture) ─────────────────────────────── */
   @OnEvent(NOTIFICATION_EVENTS.OUT_OF_STOCK)
   async handleOutOfStock({ productId }: OutOfStockEvent) {
-    const [product, admins] = await Promise.all([
-      this.db.product.findUnique({
-        where: { id: productId },
-        select: {
-          displayNameKey: {
-            select: {
-              translations: { select: { text: true, language: true } },
+    try {
+      const [product, admins] = await Promise.all([
+        this.db.product.findUnique({
+          where: { id: productId },
+          select: {
+            displayNameKey: {
+              select: {
+                translations: { select: { text: true, language: true } },
+              },
             },
           },
-        },
-      }),
-      this.db.user.findMany({
-        where: { role: Role.ADMIN, accountStatus: 'ACTIVE' },
-        select: { id: true },
-      }),
-    ]);
-
-    const name = this.resolveProductName(
-      product?.displayNameKey?.translations ?? [],
-    );
-
-    await Promise.all(
-      admins.map((u) =>
-        this.notificationsService.send({
-          userId: u.id,
-          type: NotificationType.OUT_OF_STOCK,
-          titleI18n: {
-            fr: 'Rupture de stock',
-            en: 'Out of stock',
-            ar: 'نفاد المخزون',
-          },
-          bodyI18n: {
-            fr: `"${name.fr}" est en rupture de stock.`,
-            en: `"${name.en}" is out of stock.`,
-            ar: `"${name.ar}" نفد من المخزون.`,
-          },
-          data: { productId },
-          channel: 'WEB',
-          delivery: 'BOTH',
         }),
-      ),
-    );
+        this.db.user.findMany({
+          where: { role: Role.ADMIN, accountStatus: 'ACTIVE' },
+          select: { id: true },
+        }),
+      ]);
+
+      const name = this.resolveProductName(
+        product?.displayNameKey?.translations ?? [],
+      );
+
+      await Promise.all(
+        admins.map((u) =>
+          this.notificationsService.send({
+            userId: u.id,
+            type: NotificationType.OUT_OF_STOCK,
+            titleI18n: {
+              fr: 'Rupture de stock',
+              en: 'Out of stock',
+              ar: 'نفاد المخزون',
+            },
+            bodyI18n: {
+              fr: `"${name.fr}" est en rupture de stock.`,
+              en: `"${name.en}" is out of stock.`,
+              ar: `"${name.ar}" نفد من المخزون.`,
+            },
+            data: { productId },
+            channel: 'WEB',
+            delivery: 'BOTH',
+          }),
+        ),
+      );
+    } catch (err) {
+      this.logger.warn(
+        'handleOutOfStock failed',
+        err instanceof Error ? err.message : err,
+      );
+    }
   }
 
   /* ─── Customers: new promotion activated (push-only, no DB storage) ─────── */
@@ -246,41 +283,48 @@ export class NotificationListener {
     discountValue,
     discountType,
   }: PromotionEvent) {
-    const customers = await this.db.user.findMany({
-      where: { role: Role.CUSTOMER, accountStatus: 'ACTIVE' },
-      select: { id: true },
-    });
+    try {
+      const customers = await this.db.user.findMany({
+        where: { role: Role.CUSTOMER, accountStatus: 'ACTIVE' },
+        select: { id: true },
+      });
 
-    const isPct = discountType === 'PERCENTAGE';
-    const valueFr = isPct
-      ? `${discountValue}%`
-      : `${discountValue.toFixed(2)} TND`;
-    const valueEn = valueFr;
-    const valueAr = isPct
-      ? `${discountValue}%`
-      : `${discountValue.toFixed(2)} دينار`;
+      const isPct = discountType === 'PERCENTAGE';
+      const valueFr = isPct
+        ? `${discountValue}%`
+        : `${discountValue.toFixed(2)} TND`;
+      const valueEn = valueFr;
+      const valueAr = isPct
+        ? `${discountValue}%`
+        : `${discountValue.toFixed(2)} دينار`;
 
-    await Promise.all(
-      customers.map((u) =>
-        this.notificationsService.send({
-          userId: u.id,
-          type: NotificationType.PROMOTION,
-          titleI18n: {
-            fr: 'Nouvelle promotion',
-            en: 'New promotion',
-            ar: 'عرض جديد',
-          },
-          bodyI18n: {
-            fr: `Profitez de "${discountName}" — ${valueFr} de réduction !`,
-            en: `Enjoy "${discountName}" — ${valueEn} off!`,
-            ar: `استفد من "${discountName}" — خصم ${valueAr}!`,
-          },
-          data: { discountId },
-          channel: 'MOBILE',
-          delivery: 'PUSH', // broadcast via FCM only — no per-user DB row
-        }),
-      ),
-    );
+      await Promise.all(
+        customers.map((u) =>
+          this.notificationsService.send({
+            userId: u.id,
+            type: NotificationType.PROMOTION,
+            titleI18n: {
+              fr: 'Nouvelle promotion',
+              en: 'New promotion',
+              ar: 'عرض جديد',
+            },
+            bodyI18n: {
+              fr: `Profitez de "${discountName}" — ${valueFr} de réduction !`,
+              en: `Enjoy "${discountName}" — ${valueEn} off!`,
+              ar: `استفد من "${discountName}" — خصم ${valueAr}!`,
+            },
+            data: { discountId },
+            channel: 'MOBILE',
+            delivery: 'PUSH',
+          }),
+        ),
+      );
+    } catch (err) {
+      this.logger.warn(
+        'handlePromotion failed',
+        err instanceof Error ? err.message : err,
+      );
+    }
   }
 
   /* ─── Helper: resolve product display name in all 3 languages ───────────── */

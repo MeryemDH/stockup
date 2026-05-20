@@ -1,10 +1,11 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty } from '@nestjs/swagger';
 import {
   IsDateString,
   IsNotEmpty,
   IsOptional,
   IsString,
   IsUrl,
+  MaxLength,
   MinLength,
 } from 'class-validator';
 
@@ -30,22 +31,25 @@ export class CreateCustomNotificationDto {
   @ApiProperty({ example: 'Profitez de -20% sur toute la collection.' })
   @IsString()
   @IsNotEmpty()
+  @MaxLength(255)
   bodyFr: string;
 
   @ApiProperty({ example: 'Enjoy 20% off the entire collection.' })
   @IsString()
   @IsNotEmpty()
+  @MaxLength(255)
   bodyEn: string;
 
   @ApiProperty({ example: 'استمتع بخصم 20% على المجموعة كاملة.' })
   @IsString()
   @IsNotEmpty()
+  @MaxLength(255)
   bodyAr: string;
 
-  @ApiPropertyOptional({ example: 'https://cdn.example.com/promo.jpg' })
+  @ApiProperty({ example: 'https://cdn.example.com/promo.jpg' })
   @IsOptional()
   @IsUrl()
-  imageUrl?: string;
+  imageUrl: string;
 
   @ApiProperty({ example: '2026-05-20T09:00:00.000Z' })
   @IsDateString()
