@@ -75,32 +75,44 @@ export class CartService {
       });
     }
 
-    const updated = await this.reloadCart(cart.id);
-    return this.formatCart(updated, lang);
+const [{ minOrderAmount }, updated] = await Promise.all([
+    this.settingsService.getSettings(),
+    this.reloadCart(cart.id),
+  ]);    return this.formatCart(updated, lang, minOrderAmount);
   }
 
   /* *************************************update-cart***********************************/
-  async updateItem(
-    userId: string,
-    itemId: string,
-    dto: UpdateCartItemDto,
-  ): Promise<AddToCartResponseDto> {
-    const item = await this.findOwnedItem(userId, itemId);
-    const newQty = item.quantity + dto.delta;
+ async updateItem(
+  userId: string,
+  itemId: string,
+  dto: UpdateCartItemDto,
+  lang?: LanguageCode,
+): Promise<AddToCartResponseDto> {
+  const item = await this.findOwnedItem(userId, itemId);
+  const newQty = item.quantity + dto.delta;
 
-    if (newQty < 1) throw new AppException(ERRORS.cart.quantityBelowMin);
+  if (newQty < 1) throw new AppException(ERRORS.cart.quantityBelowMin);
 
-    const product = await this.findActiveProduct(item.productId);
-    this.validateQuantity(newQty, product.stock, product.maxQuantityPerOrder);
+  const product = await this.findActiveProduct(item.productId);
 
-    await this.databaseService.cartItem.update({
-      where: { id: itemId },
-      data: { quantity: newQty, updatedAt: new Date() },
-    });
+  this.validateQuantity(
+    newQty,
+    product.stock,
+    product.maxQuantityPerOrder,
+  );
 
-    const cart = await this.reloadCart(item.cartId);
-    return this.formatCart(cart);
-  }
+  await this.databaseService.cartItem.update({
+    where: { id: itemId },
+    data: { quantity: newQty, updatedAt: new Date() },
+  });
+
+  const [{ minOrderAmount }, cart] = await Promise.all([
+    this.settingsService.getSettings(),
+    this.reloadCart(item.cartId),
+  ]);
+
+  return this.formatCart(cart, lang, minOrderAmount);
+}
   /*********************************findAllMobile*********************************** */
   async getCart(
     userId: string,
@@ -320,12 +332,14 @@ export class CartService {
   private formatCart(
     cart: CartWithItems,
     lang?: LanguageCode,
+      minOrderAmount: number | null = null,
+
   ): AddToCartResponseDto {
     const items = cart.items.map((item) => this.formatItem(item, lang));
     return {
       id: cart.id,
       items,
-      summary: this.buildSummary(items),
+      summary: this.buildSummary(items, minOrderAmount),
       updatedAt: cart.updatedAt,
     };
   }

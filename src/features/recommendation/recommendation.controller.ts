@@ -24,6 +24,10 @@ import { GetRecommendationSectionsResponseDto } from './dto/responses/get-recomm
 export class RecommendationController {
   constructor(private readonly recommendationService: RecommendationService) {}
 
+  /* -------------------------------------------------------------------------- */
+  /*                     Get recommendations for current user                    */
+  /* -------------------------------------------------------------------------- */
+
   @Get(RECOMMENDATION_ROUTE.FIND_MY.path)
   @Roles(Role.CUSTOMER)
   @ResponseMessage(RECOMMENDATION_ROUTE.FIND_MY.responseMessage)
@@ -42,6 +46,10 @@ export class RecommendationController {
       lang,
     );
   }
+
+  /* -------------------------------------------------------------------------- */
+  /*                 Get recommendation sections for current user                */
+  /* -------------------------------------------------------------------------- */
 
   @Get(RECOMMENDATION_ROUTE.FIND_MY_SECTIONS.path)
   @Roles(Role.CUSTOMER)
@@ -62,6 +70,10 @@ export class RecommendationController {
     );
   }
 
+  /* -------------------------------------------------------------------------- */
+  /*                    Get recommendations based on a product                   */
+  /* -------------------------------------------------------------------------- */
+
   @Get(RECOMMENDATION_ROUTE.FIND_BY_PRODUCT.path)
   @Roles(Role.CUSTOMER)
   @ResponseMessage(RECOMMENDATION_ROUTE.FIND_BY_PRODUCT.responseMessage)
@@ -80,6 +92,11 @@ export class RecommendationController {
       lang,
     );
   }
+
+  /* -------------------------------------------------------------------------- */
+  /*                    Get dashboard recommendations for admin                  */
+  /* -------------------------------------------------------------------------- */
+
   @Get(RECOMMENDATION_ROUTE.DASHBOARD.path)
   @Roles(Role.ADMIN, Role.SUPPORT)
   @ResponseMessage(RECOMMENDATION_ROUTE.DASHBOARD.responseMessage)

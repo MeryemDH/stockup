@@ -17,7 +17,6 @@ import { ResponseMessage } from 'src/common/decorators/response-message.decorato
 import { SwaggerResponse } from 'src/common/decorators/swagger-response.decorator';
 import { Roles } from 'src/common/decorators/roles.decorator';
 import { Role } from 'src/utils/enums';
-import { INTERNAL_USERS_ROUTE } from './constants/internal-users.routes';
 import { InternalUsersService } from './internal-users.service';
 import { CreateInternalUserDto } from './dto/requests/create-internal-users';
 import { UpdateInternalUserBodyDto } from './dto/requests/update-internal-user';
@@ -27,6 +26,7 @@ import { UpdateInternalUserCredentialsDto } from './dto/requests/update-internal
 import { CurrentUser } from 'src/common/decorators/current-user.decorator';
 import type { SafeUser } from '../auth/types';
 import { DeleteResponseDto } from 'src/common/dto/responses/delete.dto';
+import { INTERNAL_USERS_ROUTE } from './constants/internal-users.routes';
 
 /* -------------------------------------------------------------------------- */
 /*                             InternalUsers Controller                       */
