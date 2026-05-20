@@ -21,6 +21,7 @@ type FormDrawerProps ={
   isDirty?: boolean;
   onSubmit: () => void | Promise<void>;
   submitLabel?: string;
+  hideFooter?: boolean;
   children: React.ReactNode;
 }
 
@@ -43,6 +44,7 @@ export function FormDrawer({
   isDirty,
   onSubmit,
   submitLabel,
+  hideFooter,
   children
 }: FormDrawerProps) {
   const { i18n } = useTranslation();
@@ -124,30 +126,32 @@ export function FormDrawer({
           {children}
         </div>
 
-        <div
-          className="shrink-0 p-4 flex justify-end gap-3 bg-(--background)"
-          style={{ borderTop: '1px solid var(--border)' }}
-        >
-          <Button
-            type="button"
-            variant="outline"
-            size="lg"
-            onClick={tryClose}
-            className="rounded-full hover:bg-(--muted-foreground)/20"
+        {!hideFooter && (
+          <div
+            className="shrink-0 p-4 flex justify-end gap-3 bg-(--background)"
+            style={{ borderTop: '1px solid var(--border)' }}
           >
-            {i18n.t('common.cancel')}
-          </Button>
-          <Button
-            type="button"
-            onClick={onSubmit}
-            size="lg"
-            disabled={Boolean(isSubmitting) || isDirty === false}
-            className="gradient-primary min-w-35 rounded-full shadow-amber font-bold"
-          >
-            {isSubmitting && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-            {submitLabel || i18n.t('common.save')}
-          </Button>
-        </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              onClick={tryClose}
+              className="rounded-full hover:bg-(--muted-foreground)/20"
+            >
+              {i18n.t('common.cancel')}
+            </Button>
+            <Button
+              type="button"
+              onClick={onSubmit}
+              size="lg"
+              disabled={Boolean(isSubmitting) || isDirty === false}
+              className="gradient-primary min-w-35 rounded-full shadow-amber font-bold"
+            >
+              {isSubmitting && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+              {submitLabel || i18n.t('common.save')}
+            </Button>
+          </div>
+        )}
       </div>
     </>
   );

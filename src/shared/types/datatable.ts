@@ -2,8 +2,14 @@ import { CustomerNode } from '@features/customers/types';
 import { DiscountNode } from '@features/discounts/types';
 import { AdminUserNode } from '@features/internal-users/types';
 import { ProductNode } from '@features/products/types';
+import { CustomNotificationNode } from '@features/custom-notifications/types';
 
-type DatatableTypes = ProductNode | AdminUserNode | CustomerNode | DiscountNode;
+type DatatableTypes =
+  | ProductNode
+  | AdminUserNode
+  | CustomerNode
+  | DiscountNode
+  | CustomNotificationNode;
 
 type ColumnTypeProduct =
   | 'StockBadge'
@@ -44,11 +50,18 @@ type ColumnTypeOrder =
   | 'OrderItemCount';
 
 //*********************************************** COLUMN TYPE ***************************************** */
+type ColumnTypeCustomNotification =
+  | 'CustomNotifStatusBadge'
+  | 'CustomNotifActions'
+  | 'CustomNotifImage'
+  | 'CustomNotifRecipients';
+
 type ColumnType =
   | ColumnTypeProduct
   | ColumnTypeAdminUser
   | ColumnTypeCustomer
   | ColumnTypeDiscount
-  | ColumnTypeOrder;
+  | ColumnTypeOrder
+  | ColumnTypeCustomNotification;
 
 export type { ColumnType, DatatableTypes };

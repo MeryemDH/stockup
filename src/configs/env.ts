@@ -17,7 +17,6 @@ const schema = z.object({
     .string()
     .default(window.location.origin + '/api/v1'),
   VITE_CRYPTO_JS_SECRET: z.string(),
-  VITE_SENTRY_DSN: z.string(),
   VITE_ENV: z.string()
 });
 
@@ -39,9 +38,6 @@ export const env = {
   },
   cryptoJs: {
     secret: parsed.data.VITE_CRYPTO_JS_SECRET
-  },
-  sentry: {
-    dsn: parsed.data.VITE_SENTRY_DSN
   },
   isLocal: import.meta.env.DEV,
   isDevelop: parsed.data.VITE_ENV === 'development',

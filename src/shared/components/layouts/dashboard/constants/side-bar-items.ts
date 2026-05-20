@@ -2,7 +2,7 @@
 /*                                   Dependencies                             */
 /* -------------------------------------------------------------------------- */
 
-import { BarChart2, Package, Percent, ShoppingCart, Tag } from 'lucide-react';
+import { BarChart2, Package, Percent, ShoppingCart, Tag, BellRing } from 'lucide-react';
 import { UserRole } from '@shared/types/enum';
 import { FileText, Shield, Users } from 'lucide-react';
 import React from 'react';
@@ -69,6 +69,17 @@ const buildSideBarItems = (
         label: t('nav.internalUsers'),
         path: '/internal-users',
         icon: Shield,
+        roles: [UserRole.ADMIN]
+      }
+    ]
+  },
+  {
+    title: t('nav.marketing'),
+    items: [
+      {
+        label: t('nav.customNotifications'),
+        path: '/custom-notifications',
+        icon: BellRing,
         roles: [UserRole.ADMIN]
       }
     ]

@@ -18,6 +18,7 @@ type MultiLangRichEditorProps = {
   required?: boolean;
   error?: string | Partial<Record<LangCode, string | undefined>>;
   maxLength?: number;
+  readOnly?: boolean;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -30,7 +31,8 @@ export function MultiLangRichEditor({
   placeholder,
   required,
   error,
-  maxLength
+  maxLength,
+  readOnly
 }: MultiLangRichEditorProps) {
   const [activeLang, setActiveLang] = useState<LangCode>('fr');
   const activeDir = LANGUAGES.find((l) => l.code === activeLang)?.dir ?? 'ltr';
@@ -113,6 +115,7 @@ export function MultiLangRichEditor({
         dir={activeDir}
         maxLength={maxLength}
         error={activeError}
+        readOnly={readOnly}
       />
 
       <div className="flex items-center gap-2">

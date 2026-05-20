@@ -1,19 +1,20 @@
-export interface Notification {
+
+export type NotificationType =
+  | 'NEW_ORDER'
+  | 'LOW_STOCK'
+  | 'OUT_OF_STOCK'
+  | 'ORDER_PLACED'
+  | 'ORDER_STATUS_CHANGED'
+  | 'PROMOTION';
+
+export type Notification = {
   id: string;
-  type:
-    | 'ORDER_NEW'
-    | 'ORDER_CANCELLED'
-    | 'STOCK_LOW'
-    | 'REPORT_READY'
-    | 'USER_BLOCKED';
+  type: NotificationType;
   title: string;
-  message: string;
+  body: string;
+  data: Record<string, unknown> | null;
   isRead: boolean;
+  readAt: string | null;
   createdAt: string;
-  metadata?: {
-    orderId?: string;
-    productId?: string;
-    reportId?: string;
-    userId?: string;
-  };
-}
+};
+
