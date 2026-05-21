@@ -4,7 +4,7 @@
 
 import { Injectable } from '@nestjs/common';
 import { DatabaseService } from 'src/database/database.service';
-import { Role, StockStatus } from 'src/utils/enums';
+import { Role } from 'src/utils/enums';
 import {
   ActivityItemDto,
   RecentActivityResponseDto,
@@ -13,10 +13,6 @@ import {
   UserActivityItemDto,
   UserActivityResponseDto,
 } from './dto/responses/user-activity.dto';
-import {
-  StockAlertProductDto,
-  StockAlertsResponseDto,
-} from './dto/responses/stock-alerts.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                              Dashboard Service                              */
@@ -240,61 +236,6 @@ export class DashboardService {
       items: items
         .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
         .slice(0, limit),
-    };
-  }
-
-  /* ======================== getStockAlerts ======================== */
-  async getStockAlerts(): Promise<StockAlertsResponseDto> {
-    const products = await this.databaseService.product.findMany({
-      where: {
-        stockStatus: {
-          in: [
-            StockStatus.LOW_STOCK,
-            StockStatus.OUT_OF_STOCK,
-          ] as StockStatus[],
-        },
-        isActive: true,
-      },
-      orderBy: [{ stockStatus: 'asc' }, { stock: 'asc' }],
-      select: {
-        id: true,
-        stock: true,
-        stockStatus: true,
-        images: { take: 1, select: { url: true } },
-        displayNameKey: {
-          select: { translations: { select: { text: true, language: true } } },
-        },
-      },
-    });
-
-    const mapped: StockAlertProductDto[] = products.map((p) => {
-      const name =
-        p.displayNameKey.translations.find((t) => t.language === 'FR')?.text ??
-        p.displayNameKey.translations.find((t) => t.language === 'EN')?.text ??
-        p.displayNameKey.translations[0]?.text ??
-        '—';
-
-      return {
-        id: p.id,
-        name,
-        stock: p.stock,
-        stockStatus: p.stockStatus as 'LOW_STOCK' | 'OUT_OF_STOCK',
-        imageUrl: p.images[0]?.url ?? null,
-      };
-    });
-
-    const lowStock = mapped.filter(
-      (p) => p.stockStatus === StockStatus.LOW_STOCK,
-    ).length;
-    const outOfStock = mapped.filter(
-      (p) => p.stockStatus === StockStatus.OUT_OF_STOCK,
-    ).length;
-
-    return {
-      totalAlerts: mapped.length,
-      lowStock,
-      outOfStock,
-      products: mapped,
     };
   }
 }

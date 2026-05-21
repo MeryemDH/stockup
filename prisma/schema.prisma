@@ -42,27 +42,6 @@ enum NotificationChannel {
   WHATSAPP
 }
 
-enum NotificationType {
-  ORDER_PLACED
-  ORDER_STATUS_CHANGED
-  LOW_STOCK
-  OUT_OF_STOCK
-  NEW_ORDER
-  PROMOTION
-}
-
-enum CustomNotificationStatus {
-  SCHEDULED
-  SENT
-  FAILED
-}
-
-enum DevicePlatform {
-  ANDROID
-  IOS
-  WEB
-}
-
 enum LanguageCode {
   FR
   EN
@@ -91,16 +70,14 @@ enum OrderStatus {
 
 
 model TranslationKey {
-  id                        String               @id @default(cuid())
-  createdAt                 DateTime             @default(now())
-  updatedAt                 DateTime             @updatedAt
-  categoryDescriptions      Category[]           @relation("CategoryDescription")
-  categoryDisplayNames      Category[]           @relation("CategoryDisplayName")
-  productDescriptions       Product[]            @relation("ProductDescription")
-  productDisplayNames       Product[]            @relation("ProductDisplayName")
-  customNotificationTitles  CustomNotification[] @relation("CustomNotificationTitle")
-  customNotificationBodies  CustomNotification[] @relation("CustomNotificationBody")
-  translations              Translation[]
+  id                   String        @id @default(cuid())
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+  categoryDescriptions Category[]    @relation("CategoryDescription")
+  categoryDisplayNames Category[]    @relation("CategoryDisplayName")
+  productDescriptions  Product[]     @relation("ProductDescription")
+  productDisplayNames  Product[]     @relation("ProductDisplayName")
+  translations         Translation[]
 }
 
 model Translation {
@@ -141,14 +118,11 @@ model User {
   DiscountsCreated  Discount[]     @relation("DiscountCreatedBy")
   DiscountsUpdated  Discount[]     @relation("DiscountUpdatedBy")
   
-  cart                  Cart?
-  profile               Profile?
-  refreshTokens         RefreshToken[]
-  resetTokens           ResetToken[]
-  orders                Order[]
-  deviceTokens          DeviceToken[]
-  notifications         Notification[]
-  customNotifications   CustomNotification[]
+  cart Cart?
+  profile           Profile?
+  refreshTokens     RefreshToken[]
+  resetTokens       ResetToken[]
+  orders            Order[]
 }
 
 model Profile {
@@ -197,65 +171,6 @@ model ResetToken {
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
-/* ************************************************************************ */
-/*                           DeviceToken Model                              */
-/* ************************************************************************ */
-
-model DeviceToken {
-  id        String         @id @default(cuid())
-  userId    String
-  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  token     String         @unique
-  platform  DevicePlatform
-  isActive  Boolean        @default(true)
-  createdAt DateTime       @default(now())
-  updatedAt DateTime       @updatedAt
-
-  @@index([userId, isActive])
-}
-
-/* ************************************************************************ */
-/*                          Notification Model                              */
-/* ************************************************************************ */
-
-model Notification {
-  id         String           @id @default(cuid())
-  userId     String
-  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  type       NotificationType
-  titleI18n  Json             // { fr: string, en: string, ar: string }
-  bodyI18n   Json             // { fr: string, en: string, ar: string }
-  data       Json?
-  isRead     Boolean          @default(false)
-  readAt     DateTime?
-  createdAt  DateTime         @default(now())
-
-  @@index([userId, isRead])
-  @@index([userId, createdAt(sort: Desc)])
-}
-
-/* ************************************************************************ */
-/*                      Custom Notification Model                           */
-/* ************************************************************************ */
-
-model CustomNotification {
-  id          String                   @id @default(cuid())
-  titleKeyId  String
-  titleKey    TranslationKey           @relation("CustomNotificationTitle", fields: [titleKeyId], references: [id])
-  bodyKeyId   String
-  bodyKey     TranslationKey           @relation("CustomNotificationBody", fields: [bodyKeyId], references: [id])
-  imageUrl    String?
-  scheduledAt DateTime
-  status      CustomNotificationStatus @default(SCHEDULED)
-  sentAt      DateTime?
-  createdById String
-  createdBy   User                     @relation(fields: [createdById], references: [id])
-  createdAt   DateTime                 @default(now())
-  updatedAt   DateTime                 @updatedAt
-
-  @@index([status, scheduledAt])
-}
-
 /* ************************************************************************ */
 /*                            Category Model                                */
 /* ************************************************************************ */

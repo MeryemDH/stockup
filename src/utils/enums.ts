@@ -11,6 +11,3 @@ export { DiscountType } from '@prisma/client';
 export { DiscountStatus } from '@prisma/client';
 export { LegalVerificationStatus } from '@prisma/client';
 export { OrderStatus } from '@prisma/client';
-export { NotificationType } from '@prisma/client';
-export { DevicePlatform } from '@prisma/client';
-export { CustomNotificationStatus } from '@prisma/client';

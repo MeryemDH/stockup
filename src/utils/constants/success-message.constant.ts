@@ -73,21 +73,5 @@ export const SUCCESS_MESSAGES = {
   dashboard: {
     recentActivity: 'Recent activity retrieved successfully',
     userActivity: 'User activity retrieved successfully',
-    stockAlerts: 'Stock alerts retrieved successfully',
-  },
-  notifications: {
-    tokenRegistered: 'Device token registered successfully',
-    tokenRemoved: 'Device token removed successfully',
-    foundAll: 'Notifications retrieved successfully',
-    unreadCount: 'Unread count retrieved successfully',
-    markedRead: 'Notification marked as read',
-    markedAllRead: 'All notifications marked as read',
-    deleted: 'Notification(s) deleted successfully',
-  },
-  customNotifications: {
-    created: 'Custom notification scheduled successfully',
-    foundAll: 'Custom notifications retrieved successfully',
-    updated: 'Custom notification updated successfully',
-    deleted: 'Custom notification(s) deleted successfully',
   },
 };
