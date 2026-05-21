@@ -499,7 +499,6 @@ export class ProductService {
 
     return this.format(product) as UpdateProductsResponseDto;
   }
-
   /*************************************delete***********************************/
 
   /**
@@ -560,7 +559,6 @@ export class ProductService {
 
     return { deletedCount };
   }
-
   /* ======================================================================= */
   /*                              PRIVATE METHODS                            */
   /* ======================================================================= */
@@ -610,7 +608,8 @@ export class ProductService {
 
   /* ---------------------- format ----------------------------- */
 
-  private format(product: ProductDetailsPayload): ProductFullDto {
+
+ private format(product: ProductDetailsPayload): ProductFullDto {
     const activePromo = product.Discounts?.[0]?.discount ?? null;
     const { finalPrice, discountAmount } = applyDiscount(
       product.price,
@@ -649,6 +648,7 @@ export class ProductService {
       },
     };
   }
+
   private formatMobile(
     product: ProductDetailsPayload,
     lang?: LanguageCode,
@@ -682,5 +682,5 @@ export class ProductService {
         finalPrice,
       },
     };
-  }
+}
 }

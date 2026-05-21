@@ -126,7 +126,6 @@ export class CategoryService {
       nodes: nodes.map((c) => this.format(c, lang)),
     };
   }
-
   /*************************************findOne***********************************/
   /**
    * Finds a category by ID
