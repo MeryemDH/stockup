@@ -25,6 +25,7 @@ import { Route as PrivateInternalUsersIndexImport } from './routes/_private/inte
 import { Route as PrivateDiscountsIndexImport } from './routes/_private/discounts/index'
 import { Route as PrivateDashboardIndexImport } from './routes/_private/dashboard/index'
 import { Route as PrivateCustomersIndexImport } from './routes/_private/customers/index'
+import { Route as PrivateCustomNotificationsIndexImport } from './routes/_private/custom-notifications/index'
 import { Route as PrivateCategoriesIndexImport } from './routes/_private/categories/index'
 import { Route as PublicAuthSignInIndexImport } from './routes/_public/_auth/sign-in/index'
 import { Route as PublicAuthResetPasswordIndexImport } from './routes/_public/_auth/reset-password/index'
@@ -124,6 +125,17 @@ const PrivateCustomersIndexRoute = PrivateCustomersIndexImport.update({
   import('./routes/_private/customers/index.lazy').then((d) => d.Route),
 )
 
+const PrivateCustomNotificationsIndexRoute =
+  PrivateCustomNotificationsIndexImport.update({
+    id: '/custom-notifications/',
+    path: '/custom-notifications/',
+    getParentRoute: () => PrivateRoute,
+  } as any).lazy(() =>
+    import('./routes/_private/custom-notifications/index.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+
 const PrivateCategoriesIndexRoute = PrivateCategoriesIndexImport.update({
   id: '/categories/',
   path: '/categories/',
@@ -222,6 +234,13 @@ declare module '@tanstack/react-router' {
       path: '/categories'
       fullPath: '/categories'
       preLoaderRoute: typeof PrivateCategoriesIndexImport
+      parentRoute: typeof PrivateImport
+    }
+    '/_private/custom-notifications/': {
+      id: '/_private/custom-notifications/'
+      path: '/custom-notifications'
+      fullPath: '/custom-notifications'
+      preLoaderRoute: typeof PrivateCustomNotificationsIndexImport
       parentRoute: typeof PrivateImport
     }
     '/_private/customers/': {
@@ -336,6 +355,7 @@ declare module '@tanstack/react-router' {
 
 interface PrivateRouteChildren {
   PrivateCategoriesIndexRoute: typeof PrivateCategoriesIndexRoute
+  PrivateCustomNotificationsIndexRoute: typeof PrivateCustomNotificationsIndexRoute
   PrivateCustomersIndexRoute: typeof PrivateCustomersIndexRoute
   PrivateDashboardIndexRoute: typeof PrivateDashboardIndexRoute
   PrivateDiscountsIndexRoute: typeof PrivateDiscountsIndexRoute
@@ -350,6 +370,7 @@ interface PrivateRouteChildren {
 
 const PrivateRouteChildren: PrivateRouteChildren = {
   PrivateCategoriesIndexRoute: PrivateCategoriesIndexRoute,
+  PrivateCustomNotificationsIndexRoute: PrivateCustomNotificationsIndexRoute,
   PrivateCustomersIndexRoute: PrivateCustomersIndexRoute,
   PrivateDashboardIndexRoute: PrivateDashboardIndexRoute,
   PrivateDiscountsIndexRoute: PrivateDiscountsIndexRoute,
@@ -389,6 +410,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '': typeof PublicRouteWithChildren
   '/categories': typeof PrivateCategoriesIndexRoute
+  '/custom-notifications': typeof PrivateCustomNotificationsIndexRoute
   '/customers': typeof PrivateCustomersIndexRoute
   '/dashboard': typeof PrivateDashboardIndexRoute
   '/discounts': typeof PrivateDiscountsIndexRoute
@@ -410,6 +432,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '': typeof PublicRouteWithChildren
   '/categories': typeof PrivateCategoriesIndexRoute
+  '/custom-notifications': typeof PrivateCustomNotificationsIndexRoute
   '/customers': typeof PrivateCustomersIndexRoute
   '/dashboard': typeof PrivateDashboardIndexRoute
   '/discounts': typeof PrivateDiscountsIndexRoute
@@ -433,6 +456,7 @@ export interface FileRoutesById {
   '/_private': typeof PrivateRouteWithChildren
   '/_public': typeof PublicRouteWithChildren
   '/_private/categories/': typeof PrivateCategoriesIndexRoute
+  '/_private/custom-notifications/': typeof PrivateCustomNotificationsIndexRoute
   '/_private/customers/': typeof PrivateCustomersIndexRoute
   '/_private/dashboard/': typeof PrivateDashboardIndexRoute
   '/_private/discounts/': typeof PrivateDiscountsIndexRoute
@@ -456,6 +480,7 @@ export interface FileRouteTypes {
     | '/'
     | ''
     | '/categories'
+    | '/custom-notifications'
     | '/customers'
     | '/dashboard'
     | '/discounts'
@@ -476,6 +501,7 @@ export interface FileRouteTypes {
     | '/'
     | ''
     | '/categories'
+    | '/custom-notifications'
     | '/customers'
     | '/dashboard'
     | '/discounts'
@@ -497,6 +523,7 @@ export interface FileRouteTypes {
     | '/_private'
     | '/_public'
     | '/_private/categories/'
+    | '/_private/custom-notifications/'
     | '/_private/customers/'
     | '/_private/dashboard/'
     | '/_private/discounts/'
@@ -549,6 +576,7 @@ export const routeTree = rootRoute
       "filePath": "_private.tsx",
       "children": [
         "/_private/categories/",
+        "/_private/custom-notifications/",
         "/_private/customers/",
         "/_private/dashboard/",
         "/_private/discounts/",
@@ -573,6 +601,10 @@ export const routeTree = rootRoute
     },
     "/_private/categories/": {
       "filePath": "_private/categories/index.tsx",
+      "parent": "/_private"
+    },
+    "/_private/custom-notifications/": {
+      "filePath": "_private/custom-notifications/index.tsx",
       "parent": "/_private"
     },
     "/_private/customers/": {

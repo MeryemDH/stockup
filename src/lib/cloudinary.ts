@@ -73,7 +73,9 @@ async function uploadSingleImage(
   folder: string
 ): Promise<UploadedImage> {
   const fileHash = await computeFileHash(file);
-  const publicId = `${folder.replace(/\/$/, '')}/${fileHash}`;
+  // Cloudinary prepends `folder` to `public_id` automatically, so public_id
+  // must be the filename only — not `folder/filename` (causes path duplication).
+  const publicId = fileHash;
 
   const { signature, timestamp, upload_preset } = await getSignature(
     folder,
@@ -108,6 +110,14 @@ async function uploadSingleImage(
 /* -------------------------------------------------------------------------- */
 /*                          Upload Multi Images                               */
 /* -------------------------------------------------------------------------- */
+
+export async function uploadNotificationImage(
+  file: File,
+  folder = 'notifications-assets'
+): Promise<string> {
+  const result = await uploadSingleImage(file, 0, folder);
+  return result.url;
+}
 
 export async function uploadProductImages(
   files: File[],

@@ -52,17 +52,8 @@ const updateCustomer = ({
   params: UpdateCustomerParamsInput;
   body: UpdateCustomerBodyInput;
 }): Promise<ApiUpdateCustomer> => {
-  console.log('[updateCustomer] →', { customerId: params.customerId, body });
-  return apiClient
-    .patch(`/customers/${params.customerId}/verification-status`, body)
-    .then((res) => {
-      console.log('[updateCustomer] ←', res);
-      return res;
-    })
-    .catch((err) => {
-      console.error('[updateCustomer] ✗', err);
-      throw err;
-    });
+  return apiClient.patch(`/customers/${params.customerId}/verification-status`, body)
+
 };
 /* -------------------------------------------------------------------------- */
 /*                                Mutation Options                            */

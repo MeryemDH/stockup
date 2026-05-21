@@ -43,6 +43,10 @@ import { OrderStatusBadge } from './components/CellOrderStatusBadge';
 import { CellOrderActions } from './components/CellOrderActions';
 import { CustomerOrderSummaryNode } from '@features/customers/types';
 import { CellCustomerOrderActions } from './components/CellCustomerOrderActions';
+import { CustomNotificationNode } from '@features/custom-notifications/types';
+import { CellCustomNotifStatusBadge } from './components/CellCustomNotifStatusBadge';
+import { CellCustomNotifActions } from './components/CellCustomNotifActions';
+import { Users } from 'lucide-react';
 
 /* -------------------------------------------------------------------------- */
 /*                                Types                                */
@@ -64,10 +68,12 @@ type DataTableProps<T> = {
   viewportHeightOffset?: number;
   selectedRecords?: T[];
   onSelectedRecordsChange?: (records: T[]) => void;
+  onView?: (id: string) => void;
   onEdit?: (id: string) => void;
   onDelete?: (id: string) => void;
   onRowClick?: (row: T) => void;
 };
+
 
 /* -------------------------------------------------------------------------- */
 /*                                components                                 */
@@ -76,7 +82,7 @@ type DataTableProps<T> = {
 function resolveCell<T>(
   row: T,
   col: CustomColumn<T>,
-  actions?: { onEdit?: (id: string) => void; onDelete?: (id: string) => void }
+  actions?: { onView?: (id: string) => void; onEdit?: (id: string) => void; onDelete?: (id: string) => void }
 ): React.ReactNode {
   if (col.render) return col.render(row);
 
@@ -86,6 +92,7 @@ function resolveCell<T>(
   const discount = row as DiscountNode;
   const order = row as OrderNode;
   const customerOrder = row as CustomerOrderSummaryNode;
+  const customNotif = row as CustomNotificationNode;
 
   switch (col.type as ColumnType) {
 /* -------------------------- Product Columns ---------------------------- */
@@ -222,6 +229,29 @@ function resolveCell<T>(
     case 'OrderActions':
       return <CellOrderActions order={order} onEdit={actions?.onEdit} />;
 
+    case 'CustomNotifStatusBadge':
+      return <CellCustomNotifStatusBadge status={customNotif.status} />;
+
+    case 'CustomNotifRecipients':
+      return customNotif.pushRecipientCount != null ? (
+        <div className="flex items-center gap-1.5 text-xs font-semibold text-(--success)">
+          <Users className="h-3 w-3" />
+          {customNotif.pushRecipientCount.toLocaleString()}
+        </div>
+      ) : (
+        <span className="text-(--muted-foreground) text-xs">—</span>
+      );
+    case 'CustomNotifActions':
+      return (
+        <CellCustomNotifActions
+          id={customNotif.id}
+          status={customNotif.status}
+          onView={actions?.onView}
+          onEdit={actions?.onEdit}
+          onDelete={actions?.onDelete}
+        />
+      );
+
     default:
       return null;
   }
@@ -233,6 +263,7 @@ export function DataTable<T extends { id: string | number }>({
   containerClassName,
   containerStyle,
   viewportHeightOffset,
+  onView,
   onEdit,
   onDelete,
   onRowClick,
@@ -269,7 +300,7 @@ export function DataTable<T extends { id: string | number }>({
       containerClassName={containerClassName}
       containerStyle={{ ...computedContainerStyle, ...containerStyle }}
     >
-      <TableHeader>  
+      <TableHeader>
         <TableRow>
           {isSelectable && (
             <TableHead className="w-10">
@@ -338,7 +369,7 @@ export function DataTable<T extends { id: string | number }>({
                 )}
                 {columns.map((col) => (
                   <TableCell key={col.key} className={col.className}>
-                    {resolveCell(row, col, { onEdit, onDelete })}
+                    {resolveCell(row, col, { onView, onEdit, onDelete })}
                   </TableCell>
                 ))}
               </TableRow>

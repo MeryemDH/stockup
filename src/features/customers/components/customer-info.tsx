@@ -48,7 +48,6 @@ export default function CustomerInfo() {
   return (
     <>
       <div className="glass-card h-full max-lg:h-auto flex flex-col overflow-hidden">
-        {/* ── Partie scrollable fixe (avatar, badges, tabs, infos) ── */}
         <div className="p-5 flex flex-col items-center text-center gap-3.5">
           {/* AVATAR */}
           <div className="relative w-full flex justify-center">
@@ -111,7 +110,7 @@ export default function CustomerInfo() {
         </div>
 
         {/* ══════════════════════════════════════════
-          TAB 1 — INFOS & MAP  (flex-1 = prend tout l'espace restant)
+          TAB 1 — INFOS & MAP 
       ══════════════════════════════════════════ */}
         {activeTab === 'infos' && (
           <div className="flex flex-col flex-1 min-h-0 px-5 pb-5 gap-2.5">

@@ -49,7 +49,10 @@ export const useStore = create<TStore>()(
             ...partializeSharedSlice(s)
           }),
           onRehydrateStorage: () => (state) => {
-            if (state) applyTheme(state.theme);
+            if (state) {
+              applyTheme(state.theme);
+              state._setHydrated();
+            }
           }
         }
       )

@@ -16,4 +16,16 @@ type PaginateResponse<T> = {
   };
 };
 
-export type { PageInfo, PaginateResponse };
+type CursorPageInfo = {
+  nextCursor: string | null;
+  hasNextPage: boolean;
+};
+
+type CursorPaginateResponse<T> = {
+  data: {
+    pageInfo: CursorPageInfo;
+    nodes: T[];
+  };
+};
+
+export type { PageInfo, PaginateResponse, CursorPageInfo, CursorPaginateResponse };

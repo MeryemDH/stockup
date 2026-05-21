@@ -7,7 +7,10 @@ import { Discount } from '@shared/types/discount';
 import { DiscountStatus, DiscountType } from '@shared/types/enum';
 import { ProductNode } from '@features/products/types';
 import { localizedText } from '@shared/types/translation';
-import { PaginateResponse } from '@shared/types/pagination';
+import {
+  CursorPaginateResponse,
+  PaginateResponse
+} from '@shared/types/pagination';
 import { Product } from '@shared/types/products';
 
 /* -------------------------------------------------------------------------- */
@@ -22,15 +25,9 @@ type ProductListNode = Pick<
   discount: discountEntity | null;
 };
 
-type ProductListResponse = {
-  pageInfo: {
-    nextCursor: string | null;
-    hasNextPage: boolean;
-  };
-  nodes: ProductListNode[];
-};
+type ProductListResponse = CursorPaginateResponse<ProductListNode>;
 
-export type DiscountEditPromo = {
+type DiscountEditPromo = {
   id: string;
   name: string;
   discountType: DiscountType;
@@ -42,7 +39,7 @@ export type DiscountEditPromo = {
   selectedProducts: ProductListNode[];
 };
 
-export type discountEntity = {
+type discountEntity = {
   discountType: DiscountType;
   discountValue: number;
   originalPrice: number;
@@ -92,5 +89,7 @@ export type {
   ApiCreateDiscount,
   ApiUpdateDiscount,
   ApiDeleteDiscount,
-  ProductListResponse
+  ProductListResponse,
+  DiscountEditPromo,
+  discountEntity
 };

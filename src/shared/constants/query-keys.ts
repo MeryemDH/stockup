@@ -54,5 +54,18 @@ export const queryKeys = {
     getSettings: {
       key: 'settings'
     }
+  },
+  notifications: {
+    getNotifications: {
+      key: 'notifications'
+    },
+    getUnreadCount: {
+      key: 'notifications-unread-count'
+    }
+  },
+  customNotifications: {
+    getCustomNotifications: {
+      key: 'custom-notifications'
+    }
   }
 } as const;

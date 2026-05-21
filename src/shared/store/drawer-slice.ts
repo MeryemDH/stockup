@@ -21,13 +21,19 @@ export type DiscountDrawerKey =
 
 export type OrderStatusDrawerKey = `orderStatusDrawer-${string}`;
 
+export type CustomNotifDrawerKey =
+  | 'customNotifDrawer-new'
+  | `customNotifDrawer-${string}`;
+
 export type DrawerKey =
   | UserDrawerKey
   | CategoryDrawerKey
   | ProductDrawerKey
   | CustomerDrawerKey
   | DiscountDrawerKey
-  | OrderStatusDrawerKey;
+  | OrderStatusDrawerKey
+  | CustomNotifDrawerKey;
+
 export type TDrawerSlice = {
   drawer: DrawerKey | null;
   openDrawer: (key: DrawerKey) => void;

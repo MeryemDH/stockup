@@ -54,6 +54,12 @@ enum OrderStatus {
 
 
 
+enum CustomNotificationStatus {
+  SCHEDULED = 'SCHEDULED',
+  SENT = 'SENT',
+  FAILED = 'FAILED'
+}
+
 export {
   UserAccountStatus,
   UserRole,
@@ -61,5 +67,6 @@ export {
   UserLegalVerificationStatus,
   DiscountStatus,
   DiscountType,
-  OrderStatus
+  OrderStatus,
+  CustomNotificationStatus
 };
