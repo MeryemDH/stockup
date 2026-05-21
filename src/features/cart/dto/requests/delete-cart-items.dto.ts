@@ -16,5 +16,5 @@ export class deleteCartItemsBodyDto {
   @IsArray()
   @IsString({ each: true })
   @ArrayMinSize(1)
-  cartItemIds: string[];
+  cartItemIds!: string[];
 }

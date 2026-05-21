@@ -14,5 +14,5 @@ export class MobileForgotPasswordDto {
   @IsString()
   @IsNotEmpty({ message: VALIDATION_MESSAGES.phone.required })
   @Matches(PHONE_NUMBER_REGEX, { message: VALIDATION_MESSAGES.phone.invalid })
-  phoneNumber: string;
+  phoneNumber!: string;
 }

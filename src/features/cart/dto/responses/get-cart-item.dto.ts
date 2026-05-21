@@ -38,7 +38,7 @@ export class CartItemDto {
   @ApiProperty() quantity: number;
   @ApiProperty() product: CartItemProductResponseDto;
   @ApiProperty({ nullable: true, type: CartItemDiscountDto })
-  discount: CartItemDiscountDto | null;
+  discount!: CartItemDiscountDto | null;
   @ApiProperty() unitPriceAfterDiscount: number;
   @ApiProperty() subtotalOriginal: number;
   @ApiProperty() subtotalAfterDiscount: number;

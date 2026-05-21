@@ -12,27 +12,27 @@ import TwilioSDK from 'twilio';
 @Injectable()
 export class TwilioService {
   private readonly logger = new Logger(TwilioService.name);
-  private readonly client: TwilioSDK.Twilio;
+  private readonly client: TwilioSDK.Twilio | null = null;
 
   constructor(private readonly configService: ConfigService) {
-    const accountSid =
-      this.configService.getOrThrow<string>('twilio.accountSid');
-    const authToken = this.configService.getOrThrow<string>('twilio.authToken');
+    const accountSid = this.configService.get<string>('twilio.accountSid');
+    const authToken = this.configService.get<string>('twilio.authToken');
 
-    this.logger.log(`AccountSID: ${accountSid?.slice(0, 10)}...`);
-
-    this.client = TwilioSDK(accountSid, authToken);
-    this.logger.log('Twilio client initialized');
+    if (accountSid && authToken) {
+      this.client = TwilioSDK(accountSid, authToken);
+      this.logger.log('Twilio client initialized');
+    } else {
+      this.logger.warn(
+        'Twilio credentials not configured — messages will be simulated',
+      );
+    }
   }
 
-  /**
-   * Sends an SMS message to a user.
-   * @param to - The user's phone number.
-   * @param message - The message to be sent.
-   * @returns A Promise that resolves when the message is sent successfully.
-   * @throws Error if the message delivery fails.
-   */
   async sendSms(to: string, message: string): Promise<void> {
+    if (!this.client) {
+      this.logger.debug(`[SMS][SIMULATED] → ${to}: ${message}`);
+      return;
+    }
     try {
       await this.client.messages.create({
         body: message,
@@ -46,14 +46,11 @@ export class TwilioService {
     }
   }
 
-  /**
-   * Sends a WhatsApp message to a user.
-   * @param to - The user's phone number.
-   * @param message - The message to be sent.
-   * @returns A Promise that resolves when the message is sent successfully.
-   * @throws Error if the message delivery fails.
-   */
   async sendWhatsApp(to: string, message: string): Promise<void> {
+    if (!this.client) {
+      this.logger.debug(`[WhatsApp][SIMULATED] → ${to}: ${message}`);
+      return;
+    }
     try {
       await this.client.messages.create({
         body: message,

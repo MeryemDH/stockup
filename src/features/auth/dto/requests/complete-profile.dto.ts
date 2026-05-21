@@ -17,7 +17,7 @@ export class CompleteProfileBodyDto {
   })
   @IsString()
   @IsNotEmpty({ message: VALIDATION_MESSAGES.verificationToken.required })
-  verificationToken: string;
+  verificationToken!: string;
 
   @ApiProperty({
     example: '123 Main Street',

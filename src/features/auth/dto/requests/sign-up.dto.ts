@@ -29,7 +29,7 @@ export class SignUpBodyDto {
   })
   @IsNotEmpty({ message: VALIDATION_MESSAGES.username.required })
   @IsString()
-  username: string;
+  username!: string;
 
   @ApiProperty({
     example: "John's Shop",
@@ -37,7 +37,7 @@ export class SignUpBodyDto {
   })
   @IsNotEmpty({ message: VALIDATION_MESSAGES.shopName.required })
   @IsString()
-  shopName: string;
+  shopName!: string;
 
   @ApiProperty({
     example: '+1234567890',
@@ -47,7 +47,7 @@ export class SignUpBodyDto {
   @IsString()
   @IsNotEmpty({ message: VALIDATION_MESSAGES.phone.required })
   @Matches(PHONE_NUMBER_REGEX, { message: VALIDATION_MESSAGES.phone.invalid })
-  phoneNumber: string;
+  phoneNumber!: string;
 
   @ApiProperty({
     example: 'P@ssw0rd!',
@@ -58,7 +58,7 @@ export class SignUpBodyDto {
   @MinLength(8, { message: VALIDATION_MESSAGES.password.minLength })
   @MaxLength(50, { message: VALIDATION_MESSAGES.password.maxLength })
   @Matches(PASSWORD_REGEX, { message: VALIDATION_MESSAGES.password.weak })
-  password: string;
+  password!: string;
 
   @ApiProperty({
     example: 'SMS',
@@ -69,5 +69,5 @@ export class SignUpBodyDto {
     message: 'Notification channel must be either SMS or WHATSAPP',
   })
   @IsNotEmpty({ message: 'Notification channel is required' })
-  notificationChannel: NotificationChannel;
+  notificationChannel!: NotificationChannel;
 }

@@ -12,8 +12,8 @@ export class SettingsResponseDto {
     nullable: true,
     description: 'Montant minimum par commande (null = pas de minimum)',
   })
-  minOrderAmount: number | null;
+  minOrderAmount!: number | null;
 
   @ApiProperty()
-  updatedAt: Date;
+  updatedAt!: Date;
 }

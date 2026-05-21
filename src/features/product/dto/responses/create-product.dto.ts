@@ -3,7 +3,7 @@ import { ProductBaseDto } from './product-base.dto';
 
 export class CreateProductResponseDto extends ProductBaseDto {
   @ApiProperty()
-  displayNameId: string;
+  displayNameId!: string;
 
   @ApiPropertyOptional()
   descriptionId?: string;

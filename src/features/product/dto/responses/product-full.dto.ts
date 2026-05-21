@@ -5,11 +5,11 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class ProductFullDto extends ProductBaseDto {
   @ApiProperty({ type: LocalizedTextDto })
-  productDisplayName: LocalizedTextDto;
+  productDisplayName!: LocalizedTextDto;
 
   @ApiPropertyOptional({ type: LocalizedTextDto })
   description?: LocalizedTextDto;
 
   @ApiProperty({ type: DiscountProductDto })
-  discount: DiscountProductDto;
+  discount!: DiscountProductDto;
 }

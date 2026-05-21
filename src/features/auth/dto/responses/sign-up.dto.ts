@@ -12,7 +12,7 @@ export class SignUpResponseDto {
     description: 'JWT verification token for PIN verification',
     example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
   })
-  verificationToken: string;
+  verificationToken!: string;
   @ApiProperty({
     type: 'object',
     description: 'User profile information',
@@ -24,7 +24,7 @@ export class SignUpResponseDto {
       isVerified: { type: 'boolean', example: false },
     },
   })
-  user: {
+  user!: {
     id: string;
     username: string;
     isVerified: boolean;

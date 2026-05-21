@@ -11,5 +11,5 @@ import { OrderStatus } from 'src/utils/enums';
 export class UpdateOrderStatusDto {
   @ApiProperty({ enum: OrderStatus, example: OrderStatus.CONFIRMED })
   @IsEnum(OrderStatus)
-  status: OrderStatus;
+  status!: OrderStatus;
 }
