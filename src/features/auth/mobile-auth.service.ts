@@ -359,11 +359,14 @@ export class MobileAuthService {
   }
 
   /*************************************forgotPassword***********************************/
+
   async mobileForgotPassword(
     mobileForgotPasswordDto: MobileForgotPasswordDto,
   ): Promise<MobileForgotPasswordResponseDto> {
+    const { phoneNumber } = mobileForgotPasswordDto;
+
     const profile = await this.databaseService.profile.findUnique({
-      where: { phoneNumber: mobileForgotPasswordDto.phoneNumber },
+      where: { phoneNumber },
       include: { user: true },
     });
 
@@ -395,7 +398,7 @@ export class MobileAuthService {
     await this.otpService.sendOtp(
       mobileForgotPasswordDto.phoneNumber,
       pin,
-      profile.notificationChannel,
+      mobileForgotPasswordDto.notificationChannel,
     );
 
     return { pinCodeIsSent: true, verificationToken };

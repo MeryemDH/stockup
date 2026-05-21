@@ -4,7 +4,6 @@
 
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from '../features/auth/auth.module';
@@ -27,6 +26,8 @@ import { DiscountsModule } from 'src/features/discounts/discounts.module';
 import { OrdersModule } from 'src/features/orders/orders.module';
 import { SettingsModule } from 'src/features/settings/settings.module';
 import { DashboardModule } from 'src/features/dashboard/dashboard.module';
+import { InteractionModule } from 'src/features/interaction/interaction.module';
+import { RecommendationModule } from 'src/features/recommendation/recommendation.module';
 
 /* -------------------------------------------------------------------------- */
 /*                                 App Module                                  */
@@ -46,14 +47,13 @@ import { DashboardModule } from 'src/features/dashboard/dashboard.module';
     ConfigModule.forRoot({
       cache: true,
       isGlobal: true,
-      // In K8s (production and staging), variables are injected via Secrets — no .env file exists.
+      // In production & staging (K8s), variables are injected via Secrets — no .env file exists.
       ignoreEnvFile: ['production', 'staging'].includes(
         process.env.NODE_ENV || '',
       ),
       envFilePath: `.env.${process.env.NODE_ENV || 'development'}`,
       load: [databaseConfig, authConfig, twilioConfig],
     }),
-
     DatabaseModule,
     AuthModule,
     ProductModule,
@@ -68,6 +68,8 @@ import { DashboardModule } from 'src/features/dashboard/dashboard.module';
     OrdersModule,
     SettingsModule,
     DashboardModule,
+    InteractionModule,
+    RecommendationModule,
   ],
 
   /* ------------------------------------------------------------------------ */

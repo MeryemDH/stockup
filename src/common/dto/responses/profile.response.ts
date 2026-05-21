@@ -9,7 +9,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 /* -------------------------------------------------------------------------- */
 export class ProfileResponseDto {
   @ApiProperty()
-  id: string;
+  id!: string;
 
   @ApiPropertyOptional()
   phoneNumber?: string;
@@ -39,8 +39,8 @@ export class ProfileResponseDto {
   legalVerificationStatus?: string;
 
   @ApiProperty()
-  createdAt: Date;
+  createdAt!: Date;
 
   @ApiProperty()
-  updatedAt: Date;
+  updatedAt!: Date;
 }

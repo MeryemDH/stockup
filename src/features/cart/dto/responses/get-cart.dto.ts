@@ -20,7 +20,7 @@ export class CartSummaryDto {
   @ApiProperty({ description: 'Amount to pay after all discounts' })
   totalAfterDiscount!: number;
 
-  @ApiProperty() itemCount: number;
+  @ApiProperty() itemCount!: number;
 
   @ApiProperty({
     type: Number,
