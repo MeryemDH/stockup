@@ -499,7 +499,6 @@ export class ProductService {
 
     return this.format(product) as UpdateProductsResponseDto;
   }
-
   /*************************************delete***********************************/
 
   /**
@@ -560,7 +559,6 @@ export class ProductService {
 
     return { deletedCount };
   }
-
   /* ======================================================================= */
   /*                              PRIVATE METHODS                            */
   /* ======================================================================= */
@@ -649,6 +647,7 @@ export class ProductService {
       },
     };
   }
+
   private formatMobile(
     product: ProductDetailsPayload,
     lang?: LanguageCode,

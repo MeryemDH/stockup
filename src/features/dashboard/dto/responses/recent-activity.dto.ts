@@ -1,6 +1,13 @@
+/* ************************************************************************** */
+/*                                Dependencies                                */
+/* ************************************************************************** */
+
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import type { ActivityType, ActorType } from '../../types';
 
+/* -------------------------------------------------------------------------- */
+/*                                Activity Item                               */
+/* -------------------------------------------------------------------------- */
 export class ActivityItemDto {
   @ApiProperty({ enum: ['NEW_ORDER', 'NEW_CUSTOMER', 'ORDER_STATUS_CHANGED'] })
   type!: ActivityType;

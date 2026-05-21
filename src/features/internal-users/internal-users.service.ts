@@ -8,7 +8,6 @@ import { Prisma, Role } from '@prisma/client';
 import { buildPageInfo } from 'src/utils/helpers/build-page-info.helper';
 import { GetInternalUsersQueryDto } from './dto/requests/get-internal-users';
 import { GetInternalUsersResponseDto } from './dto/response/get-internal-users';
-import { INTERNAL_USER_DETAILS_SELECT } from './constants/internal-users.selects';
 import { InternalUserNode } from './types';
 import { AppException } from 'src/common/exceptions/app.exception';
 import { CreateInternalUserDto } from './dto/requests/create-internal-users';
@@ -20,6 +19,7 @@ import { DeleteInternalUsersBodyDto } from './dto/requests/delete-internal-users
 import { CreateInternalUserResponseDto } from './dto/response/create-internal-uses';
 import { UpdateInternalUserCredentialsDto } from './dto/requests/update-internal-user-credentials';
 import { DeleteResponseDto } from 'src/common/dto/responses/delete.dto';
+import { INTERNAL_USER_DETAILS_SELECT } from './constants/internal-users.selects';
 
 /* --------------------------------------------------------------------------*/
 /*                            InternalUsers Service                          */

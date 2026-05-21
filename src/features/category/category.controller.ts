@@ -27,9 +27,9 @@ import { CreateCategoryResponseDto } from './dto/responses/create-category.dto';
 import { GetCategoriesQueryDto } from './dto/requests/get-categories.dto';
 import { GetCategoriesResponseDto } from './dto/responses/get-categories.dto';
 import { GetMobileQueryWithCategoryDto } from 'src/common/dto/requests/get-mobile-query.dto';
+import { DeleteResponseDto } from 'src/common/dto/responses/delete.dto';
 import { CurrentLang } from 'src/common/decorators/i18n.decorator';
 import { GetMobileCategoriesResponseDto } from './dto/responses/get-categories-mobile.dto';
-import { DeleteResponseDto } from 'src/common/dto/responses/delete.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                             Category Controller                            */
@@ -175,10 +175,14 @@ export class CategoryController {
    *
    * @param deleteCategoriesBodyDto - The request with category IDs array.
 <<<<<<< HEAD
+<<<<<<< HEAD
    * @returns A Promise with a DeleteResponseDto containing deleted count.
 =======
    * @returns A Promise with a DeleteCategoriesResponseDto containing deleted count.
 >>>>>>> origin/main
+=======
+   * @returns A Promise with a DeleteResponseDto containing deleted count.
+>>>>>>> main
    * @throws AppException if one or more category IDs do not exist.
    */
   delete(
