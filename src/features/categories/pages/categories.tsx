@@ -28,7 +28,6 @@ import { buildDeleteCategoryMeta } from '@shared/helpers/category-delete.helper'
 import { KpiGrid } from '@shared/components/ui/kpi-card';
 import { INITIAL_CATEGORY_FILTERS } from '@shared/constants/initial-filters';
 
-
 /* -------------------------------------------------------------------------- */
 /*                               Component                                    */
 /* -------------------------------------------------------------------------- */
@@ -44,8 +43,9 @@ export default function CategoriesPage() {
   );
 
   const filterConfigs = useCategoryFilterConfigs();
-  const { filters, setFilter, resetFilters, activeCount } =
-    useFilters(INITIAL_CATEGORY_FILTERS);
+  const { filters, setFilter, resetFilters, activeCount } = useFilters(
+    INITIAL_CATEGORY_FILTERS
+  );
   const {
     drawer,
     openDrawer,
@@ -65,7 +65,7 @@ export default function CategoriesPage() {
       queryParamsInput: {
         page,
         limit: pageSize,
-        search: filters.search ,
+        search: filters.search,
         isActive: parseIsActive(filters.isActive),
         isPopular: parseIsActive(filters.isPopular)
       }
@@ -85,7 +85,6 @@ export default function CategoriesPage() {
 
   const records = categories?.data.nodes ?? [];
   const totalRecords = categories?.data.pageInfo?.totalCount ?? 0;
- 
 
   /***************************************Handlers************************************** */
   const handleFilterChange = (
@@ -111,14 +110,14 @@ export default function CategoriesPage() {
     openDrawer('categoryDrawer-new');
   };
 
-  const openEdit = (cat: CategoryNode) => {
-    setEditingCategory(cat);
-    openDrawer(`categoryDrawer-${cat.id}`);
+  const openEdit = (category: CategoryNode) => {
+    setEditingCategory(category);
+    openDrawer(`categoryDrawer-${category.id}`);
   };
 
-  const openDelete = (cat: CategoryNode) => {
-    setDeletingCategory(cat);
-    openModal(`deleteCategory-${cat.id}`);
+  const openDelete = (category: CategoryNode) => {
+    setDeletingCategory(category);
+    openModal(`deleteCategory-${category.id}`);
   };
 
   const handleCloseDelete = () => {
@@ -149,10 +148,30 @@ export default function CategoriesPage() {
 
       <KpiGrid
         cards={[
-          { label: i18n.t('kpi.total'), value: totalRecords, icon: Layers, color: 'purple' },
-          { label: i18n.t('kpi.active'), value: records.filter((r) => r.isActive).length, icon: CheckCircle2, color: 'success' },
-          { label: i18n.t('kpi.popular'), value: records.filter((r) => r.isPopular).length, icon: Star, color: 'warning' },
-          { label: i18n.t('kpi.withProducts'), value: records.filter((r) => r.productsCount > 0).length, icon: Package, color: 'info' },
+          {
+            label: i18n.t('kpi.total'),
+            value: totalRecords,
+            icon: Layers,
+            color: 'purple'
+          },
+          {
+            label: i18n.t('kpi.active'),
+            value: records.filter((r) => r.isActive).length,
+            icon: CheckCircle2,
+            color: 'success'
+          },
+          {
+            label: i18n.t('kpi.popular'),
+            value: records.filter((r) => r.isPopular).length,
+            icon: Star,
+            color: 'warning'
+          },
+          {
+            label: i18n.t('kpi.withProducts'),
+            value: records.filter((r) => r.productsCount > 0).length,
+            icon: Package,
+            color: 'info'
+          }
         ]}
       />
 
@@ -161,7 +180,10 @@ export default function CategoriesPage() {
           filters={filterConfigs}
           values={filters}
           onChange={(k, v) =>
-            handleFilterChange(k as keyof typeof INITIAL_CATEGORY_FILTERS, v as string)
+            handleFilterChange(
+              k as keyof typeof INITIAL_CATEGORY_FILTERS,
+              v as string
+            )
           }
           onReset={handleReset}
           activeCount={activeCount}

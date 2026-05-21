@@ -1,7 +1,14 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
+
 import { useTranslation } from 'react-i18next';
 import { OrderStatus } from '@shared/types/enum';
 import { Badge } from '../..';
 
+/* -------------------------------------------------------------------------- */
+/*                                  Constants                                 */
+/* -------------------------------------------------------------------------- */
 const statusStyles: Record<
   OrderStatus,
   { bg: string; color: string; border: string }
@@ -38,15 +45,22 @@ const statusStyles: Record<
   }
 };
 
-interface StatusBadgeProps {
+/* -------------------------------------------------------------------------- */
+/*                                Types                                      */
+/* -------------------------------------------------------------------------- */
+
+type StatusBadgeProps ={
   status: OrderStatus;
   className?: string;
 }
 
+/* -------------------------------------------------------------------------- */
+/*                                  Component                                 */
+/* -------------------------------------------------------------------------- */
 export function OrderStatusBadge({ status, className }: StatusBadgeProps) {
   const { i18n } = useTranslation();
   const s = statusStyles[status] || statusStyles[OrderStatus.PENDING];
-
+/********************************* RENDERING ******************************* */
   return (
     <Badge
       className={`rounded-full text-[11px] font-bold px-3 border ${className || ''}`}

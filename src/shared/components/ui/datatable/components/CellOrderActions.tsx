@@ -1,17 +1,27 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
+
 import { Eye, SlidersHorizontal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../..';
 import { OrderNode } from '@features/orders/types';
 import { router } from '@shared/provider/RouterProvider';
 
+/* -------------------------------------------------------------------------- */
+/*                                Types                                      */
+/* -------------------------------------------------------------------------- */
 type CellOrderActionsProps = {
   order: OrderNode;
   onEdit?: (id: string) => void;
 };
 
+/* -------------------------------------------------------------------------- */
+/*                                  Component                                 */
+/* -------------------------------------------------------------------------- */
 export function CellOrderActions({ order, onEdit }: CellOrderActionsProps) {
   const { i18n } = useTranslation();
-
+/********************************* RENDERING ******************************* */
   return (
     <div className="flex items-center gap-1">
       <Button

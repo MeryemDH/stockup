@@ -39,7 +39,9 @@ export function DiscountPage() {
   const [deletingDiscount, setDeletingDiscount] = useState<DiscountNode | null>(
     null
   );
-  const [editingPromo, setEditingPromo] = useState<DiscountEditPromo | null>(null);
+  const [editingPromo, setEditingPromo] = useState<DiscountEditPromo | null>(
+    null
+  );
 
   const { modal, openModal, closeModal, openDrawer } = useStore();
   const isDeleteModalOpen =
@@ -134,7 +136,7 @@ export function DiscountPage() {
           <Button
             size="lg"
             onClick={handleNew}
-            className="gradient-primary text-white rounded-full shadow-amber"
+            className="gradient-primary text-white rounded-full shadow-amber transition-all hover:brightness-110"
           >
             <Plus className="h-4 w-4 mr-2" />
             {i18n.t('promos.new')}

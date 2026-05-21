@@ -1,5 +1,12 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
+
 import { formatDate } from '@shared/helpers/format-date-helper';
 
+/* -------------------------------------------------------------------------- */
+/*                                  Component                                 */
+/* -------------------------------------------------------------------------- */
 export function CellPeriodProgress({
   startDate,
   endDate
@@ -13,7 +20,7 @@ export function CellPeriodProgress({
   const total = end - start;
   const elapsed = now - start;
   const progress = Math.min(100, Math.max(0, (elapsed / total) * 100));
-
+/********************************* RENDERING ******************************* */
   return (
     <div>
       <div className="flex flex-row text-xs text-(--muted-foreground)">

@@ -78,7 +78,7 @@ export function OrdersPage() {
             <>
               <Button
                 size="lg"
-                className="gradient-primary text-white rounded-full shadow-amber hover:brightness-110"
+                className="gradient-primary text-white rounded-full shadow-amber transition-all hover:brightness-110"
                 onClick={handleOpenThresholds}
               >
                 <Settings2 className="h-4 w-4 mr-2" />

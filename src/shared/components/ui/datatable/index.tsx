@@ -88,6 +88,7 @@ function resolveCell<T>(
   const customerOrder = row as CustomerOrderSummaryNode;
 
   switch (col.type as ColumnType) {
+/* -------------------------- Product Columns ---------------------------- */
     case 'ProductImage':
       return (
         <Image
@@ -136,7 +137,7 @@ function resolveCell<T>(
           onDelete={actions?.onDelete}
         />
       );
-
+/* -------------------------- Internal Users Columns ---------------------------- */
     case 'RoleBadge':
       return <CellRoleBadge user={adminUsers.role} />;
     case 'username':
@@ -155,7 +156,7 @@ function resolveCell<T>(
           accountStatus={adminUsers.accountStatus}
         />
       );
-
+/* -------------------------- Customer Columns ---------------------------- */
     case 'CustomerAvatar':
       return <CellCustomerAvatar customer={customer} />;
 
@@ -179,6 +180,7 @@ function resolveCell<T>(
           }
         />
       );
+/* -------------------------- Discount Columns ---------------------------- */
     case 'DiscountPeriod':
       return (
         <CellPeriodProgress
@@ -198,7 +200,7 @@ function resolveCell<T>(
       );
     case 'productList':
       return <CellDiscountProductList discount={discount} />;
-
+/* -------------------------- Order Columns ---------------------------- */
     case 'OrderStatusBadge':
       return <OrderStatusBadge status={order.status} />;
     case 'OrderDate':

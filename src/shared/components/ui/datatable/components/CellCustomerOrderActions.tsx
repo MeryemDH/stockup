@@ -1,16 +1,27 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
+
 import { Eye } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../..';
 import { CustomerOrderSummaryNode } from '@features/customers/types';
 import { router } from '@shared/provider/RouterProvider';
 
+/* -------------------------------------------------------------------------- */
+/*                                Types                                      */
+/* -------------------------------------------------------------------------- */
+
 type CellCustomerOrderActionsProps = {
   order: CustomerOrderSummaryNode;
 };
 
+/* -------------------------------------------------------------------------- */
+/*                                  Component                                 */
+/* -------------------------------------------------------------------------- */
 export function CellCustomerOrderActions({ order }: CellCustomerOrderActionsProps) {
   const { i18n } = useTranslation();
-
+/********************************* RENDERING ******************************* */
   return (
     <Button
       size="icon"

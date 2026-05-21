@@ -16,6 +16,8 @@ type CellUsernameProps = {
 /* -------------------------------------------------------------------------- */
 export const CellUsername = ({ username }: CellUsernameProps) => {
   const initial = `${username?.[0] ?? ''}`.toUpperCase();
+
+  /********************************* RENDERING ******************************* */
   return (
     <div className="flex items-center gap-3 min-w-0">
       <Avatar className="h-8 w-8">

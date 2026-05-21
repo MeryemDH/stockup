@@ -1,11 +1,22 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
+
 import { useTranslation } from 'react-i18next';
 import { CheckCircle2, Clock, AlertCircle } from 'lucide-react';
 import { DiscountStatus } from '@shared/types/enum';
 
+/* -------------------------------------------------------------------------- */
+/*                                Types                                      */
+/* -------------------------------------------------------------------------- */
 type CellDiscountStatusBadgeProps = {
   status: DiscountStatus;
   size?: 'sm' | 'md';
 };
+
+/* -------------------------------------------------------------------------- */
+/*                                constants                                  */
+/* -------------------------------------------------------------------------- */
 
 const STATUS_CONFIG: Record<
   DiscountStatus,
@@ -40,6 +51,10 @@ const STATUS_CONFIG: Record<
   }
 };
 
+/* -------------------------------------------------------------------------- */
+/*                                Component                                  */
+/* -------------------------------------------------------------------------- */
+
 export function CellDiscountStatusBadge({
   status,
   size = 'md'
@@ -48,7 +63,7 @@ export function CellDiscountStatusBadge({
   const config = STATUS_CONFIG[status];
   const IconComp = config.icon;
   const isSm = size === 'sm';
-
+/******************************** RENDERING ******************************* */
   return (
     <span
       style={{

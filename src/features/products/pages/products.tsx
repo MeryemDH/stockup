@@ -4,7 +4,14 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Download, Package, PackageCheck, PackageX, AlertTriangle } from 'lucide-react';
+import {
+  Plus,
+  Download,
+  Package,
+  PackageCheck,
+  PackageX,
+  AlertTriangle
+} from 'lucide-react';
 import { Button } from '@shared/components/ui/button';
 import { PageHeader } from '@shared/components/ui/page-header';
 import { FilterBar } from '@shared/components/ui/filter-bar';
@@ -34,14 +41,14 @@ import { exportAllProductsCsv } from '../../../shared/helpers/products-csv-expor
 import { KpiGrid } from '@shared/components/ui/kpi-card';
 import { INITIAL_PRODUCT_FILTERS } from '@shared/constants/initial-filters';
 
-
 /* -------------------------------------------------------------------------- */
 /*                               Component                                    */
 /* -------------------------------------------------------------------------- */
 export default function ProductsPage() {
   const { i18n } = useTranslation();
-  const { filters, setFilter, resetFilters, activeCount } =
-    useFilters(INITIAL_PRODUCT_FILTERS);
+  const { filters, setFilter, resetFilters, activeCount } = useFilters(
+    INITIAL_PRODUCT_FILTERS
+  );
   const [page, setPage] = useState(INITIAL_PAGE);
   const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
   const [viewMode, setViewMode] = useState<'table' | 'grid'>('table');
@@ -173,7 +180,7 @@ export default function ProductsPage() {
             <Button
               variant="outline"
               size="lg"
-              className="rounded-full hover:brightness-110"
+              className="gradient-primary text-white rounded-full shadow-amber transition-all hover:brightness-110"
               onClick={handleExportCsv}
               disabled={isExporting}
             >
@@ -194,10 +201,34 @@ export default function ProductsPage() {
 
       <KpiGrid
         cards={[
-          { label: i18n.t('kpi.total'), value: totalRecords, icon: Package, color: 'purple' },
-          { label: i18n.t('kpi.active'), value: records.filter((r) => r.isActive).length, icon: PackageCheck, color: 'success' },
-          { label: i18n.t('kpi.lowStock'), value: records.filter((r) => r.stockStatus === StockStatus.LOW_STOCK).length, icon: AlertTriangle, color: 'warning' },
-          { label: i18n.t('kpi.outOfStock'), value: records.filter((r) => r.stockStatus === StockStatus.OUT_OF_STOCK).length, icon: PackageX, color: 'destructive' },
+          {
+            label: i18n.t('kpi.total'),
+            value: totalRecords,
+            icon: Package,
+            color: 'purple'
+          },
+          {
+            label: i18n.t('kpi.active'),
+            value: records.filter((r) => r.isActive).length,
+            icon: PackageCheck,
+            color: 'success'
+          },
+          {
+            label: i18n.t('kpi.lowStock'),
+            value: records.filter(
+              (r) => r.stockStatus === StockStatus.LOW_STOCK
+            ).length,
+            icon: AlertTriangle,
+            color: 'warning'
+          },
+          {
+            label: i18n.t('kpi.outOfStock'),
+            value: records.filter(
+              (r) => r.stockStatus === StockStatus.OUT_OF_STOCK
+            ).length,
+            icon: PackageX,
+            color: 'destructive'
+          }
         ]}
       />
 

@@ -22,7 +22,8 @@ export const CellRoleBadge = ({ user }: CellRoleBadgeProps) => {
   const theme = useStore((s) => s.theme);
 
   if (!user) return null;
-
+  
+/********************************* RENDERING ******************************* */
   return (
     <Badge
       className={`rounded-full text-[11px] font-bold px-3 border ${
