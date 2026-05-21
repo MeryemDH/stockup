@@ -1,13 +1,6 @@
-/* ************************************************************************** */
-/*                                Dependencies                                */
-/* ************************************************************************** */
-
 import { ApiProperty } from '@nestjs/swagger';
 import type { UserActivityType } from '../../types';
 
-/* -------------------------------------------------------------------------- */
-/*                                User Activity Item                               */
-/* -------------------------------------------------------------------------- */
 export class UserActivityItemDto {
   @ApiProperty({
     enum: [
@@ -19,19 +12,19 @@ export class UserActivityItemDto {
       'UPDATED_DISCOUNT',
     ],
   })
-  type: UserActivityType;
+  type!: UserActivityType;
 
   @ApiProperty()
-  entityId: string;
+  entityId!: string;
 
   @ApiProperty({ example: 'Running Shoes' })
-  entityName: string;
+  entityName!: string;
 
   @ApiProperty()
-  createdAt: Date;
+  createdAt!: Date;
 }
 
 export class UserActivityResponseDto {
   @ApiProperty({ type: [UserActivityItemDto] })
-  items: UserActivityItemDto[];
+  items!: UserActivityItemDto[];
 }

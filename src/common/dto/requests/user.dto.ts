@@ -29,7 +29,7 @@ export class UserDto {
   @IsString()
   @IsNotEmpty()
   @IsUUID('4')
-  id: string;
+  id!: string;
 
   @ApiProperty({
     example: 'john.doe@example.com',
@@ -37,7 +37,7 @@ export class UserDto {
   })
   @IsEmail({}, { message: VALIDATION_MESSAGES.email.invalid })
   @IsNotEmpty({ message: VALIDATION_MESSAGES.email.required })
-  email: string;
+  email!: string;
 
   @ApiProperty({ example: 'P@ssw0rd!', description: 'Password (8–50 chars)' })
   @IsString()
@@ -45,15 +45,15 @@ export class UserDto {
   @MinLength(8, { message: VALIDATION_MESSAGES.password.minLength })
   @MaxLength(50, { message: VALIDATION_MESSAGES.password.maxLength })
   @Matches(PASSWORD_REGEX, { message: VALIDATION_MESSAGES.password.weak })
-  password: string;
+  password!: string;
 
   @ApiProperty({ enum: Role, example: Role.CUSTOMER })
   @IsEnum(Role, { message: VALIDATION_MESSAGES.role.invalid })
-  role: Role;
+  role!: Role;
 
   @ApiProperty({ enum: AccountStatus, example: AccountStatus.ACTIVE })
   @IsEnum(AccountStatus, { message: VALIDATION_MESSAGES.accountStatus.invalid })
-  accountStatus: AccountStatus;
+  accountStatus!: AccountStatus;
 
   @ApiProperty({
     example: '2026-03-02T00:00:00.000Z',
@@ -62,11 +62,11 @@ export class UserDto {
   @IsDate()
   @Type(() => Date)
   @IsNotEmpty()
-  createdAt: Date;
+  createdAt!: Date;
 
   @ApiProperty()
   @IsNotEmpty()
   @IsDate()
   @Type(() => Date)
-  updatedAt: Date;
+  updatedAt!: Date;
 }

@@ -13,10 +13,10 @@ export class CreateCategoryResponseDto {
     example: 'clx123abc456def789ghi000',
     description: 'Category unique identifier',
   })
-  id: string;
+  id!: string;
 
   @ApiProperty({})
-  displayNameId: string;
+  displayNameId!: string;
 
   @ApiPropertyOptional({})
   descriptionId?: string;
@@ -25,24 +25,24 @@ export class CreateCategoryResponseDto {
     example: true,
     description: 'Category status',
   })
-  isActive: boolean;
+  isActive!: boolean;
 
   @ApiProperty({
     example: true,
     description: 'Category popularity status',
   })
-  isPopular: boolean;
+  isPopular!: boolean;
 
   @ApiProperty({
     example: '2026-03-02T00:00:00.000Z',
     description: 'Creation date',
   })
-  createdAt: Date;
+  createdAt!: Date;
 
   @ApiProperty({
     example: '2026-03-02T00:00:00.000Z',
     description: 'Last update date',
     nullable: true,
   })
-  updatedAt: Date;
+  updatedAt!: Date;
 }

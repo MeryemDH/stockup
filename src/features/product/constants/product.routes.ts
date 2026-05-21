@@ -66,7 +66,6 @@ export const PRODUCT_ROUTE = {
     errors: [ERRORS.nest.validation, ERRORS.auth.authRequired],
   },
 
-<<<<<<< HEAD
   /********************FIND-ALL-BY-CATEGORIES*********************/
   FIND_ALL_BY_CATEGORIES: {
     dashboardPath: 'dashboard/by-categories',
@@ -76,8 +75,6 @@ export const PRODUCT_ROUTE = {
     errors: [ERRORS.nest.validation, ERRORS.auth.authRequired],
   },
 
-=======
->>>>>>> origin/main
   /********************FIND-POPULAR*********************/
   FIND_POPULAR: {
     mobilePath: 'mobile/popular',

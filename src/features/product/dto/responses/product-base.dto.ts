@@ -13,12 +13,12 @@ export class Categories {
     example: 'uuid-category-id',
     description: 'Identifiant de la catégorie',
   })
-  id: string;
+  id!: string;
   @ApiProperty({
     type: LocalizedTextDto,
     description: 'Nom de catégorie avec traductions',
   })
-  categoryDisplayName: LocalizedTextDto;
+  categoryDisplayName!: LocalizedTextDto;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -27,31 +27,31 @@ export class Categories {
 // product-base.dto.ts
 export class ProductBaseDto {
   @ApiProperty({ example: 'uuid' })
-  id: string;
+  id!: string;
 
   @ApiProperty({ example: 29.99 })
-  price: number;
+  price!: number;
 
   @ApiProperty({ example: 100 })
-  stock: number;
+  stock!: number;
 
   @ApiProperty({ example: 'IN_STOCK' })
-  stockStatus: string;
+  stockStatus!: string;
 
   @ApiProperty({ example: true })
-  isActive: boolean;
+  isActive!: boolean;
 
   @ApiPropertyOptional({ nullable: true, type: Number })
-  maxQuantityPerOrder: number | null;
+  maxQuantityPerOrder!: number | null;
 
   @ApiProperty({ type: Number })
-  lowStockThreshold: number;
+  lowStockThreshold!: number;
 
   @ApiProperty()
-  createdAt: Date;
+  createdAt!: Date;
 
   @ApiProperty()
-  updatedAt: Date;
+  updatedAt!: Date;
 
   @ApiProperty({
     type: 'array',
@@ -64,8 +64,8 @@ export class ProductBaseDto {
       },
     },
   })
-  images: { cloudinaryId: string; url: string; order: number }[];
+  images!: { cloudinaryId: string; url: string; order: number }[];
 
   @ApiProperty({ type: [Categories] })
-  categories: Categories[];
+  categories!: Categories[];
 }

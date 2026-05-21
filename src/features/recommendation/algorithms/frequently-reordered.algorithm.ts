@@ -91,7 +91,7 @@ export function computeFrequentlyReorderedScores(
  *
  * Recent purchase = higher score.
  * Old purchase = lower score.
- */    
+ */
 function computeRecencyScore(lastOrderedAt: Date): number {
   const now = new Date();
 

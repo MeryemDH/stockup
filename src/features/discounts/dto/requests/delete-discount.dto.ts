@@ -15,5 +15,5 @@ export class DeleteDiscountsBodyDto {
   @IsArray()
   @ArrayMinSize(1)
   @IsString({ each: true })
-  discountIds: string[];
+  discountIds!: string[];
 }

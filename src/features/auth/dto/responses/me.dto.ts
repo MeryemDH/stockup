@@ -13,21 +13,21 @@ export class GetMeResponseDto {
     description: 'User UUID',
     example: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11',
   })
-  id: string;
+  id!: string;
 
   @ApiProperty({
     type: 'string',
     description: 'Username',
     example: 'meriam',
   })
-  username: string;
+  username!: string;
 
   @ApiProperty({
     type: 'boolean',
     description: 'Verification status',
     example: false,
   })
-  isVerified: boolean;
+  isVerified!: boolean;
 
   @ApiProperty({
     type: 'object',
@@ -41,7 +41,7 @@ export class GetMeResponseDto {
       mapsUrl: { type: 'string', example: 'https://www.google.com/maps' },
     },
   })
-  profile: {
+  profile!: {
     phoneNumber: string;
     shopName: string;
     address: string;

@@ -48,7 +48,6 @@ const PRODUCT_DETAILS_SELECT = {
   ...PRODUCT_LIST_SELECT,
   price: true,
   stock: true,
-<<<<<<< HEAD
   lowStockThreshold: true,
   maxQuantityPerOrder: true,
   displayNameKey: TRANSLATION_SELECT,
@@ -71,13 +70,6 @@ const PRODUCT_DETAILS_SELECT = {
     },
   },
 } satisfies Prisma.ProductSelect;
-=======
-  maxQuantityPerOrder: true,
-  displayNameKey: TRANSLATION_SELECT,
-  descriptionKey: TRANSLATION_SELECT,
-} satisfies Prisma.ProductSelect;
-
->>>>>>> origin/main
 type ProductDetailsPayload = Prisma.ProductGetPayload<{
   select: typeof PRODUCT_DETAILS_SELECT;
 }>;

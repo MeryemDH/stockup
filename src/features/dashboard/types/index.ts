@@ -1,9 +1,11 @@
 /* -------------------------------------------------------------------------- */
 /*                                 Types                                      */
 /* -------------------------------------------------------------------------- */
+
 type ActivityType = 'NEW_ORDER' | 'NEW_CUSTOMER' | 'ORDER_STATUS_CHANGED';
 
 type ActorType = 'CUSTOMER' | 'SUPPORT';
+
 type UserActivityType =
   | 'CREATED_PRODUCT'
   | 'UPDATED_PRODUCT'

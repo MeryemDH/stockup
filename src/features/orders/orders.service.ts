@@ -161,7 +161,7 @@ export class OrdersService {
   ): Promise<UpdateOrderStatusResponseDto> {
     const existing = await this.databaseService.order.findUnique({
       where: { id: orderId },
-      select: { id: true, userId: true, orderNumber: true },
+      select: { id: true },
     });
 
     if (!existing) throw new AppException(ERRORS.order.notFound);
@@ -421,20 +421,15 @@ export class OrdersService {
     tx: Parameters<Parameters<DatabaseService['$transaction']>[0]>[0],
   ): Promise<string> {
     const year = new Date().getFullYear();
-    const prefix = `#ORD-${year}-`;
-
-    // Use MAX over existing sequence numbers so deletions never cause collisions.
-    const orders = await tx.order.findMany({
-      where: { orderNumber: { startsWith: prefix } },
-      select: { orderNumber: true },
+    const count = await tx.order.count({
+      where: {
+        createdAt: {
+          gte: new Date(`${year}-01-01`),
+          lt: new Date(`${year + 1}-01-01`),
+        },
+      },
     });
-
-    const maxSeq = orders.reduce((max, { orderNumber }) => {
-      const n = parseInt(orderNumber.slice(prefix.length), 10);
-      return Number.isFinite(n) ? Math.max(max, n) : max;
-    }, 0);
-
-    return `${prefix}${String(maxSeq + 1).padStart(3, '0')}`;
+    return `#ORD-${year}-${String(count + 1).padStart(3, '0')}`;
   }
 
   private async buildLineItems(cartItems: CartItemWithProduct[]) {

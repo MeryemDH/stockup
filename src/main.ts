@@ -22,7 +22,6 @@ import cookieParser from 'cookie-parser';
 /* -------------------------------------------------------------------------- */
 /*                               Bootstrap App                                */
 /* -------------------------------------------------------------------------- */
-
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
@@ -63,19 +62,7 @@ async function bootstrap() {
     allowedHeaders: ['Content-Type', 'Authorization'],
     credentials: true,
     maxAge: 600,
-  });
-
-  /* ------------------------------------------------------------------------ */
-  /*                                Cookies                                  */
-  /* ------------------------------------------------------------------------ */
-
-  /**
-   * Cookie parser middleware - MUST be registered early
-   * Parses Cookie header and populates req.cookies
-   * Needed BEFORE pipes, interceptors, and routes
-   */
-  app.use(cookieParser());
-
+ });
   /* ------------------------------------------------------------------------ */
   /*                            Validation                             */
   /* ------------------------------------------------------------------------ */
@@ -122,6 +109,12 @@ async function bootstrap() {
   /* ------------------------------------------------------------------------ */
 
   setupSwagger(app);
+
+  /* ------------------------------------------------------------------------ */
+  /*                                Cookies                                  */
+  /* ------------------------------------------------------------------------ */
+
+  app.use(cookieParser());
 
   /* ------------------------------------------------------------------------ */
   /*                                Start Server                              */

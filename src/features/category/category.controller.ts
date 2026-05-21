@@ -22,24 +22,20 @@ import type { SafeUser } from 'src/features/auth/types';
 import { Roles } from 'src/common/decorators/roles.decorator';
 import { LanguageCode, Role } from 'src/utils/enums';
 import { GetCategoryDetailsResponseDto } from './dto/responses/get-category.dto';
-<<<<<<< HEAD
-=======
-import { DeleteCategoriesResponseDto } from './dto/responses/delete-category.dto';
->>>>>>> origin/main
+
+
 import { DeleteCategoriesBodyDto } from './dto/requests/delete-category.dto';
 import { CreateCategoryResponseDto } from './dto/responses/create-category.dto';
 import { GetCategoriesQueryDto } from './dto/requests/get-categories.dto';
 import { GetCategoriesResponseDto } from './dto/responses/get-categories.dto';
-<<<<<<< HEAD
+
 import { GetMobileQueryWithCategoryDto } from 'src/common/dto/requests/get-mobile-query.dto';
-import { CurrentLang } from 'src/common/decorators/i18n.decorator';
-import { GetMobileCategoriesResponseDto } from './dto/responses/get-categories-mobile.dto';
+
 import { DeleteResponseDto } from 'src/common/dto/responses/delete.dto';
-=======
 import { GetMobileQueryDto } from 'src/common/dto/requests/get-mobile-querry.dto';
 import { CurrentLang } from 'src/common/decorators/i18n.decorator';
 import { GetMobileCategoriesResponseDto } from './dto/responses/get-categories-mobile.dto';
->>>>>>> origin/main
+
 
 /* -------------------------------------------------------------------------- */
 /*                             Category Controller                            */
@@ -84,11 +80,8 @@ export class CategoryController {
    * @returns Paginated list of categories.
    */
   findAllMobile(
-<<<<<<< HEAD
     @Query() query: GetMobileQueryWithCategoryDto,
-=======
-    @Query() query: GetMobileQueryDto,
->>>>>>> origin/main
+
     @CurrentLang() lang: LanguageCode,
   ): Promise<GetMobileCategoriesResponseDto> {
     return this.categoryService.findAllMobile(query, lang);
@@ -188,20 +181,13 @@ export class CategoryController {
    * Hard-deletes one or more categories.
    *
    * @param deleteCategoriesBodyDto - The request with category IDs array.
-<<<<<<< HEAD
-   * @returns A Promise with a DeleteResponseDto containing deleted count.
-=======
    * @returns A Promise with a DeleteCategoriesResponseDto containing deleted count.
->>>>>>> origin/main
    * @throws AppException if one or more category IDs do not exist.
    */
   delete(
     @Body() deleteCategoriesBodyDto: DeleteCategoriesBodyDto,
-<<<<<<< HEAD
+
   ): Promise<DeleteResponseDto> {
-=======
-  ): Promise<DeleteCategoriesResponseDto> {
->>>>>>> origin/main
     return this.categoryService.delete(deleteCategoriesBodyDto);
   }
 }

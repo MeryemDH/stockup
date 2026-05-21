@@ -1,4 +1,3 @@
-
 /* -------------------------------------------------------------------------- */
 /*                         Item-Based CF Algorithm                            */
 /* -------------------------------------------------------------------------- */
@@ -188,7 +187,5 @@ export function computeSimilarItemsForProduct(
     });
   }
 
-  return similarities
-    .sort((a, b) => b.score - a.score)
-    .slice(0, topN);
+  return similarities.sort((a, b) => b.score - a.score).slice(0, topN);
 }

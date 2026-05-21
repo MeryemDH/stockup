@@ -11,8 +11,8 @@ import { GetRecommendationsResponseDto } from './get-recommendations.dto';
 
 export class GetRecommendationSectionsResponseDto {
   @ApiProperty({ type: GetRecommendationsResponseDto })
-  userBased: GetRecommendationsResponseDto;
+  userBased!: GetRecommendationsResponseDto;
 
   @ApiProperty({ type: GetRecommendationsResponseDto })
-  frequentlyReordered: GetRecommendationsResponseDto;
+  frequentlyReordered!: GetRecommendationsResponseDto;
 }

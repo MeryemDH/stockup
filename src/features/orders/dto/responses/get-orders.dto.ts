@@ -62,7 +62,7 @@ export class OrderStatusResponseDto {
   @ApiProperty({ enum: OrderStatus }) status: OrderStatus;
   @ApiProperty() updatedAt: Date;
   @ApiProperty({ type: [OrderStatusHistoryEntryDto] })
-  history: OrderStatusHistoryEntryDto[];
+  history!: OrderStatusHistoryEntryDto[];
 }
 
 /* -------------------------------------------------------------------------- */
@@ -114,7 +114,7 @@ export class GetOrderDashboardResponseDto {
   @ApiProperty({ type: [OrderItemResponseDto] }) items: OrderItemResponseDto[];
   @ApiProperty({ type: OrderSummaryDto }) summary: OrderSummaryDto;
   @ApiProperty({ type: DashboardOrderCustomerDto })
-  customer: DashboardOrderCustomerDto;
+  customer!: DashboardOrderCustomerDto;
   @ApiProperty() createdAt: Date;
   @ApiProperty() updatedAt: Date;
 }

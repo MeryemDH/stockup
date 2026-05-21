@@ -15,7 +15,7 @@ export class MobileForgotPasswordDto {
   @IsString()
   @IsNotEmpty({ message: VALIDATION_MESSAGES.phone.required })
   @Matches(PHONE_NUMBER_REGEX, { message: VALIDATION_MESSAGES.phone.invalid })
-  phoneNumber: string;
+  phoneNumber!: string;
 
    @ApiProperty({
     example: 'SMS',
@@ -23,5 +23,5 @@ export class MobileForgotPasswordDto {
   })
   @IsEnum(NotificationChannel)
   @IsNotEmpty()
-  notificationChannel: NotificationChannel;
+  notificationChannel!: NotificationChannel;
 }

@@ -9,10 +9,6 @@ import { ERRORS } from 'src/utils/constants';
 import { DatabaseService } from 'src/database/database.service';
 import { AppException } from 'src/common/exceptions/app.exception';
 import { DeleteCategoriesBodyDto } from 'src/features/category/dto/requests/delete-category.dto';
-<<<<<<< HEAD
-=======
-import { DeleteCategoriesResponseDto } from './dto/responses/delete-category.dto';
->>>>>>> origin/main
 import { CreateCategoryResponseDto } from './dto/responses/create-category.dto';
 import { GetCategoryDetailsResponseDto } from './dto/responses/get-category.dto';
 import { GetCategoriesQueryDto } from './dto/requests/get-categories.dto';
@@ -29,16 +25,10 @@ import {
   CategoryDetailsWithProductCountPayload,
 } from './constants/category.select';
 import { I18nService } from 'src/common/modules/i18n/i18n.service';
-<<<<<<< HEAD
 import { GetMobileQueryWithCategoryDto } from 'src/common/dto/requests/get-mobile-query.dto';
 import { GetMobileCategoriesResponseDto } from './dto/responses/get-categories-mobile.dto';
 import { buildCursorResult } from 'src/utils/helpers/build-cursor-result.helper';
 import { DeleteResponseDto } from 'src/common/dto/responses/delete.dto';
-=======
-import { GetMobileQueryDto } from 'src/common/dto/requests/get-mobile-querry.dto';
-import { GetMobileCategoriesResponseDto } from './dto/responses/get-categories-mobile.dto';
-import { buildCursorResult } from 'src/utils/helpers/build-cursor-result.helper';
->>>>>>> origin/main
 
 /* -------------------------------------------------------------------------- */
 /*                               Category Service                             */
@@ -61,27 +51,16 @@ export class CategoryService {
   async findAll(
     query: GetCategoriesQueryDto,
   ): Promise<GetCategoriesResponseDto> {
-<<<<<<< HEAD
     const { page, limit, name, search, isActive, isPopular } = query;
-=======
-    const { page, limit, name, isActive, isPopular } = query;
->>>>>>> origin/main
     const skip = (page - 1) * limit;
 
     const searchTerm = search ?? name;
 
     const where: Prisma.CategoryWhereInput = {
-<<<<<<< HEAD
       ...(searchTerm && {
         displayNameKey: {
           translations: {
             some: { text: { contains: searchTerm, mode: 'insensitive' } },
-=======
-      ...(name && {
-        displayNameKey: {
-          translations: {
-            some: { text: { contains: name, mode: 'insensitive' } },
->>>>>>> origin/main
           },
         },
       }),
@@ -107,11 +86,7 @@ export class CategoryService {
   }
   /*************************************findAllMobile***********************************/
   async findAllMobile(
-<<<<<<< HEAD
     query: GetMobileQueryWithCategoryDto,
-=======
-    query: GetMobileQueryDto,
->>>>>>> origin/main
     lang: LanguageCode,
   ): Promise<GetMobileCategoriesResponseDto> {
     const { cursor, search, limit } = query;
@@ -151,7 +126,6 @@ export class CategoryService {
       nodes: nodes.map((c) => this.format(c, lang)),
     };
   }
-
   /*************************************findOne***********************************/
   /**
    * Finds a category by ID

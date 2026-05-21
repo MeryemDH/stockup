@@ -49,7 +49,7 @@ import { RecommendationModule } from 'src/features/recommendation/recommendation
       isGlobal: true,
       // In production & staging (K8s), variables are injected via Secrets — no .env file exists.
       ignoreEnvFile: ['production', 'staging'].includes(
-        process.env.NODE_ENV ?? '',
+        process.env.NODE_ENV || '',
       ),
       envFilePath: `.env.${process.env.NODE_ENV || 'development'}`,
       load: [databaseConfig, authConfig, twilioConfig],

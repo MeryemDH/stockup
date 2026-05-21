@@ -14,21 +14,21 @@ export class DiscountProductDto {
     enum: DiscountType,
     nullable: true,
   })
-  discountType: string | null;
+  discountType!: string | null;
 
   @ApiProperty({
     description: 'Valeur de la remise (pourcentage ou montant fixe)',
     nullable: true,
     type: Number,
   })
-  discountValue: number | null;
+  discountValue!: number | null;
 
   @ApiProperty({ description: 'Prix original sans remise' })
-  originalPrice: number;
+  originalPrice!: number;
 
   @ApiProperty({ description: 'Montant de la remise' })
-  discountAmount: number;
+  discountAmount!: number;
 
   @ApiProperty({ description: 'Prix final après remise' })
-  finalPrice: number;
+  finalPrice!: number;
 }

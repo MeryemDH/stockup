@@ -16,7 +16,7 @@ export class VerifyPinBodyDto {
   })
   @IsString()
   @IsNotEmpty({ message: VALIDATION_MESSAGES.verificationToken.required })
-  verificationToken: string;
+  verificationToken!: string;
 
   @ApiProperty({
     example: '4930',
@@ -26,5 +26,5 @@ export class VerifyPinBodyDto {
   @IsNotEmpty({ message: VALIDATION_MESSAGES.pin.required })
   @Length(4, 4, { message: VALIDATION_MESSAGES.pin.length })
   @Matches(PIN_REGEX, { message: VALIDATION_MESSAGES.pin.invalid })
-  pin: string;
+  pin!: string;
 }
