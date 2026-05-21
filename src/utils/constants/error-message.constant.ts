@@ -423,7 +423,7 @@ export const ERRORS = {
   customNotification: {
     notFound: {
       code: 10000,
-      message: 'Custom notification not found',
+      message: 'one or more custom notification not found',
       status: HttpStatus.NOT_FOUND,
     },
     cannotEditSent: {

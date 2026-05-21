@@ -2,6 +2,8 @@
 /*                                Dependencies                              */
 /* ************************************************************************ */
 import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { NOTIFICATION_EVENTS } from '../notifications/constants/notification-events.constant';
 import { AppException } from 'src/common/exceptions/app.exception';
 import { DiscountType, LanguageCode, DiscountStatus } from 'src/utils/enums';
 import { DatabaseService } from 'src/database/database.service';
@@ -35,6 +37,7 @@ export class DiscountsService {
   constructor(
     private readonly databaseService: DatabaseService,
     private readonly i18nService: I18nService,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   /** **************************************create************************************** */
@@ -75,6 +78,16 @@ export class DiscountsService {
       },
       include: Discount_INCLUDE,
     });
+
+    const now = new Date();
+    if (new Date(dto.startDate) <= now && now <= new Date(dto.endDate)) {
+      this.eventEmitter.emit(NOTIFICATION_EVENTS.PROMOTION, {
+        discountId: discount.id,
+        discountName: discount.name,
+        discountValue: discount.discountValue,
+        discountType: discount.discountType,
+      });
+    }
 
     return this.formatDiscount(discount);
   }
