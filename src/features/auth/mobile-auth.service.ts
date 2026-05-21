@@ -358,7 +358,6 @@ export class MobileAuthService {
     return { refreshTokenIsCleared: true };
   }
 
-  /*************************************forgotPassword***********************************/
  /*************************************forgotPassword***********************************/
 
 async mobileForgotPassword(

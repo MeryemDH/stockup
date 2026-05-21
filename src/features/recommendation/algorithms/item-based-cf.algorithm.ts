@@ -169,23 +169,30 @@ export function computeSimilarItemsForProduct(
 
   const similarities: ItemSimilarity[] = [];
 
-  for (const [candidateProductId, candidateVector] of Object.entries(
-    productVectors,
-  )) {
-    // Do not recommend the opened product itself
-    if (candidateProductId === targetProductId) continue;
+ for (const [candidateProductId, candidateVector] of Object.entries(
+  productVectors,
+)) {
+  // Do not recommend the opened product itself
+  if (candidateProductId === targetProductId) continue;
 
-    const score = cosineSimilarity(targetVector, candidateVector);
+  const commonUsers = Object.keys(targetVector).filter(
+    (userId) => candidateVector[userId] !== undefined,
+  );
 
-    // Avoid returning products with no real relation
-    if (score <= 0) continue;
+  // Require minimum common orders/users
+  if (commonUsers.length < minCommonOrders) continue;
 
-    similarities.push({
-      productId: candidateProductId,
-      score,
-      reason: 'ITEM_BASED_CF',
-    });
-  }
+  const score = cosineSimilarity(targetVector, candidateVector);
+
+  // Avoid returning products with weak relation
+  if (score < minScore) continue;
+
+  similarities.push({
+    productId: candidateProductId,
+    score,
+    reason: 'ITEM_BASED_CF',
+  });
+}
 
   return similarities.sort((a, b) => b.score - a.score).slice(0, topN);
 }

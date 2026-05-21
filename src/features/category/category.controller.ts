@@ -22,17 +22,12 @@ import type { SafeUser } from 'src/features/auth/types';
 import { Roles } from 'src/common/decorators/roles.decorator';
 import { LanguageCode, Role } from 'src/utils/enums';
 import { GetCategoryDetailsResponseDto } from './dto/responses/get-category.dto';
-
-
 import { DeleteCategoriesBodyDto } from './dto/requests/delete-category.dto';
 import { CreateCategoryResponseDto } from './dto/responses/create-category.dto';
 import { GetCategoriesQueryDto } from './dto/requests/get-categories.dto';
 import { GetCategoriesResponseDto } from './dto/responses/get-categories.dto';
-
 import { GetMobileQueryWithCategoryDto } from 'src/common/dto/requests/get-mobile-query.dto';
-
 import { DeleteResponseDto } from 'src/common/dto/responses/delete.dto';
-import { GetMobileQueryDto } from 'src/common/dto/requests/get-mobile-querry.dto';
 import { CurrentLang } from 'src/common/decorators/i18n.decorator';
 import { GetMobileCategoriesResponseDto } from './dto/responses/get-categories-mobile.dto';
 
