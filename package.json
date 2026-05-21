@@ -20,7 +20,7 @@
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "prisma:seed": "npx ts-node prisma/seeder/db-seeder.ts"
   },
-    "pnpm": {
+  "pnpm": {
     "onlyBuiltDependencies": [
       "@nestjs/core",
       "@prisma/engines",
@@ -72,7 +72,6 @@
     "@types/nodemailer": "^7.0.11",
     "@types/passport-local": "^1.0.38",
     "@types/supertest": "^6.0.2",
-    "@types/twilio": "^3.19.3",
     "@types/uuid": "^9.0.7",
     "commander": "^14.0.3",
     "cross-env": "^10.1.0",
