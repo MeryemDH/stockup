@@ -6,17 +6,17 @@ import { DataTable } from '@shared/components/ui/datatable/index';
 import { useTranslation } from 'react-i18next';
 import {
   customerOrderColumns,
-  OrderRow
 } from '../columns/customer-order.columns';
 import { ShoppingBag } from 'lucide-react';
+import { CustomerOrderSummaryNode } from '../types';
 
 /* -------------------------------------------------------------------------- */
 /*                                    Types                                   */
 /* -------------------------------------------------------------------------- */
 type CustomersOrdersTableProps = {
-  data: OrderRow[];
+  data: CustomerOrderSummaryNode[];
   onEdit?: (id: string) => void;
-  onRowClick?: (user: OrderRow) => void;
+  onRowClick?: (user: CustomerOrderSummaryNode) => void;
 };
 
 /* -------------------------------------------------------------------------- */
@@ -43,8 +43,8 @@ export function CustomersOrdersTable({
           </p>
         </div>
       }
-      containerStyle={{ height: 'calc(100vh - 290px)' }}
-      viewportHeightOffset={300}
+      containerStyle={{ height: '100%' }}
+      viewportHeightOffset={0}
       onEdit={onEdit}
       onRowClick={onRowClick}
     />

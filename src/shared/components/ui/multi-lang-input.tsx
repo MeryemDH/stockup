@@ -36,7 +36,7 @@ export function MultiLangInput({
   const [activeLang, setActiveLang] = useState<LangCode>('fr');
   const filledCount = Object.values(value).filter((v) => v.trim()).length;
 
-  const activeError =
+const activeError =
     typeof error === 'string' ? error : (error?.[activeLang] ?? undefined);
   const hasError = !!activeError;
 /*******************************RENDERING*********************************** */

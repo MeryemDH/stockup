@@ -2,8 +2,7 @@
 /*                                Dependencies                                */
 /* -------------------------------------------------------------------------- */
 import { useTranslation } from 'react-i18next';
-import { Search, Menu, ChevronRight } from 'lucide-react';
-import { Input } from '@shared/components/ui/input';
+import { Menu, ChevronRight } from 'lucide-react';
 import { Button } from '@shared/components/ui/button';
 import { Avatar, AvatarFallback } from '@shared/components/ui/avatar';
 import { Separator } from '@shared/components/ui/separator';
@@ -39,11 +38,10 @@ export function TopBar() {
       </Button>
 
       <div className="relative flex-1 max-w-md">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-500" />
-        <Input
-          placeholder={i18n.t('common.search')}
-          className="pl-9 h-9 text-sm"
-        />
+        <h1 className="font-semibold text-(--foreground) text-2xl">
+          {' '}
+          {i18n.t('auth.signIn.form.welcome')} {user?.username} 👋
+        </h1>
       </div>
 
       <div className="flex items-center gap-1 ml-auto">
@@ -54,8 +52,7 @@ export function TopBar() {
         {user && (
           <Button
             onClick={handleNavigateProfile}
-            className="flex items-center gap-2 px-2 py-5 rounded-xl"
-            variant="ghost"
+            className="flex items-center gap-2 px-2 py-5 rounded-xl hover:bg-(--muted-foreground)/20 transition-colors"
           >
             <Avatar className="h-8 w-8">
               <AvatarFallback className="gradient-primary text-xs font-bold text-[#0a0d1a]">

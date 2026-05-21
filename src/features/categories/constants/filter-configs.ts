@@ -7,17 +7,15 @@ import { useTranslation } from 'react-i18next';
 /* -------------------------------------------------------------------------- */
 /*                                  Filter configs                            */
 /* -------------------------------------------------------------------------- */
-export const useCategoryFilterConfigs = (
-  categoryOptions: { label: string; value: string }[] = []
-): FilterConfig[] => {
+export const useCategoryFilterConfigs = (): FilterConfig[] => {
   const { i18n } = useTranslation();
 
   const filterConfigs: FilterConfig[] = [
     {
-      key: 'name',
-      label: i18n.t('categories.name'),
-      type: 'select',
-      options: categoryOptions
+      key: 'search',
+      label: i18n.t('common.search'),
+      type: 'search',
+      placeholder: i18n.t('filters.search')
     },
     {
       key: 'isActive',
@@ -26,6 +24,15 @@ export const useCategoryFilterConfigs = (
       options: [
         { label: i18n.t('filters.active'), value: 'true' },
         { label: i18n.t('filters.inactive'), value: 'false' }
+      ]
+    },
+    {
+      key: 'isPopular',
+      label: i18n.t('common.popularTitle'),
+      type: 'select',
+      options: [
+        { label: i18n.t('filters.popular'), value: 'true' },
+        { label: i18n.t('filters.notPopular'), value: 'false' }
       ]
     }
   ];

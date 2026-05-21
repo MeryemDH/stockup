@@ -97,7 +97,22 @@ export const TRANSLATIONS_EN = {
       invalidRole: 'Invalid user role provided',
       invalidStatus: 'Invalid account status provided',
       adminModificationForbidden: 'Cannot modify or delete an ADMIN user'
-
+    },
+    discount: {
+      invalidPercentage: 'Percentage must be between 0 and 100',
+      invalidAmount: 'The discount amount must be positive',
+      invalidDates: 'Start date must be before end date',
+      productsNotFound: 'One or more products not found',
+      productsConflict:
+        'These products already have an active or scheduled discount',
+      notFound: 'Discount not found',
+      alreadyExists: 'A discount with this name already exists',
+      productsOutOfStock: 'One or more products are out of stock',
+      invalidStartDate: 'Start date must be today or in the future',
+      discountExceedsPrice: 'The discount amount exceeds the product price',
+      productsConflictDetails:
+        'One or more products are already assigned to an overlapping discount',
+      invalidEndDate: 'End date must be today or in the future'
     }
   },
   auth: {
@@ -114,7 +129,7 @@ export const TRANSLATIONS_EN = {
         }
       },
       form: {
-        welcome: 'Welcome ! ',
+        welcome: 'Welcome',
         welcomeSub: 'Sign in to your StockUp dashboard',
         email: 'Email address',
         emailPlaceholder: 'admin@stockup.fr',
@@ -175,7 +190,8 @@ export const TRANSLATIONS_EN = {
     analytics: 'Analytics',
     reports: 'Reports',
     logout: 'Log out',
-    calendar: 'Calendar'
+    calendar: 'Calendar',
+    promos: 'Discounts'
   },
   common: {
     search: 'Search…',
@@ -211,7 +227,8 @@ export const TRANSLATIONS_EN = {
     selected: 'selected item(s)',
     statusTitle: 'Status',
     statusHint: 'Enable this option to make it visible and usable',
-   
+    popularTitle: 'Popular',
+    legalStatus: 'Legal status'
   },
   logout: {
     title: 'Logout',
@@ -238,12 +255,13 @@ export const TRANSLATIONS_EN = {
     noDescription: 'No description',
     noResults: 'No results',
     noResultsDesc: 'Try adjusting your filters',
-    noCategories: 'No categories yet',
+    noCategories: 'No data available yet',
     noCategoriesDesc: 'Create your first category',
     clickToActivate: 'Click to activate',
     clickToDeactivate: 'Click to deactivate',
-    moveFirst: 'Move them to another category first',
-    deleteDescription: 'The category {name} will be permanently deleted.'
+    deleteDescription: 'The category {name} will be permanently deleted.',
+    popular: 'Popular category',
+    popularHint: 'Highlight this category on the homepage'
   },
   pagination: {
     show: 'Show',
@@ -258,6 +276,8 @@ export const TRANSLATIONS_EN = {
     inactive: 'Inactive',
     allStatuses: 'All statuses',
     allCategories: 'All categories',
+    popular: 'Popular',
+    notPopular: 'Not popular',
     stockStatus: {
       all: 'All stock',
       inStock: 'In stock',
@@ -274,7 +294,9 @@ export const TRANSLATIONS_EN = {
     confirm: 'Confirm',
     validation: {
       required: 'This field is required',
-      maxChars: 'Must not exceed {{max}} characters'
+      maxChars: 'Must not exceed {{max}} characters',
+      mustBeNumber: 'Must be a number',
+      mustBeGreaterThan: 'Must be greater than {{value}}'
     },
     unsavedTitle: 'Unsaved Changes',
     unsavedBody: 'Are you sure you want to close? You have unsaved changes.',
@@ -323,17 +345,27 @@ export const TRANSLATIONS_EN = {
     inStock: 'In Stock',
     lowStock: 'Low Stock',
     outOfStock: 'Out of Stock',
+    stockStatusHint: 'Manually sets the status displayed to customers.',
     details: 'Product details',
     active: 'Active product',
     inactive: 'Inactive product',
     info: 'Product information',
     thresholds: {
-      section: 'Order thresholds',
-      maxQty: 'Max qty per order',
-      maxQtyHint: 'Leave empty = no limit',
-      minPrice: 'Minimum order price',
-      minPriceHint: 'Order cannot be placed below this amount',
+      section: 'Thresholds & limits',
+      stockStatus: 'Stock status',
+      stockPreviewHint: 'Preview of the badge shown in the store.',
+      lowStockThreshold: 'Low stock threshold',
+      lowStockHint:
+        'An alert will be triggered when stock reaches this threshold.',
+      lowStockWarning:
+        'Warning: current stock ({{stock}}) is at or below the threshold ({{threshold}}).',
+      maxQty: 'Max quantity per order',
+      maxQtyHint: 'Leave empty to allow unlimited quantity per order.',
       unitLabel: 'units'
+    },
+    steps: {
+      info: 'Informations',
+      config: 'Media & Thresholds'
     }
   },
   images: {
@@ -415,7 +447,7 @@ export const TRANSLATIONS_EN = {
   },
   customers: {
     title: 'Customers',
-    customer: 'CUSTOMER',
+    customer: 'CLIENT',
     name: 'Name',
     email: 'Email',
     username: 'Username',
@@ -454,7 +486,18 @@ export const TRANSLATIONS_EN = {
     viewProfile: 'View profile',
     updated: 'Customer updated',
     searchPlaceholder: 'Username, phone, shop...',
-    noMapUrl:'No location available'
+    noMapUrl: 'No location available',
+    legalStatus: 'Legal verification status',
+    legalDocuments: 'Legal documents',
+    legalDocument: 'Legal document',
+    cinImage: 'National ID (CIN)',
+    notSubmitted: 'Not submitted',
+    pending: 'Pending',
+    approved: 'Approved',
+    rejected: 'Rejected',
+    noDocuments: 'No documents yet',
+    tabInfos: 'Profile informations',
+    tabDocs: 'Legal documents'
   },
   orders: {
     title: 'Orders',
@@ -474,10 +517,148 @@ export const TRANSLATIONS_EN = {
     delivered: 'Delivered',
     cancelled: 'Cancelled',
     refunded: 'Refunded',
+    orderNumber: 'Order Number',
+    searchPlaceholder: 'Order number, customer...',
+    allStatuses: 'All statuses',
+    view: 'View order',
+    currentStatus: 'Current status',
+    newStatus: 'New status',
+    current: 'current',
+    statusUpdated: 'Order status updated',
+    internalNote: 'Internal note',
+    notePlaceholder: 'e.g. Shipped via DHL, tracking: XXXX...',
+    desc: {
+      pending: 'Order received, awaiting processing',
+      confirmed: 'Order validated and being prepared',
+      shipped: 'Order handed to carrier',
+      delivered: 'Order delivered to customer',
+      cancelled: 'Order cancelled',
+      refunded: 'Refund processed'
+    },
+    qty: 'Qty',
+    subtotal: 'Subtotal',
+    discount: 'Discount',
+    viewOnMaps: 'View on Maps',
+    dates: 'Dates',
+    createdAt: 'Created at',
+    updatedAt: 'Updated at',
+    customerInfo: 'Customer',
+    shippingInfo: 'Shipping',
+    noAddress: 'No address provided',
+    noMapsUrl: 'No location available',
+    thresholds: {
+      setting: 'Set Thresholds',
+      title: 'Global Min price per order threshold',
+      subtitle: 'Applied when product has no specific threshold set.',
+      defaultMinPrice: 'Minimum order price (default)',
+      minOrderAmount: 'Minimum order amount',
+      hint: 'Leave empty to disable the minimum order amount.',
+      saveButton: 'Save thresholds',
+      saved: 'Thresholds saved'
+    }
   },
   orderErrors: {
     maxQtyExceeded: 'Max allowed quantity: {{max}} units',
     minPriceNotReached: 'Minimum required amount: {{min}}',
     thresholdsBlocking: 'One or more thresholds are not met.'
+  },
+  kpi: {
+    total: 'Total',
+    active: 'Active',
+    inStock: 'In Stock',
+    lowStock: 'Low Stock',
+    outOfStock: 'Out of Stock',
+    verified: 'Verified',
+    pendingLegal: 'Pending Review',
+    admins: 'Admins',
+    support: 'Support Agents',
+    scheduled: 'Scheduled',
+    expired: 'Expired',
+    popular: 'Popular',
+    withProducts: 'With Products'
+  },
+  promos: {
+    title: 'Discounts',
+    new: 'New discount',
+    name: 'Discount name',
+    edit: 'Edit discount',
+    description: 'Description',
+    discount: 'Discount',
+    discountType: 'Discount type',
+    percentage: 'Percentage',
+    fixed: 'Fixed amount',
+    discountValue: 'Value',
+    period: 'Period',
+    startDate: 'Start date',
+    endDate: 'End date',
+    duration: 'Duration',
+    days: 'days',
+    products: 'Products',
+    applicableProducts: 'Applicable products',
+    allProductsOption: 'All active products',
+    allProductsWarning: 'Applies to all active products in the catalog.',
+    allProductsDesc: 'This discount applies to all active products.',
+    productsCount: 'product(s)',
+    productsSelected: 'product(s) selected',
+    allProducts: 'All products',
+    activeStatus: 'Active discount',
+    activeDesc: 'The discount is visible and applied.',
+    inactiveDesc: 'The discount is disabled.',
+    status: {
+      ACTIVE: 'Active',
+      SCHEDULED: 'Scheduled',
+      EXPIRED: 'Expired',
+      DISABLED: 'Disabled'
+    },
+    activate: 'Activate',
+    deactivate: 'Deactivate',
+    activated: 'Discount activated',
+    deactivated: 'Discount deactivated',
+    created: 'Discount created',
+    createdDesc: 'The discount is now available.',
+    updated: 'Discount updated',
+    deleted: 'Discount deleted',
+    createError: 'Unable to create discount.',
+    updateError: 'Unable to update discount.',
+    deleteDescription: 'The discount {name} will be permanently deleted.',
+    deleteSelectedDescription:
+      'Selected discounts will be permanently deleted.',
+    deleteActiveWarning:
+      'This discount is currently active and affects products.',
+    viewProducts: 'View products',
+    searchPlaceholder: 'Discount name...',
+    allStatuses: 'All statuses',
+    allTypes: 'All types',
+    noPromos: 'No discounts yet',
+    noPromosDesc: 'Create your first discount',
+    noResults: 'No results',
+    noResultsDesc: 'Try adjusting your filters',
+    categoriesAndProducts: 'Categories & Products',
+    selectCategories: 'Select categories',
+    allCategories: 'All categories',
+    productsInCategories: 'Available products',
+    selectedProducts: 'Selected products',
+    noProductsInCategories: 'No products in these categories',
+    selectAll: 'Select all',
+    deselectAll: 'Deselect all',
+    clearProducts: 'Clear all',
+    searchProducts: 'Search a product...',
+    productsRequired: 'Please select at least one product'
+  },
+  dashboard: {
+    title: 'Dashboard',
+    recentActivity: 'Recent Activity',
+    noActivity: 'No recent activity',
+    customerActivity: 'Customer',
+    staffActivity: 'Support',
+    newOrder: 'placed a new order',
+    newCustomer: 'joined as a new customer',
+    orderStatusChanged: 'Order status updated to',
+    createdProduct: 'Created product',
+    updatedProduct: 'Updated product',
+    createdCategory: 'Created category',
+    updatedCategory: 'Updated category',
+    createdDiscount: 'Created discount',
+    updatedDiscount: 'Updated discount'
   }
 };

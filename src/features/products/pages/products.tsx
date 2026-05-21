@@ -4,7 +4,14 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Download } from 'lucide-react';
+import {
+  Plus,
+  Download,
+  Package,
+  PackageCheck,
+  PackageX,
+  AlertTriangle
+} from 'lucide-react';
 import { Button } from '@shared/components/ui/button';
 import { PageHeader } from '@shared/components/ui/page-header';
 import { FilterBar } from '@shared/components/ui/filter-bar';
@@ -16,9 +23,9 @@ import { ViewToggle } from '../../../shared/components/ui/view-toggle';
 import { useFilters } from '@shared/hooks/use-filters';
 import { useGetProducts } from '../api/get-products';
 import { useProductsFilterConfigs } from '../constants/filter-configs';
-import { PAGE_SIZES } from '@shared/constants/page-sizes';
+import { INITIAL_PAGE, PAGE_SIZES } from '@shared/constants/page-sizes';
 import type { ProductNode } from '../types';
-import type { StockStatus } from '@shared/types/enum';
+import { StockStatus } from '@shared/types/enum';
 import { DeleteBar } from '@shared/components/ui/delete-bar';
 import { EmptyState } from '@shared/components/ui/empty-state';
 import { ProductDrawer } from '../components/product-drawer';
@@ -30,33 +37,24 @@ import {
   showSuccessNotification
 } from '@shared/helpers/show-notification.helper';
 import { getLocalizedText } from '@shared/helpers/translate-to-local-language';
-import { INITIAL_PAGE } from '@features/categories/pages/categories';
 import { exportAllProductsCsv } from '../../../shared/helpers/products-csv-export.helper';
-
-/* -------------------------------------------------------------------------- */
-/*                                Constants                                  */
-/* -------------------------------------------------------------------------- */
-const INITIAL_FILTERS = {
-  search: '',
-  stockStatus: '',
-  isActive: '',
-  category: ''
-};
+import { KpiGrid } from '@shared/components/ui/kpi-card';
+import { INITIAL_PRODUCT_FILTERS } from '@shared/constants/initial-filters';
 
 /* -------------------------------------------------------------------------- */
 /*                               Component                                    */
 /* -------------------------------------------------------------------------- */
 export default function ProductsPage() {
   const { i18n } = useTranslation();
-  const { filters, setFilter, resetFilters, activeCount } =
-    useFilters(INITIAL_FILTERS);
+  const { filters, setFilter, resetFilters, activeCount } = useFilters(
+    INITIAL_PRODUCT_FILTERS
+  );
   const [page, setPage] = useState(INITIAL_PAGE);
   const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
   const [viewMode, setViewMode] = useState<'table' | 'grid'>('table');
   const [selectedProducts, setSelectedProducts] = useState<ProductNode[]>([]);
-  const [editingProduct, setEditingProduct] = useState<ProductNode | null>(
-    null
-  );
+  const [editingProductId, setEditingProductId] = useState<string | null>(null);
+
   const [deletingProduct, setDeletingProduct] = useState<ProductNode | null>(
     null
   );
@@ -75,7 +73,7 @@ export default function ProductsPage() {
   }, [filters]);
 
   useEffect(() => {
-    if (!isProductDrawerOpen) setEditingProduct(null);
+    if (!isProductDrawerOpen) setEditingProductId(null);
   }, [isProductDrawerOpen]);
 
   const { data: products, isPending } = useGetProducts({
@@ -93,6 +91,7 @@ export default function ProductsPage() {
 
   const records = products?.data.nodes ?? [];
   const totalRecords = products?.data.pageInfo?.totalCount ?? 0;
+  const editingProduct = records.find((p) => p.id === editingProductId) ?? null;
 
   const handleExportCsv = async () => {
     if (isExporting) return;
@@ -126,14 +125,12 @@ export default function ProductsPage() {
 
   /******************************** HANDLERS ********************************** */
   const handleCreate = () => {
-    setEditingProduct(null);
+    setEditingProductId(null);
     openDrawer('productDrawer-new');
   };
 
   const handleEdit = (id: string) => {
-    const node = records.find((p) => p.id === id);
-    if (!node) return;
-    setEditingProduct(node);
+    setEditingProductId(id);
     openDrawer(`productDrawer-${id}`);
   };
 
@@ -183,7 +180,7 @@ export default function ProductsPage() {
             <Button
               variant="outline"
               size="lg"
-              className="rounded-full hover:brightness-110"
+              className="gradient-primary text-white rounded-full shadow-amber transition-all hover:brightness-110"
               onClick={handleExportCsv}
               disabled={isExporting}
             >
@@ -202,17 +199,54 @@ export default function ProductsPage() {
         }
       />
 
-      <div className="glass-card overflow-hidden">
-        <FilterBar
-          filters={useProductsFilterConfigs()}
-          values={filters}
-          onChange={(k, v) => setFilter(k as keyof typeof INITIAL_FILTERS, v)}
-          onReset={resetFilters}
-          activeCount={activeCount}
-        />
+      <KpiGrid
+        cards={[
+          {
+            label: i18n.t('kpi.total'),
+            value: totalRecords,
+            icon: Package,
+            color: 'purple'
+          },
+          {
+            label: i18n.t('kpi.active'),
+            value: records.filter((r) => r.isActive).length,
+            icon: PackageCheck,
+            color: 'success'
+          },
+          {
+            label: i18n.t('kpi.lowStock'),
+            value: records.filter(
+              (r) => r.stockStatus === StockStatus.LOW_STOCK
+            ).length,
+            icon: AlertTriangle,
+            color: 'warning'
+          },
+          {
+            label: i18n.t('kpi.outOfStock'),
+            value: records.filter(
+              (r) => r.stockStatus === StockStatus.OUT_OF_STOCK
+            ).length,
+            icon: PackageX,
+            color: 'destructive'
+          }
+        ]}
+      />
 
-        <div className="px-4 py-2 flex justify-end">
-          <ViewToggle value={viewMode} onChange={setViewMode} />
+      <div className="glass-card overflow-hidden">
+        <div className="flex items-center justify-between border-b border-(--border)">
+          <FilterBar
+            filters={useProductsFilterConfigs()}
+            values={filters}
+            onChange={(k, v) =>
+              setFilter(k as keyof typeof INITIAL_PRODUCT_FILTERS, v)
+            }
+            onReset={resetFilters}
+            activeCount={activeCount}
+            className="flex-1 border-0"
+          />
+          <div className="pr-4">
+            <ViewToggle value={viewMode} onChange={setViewMode} />
+          </div>
         </div>
 
         <AnimatePresence>
@@ -232,13 +266,15 @@ export default function ProductsPage() {
         ) : (
           <>
             {viewMode === 'table' ? (
-              <ProductsTable
-                data={records}
-                selectedRecords={selectedProducts}
-                onSelectedRecordsChange={setSelectedProducts}
-                onEdit={handleEdit}
-                onDelete={handleDelete}
-              />
+              <>
+                <ProductsTable
+                  data={records}
+                  selectedRecords={selectedProducts}
+                  onSelectedRecordsChange={setSelectedProducts}
+                  onEdit={handleEdit}
+                  onDelete={handleDelete}
+                />
+              </>
             ) : (
               <ProductsGrid
                 data={records}

@@ -81,7 +81,21 @@ const GLOBAL_ERRORS = [
   { code: 6002, message: () => i18n.t('errors.internalUser.idsNotFound')},
   { code: 6003, message: () => i18n.t('errors.internalUser.invalidRole')},
   { code: 6004, message: () => i18n.t('errors.internalUser.invalidStatus')},
-  { code: 6005, message: () => i18n.t('errors.internalUser.adminModificationForbidden')}
+  { code: 6005, message: () => i18n.t('errors.internalUser.adminModificationForbidden')},
+
+  /* ── discount (7xxx) ───────────── */
+  { code: 7000, message: () => i18n.t('errors.discount.invalidPercentage') },
+  { code: 7001, message: () => i18n.t('errors.discount.invalidAmount') },
+  { code: 7002, message: () => i18n.t('errors.discount.invalidDates') },
+  { code: 7003, message: () => i18n.t('errors.discount.productsNotFound') },
+  { code: 7004, message: () => i18n.t('errors.discount.productsConflict') },
+  { code: 7005, message: () => i18n.t('errors.discount.notFound') },
+  { code: 7006, message: () => i18n.t('errors.discount.alreadyExists') },
+  { code: 7007, message: () => i18n.t('errors.discount.productsOutOfStock') },
+  { code: 7008, message: () => i18n.t('errors.discount.invalidStartDate') },
+  { code: 7009, message: () => i18n.t('errors.discount.discountExceedsPrice') },
+  { code: 7010, message: () => i18n.t('errors.discount.productsConflictDetails') },
+  { code: 7011, message: () => i18n.t('errors.discount.invalidEndDate') }
 ];
 
 export default GLOBAL_ERRORS;

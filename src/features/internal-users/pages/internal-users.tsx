@@ -18,6 +18,8 @@ import { useStore } from '@shared/store';
 import { DeleteModal } from '@shared/components/ui/delete-model';
 import { AdminUserNode } from '../types';
 import { UserAccountStatus, UserRole } from '@shared/types/enum';
+import { KpiGrid } from '@shared/components/ui/kpi-card';
+import { Users, UserCheck, Shield, Headphones } from 'lucide-react';
 import { useGetInternalUsers } from '../api/get-internal-users';
 import { useDeleteInternalUsersMutation } from '../api/delete-internal-users';
 import { Loader } from '@shared/components/ui/loader';
@@ -25,11 +27,7 @@ import { EmptyState } from '@shared/components/ui/empty-state';
 import { useFilters } from '@shared/hooks/use-filters';
 import { useAdminUsersFilterConfigs } from '../constants/filter-config';
 import { showSuccessNotification } from '@shared/helpers/show-notification.helper';
-
-/* -------------------------------------------------------------------------- */
-/*                                Constants                                   */
-/* -------------------------------------------------------------------------- */
-const INITIAL_FILTERS = { search: '', accountStatus: '', role: '' };
+import { INITIAL_INTERNAL_USERS_FILTERS } from '@shared/constants/initial-filters';
 
 /* -------------------------------------------------------------------------- */
 /*                                Component                                  */
@@ -38,8 +36,9 @@ export function InternalUsersPage() {
   const { i18n } = useTranslation();
   const filterConfig = useAdminUsersFilterConfigs();
 
-  const { filters, setFilter, resetFilters, activeCount } =
-    useFilters(INITIAL_FILTERS);
+  const { filters, setFilter, resetFilters, activeCount } = useFilters(
+    INITIAL_INTERNAL_USERS_FILTERS
+  );
 
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
@@ -123,7 +122,10 @@ export function InternalUsersPage() {
   };
 
   const handleRowClick = (user: AdminUserNode) => {
-    router.navigate({ to: `/internal-users/$userId`, params: { userId: user.id } });
+    router.navigate({
+      to: `/internal-users/$userId`,
+      params: { userId: user.id }
+    });
   };
 
   /* -------------------------------- Render --------------------------------- */
@@ -134,7 +136,7 @@ export function InternalUsersPage() {
         actions={
           <Button
             size="lg"
-            className="gradient-primary text-white rounded-full shadow-amber"
+            className="gradient-primary text-white rounded-full shadow-amber transition-all hover:brightness-110"
             onClick={handleCreate}
           >
             <Plus className="h-4 w-4 mr-2" />
@@ -143,11 +145,44 @@ export function InternalUsersPage() {
         }
       />
 
+      <KpiGrid
+        cards={[
+          {
+            label: i18n.t('kpi.total'),
+            value: totalRecords,
+            icon: Users,
+            color: 'purple'
+          },
+          {
+            label: i18n.t('kpi.active'),
+            value: records.filter(
+              (r) => r.accountStatus === UserAccountStatus.ACTIVE
+            ).length,
+            icon: UserCheck,
+            color: 'success'
+          },
+          {
+            label: i18n.t('kpi.admins'),
+            value: records.filter((r) => r.role === UserRole.ADMIN).length,
+            icon: Shield,
+            color: 'info'
+          },
+          {
+            label: i18n.t('kpi.support'),
+            value: records.filter((r) => r.role === UserRole.SUPPORT).length,
+            icon: Headphones,
+            color: 'warning'
+          }
+        ]}
+      />
+
       <div className="glass-card overflow-hidden">
         <FilterBar
           filters={filterConfig}
           values={filters}
-          onChange={(k, v) => setFilter(k as keyof typeof INITIAL_FILTERS, v)}
+          onChange={(k, v) =>
+            setFilter(k as keyof typeof INITIAL_INTERNAL_USERS_FILTERS, v)
+          }
           onReset={resetFilters}
           activeCount={activeCount}
           totalResults={totalRecords}

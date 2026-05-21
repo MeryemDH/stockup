@@ -14,7 +14,7 @@ import { StatusBadge } from '@shared/components/ui/status-badge';
 export const customersColumns: CustomColumn<CustomerNode>[] = [
   {
     key: 'customer',
-    title: i18n.t('customers.customer'),
+    title: i18n.t('customers.title'),
     type: 'CustomerAvatar',
     className: 'w-[250px]'
   },
@@ -49,7 +49,14 @@ export const customersColumns: CustomColumn<CustomerNode>[] = [
     key: 'accountStatus',
     title: i18n.t('common.status'),
     className: 'w-[150px]',
-    render: (row) => StatusBadge({ status: row.accountStatus })
+    render: (row) => <StatusBadge status={row.accountStatus} />
+  },
+
+    {
+    key: 'legalStatus',
+    title: i18n.t('common.legalStatus'),
+    className: 'w-[150px]',
+    type: 'CellLegalStatusBadge'
   },
   {
     key: 'createdAt',
@@ -65,8 +72,8 @@ export const customersColumns: CustomColumn<CustomerNode>[] = [
     key: 'orders',
     title: i18n.t('customers.orders'),
     className: 'w-[100px] text-center',
-    render: () => (
-      <span className="text-(--muted-foreground) text-[12px]">N/A</span>
+    render: (row) => (
+      <span className="text-(--muted-foreground) text-[12px]">{row.orderCount}</span>
     )
   },
   {

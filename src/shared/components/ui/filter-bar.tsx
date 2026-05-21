@@ -3,6 +3,7 @@
 /* -------------------------------------------------------------------------- */
 import { useTranslation } from 'react-i18next';
 import { Search, X, RotateCcw } from 'lucide-react';
+import { cn } from '@lib/utils';
 import {
   Select,
   SelectContent,
@@ -33,6 +34,7 @@ type FilterBarProps = {
   onReset: () => void;
   activeCount: number;
   totalResults?: number;
+  className?: string;
 };
 
 /* -------------------------------------------------------------------------- */
@@ -45,13 +47,14 @@ export function FilterBar({
   onChange,
   onReset,
   activeCount,
-  totalResults
+  totalResults,
+  className
 }: FilterBarProps) {
   const { i18n } = useTranslation();
-  
+
 /*******************************RENDERING*********************************** */
   return (
-    <div className="flex flex-wrap items-center gap-3 p-4 border-b border-(--border)">
+    <div className={cn("flex flex-wrap items-center gap-3 p-4 border-b border-(--border)", className)}>
       {filters.map((f) => {
         if (f.type === 'search') {
           const val = (values[f.key] as string) || '';
@@ -108,7 +111,7 @@ export function FilterBar({
           variant="outline"
           size="sm"
           onClick={onReset}
-          className="h-9 border-(--destructive) text-(--destructive) hover:bg-(--destructive-subtle)"
+          className="h-9 rounded-xl border-(--destructive) text-(--destructive) hover:bg-(--destructive-subtle)"
         >
           <RotateCcw className="h-3.5 w-3.5 mr-1.5" />
           {i18n.t('filters.reset')}

@@ -10,15 +10,24 @@ import { TStore } from './';
 /* -------------------------------------------------------------------------- */
 
 export type UserDrawerKey = `userDrawer-${string}` | 'userDrawer-new';
-export type CustomerDrawerKey = `customerDrawer-${string}` | 'customerDrawer';  
+export type CustomerDrawerKey = `customerDrawer-${string}` | 'customerDrawer';
 export type ProductDrawerKey = `productDrawer-${string}` | 'productDrawer-new';
 export type CategoryDrawerKey =
   | `categoryDrawer-${string}`
   | 'categoryDrawer-new';
+export type DiscountDrawerKey =
+  | `discountDrawer-${string}`
+  | 'discountDrawer-new';
 
-export type DrawerKey = UserDrawerKey | CategoryDrawerKey | ProductDrawerKey | CustomerDrawerKey;
+export type OrderStatusDrawerKey = `orderStatusDrawer-${string}`;
 
-
+export type DrawerKey =
+  | UserDrawerKey
+  | CategoryDrawerKey
+  | ProductDrawerKey
+  | CustomerDrawerKey
+  | DiscountDrawerKey
+  | OrderStatusDrawerKey;
 export type TDrawerSlice = {
   drawer: DrawerKey | null;
   openDrawer: (key: DrawerKey) => void;
@@ -32,7 +41,6 @@ export const createDrawerSlice: StateCreator<TStore, [], [], TDrawerSlice> = (
   set
 ) => ({
   drawer: null,
-
   openDrawer: (key) => set({ drawer: key }),
   closeDrawer: () => set({ drawer: null })
 });

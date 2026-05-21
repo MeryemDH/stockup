@@ -11,7 +11,10 @@ import LogoutButton from '@shared/components/ui/logout-button';
 import { useSession } from '@shared/hooks/use-session';
 import { buildSideBarItems, canAccess } from '../constants/side-bar-items';
 import { ChevronLeft } from 'lucide-react';
-import stockUpLogo from '@assets/images/stockup-logo.png';
+import { useGetOrders } from '@features/orders/api/get-orders';
+import { OrderStatus } from '@shared/types/enum';
+import stockUpLogo from '@assets/images/logoprincipal2.png';
+import stockUpLogoIcon from '@assets/images/logo-icon-principal.png';
 
 /* -------------------------------------------------------------------------- */
 /*                                 Component                                  */
@@ -22,7 +25,14 @@ export function Sidebar() {
   const sidebarCollapsed = useStore((s) => s.sidebarCollapsed);
   const toggleSidebar = useStore((s) => s.toggleSidebar);
   const { user } = useSession();
-  const groups = buildSideBarItems(i18n.t, 23);
+
+  /* ******************************** HOOKS ******************************* */
+  const { data: pendingData } = useGetOrders({
+    queryParamsInput: { status: OrderStatus.PENDING, limit: 1 }
+  });
+  const pendingCount = pendingData?.data.pageInfo.totalCount ?? 0;
+
+  const groups = buildSideBarItems(i18n.t, pendingCount);
   /* ******************************** RENDERING ******************************* */
 
   return (
@@ -30,7 +40,7 @@ export function Sidebar() {
       initial={false}
       animate={{ width: sidebarCollapsed ? 72 : 240 }}
       transition={{ duration: 0.2, ease: 'easeInOut' }}
-      className="hidden lg:flex flex-col h-screen fixed left-0 top-0 z-30 overflow-hidden border-r border-white/6 bg-[#0A0D1A]"
+      className="hidden lg:flex flex-col h-screen fixed left-0 top-0 z-30 overflow-hidden border-r border-white/6 bg-[#0A0D1A] rounded-r-2xl shadow-[4px_0_24px_rgba(0,0,0,0.4),4px_0_32px_rgba(240,140,0,0.08)]"
     >
       {/* Logo */}
       <div className="flex items-center justify-between h-16 px-4 border-b border-white/6">
@@ -40,23 +50,22 @@ export function Sidebar() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="flex items-center gap-2.5"
+              className="flex-1 flex items-center justify-center"
             >
               <img
                 src={stockUpLogo}
                 alt="Stock Up"
-                className="h-8 w-8 object-contain mx-auto"
+                className="h-20 w-35 object-contain ml-4"
               />
-              <span className="font-bold text-lg text-[#F1F3F9]">Stock Up</span>
             </motion.div>
           )}
         </AnimatePresence>
 
         {sidebarCollapsed && (
           <img
-            src={stockUpLogo}
+            src={stockUpLogoIcon}
             alt="Stock Up"
-            className="h-8 w-8 object-contain mx-auto"
+            className="h-10 w-10 object-contain mx-auto mt-2"
           />
         )}
 
@@ -68,7 +77,8 @@ export function Sidebar() {
           <ChevronLeft
             className={cn(
               'h-4 w-4 transition-transform',
-              sidebarCollapsed  && 'mr-3'&& 'rotate-180'
+              sidebarCollapsed && 'rotate-180',
+              sidebarCollapsed && 'mr-4 mt-4'
             )}
           />
         </Button>

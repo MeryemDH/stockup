@@ -6,9 +6,10 @@ import type { UploadedImage } from '@lib/cloudinary';
 import { toMultiLang } from '@shared/helpers/convert-to-multiLang.helper';
 import type { ProductFormValues } from '@shared/schemas/product-form-values.schema';
 import { cleanOptional } from './clean-optional.helper';
+import { StockStatus } from '@shared/types/enum';
 
 /*-------------------------------------------------------------------------- */
-/*                                Types                                       */  
+/*                                Types                                       */
 /*-------------------------------------------------------------------------- */
 export type ProductBasePayload = {
   displayNameInFr: string;
@@ -22,6 +23,8 @@ export type ProductBasePayload = {
   maxQuantityPerOrder?: number | null;
   isActive: boolean;
   categoryIds: string[];
+  lowStockThreshold: number;
+  stockStatus: StockStatus;
 };
 
 /* -------------------------------------------------------------------------- */
@@ -36,7 +39,9 @@ export const PRODUCT_EMPTY_DEFAULTS: ProductFormValues = {
   maxQuantityPerOrder: undefined,
   images: [],
   isActive: true,
-  categoryIds: []
+  categoryIds: [],
+  stockStatus: StockStatus.IN_STOCK,
+  lowStockThreshold: NaN
 };
 
 /* -------------------------------------------------------------------------- */
@@ -59,22 +64,31 @@ export const PRODUCT_EMPTY_DEFAULTS: ProductFormValues = {
  * @param product - the ProductNode object to build the defaults from
  * @returns a ProductFormValues object
  */
-export function buildProductEditDefaults(product: ProductNode): ProductFormValues {
+export function buildProductEditDefaults(
+  product: ProductNode
+): ProductFormValues {
   const names = toMultiLang(product.productDisplayName);
   const descriptions = toMultiLang(product.description);
 
   return {
-    names:        { fr: names.fr ?? '',        en: names.en ?? '',        ar: names.ar ?? '' },
-    descriptions: { fr: descriptions.fr ?? '', en: descriptions.en ?? '', ar: descriptions.ar ?? '' },
-    price:       product.price,
-    stock:       product.stock,
+    names: { fr: names.fr ?? '', en: names.en ?? '', ar: names.ar ?? '' },
+    descriptions: {
+      fr: descriptions.fr ?? '',
+      en: descriptions.en ?? '',
+      ar: descriptions.ar ?? ''
+    },
+    price: product.price,
+    stock: product.stock,
     maxQuantityPerOrder: product.maxQuantityPerOrder ?? undefined,
-    images:      [...(product.images ?? [])].sort((a, b) => a.order - b.order).map(img => img.url),
-    isActive:    product.isActive,
-    categoryIds: product.categories.map(c => c.id)
+    images: [...(product.images ?? [])]
+      .sort((a, b) => a.order - b.order)
+      .map((img) => img.url),
+    isActive: product.isActive,
+    categoryIds: product.categories.map((c) => c.id),
+    stockStatus: product.stockStatus ?? StockStatus.IN_STOCK,
+    lowStockThreshold: product.lowStockThreshold ?? 1
   };
 }
-
 
 /**
  * Builds a ProductBasePayload object from a ProductFormValues object.
@@ -95,7 +109,9 @@ export function buildProductEditDefaults(product: ProductNode): ProductFormValue
  * @param values - the ProductFormValues object to build the payload from
  * @returns a ProductBasePayload object
  */
-export function buildProductBasePayload(values: ProductFormValues): ProductBasePayload {
+export function buildProductBasePayload(
+  values: ProductFormValues
+): ProductBasePayload {
   return {
     displayNameInFr: values.names.fr,
     displayNameInEn: values.names.en,
@@ -103,18 +119,17 @@ export function buildProductBasePayload(values: ProductFormValues): ProductBaseP
     descriptionInFr: cleanOptional(values.descriptions.fr),
     descriptionInEn: cleanOptional(values.descriptions.en),
     descriptionInAr: cleanOptional(values.descriptions.ar),
-    price:       values.price,
-    stock:       values.stock,
+    price: values.price,
+    stock: values.stock,
     maxQuantityPerOrder: Number.isFinite(values.maxQuantityPerOrder)
       ? values.maxQuantityPerOrder
       : undefined,
-    isActive:    values.isActive,
-    categoryIds: values.categoryIds
+    isActive: values.isActive,
+    categoryIds: values.categoryIds,
+    lowStockThreshold: values.lowStockThreshold as number,
+    stockStatus: values.stockStatus
   };
 }
-
-
-
 
 /**
  * Builds an array of UploadedImage objects from the given parameters.
@@ -171,7 +186,14 @@ export function buildProductImagesPayload({
     if (fresh) {
       return { cloudinaryId: fresh.cloudinaryId, url: fresh.url, order };
     }
+    const existingUrls = [...existingByUrl.keys()];
+    const uploadedUrls = [...uploadedByUrl.keys()];
 
-    throw new Error(genericErrorMessage);
+    throw new Error(
+      `[buildProductImagesPayload] URL introuvable à l'index ${order}:\n` +
+        `  ↳ URL reçue    : "${url}"\n` +
+        `  ↳ URLs existantes (${existingUrls.length}) :\n${existingUrls.map((u) => `      - ${u}`).join('\n')}\n` +
+        `  ↳ URLs uploadées (${uploadedUrls.length}) :\n${uploadedUrls.length ? uploadedUrls.map((u) => `      - ${u}`).join('\n') : '      (aucune)'}`
+    );
   });
 }

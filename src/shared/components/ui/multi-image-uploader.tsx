@@ -65,7 +65,7 @@ function SortableImageCard({
         src={url}
         fallbackSrc={fallback}
         alt={`Image ${index + 1}`}
-        className="w-full h-20 object-cover"
+        className="w-auto h-auto"
       />
       {index === 0 && (
         <span className="absolute top-1 left-1 text-[9px] font-bold px-1.5 py-0.5 rounded-full gradient-primary text-(--primary-foreground)">
@@ -196,7 +196,7 @@ export function MultiImageUploader({
         }}
         onDragLeave={() => setIsDragOver(false)}
         onDrop={handleDrop}
-        className="flex flex-col items-center gap-3 rounded-xl border-1 border-dashed p-8 transition-all border-(--primary) mt-4"
+        className="flex flex-col items-center gap-3 rounded-xl border border-dashed p-8 transition-all border-(--primary) mt-4"
         style={{
           ...(isDragOver
             ? { borderColor: 'var(--primary)' }

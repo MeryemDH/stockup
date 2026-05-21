@@ -11,6 +11,7 @@ import { getLocalizedText } from '@shared/helpers/translate-to-local-language';
 import i18n from '@i18n/index';
 import fallback from '@assets/fallback.svg';
 import { Image } from '@shared/components/ui/image';
+import { DiscountType } from '@shared/types/enum';
 
 /* -------------------------------------------------------------------------- */
 /*                                    Types                                   */
@@ -40,7 +41,7 @@ export function ProductsGrid({ data, onEdit, onDelete }: ProductsGridProps) {
       {data.map((product) => (
         <motion.div
           key={product.id}
-          className="glass-card overflow-hidden flex flex-col min-h-95"
+          className="glass-card overflow-hidden flex flex-col min-h-full"
           variants={{
             hidden: { opacity: 0, y: 16, scale: 0.97 },
             visible: {
@@ -58,7 +59,7 @@ export function ProductsGrid({ data, onEdit, onDelete }: ProductsGridProps) {
               text: product.productDisplayName,
               language: i18n.language
             })}
-            className="w-full h-60"
+            className="w-full aspect-square object-cover"
           />
           <div className="p-4 flex flex-col flex-1">
             <h4 className="font-bold truncate">
@@ -67,9 +68,27 @@ export function ProductsGrid({ data, onEdit, onDelete }: ProductsGridProps) {
                 language: i18n.language
               })}
             </h4>
-            <p className="text-lg font-extrabold mt-1">
-              {formatCurrency(product.price)}
-            </p>
+            {product.discount && product.discount.discountValue > 0 ? (
+              <div className="mt-1">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="text-lg font-extrabold text-(--primary)">
+                    {formatCurrency(product.discount.finalPrice)}
+                  </span>
+                  <span className="text-[11px] font-bold px-2 py-0.5 rounded-full gradient-primary text-white shrink-0">
+                    {product.discount.discountType === DiscountType.PERCENTAGE
+                      ? `-${product.discount.discountValue}%`
+                      : `-${formatCurrency(product.discount.discountValue)}`}
+                  </span>
+                </div>
+                <p className="text-xs text-(--muted-foreground) line-through">
+                  {formatCurrency(product.discount.originalPrice)}
+                </p>
+              </div>
+            ) : (
+              <p className="text-lg font-extrabold mt-1">
+                {formatCurrency(product.price)}
+              </p>
+            )}
             <div className="mt-auto pt-3 flex items-center justify-between">
               <StockBadge stock={product.stock} stockStatus={product.stockStatus} />
               <div className="flex gap-1">

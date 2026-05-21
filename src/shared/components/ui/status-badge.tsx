@@ -11,7 +11,6 @@ import { UserAccountStatus } from '@shared/types/enum';
 /*                                   Types                                    */
 /* -------------------------------------------------------------------------- */
 
-type StatusType = UserAccountStatus.ACTIVE | UserAccountStatus.INACTIVE; // Extend this union type if you have more status types in the future
 
 const labelKeys: Record<string, string> = {
   ACTIVE: 'common.active',
@@ -19,7 +18,7 @@ const labelKeys: Record<string, string> = {
 };
 
 type StatusBadgeProps = {
-  status: StatusType;
+  status: UserAccountStatus;
   className?: string;
 };
 

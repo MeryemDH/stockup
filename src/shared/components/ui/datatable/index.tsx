@@ -31,6 +31,18 @@ import { CellCustomerAvatar } from './components/CellCustomerAvatar';
 import { CustomerNode } from '@features/customers/types';
 import { CellCustomerActions } from './components/CellCustomerActions';
 import { CellCustomerVerifiedBadge } from './components/CellCustomerVerifiedBadge';
+import { CellLegalStatusBadge } from './components/CellLegalStatus';
+import { UserLegalVerificationStatus } from '@shared/types/enum';
+import { DiscountNode } from '@features/discounts/types';
+import { CellPeriodProgress } from './components/CellPeriodProgress';
+import { CellDiscountStatusBadge } from './components/CellDiscountStatusBadge';
+import { CellDiscountActions } from './components/CellDiscountActions';
+import { CellDiscountProductList } from './components/CellDiscountProductList';
+import { OrderNode } from '@features/orders/types';
+import { OrderStatusBadge } from './components/CellOrderStatusBadge';
+import { CellOrderActions } from './components/CellOrderActions';
+import { CustomerOrderSummaryNode } from '@features/customers/types';
+import { CellCustomerOrderActions } from './components/CellCustomerOrderActions';
 
 /* -------------------------------------------------------------------------- */
 /*                                Types                                */
@@ -71,8 +83,12 @@ function resolveCell<T>(
   const product = row as ProductNode;
   const adminUsers = row as AdminUserNode;
   const customer = row as CustomerNode;
+  const discount = row as DiscountNode;
+  const order = row as OrderNode;
+  const customerOrder = row as CustomerOrderSummaryNode;
 
   switch (col.type as ColumnType) {
+/* -------------------------- Product Columns ---------------------------- */
     case 'ProductImage':
       return (
         <Image
@@ -121,7 +137,7 @@ function resolveCell<T>(
           onDelete={actions?.onDelete}
         />
       );
-
+/* -------------------------- Internal Users Columns ---------------------------- */
     case 'RoleBadge':
       return <CellRoleBadge user={adminUsers.role} />;
     case 'username':
@@ -140,7 +156,7 @@ function resolveCell<T>(
           accountStatus={adminUsers.accountStatus}
         />
       );
-
+/* -------------------------- Customer Columns ---------------------------- */
     case 'CustomerAvatar':
       return <CellCustomerAvatar customer={customer} />;
 
@@ -153,6 +169,58 @@ function resolveCell<T>(
       return (
         <CellCustomerActions customer={customer} onEdit={actions?.onEdit} />
       );
+    case 'CustomerOrderActions':
+      return <CellCustomerOrderActions order={customerOrder} />;
+    case 'CellLegalStatusBadge':
+      return (
+        <CellLegalStatusBadge
+          status={
+            customer.profile?.legalVerificationStatus ??
+            UserLegalVerificationStatus.PENDING
+          }
+        />
+      );
+/* -------------------------- Discount Columns ---------------------------- */
+    case 'DiscountPeriod':
+      return (
+        <CellPeriodProgress
+          startDate={discount.startDate}
+          endDate={discount.endDate}
+        />
+      );
+    case 'DiscountStatusBadge':
+      return <CellDiscountStatusBadge status={discount.status} />;
+    case 'DiscountActions':
+      return (
+        <CellDiscountActions
+          discount={discount}
+          onEdit={actions?.onEdit}
+          onDelete={actions?.onDelete}
+        />
+      );
+    case 'productList':
+      return <CellDiscountProductList discount={discount} />;
+/* -------------------------- Order Columns ---------------------------- */
+    case 'OrderStatusBadge':
+      return <OrderStatusBadge status={order.status} />;
+    case 'OrderDate':
+      return (
+        <span className="text-sm text-(--muted-foreground)">
+          {new Date(order.createdAt).toLocaleDateString(i18n.language, {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric'
+          })}
+        </span>
+      );
+    case 'OrderItemCount':
+      return (
+        <span className="inline-flex items-center justify-center h-6 w-6 rounded-full bg-(--muted) text-xs font-semibold">
+          {order.itemCount}
+        </span>
+      );
+    case 'OrderActions':
+      return <CellOrderActions order={order} onEdit={actions?.onEdit} />;
 
     default:
       return null;
@@ -165,7 +233,6 @@ export function DataTable<T extends { id: string | number }>({
   containerClassName,
   containerStyle,
   viewportHeightOffset,
-
   onEdit,
   onDelete,
   onRowClick,
@@ -202,7 +269,7 @@ export function DataTable<T extends { id: string | number }>({
       containerClassName={containerClassName}
       containerStyle={{ ...computedContainerStyle, ...containerStyle }}
     >
-      <TableHeader>
+      <TableHeader>  
         <TableRow>
           {isSelectable && (
             <TableHead className="w-10">

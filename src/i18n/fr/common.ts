@@ -111,6 +111,23 @@ export const TRANSLATIONS_FR = {
       invalidStatus: 'Statut du compte invalide',
       adminModificationForbidden:
         'Impossible de modifier ou supprimer un utilisateur ADMIN'
+    },
+    discount: {
+      invalidPercentage: 'Le pourcentage doit être compris entre 0 et 100',
+      invalidAmount: 'Le montant de la réduction doit être positif',
+      invalidDates: 'La date de début doit être antérieure à la date de fin',
+      productsNotFound: 'Un ou plusieurs produits sont introuvables',
+      productsConflict: 'Ces produits ont déjà une remise active ou planifiée',
+      notFound: 'Remise introuvable',
+      alreadyExists: 'Une remise avec ce nom existe déjà',
+      productsOutOfStock: 'Un ou plusieurs produits sont en rupture de stock',
+      invalidStartDate:
+        "La date de début doit être aujourd'hui ou dans le futur",
+      discountExceedsPrice:
+        'Le montant de la remise dépasse le prix du produit',
+      productsConflictDetails:
+        'Un ou plusieurs produits sont déjà assignés à une remise qui se chevauche',
+      invalidEndDate: "La date de fin doit être aujourd'hui ou dans le futur"
     }
   },
 
@@ -128,7 +145,7 @@ export const TRANSLATIONS_FR = {
         }
       },
       form: {
-        welcome: 'Bienvenue !',
+        welcome: 'Bienvenue',
         welcomeSub: 'Connectez-vous à votre tableau de bord StockUp',
         email: 'Adresse e-mail',
         emailPlaceholder: 'admin@stockup.fr',
@@ -192,7 +209,7 @@ export const TRANSLATIONS_FR = {
     analytics: 'Analytique',
     reports: 'Rapports',
     logout: 'Déconnexion',
-    calendar: 'Calendrier'
+    promos: 'Promotions'
   },
   common: {
     search: 'Rechercher…',
@@ -227,7 +244,9 @@ export const TRANSLATIONS_FR = {
     deleteSelected: 'Supprimer sélectionnés',
     selected: 'élément(s) sélectionné(s)',
     statusTitle: 'Statut',
-    statusHint: 'Activez cette option pour la rendre visible et utilisable'
+    statusHint: 'Activez cette option pour la rendre visible et utilisable',
+    popularTitle: 'Populaires',
+    legalStatus: 'Statut Légal'
   },
   logout: {
     title: 'Déconnexion',
@@ -254,12 +273,13 @@ export const TRANSLATIONS_FR = {
     noDescription: 'Aucune description',
     noResults: 'Aucun résultat',
     noResultsDesc: 'Essayez de modifier vos filtres',
-    noCategories: 'Aucune catégorie',
+    noCategories: 'Aucune donnée pour le moment',
     noCategoriesDesc: 'Créez votre première catégorie',
     clickToActivate: 'Cliquer pour activer',
     clickToDeactivate: 'Cliquer pour désactiver',
     deleteDescription: 'La catégorie {name} sera définitivement supprimée.',
-    moveFirst: 'Veuillez d’abord les transférer vers une autre catégorie'
+    popular: 'Catégorie populaire',
+    popularHint: 'Mettez en évidence cette catégorie sur la page d’accueil'
   },
   pagination: {
     show: 'Afficher',
@@ -274,6 +294,8 @@ export const TRANSLATIONS_FR = {
     inactive: 'Inactif',
     allStatuses: 'Tous les statuts',
     allCategories: 'Toutes les catégories',
+    popular: 'Populaire',
+    notPopular: 'Non populaire',
     stockStatus: {
       all: 'Tous les stocks',
       inStock: 'En stock',
@@ -290,7 +312,9 @@ export const TRANSLATIONS_FR = {
     confirm: 'Confirmer',
     validation: {
       required: 'Ce champ est requis',
-      maxChars: 'Ne doit pas dépasser {{max}} caractères'
+      maxChars: 'Ne doit pas dépasser {{max}} caractères',
+      mustBeNumber: 'Doit être un nombre',
+      mustBeGreaterThan: 'Doit être supérieur à {{value}}'
     },
     unsavedTitle: 'Modifications non sauvegardées',
     unsavedBody:
@@ -341,17 +365,27 @@ export const TRANSLATIONS_FR = {
     inStock: 'En stock',
     lowStock: 'Stock bas',
     outOfStock: 'Rupture de stock',
+    stockStatusHint: 'Définit manuellement le statut affiché aux clients.',
     details: 'Détails du produit',
     active: 'Produit actif',
     inactive: 'Produit inactif',
     info: 'Informations sur le produit',
     thresholds: {
-      section: 'Seuils de commande',
-      maxQty: 'Qté max par commande',
-      maxQtyHint: 'Laissez vide = aucune limite',
-      minPrice: 'Prix minimum par commande',
-      minPriceHint: 'La commande ne peut pas passer sous ce montant',
+      section: 'Seuils & limites',
+      stockStatus: 'Statut du stock',
+      stockPreviewHint: 'Aperçu du badge affiché en boutique.',
+      lowStockThreshold: 'Seuil de stock faible',
+      lowStockHint:
+        'Une alerte sera déclenchée quand le stock atteint ce seuil.',
+      lowStockWarning:
+        'Attention : le stock actuel ({{stock}}) est inférieur ou égal au seuil ({{threshold}}).',
+      maxQty: 'Quantité max par commande',
+      maxQtyHint: 'Laissez vide pour ne pas limiter la quantité par commande.',
       unitLabel: 'unités'
+    },
+    steps: {
+      info: 'Informations',
+      config: 'Média & Seuils'
     }
   },
   images: {
@@ -473,7 +507,18 @@ export const TRANSLATIONS_FR = {
     viewProfile: 'Voir le profil',
     updated: 'Client modifié',
     searchPlaceholder: 'Username, téléphone, boutique...',
-    noMapUrl: 'Aucune localisation disponible'
+    noMapUrl: 'Aucune localisation disponible',
+    legalStatus: 'Statut de vérification légale',
+    legalDocuments: 'Documents légaux',
+    legalDocument: 'Document légal',
+    cinImage: "Carte d'identité (CIN)",
+    notSubmitted: 'Non soumis',
+    pending: 'En attente',
+    approved: 'Approuvé',
+    rejected: 'Rejeté',
+    noDocuments: 'Aucun document',
+    tabInfos: 'Informations du profil',
+    tabDocs: 'Documents légaux'
   },
   orders: {
     title: 'Commandes',
@@ -492,11 +537,150 @@ export const TRANSLATIONS_FR = {
     shipped: 'Expédiée',
     delivered: 'Livrée',
     cancelled: 'Annulée',
-    refunded: 'Remboursée'
+    refunded: 'Remboursée',
+    orderNumber: 'N° de commande',
+    searchPlaceholder: 'N° commande, client...',
+    allStatuses: 'Tous les statuts',
+    view: 'Voir la commande',
+    currentStatus: 'Statut actuel',
+    newStatus: 'Nouveau statut',
+    current: 'actuel',
+    statusUpdated: 'Statut de la commande mis à jour',
+    internalNote: 'Note interne',
+    notePlaceholder: 'Ex : Expédié via DHL, suivi : XXXX...',
+    desc: {
+      pending: 'Commande reçue, en attente de traitement',
+      confirmed: 'Commande validée et en préparation',
+      shipped: 'Commande remise au transporteur',
+      delivered: 'Commande remise au client',
+      cancelled: 'Commande annulée',
+      refunded: 'Remboursement effectué'
+    },
+    qty: 'Qté',
+    subtotal: 'Sous-total',
+    discount: 'Remise',
+    viewOnMaps: 'Voir sur Maps',
+    dates: 'Dates',
+    createdAt: 'Créé le',
+    updatedAt: 'Mis à jour le',
+    customerInfo: 'Client',
+    shippingInfo: 'Livraison',
+    noAddress: 'Aucune adresse renseignée',
+    noMapsUrl: 'Aucune localisation disponible',
+    thresholds: {
+      setting: 'Définir les seuils',
+      title: 'Seuil globale de prix par commande',
+      subtitle:
+        "S'appliquent si le produit n'a pas de seuil spécifique défini.",
+      defaultMinPrice: 'Prix minimum par commande (défaut)',
+      minOrderAmount: 'Montant minimum de commande',
+      hint: 'Laisser vide pour désactiver le montant minimum.',
+      saveButton: 'Enregistrer les seuils',
+      saved: 'Seuils enregistrés'
+    }
   },
   orderErrors: {
     maxQtyExceeded: 'Quantité max autorisée : {{max}} unités',
     minPriceNotReached: 'Montant minimum requis : {{min}}',
     thresholdsBlocking: 'Un ou plusieurs seuils ne sont pas respectés.'
+  },
+  kpi: {
+    total: 'Total',
+    active: 'Actifs',
+    inStock: 'En stock',
+    lowStock: 'Stock faible',
+    outOfStock: 'Rupture de stock',
+    verified: 'Vérifiés',
+    pendingLegal: 'En attente de validation',
+    admins: 'Administrateurs',
+    support: 'Agents support',
+    scheduled: 'Planifiés',
+    expired: 'Expirés',
+    popular: 'Populaires',
+    withProducts: 'Avec produits'
+  },
+  promos: {
+    title: 'Promotions',
+    new: 'Nouvelle promotion',
+    name: 'Nom de la promo',
+    description: 'Description',
+    edit: 'Modifier la promotion',
+    discount: 'Réduction',
+    discountType: 'Type de réduction',
+    percentage: 'Pourcentage',
+    fixed: 'Montant fixe',
+    discountValue: 'Valeur',
+    period: 'Période',
+    startDate: 'Date de début',
+    endDate: 'Date de fin',
+    duration: 'Durée',
+    days: 'jours',
+    products: 'Produits',
+    applicableProducts: 'Produits concernés',
+    allProductsOption: 'Tous les produits actifs',
+    allProductsWarning: "S'applique à tous les produits actifs du catalogue.",
+    allProductsDesc: "Cette promotion s'applique à tous les produits actifs.",
+    productsCount: 'produit(s)',
+    productsSelected: 'produit(s) sélectionné(s)',
+    allProducts: 'Tous les produits',
+    activeStatus: 'Promotion active',
+    activeDesc: 'La promotion est visible et appliquée.',
+    inactiveDesc: 'La promotion est désactivée.',
+    status: {
+      ACTIVE: 'Active',
+      SCHEDULED: 'Planifiée',
+      EXPIRED: 'Expirée',
+      DISABLED: 'Désactivée'
+    },
+    activate: 'Activer',
+    deactivate: 'Désactiver',
+    activated: 'Promotion activée',
+    deactivated: 'Promotion désactivée',
+    created: 'Promotion créée',
+    createdDesc: 'La promotion est maintenant disponible.',
+    updated: 'Promotion modifiée',
+    deleted: 'Promotion supprimée',
+    createError: 'Impossible de créer la promotion.',
+    updateError: 'Impossible de modifier la promotion.',
+    deleteDescription: 'La promotion {name} sera définitivement supprimée.',
+    deleteSelectedDescription:
+      'Les promotions sélectionnées seront définitivement supprimées.',
+    deleteActiveWarning:
+      'Cette promotion est actuellement active et affecte des produits.',
+    viewProducts: 'Voir les produits',
+    searchPlaceholder: 'Nom de promo...',
+    allStatuses: 'Tous les statuts',
+    allTypes: 'Tous les types',
+    noPromos: 'Aucune promotion',
+    noPromosDesc: 'Créez votre première promotion',
+    noResults: 'Aucun résultat',
+    noResultsDesc: 'Essayez de modifier vos filtres',
+    categoriesAndProducts: 'Catégories & Produits',
+    selectCategories: 'Sélectionner des catégories',
+    allCategories: 'Toutes les catégories',
+    productsInCategories: 'Produits disponibles',
+    selectedProducts: 'Produits sélectionnés',
+    noProductsInCategories: 'Aucun produit dans ces catégories',
+    selectAll: 'Tout sélectionner',
+    deselectAll: 'Tout désélectionner',
+    clearProducts: 'Tout effacer',
+    searchProducts: 'Rechercher un produit...',
+    productsRequired: 'Veuillez sélectionner au moins un produit'
+  },
+  dashboard: {
+    title: 'Tableau de bord',
+    recentActivity: 'Activité récente',
+    noActivity: 'Aucune activité récente',
+    customerActivity: 'Client',
+    staffActivity: 'Support',
+    newOrder: 'a passé une nouvelle commande',
+    newCustomer: 'a rejoint en tant que nouveau client',
+    orderStatusChanged: 'Statut de commande mis à jour :',
+    createdProduct: 'Produit créé',
+    updatedProduct: 'Produit modifié',
+    createdCategory: 'Catégorie créée',
+    updatedCategory: 'Catégorie modifiée',
+    createdDiscount: 'Promotion créée',
+    updatedDiscount: 'Promotion modifiée'
   }
 };

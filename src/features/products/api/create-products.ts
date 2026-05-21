@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { queryKeys } from '@shared/constants/query-keys';
 import type { ApiCreateProduct } from '../types';
 import { UploadedImageSchema } from '@shared/schemas/product-images.schema';
+import { StockStatus } from '@shared/types/enum';
 
 /* -------------------------------------------------------------------------- */
 /*                                   Schemas                                  */
@@ -25,6 +26,12 @@ export const CreateProductBodyInputSchema = z.object({
   isActive: z.boolean(),
   categoryIds: z.array(z.string()).min(1),
   images: UploadedImageSchema.array().min(1),
+  lowStockThreshold: z.number().int().finite().min(0),
+  stockStatus: z.enum([
+    StockStatus.IN_STOCK,
+    StockStatus.OUT_OF_STOCK,
+    StockStatus.LOW_STOCK
+  ])
 });
 
 /* -------------------------------------------------------------------------- */

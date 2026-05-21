@@ -274,6 +274,7 @@ export function UserDrawer({ user }: UserDrawerProps) {
       {/* ── Status toggle (edit only) ── */}
       {isEdit && (
         <StatusToggle
+          className="mt-4"
           checked={accountStatus === UserAccountStatus.ACTIVE}
           onCheckedChange={(val) =>
             editForm.setValue(

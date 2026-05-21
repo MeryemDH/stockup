@@ -3,6 +3,7 @@ type Categories = {
   displayNameId: string;
   descriptionId: string;
   isActive: boolean;
+  isPopular: boolean;
   createdAt: string;
   updatedAt: string;
 };

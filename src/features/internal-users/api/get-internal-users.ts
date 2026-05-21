@@ -20,14 +20,15 @@ import {
 } from '@shared/schemas/query-params.schema';
 import { queryKeys } from '@shared/constants/query-keys';
 import { UserAccountStatus, UserRole } from '@shared/types/enum';
+import { INITIAL_PAGE, PAGE_SIZES } from '@shared/constants/page-sizes';
 
 /* -------------------------------------------------------------------------- */
 /*                                   Schemas                                  */
 /* -------------------------------------------------------------------------- */
 
 export const getInternalUsersQueryParamsSchema = z.object({
-  page: pageQueryParamSchema.default(1),
-  limit: limitQueryParamSchema.default(10),
+  page: pageQueryParamSchema.default(INITIAL_PAGE),
+  limit: limitQueryParamSchema.default(PAGE_SIZES[0]),
   role: z.enum([UserRole.ADMIN, UserRole.SUPPORT]).optional(),
   accountStatus: z
     .enum([UserAccountStatus.ACTIVE, UserAccountStatus.INACTIVE])

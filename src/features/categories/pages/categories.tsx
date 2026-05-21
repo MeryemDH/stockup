@@ -5,7 +5,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
-import { Plus } from 'lucide-react';
+import { Plus, Layers, CheckCircle2, Star, Package } from 'lucide-react';
 import { PageHeader } from '@shared/components/ui/page-header';
 import { Button } from '@shared/components/ui/button';
 import { FilterBar } from '@shared/components/ui/filter-bar';
@@ -14,9 +14,8 @@ import { PaginationBar } from '@shared/components/ui/pagination-bar';
 import { useFilters } from '@shared/hooks/use-filters';
 import { CategoryCardGrid } from '../components/categories-grid';
 import { useGetCategories } from '../api/get-categories';
-import { PAGE_SIZES } from '@shared/constants/page-sizes';
+import { INITIAL_PAGE, PAGE_SIZES } from '@shared/constants/page-sizes';
 import { useCategoryFilterConfigs } from '../constants/filter-configs';
-import { getLocalizedText } from '@shared/helpers/translate-to-local-language';
 import { CategoryDrawer } from '../components/categories-drawer';
 import { CategoryNode } from '../types';
 import { useStore } from '@shared/store';
@@ -26,13 +25,8 @@ import { showSuccessNotification } from '@shared/helpers/show-notification.helpe
 import { parseIsActive } from '@shared/helpers/parse-isActive.helper';
 import { Loader } from '@shared/components/ui/loader';
 import { buildDeleteCategoryMeta } from '@shared/helpers/category-delete.helper';
-
-/* -------------------------------------------------------------------------- */
-/*                                Constants                                  */
-/* -------------------------------------------------------------------------- */
-
-const INITIAL_FILTERS = { name: '', isActive: '' };
-export const INITIAL_PAGE = 1;
+import { KpiGrid } from '@shared/components/ui/kpi-card';
+import { INITIAL_CATEGORY_FILTERS } from '@shared/constants/initial-filters';
 
 /* -------------------------------------------------------------------------- */
 /*                               Component                                    */
@@ -41,11 +35,17 @@ export default function CategoriesPage() {
   const { i18n } = useTranslation();
   const [page, setPage] = useState(INITIAL_PAGE);
   const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
-  const [editingCategory, setEditingCategory] = useState<CategoryNode | null>(null);
-  const [deletingCategory, setDeletingCategory] = useState<CategoryNode | null>(null);
+  const [editingCategory, setEditingCategory] = useState<CategoryNode | null>(
+    null
+  );
+  const [deletingCategory, setDeletingCategory] = useState<CategoryNode | null>(
+    null
+  );
 
-  const { filters, setFilter, resetFilters, activeCount } =
-    useFilters(INITIAL_FILTERS);
+  const filterConfigs = useCategoryFilterConfigs();
+  const { filters, setFilter, resetFilters, activeCount } = useFilters(
+    INITIAL_CATEGORY_FILTERS
+  );
   const {
     drawer,
     openDrawer,
@@ -58,15 +58,16 @@ export default function CategoriesPage() {
   // Get delete modal data (name + blocking info)
   const { name: deletingCategoryName, blockedBy: deleteBlockedBy } =
     buildDeleteCategoryMeta(deletingCategory, i18n.language, i18n.t);
-  
-    /*************************************HOOKS*********************************** */
+
+  /*************************************HOOKS*********************************** */
   const { data: categories, isPending: isPendingCategories } = useGetCategories(
     {
       queryParamsInput: {
         page,
         limit: pageSize,
-        name: filters.name || undefined,
-        isActive: parseIsActive(filters.isActive)
+        search: filters.search,
+        isActive: parseIsActive(filters.isActive),
+        isPopular: parseIsActive(filters.isPopular)
       }
     }
   );
@@ -84,30 +85,10 @@ export default function CategoriesPage() {
 
   const records = categories?.data.nodes ?? [];
   const totalRecords = categories?.data.pageInfo?.totalCount ?? 0;
-  const filterConfigs = useCategoryFilterConfigs(
-    records
-      .map((cat) => {
-        const label =
-          getLocalizedText({
-            text: cat.categoryDisplayName,
-            language: i18n.language
-          }) ?? '';
-        return label.trim() ? { label, value: label.trim() } : null;
-      })
-      .filter(
-        (options): options is { label: string; value: string } =>
-          options !== null
-      )
-      .filter(
-        (options, idx, arr) =>
-          arr.findIndex((o) => o.value === options.value) === idx
-      )
-      .sort((a, b) => a.label.localeCompare(b.label, i18n.language))
-  );
 
   /***************************************Handlers************************************** */
   const handleFilterChange = (
-    key: keyof typeof INITIAL_FILTERS,
+    key: keyof typeof INITIAL_CATEGORY_FILTERS,
     value: string
   ) => {
     setFilter(key, value);
@@ -129,14 +110,14 @@ export default function CategoriesPage() {
     openDrawer('categoryDrawer-new');
   };
 
-  const openEdit = (cat: CategoryNode) => {
-    setEditingCategory(cat);
-    openDrawer(`categoryDrawer-${cat.id}`);
+  const openEdit = (category: CategoryNode) => {
+    setEditingCategory(category);
+    openDrawer(`categoryDrawer-${category.id}`);
   };
 
-  const openDelete = (cat: CategoryNode) => {
-    setDeletingCategory(cat);
-    openModal(`deleteCategory-${cat.id}`);
+  const openDelete = (category: CategoryNode) => {
+    setDeletingCategory(category);
+    openModal(`deleteCategory-${category.id}`);
   };
 
   const handleCloseDelete = () => {
@@ -165,12 +146,44 @@ export default function CategoriesPage() {
         }
       />
 
+      <KpiGrid
+        cards={[
+          {
+            label: i18n.t('kpi.total'),
+            value: totalRecords,
+            icon: Layers,
+            color: 'purple'
+          },
+          {
+            label: i18n.t('kpi.active'),
+            value: records.filter((r) => r.isActive).length,
+            icon: CheckCircle2,
+            color: 'success'
+          },
+          {
+            label: i18n.t('kpi.popular'),
+            value: records.filter((r) => r.isPopular).length,
+            icon: Star,
+            color: 'warning'
+          },
+          {
+            label: i18n.t('kpi.withProducts'),
+            value: records.filter((r) => r.productsCount > 0).length,
+            icon: Package,
+            color: 'info'
+          }
+        ]}
+      />
+
       <div className="glass-card overflow-hidden p-4 space-y-4">
         <FilterBar
           filters={filterConfigs}
           values={filters}
           onChange={(k, v) =>
-            handleFilterChange(k as keyof typeof INITIAL_FILTERS, v as string)
+            handleFilterChange(
+              k as keyof typeof INITIAL_CATEGORY_FILTERS,
+              v as string
+            )
           }
           onReset={handleReset}
           activeCount={activeCount}
@@ -208,7 +221,7 @@ export default function CategoriesPage() {
       </div>
 
       <CategoryDrawer
-        opened={!!drawer}
+        opened={drawer?.startsWith('categoryDrawer') ?? false}
         onClose={closeDrawer}
         category={editingCategory}
       />

@@ -24,11 +24,20 @@ export type UserModalKey =
   | 'deleteUsers'
   | 'userDrawer';
 
+// Discounts
+// - deleteDiscount-<id>: confirm deletion for a single discount
+// - deleteDiscounts: confirm deletion for multiple selected discounts
+export type DiscountModalKey =
+  | `deleteDiscount-${string}`
+  | 'deleteDiscounts';
+
 export type ModalKey =
   | `deleteCategory-${string}`
   | 'signOut'
+  | 'orderThresholds'
   | ProductModalKey
-  | UserModalKey;
+  | UserModalKey
+  | DiscountModalKey;
 export type TModalSlice = {
   modal: ModalKey | null;
   openModal: (key: ModalKey) => void;

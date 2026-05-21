@@ -18,7 +18,8 @@ export const CreateCategoryBodyInputSchema = z.object({
   descriptionInFr: z.string().optional(),
   descriptionInEn: z.string().optional(),
   descriptionInAr: z.string().optional(),
-  isActive: z.boolean()
+  isActive: z.boolean(),
+  isPopular: z.boolean().optional()
 });
 
 /* -------------------------------------------------------------------------- */
@@ -32,12 +33,14 @@ export type CreateCategoryBodyInput = z.infer<
 /* -------------------------------------------------------------------------- */
 /*                                     Api                                    */
 /* -------------------------------------------------------------------------- */
-export const createCategory = ({
+export const createCategory = async ({
   body
 }: {
   body: CreateCategoryBodyInput;
 }): Promise<ApiCreateCategory> => {
-  return apiClient.post('/categories', body);
+
+  return await apiClient.post('/categories', body);
+
 };
 
 /* -------------------------------------------------------------------------- */

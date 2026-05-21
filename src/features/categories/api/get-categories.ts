@@ -27,13 +27,17 @@ import { queryKeys } from '@shared/constants/query-keys';
 export const getCategoriesQueryParamsSchema = z.object({
   page: pageQueryParamSchema.default(1),
   limit: limitQueryParamSchema.default(10),
-  name: z.string().optional(),
+  search: z.string().optional(),
   isActive: z
     .union([
       z.boolean(),
       z.enum(['true', 'false']).transform((value) => value === 'true')
     ])
-    .optional()
+    .optional(),
+  isPopular: z.union([
+    z.boolean(),
+    z.enum(['true', 'false']).transform((value) => value === 'true')
+  ]).optional()
 });
 
 /* -------------------------------------------------------------------------- */

@@ -1,17 +1,14 @@
 /* -------------------------------------------------------------------------- */
 /*                                Dependencies                                */
 /* -------------------------------------------------------------------------- */
-import { StockStatus } from "@shared/types/enum";
+
+import { OrderDetailPage } from '@features/orders/pages/order-detail';
+import { createLazyFileRoute } from '@tanstack/react-router';
 
 /* -------------------------------------------------------------------------- */
-/*                              Helper Function                               */
+/*                                 Lazy Route                                 */
 /* -------------------------------------------------------------------------- */
-const STOCK_LOW_THRESHOLD = 10;
-function getStockStatus(stock: number): StockStatus {
-  if (stock <= 0) return StockStatus.OUT_OF_STOCK;
-  return stock <= STOCK_LOW_THRESHOLD
-    ? StockStatus.LOW_STOCK
-    : StockStatus.IN_STOCK;
-}
 
-export default getStockStatus;
+export const Route = createLazyFileRoute('/_private/orders/$orderId/')({
+  component: OrderDetailPage
+});

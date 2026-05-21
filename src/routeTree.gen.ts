@@ -20,12 +20,15 @@ import { Route as PublicUnauthorizedIndexImport } from './routes/_public/unautho
 import { Route as PublicNotFoundIndexImport } from './routes/_public/not-found/index'
 import { Route as PrivateProfileIndexImport } from './routes/_private/profile/index'
 import { Route as PrivateProductsIndexImport } from './routes/_private/products/index'
+import { Route as PrivateOrdersIndexImport } from './routes/_private/orders/index'
 import { Route as PrivateInternalUsersIndexImport } from './routes/_private/internal-users/index'
+import { Route as PrivateDiscountsIndexImport } from './routes/_private/discounts/index'
 import { Route as PrivateDashboardIndexImport } from './routes/_private/dashboard/index'
 import { Route as PrivateCustomersIndexImport } from './routes/_private/customers/index'
 import { Route as PrivateCategoriesIndexImport } from './routes/_private/categories/index'
 import { Route as PublicAuthSignInIndexImport } from './routes/_public/_auth/sign-in/index'
 import { Route as PublicAuthResetPasswordIndexImport } from './routes/_public/_auth/reset-password/index'
+import { Route as PrivateOrdersOrderIdIndexImport } from './routes/_private/orders/$orderId/index'
 import { Route as PrivateInternalUsersUserIdIndexImport } from './routes/_private/internal-users/$userId/index'
 import { Route as PrivateCustomersCustomerIdIndexImport } from './routes/_private/customers/$customerId/index'
 
@@ -81,12 +84,28 @@ const PrivateProductsIndexRoute = PrivateProductsIndexImport.update({
   import('./routes/_private/products/index.lazy').then((d) => d.Route),
 )
 
+const PrivateOrdersIndexRoute = PrivateOrdersIndexImport.update({
+  id: '/orders/',
+  path: '/orders/',
+  getParentRoute: () => PrivateRoute,
+} as any).lazy(() =>
+  import('./routes/_private/orders/index.lazy').then((d) => d.Route),
+)
+
 const PrivateInternalUsersIndexRoute = PrivateInternalUsersIndexImport.update({
   id: '/internal-users/',
   path: '/internal-users/',
   getParentRoute: () => PrivateRoute,
 } as any).lazy(() =>
   import('./routes/_private/internal-users/index.lazy').then((d) => d.Route),
+)
+
+const PrivateDiscountsIndexRoute = PrivateDiscountsIndexImport.update({
+  id: '/discounts/',
+  path: '/discounts/',
+  getParentRoute: () => PrivateRoute,
+} as any).lazy(() =>
+  import('./routes/_private/discounts/index.lazy').then((d) => d.Route),
 )
 
 const PrivateDashboardIndexRoute = PrivateDashboardIndexImport.update({
@@ -142,6 +161,14 @@ const PublicAuthResetPasswordIndexRoute =
       (d) => d.Route,
     ),
   )
+
+const PrivateOrdersOrderIdIndexRoute = PrivateOrdersOrderIdIndexImport.update({
+  id: '/orders/$orderId/',
+  path: '/orders/$orderId/',
+  getParentRoute: () => PrivateRoute,
+} as any).lazy(() =>
+  import('./routes/_private/orders/$orderId/index.lazy').then((d) => d.Route),
+)
 
 const PrivateInternalUsersUserIdIndexRoute =
   PrivateInternalUsersUserIdIndexImport.update({
@@ -211,11 +238,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivateDashboardIndexImport
       parentRoute: typeof PrivateImport
     }
+    '/_private/discounts/': {
+      id: '/_private/discounts/'
+      path: '/discounts'
+      fullPath: '/discounts'
+      preLoaderRoute: typeof PrivateDiscountsIndexImport
+      parentRoute: typeof PrivateImport
+    }
     '/_private/internal-users/': {
       id: '/_private/internal-users/'
       path: '/internal-users'
       fullPath: '/internal-users'
       preLoaderRoute: typeof PrivateInternalUsersIndexImport
+      parentRoute: typeof PrivateImport
+    }
+    '/_private/orders/': {
+      id: '/_private/orders/'
+      path: '/orders'
+      fullPath: '/orders'
+      preLoaderRoute: typeof PrivateOrdersIndexImport
       parentRoute: typeof PrivateImport
     }
     '/_private/products/': {
@@ -260,6 +301,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivateInternalUsersUserIdIndexImport
       parentRoute: typeof PrivateImport
     }
+    '/_private/orders/$orderId/': {
+      id: '/_private/orders/$orderId/'
+      path: '/orders/$orderId'
+      fullPath: '/orders/$orderId'
+      preLoaderRoute: typeof PrivateOrdersOrderIdIndexImport
+      parentRoute: typeof PrivateImport
+    }
     '/_public/_auth/reset-password/': {
       id: '/_public/_auth/reset-password/'
       path: '/reset-password'
@@ -290,22 +338,28 @@ interface PrivateRouteChildren {
   PrivateCategoriesIndexRoute: typeof PrivateCategoriesIndexRoute
   PrivateCustomersIndexRoute: typeof PrivateCustomersIndexRoute
   PrivateDashboardIndexRoute: typeof PrivateDashboardIndexRoute
+  PrivateDiscountsIndexRoute: typeof PrivateDiscountsIndexRoute
   PrivateInternalUsersIndexRoute: typeof PrivateInternalUsersIndexRoute
+  PrivateOrdersIndexRoute: typeof PrivateOrdersIndexRoute
   PrivateProductsIndexRoute: typeof PrivateProductsIndexRoute
   PrivateProfileIndexRoute: typeof PrivateProfileIndexRoute
   PrivateCustomersCustomerIdIndexRoute: typeof PrivateCustomersCustomerIdIndexRoute
   PrivateInternalUsersUserIdIndexRoute: typeof PrivateInternalUsersUserIdIndexRoute
+  PrivateOrdersOrderIdIndexRoute: typeof PrivateOrdersOrderIdIndexRoute
 }
 
 const PrivateRouteChildren: PrivateRouteChildren = {
   PrivateCategoriesIndexRoute: PrivateCategoriesIndexRoute,
   PrivateCustomersIndexRoute: PrivateCustomersIndexRoute,
   PrivateDashboardIndexRoute: PrivateDashboardIndexRoute,
+  PrivateDiscountsIndexRoute: PrivateDiscountsIndexRoute,
   PrivateInternalUsersIndexRoute: PrivateInternalUsersIndexRoute,
+  PrivateOrdersIndexRoute: PrivateOrdersIndexRoute,
   PrivateProductsIndexRoute: PrivateProductsIndexRoute,
   PrivateProfileIndexRoute: PrivateProfileIndexRoute,
   PrivateCustomersCustomerIdIndexRoute: PrivateCustomersCustomerIdIndexRoute,
   PrivateInternalUsersUserIdIndexRoute: PrivateInternalUsersUserIdIndexRoute,
+  PrivateOrdersOrderIdIndexRoute: PrivateOrdersOrderIdIndexRoute,
 }
 
 const PrivateRouteWithChildren =
@@ -337,13 +391,16 @@ export interface FileRoutesByFullPath {
   '/categories': typeof PrivateCategoriesIndexRoute
   '/customers': typeof PrivateCustomersIndexRoute
   '/dashboard': typeof PrivateDashboardIndexRoute
+  '/discounts': typeof PrivateDiscountsIndexRoute
   '/internal-users': typeof PrivateInternalUsersIndexRoute
+  '/orders': typeof PrivateOrdersIndexRoute
   '/products': typeof PrivateProductsIndexRoute
   '/profile': typeof PrivateProfileIndexRoute
   '/not-found': typeof PublicNotFoundIndexRoute
   '/unauthorized': typeof PublicUnauthorizedIndexRoute
   '/customers/$customerId': typeof PrivateCustomersCustomerIdIndexRoute
   '/internal-users/$userId': typeof PrivateInternalUsersUserIdIndexRoute
+  '/orders/$orderId': typeof PrivateOrdersOrderIdIndexRoute
   '/reset-password': typeof PublicAuthResetPasswordIndexRoute
   '/sign-in': typeof PublicAuthSignInIndexRoute
   '/forgot-password': typeof PublicAuthForgotPasswordIndexLazyRoute
@@ -355,13 +412,16 @@ export interface FileRoutesByTo {
   '/categories': typeof PrivateCategoriesIndexRoute
   '/customers': typeof PrivateCustomersIndexRoute
   '/dashboard': typeof PrivateDashboardIndexRoute
+  '/discounts': typeof PrivateDiscountsIndexRoute
   '/internal-users': typeof PrivateInternalUsersIndexRoute
+  '/orders': typeof PrivateOrdersIndexRoute
   '/products': typeof PrivateProductsIndexRoute
   '/profile': typeof PrivateProfileIndexRoute
   '/not-found': typeof PublicNotFoundIndexRoute
   '/unauthorized': typeof PublicUnauthorizedIndexRoute
   '/customers/$customerId': typeof PrivateCustomersCustomerIdIndexRoute
   '/internal-users/$userId': typeof PrivateInternalUsersUserIdIndexRoute
+  '/orders/$orderId': typeof PrivateOrdersOrderIdIndexRoute
   '/reset-password': typeof PublicAuthResetPasswordIndexRoute
   '/sign-in': typeof PublicAuthSignInIndexRoute
   '/forgot-password': typeof PublicAuthForgotPasswordIndexLazyRoute
@@ -375,13 +435,16 @@ export interface FileRoutesById {
   '/_private/categories/': typeof PrivateCategoriesIndexRoute
   '/_private/customers/': typeof PrivateCustomersIndexRoute
   '/_private/dashboard/': typeof PrivateDashboardIndexRoute
+  '/_private/discounts/': typeof PrivateDiscountsIndexRoute
   '/_private/internal-users/': typeof PrivateInternalUsersIndexRoute
+  '/_private/orders/': typeof PrivateOrdersIndexRoute
   '/_private/products/': typeof PrivateProductsIndexRoute
   '/_private/profile/': typeof PrivateProfileIndexRoute
   '/_public/not-found/': typeof PublicNotFoundIndexRoute
   '/_public/unauthorized/': typeof PublicUnauthorizedIndexRoute
   '/_private/customers/$customerId/': typeof PrivateCustomersCustomerIdIndexRoute
   '/_private/internal-users/$userId/': typeof PrivateInternalUsersUserIdIndexRoute
+  '/_private/orders/$orderId/': typeof PrivateOrdersOrderIdIndexRoute
   '/_public/_auth/reset-password/': typeof PublicAuthResetPasswordIndexRoute
   '/_public/_auth/sign-in/': typeof PublicAuthSignInIndexRoute
   '/_public/_auth/forgot-password/': typeof PublicAuthForgotPasswordIndexLazyRoute
@@ -395,13 +458,16 @@ export interface FileRouteTypes {
     | '/categories'
     | '/customers'
     | '/dashboard'
+    | '/discounts'
     | '/internal-users'
+    | '/orders'
     | '/products'
     | '/profile'
     | '/not-found'
     | '/unauthorized'
     | '/customers/$customerId'
     | '/internal-users/$userId'
+    | '/orders/$orderId'
     | '/reset-password'
     | '/sign-in'
     | '/forgot-password'
@@ -412,13 +478,16 @@ export interface FileRouteTypes {
     | '/categories'
     | '/customers'
     | '/dashboard'
+    | '/discounts'
     | '/internal-users'
+    | '/orders'
     | '/products'
     | '/profile'
     | '/not-found'
     | '/unauthorized'
     | '/customers/$customerId'
     | '/internal-users/$userId'
+    | '/orders/$orderId'
     | '/reset-password'
     | '/sign-in'
     | '/forgot-password'
@@ -430,13 +499,16 @@ export interface FileRouteTypes {
     | '/_private/categories/'
     | '/_private/customers/'
     | '/_private/dashboard/'
+    | '/_private/discounts/'
     | '/_private/internal-users/'
+    | '/_private/orders/'
     | '/_private/products/'
     | '/_private/profile/'
     | '/_public/not-found/'
     | '/_public/unauthorized/'
     | '/_private/customers/$customerId/'
     | '/_private/internal-users/$userId/'
+    | '/_private/orders/$orderId/'
     | '/_public/_auth/reset-password/'
     | '/_public/_auth/sign-in/'
     | '/_public/_auth/forgot-password/'
@@ -479,11 +551,14 @@ export const routeTree = rootRoute
         "/_private/categories/",
         "/_private/customers/",
         "/_private/dashboard/",
+        "/_private/discounts/",
         "/_private/internal-users/",
+        "/_private/orders/",
         "/_private/products/",
         "/_private/profile/",
         "/_private/customers/$customerId/",
-        "/_private/internal-users/$userId/"
+        "/_private/internal-users/$userId/",
+        "/_private/orders/$orderId/"
       ]
     },
     "/_public": {
@@ -508,8 +583,16 @@ export const routeTree = rootRoute
       "filePath": "_private/dashboard/index.tsx",
       "parent": "/_private"
     },
+    "/_private/discounts/": {
+      "filePath": "_private/discounts/index.tsx",
+      "parent": "/_private"
+    },
     "/_private/internal-users/": {
       "filePath": "_private/internal-users/index.tsx",
+      "parent": "/_private"
+    },
+    "/_private/orders/": {
+      "filePath": "_private/orders/index.tsx",
       "parent": "/_private"
     },
     "/_private/products/": {
@@ -534,6 +617,10 @@ export const routeTree = rootRoute
     },
     "/_private/internal-users/$userId/": {
       "filePath": "_private/internal-users/$userId/index.tsx",
+      "parent": "/_private"
+    },
+    "/_private/orders/$orderId/": {
+      "filePath": "_private/orders/$orderId/index.tsx",
       "parent": "/_private"
     },
     "/_public/_auth/reset-password/": {

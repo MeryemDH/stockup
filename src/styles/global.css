@@ -68,8 +68,21 @@
     --badge-inactive-bg: hsla(0 0% 40% / 0.12);
     --badge-inactive-border: hsla(0 0% 40% / 0.2);
 
-    --toast-shadow: 0 16px 48px rgba(0, 0, 0, 0.5),
-      0 4px 16px rgba(0, 0, 0, 0.3);
+    --toast-shadow:
+      0 16px 48px rgba(0, 0, 0, 0.5), 0 4px 16px rgba(0, 0, 0, 0.3);
+
+    /* Promo status tokens (dark) */
+    --promo-active-bg: hsla(142 71% 45% / 0.15);
+    --promo-active-border: hsla(142 71% 45% / 0.3);
+    --promo-active-color: hsl(142 71% 45%);
+    --promo-scheduled-bg: hsla(217 91% 60% / 0.15);
+    --promo-scheduled-border: hsla(217 91% 60% / 0.3);
+    --promo-scheduled-color: hsl(217 91% 60%);
+    --promo-expired-bg: hsla(0 84% 60% / 0.12);
+    --promo-expired-border: hsla(0 84% 60% / 0.25);
+    --promo-expired-color: hsl(0 84% 60%);
+    --promo-badge-bg: hsla(33 100% 47% / 0.15);
+    --promo-badge-border: hsla(33 100% 47% / 0.3);
   }
 
   .light {
@@ -121,14 +134,51 @@
     --badge-inactive-bg: hsla(0 0% 40% / 0.08);
     --badge-inactive-border: hsla(0 0% 40% / 0.2);
 
-    --toast-shadow: 0 10px 30px rgba(0, 0, 0, 0.12),
-      0 2px 8px rgba(0, 0, 0, 0.08);
+    --toast-shadow:
+      0 10px 30px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.08);
+
+    /* Promo status tokens (light) */
+    --promo-active-bg: hsla(142 71% 45% / 0.1);
+    --promo-active-border: hsla(142 71% 45% / 0.25);
+    --promo-scheduled-bg: hsla(217 91% 60% / 0.1);
+    --promo-scheduled-border: hsla(217 91% 60% / 0.25);
+    --promo-expired-bg: hsla(0 84% 60% / 0.08);
+    --promo-expired-border: hsla(0 84% 60% / 0.2);
+    --promo-badge-bg: hsla(33 100% 47% / 0.12);
+    --promo-badge-border: hsla(33 100% 47% / 0.25);
   }
 }
 
 @layer base {
   * {
     border-color: var(--border);
+  }
+
+  /* Ghost scrollbar — thin, only visible on hover */
+  .scrollbar-ghost {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+  .scrollbar-ghost:hover {
+    scrollbar-color: var(--border) transparent;
+  }
+  .scrollbar-ghost::-webkit-scrollbar {
+    width: 3px;
+    height: 3px;
+  }
+  .scrollbar-ghost::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .scrollbar-ghost::-webkit-scrollbar-thumb {
+    background: transparent;
+    border-radius: 999px;
+    transition: background 0.2s;
+  }
+  .scrollbar-ghost:hover::-webkit-scrollbar-thumb {
+    background: var(--border);
+  }
+  .scrollbar-ghost:hover::-webkit-scrollbar-thumb:hover {
+    background: var(--muted-foreground);
   }
 
   /* Discrete scrollbars (tables, panels, drawers) */

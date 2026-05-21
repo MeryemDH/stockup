@@ -46,8 +46,7 @@ export function LanguageDropdown({ compact }: LanguageDropdownProps) {
     <div ref={ref} className="relative">
       <Button
         onClick={() => setIsOpen(!isOpen)}
-        className="rounded-xl border border-border font-semibold bg-[rgba(255,255,255,0.06)]"
-        variant="ghost"
+        className="rounded-xl border border-border font-semibold text-(--foreground) hover:bg-(--muted-foreground)/20 transition-colors"
       >
         <span className="uppercase">{current.code}</span>
         {!compact && <ChevronDown  color='gray'/>}
@@ -55,7 +54,7 @@ export function LanguageDropdown({ compact }: LanguageDropdownProps) {
 
       {isOpen && (
         <div
-          className="absolute right-0 top-full mt-1 z-50 min-w-[140px] rounded-[10px] border border-border p-1"
+          className="absolute right-0 top-full mt-1 z-50 min-w-35 rounded-[10px] border border-border p-1"
           style={{ 
             backgroundColor: 'var(--card)',
             boxShadow: 'var(--shadow-md)', 

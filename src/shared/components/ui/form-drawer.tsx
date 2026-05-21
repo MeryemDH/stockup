@@ -130,10 +130,10 @@ export function FormDrawer({
         >
           <Button
             type="button"
-            variant="ghost"
+            variant="outline"
             size="lg"
             onClick={tryClose}
-            className="rounded-full"
+            className="rounded-full hover:bg-(--muted-foreground)/20"
           >
             {i18n.t('common.cancel')}
           </Button>

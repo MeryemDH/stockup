@@ -63,8 +63,8 @@ export const useUpdateProducts = ({
 
   return useMutation({
     mutationFn: updateProduct,
-    onSuccess: (...args) => {
-      queryClient.invalidateQueries({
+    onSuccess: async (...args) => {
+      await queryClient.invalidateQueries({
         queryKey: [queryKeys.products.getProducts.key]
       });
       onSuccess?.(...args);

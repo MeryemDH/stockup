@@ -27,6 +27,32 @@ export const queryKeys = {
     },
     getCustomerById: {
       key: 'customer-by-id'
+    },
+    getCustomerOrders: {
+      key: 'customer-orders'
+    }
+  },
+  discounts: {
+    getDiscounts: {
+      key: 'discounts'
+    }
+  },
+  orders: {
+    getOrders: {
+      key: 'orders'
+    },
+    getOrderById: {
+      key: 'order-by-id'
+    }
+  },
+  dashboard: {
+    recentActivity: {
+      key: 'dashboard-recent-activity'
+    }
+  },
+  settings: {
+    getSettings: {
+      key: 'settings'
     }
   }
 } as const;

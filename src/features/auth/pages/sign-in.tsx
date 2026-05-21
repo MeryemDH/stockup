@@ -5,7 +5,7 @@
 import  SignInForm  from '@features/auth/components/sign-in';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
-import stockUpLogo from '@assets/images/stockup-logo.png';
+import stockUpLogo from '@assets/images/logoprincipal2.png';
 
 /* -------------------------------------------------------------------------- */
 /*                                Component                                   */

@@ -1,7 +1,7 @@
 /* ------------------------------------------------------------------------ */
 /*                                 Types                                   */
 /* ------------------------------------------------------------------------ */
-import { UserAccountStatus, UserRole } from '@shared/types/enum';
+import { UserAccountStatus, UserLegalVerificationStatus, UserRole } from '@shared/types/enum';
 
 type User = {
   id: string;
@@ -23,6 +23,9 @@ type UserProfile = {
   city: string;
   postalCode: string;
   mapsUrl: string;
+  nationalIdImageUrl?: string;
+  legalDocumentUrl?: string;
+  legalVerificationStatus: UserLegalVerificationStatus;
   createdAt: string;
   updatedAt: string;
 };
