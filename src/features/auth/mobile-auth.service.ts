@@ -363,7 +363,7 @@ export class MobileAuthService {
 async mobileForgotPassword(
   mobileForgotPasswordDto: MobileForgotPasswordDto,
 ): Promise<MobileForgotPasswordResponseDto> {
-  const { phoneNumber, notificationChannel } = mobileForgotPasswordDto;
+  const { phoneNumber } = mobileForgotPasswordDto;
 
   const profile = await this.databaseService.profile.findUnique({
     where: { phoneNumber },
