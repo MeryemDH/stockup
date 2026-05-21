@@ -145,9 +145,6 @@ export class RecommendationService {
     const limit = query.limit ?? 10;
     const skip = (page - 1) * limit;
 
-    // Recompute recommendations before returning them
-    await this.compute(userId);
-
     // Filter only current user's active product recommendations
     const where: Prisma.RecommendationWhereInput = {
       userId,
@@ -197,8 +194,7 @@ export class RecommendationService {
     const limit = query.limit ?? 10;
     const skip = (page - 1) * limit;
 
-    // Recompute recommendations before returning sections
-    await this.compute(userId);
+   
 
     const select = buildRecommendationSelect();
 
