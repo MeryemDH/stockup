@@ -20,6 +20,14 @@ export class GetCategoriesQueryDto extends PaginationQueryDto {
   @IsString({ message: VALIDATION_MESSAGES.category.name.string })
   name?: string;
 
+  @ApiProperty({
+    required: false,
+    description: 'Search by category name (any language)',
+  })
+  @IsOptional()
+  @IsString()
+  search?: string;
+
   @ApiProperty({ required: false, description: 'Filter by active status' })
   @IsOptional()
   @Transform(({ value }) => {

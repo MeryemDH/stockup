@@ -765,61 +765,6 @@
         ]
       }
     },
-    "/api/v1/auth/mobile/me": {
-      "get": {
-        "operationId": "AuthController_getMe",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": "Profile retrieved successfully",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GetMeResponseDto"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Possible client errors",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "status": {
-                        "type": "number",
-                        "example": 400
-                      },
-                      "code": {
-                        "type": "number",
-                        "example": 1003
-                      },
-                      "message": {
-                        "type": "string",
-                        "example": "Validation error"
-                      }
-                    }
-                  }
-                },
-                "example": [
-                  {
-                    "status": 401,
-                    "code": 2002,
-                    "message": "Authorization is required"
-                  }
-                ]
-              }
-            }
-          }
-        },
-        "tags": [
-          "Auth"
-        ]
-      }
-    },
     "/api/v1/auth/mobile/sign-out": {
       "post": {
         "operationId": "AuthController_mobileSignOut",
@@ -1252,16 +1197,6 @@
             }
           },
           {
-            "name": "category",
-            "required": false,
-            "in": "query",
-            "description": "Filtrer par nom de catégorie",
-            "schema": {
-              "example": "Informatique",
-              "type": "string"
-            }
-          },
-          {
             "name": "lang",
             "required": false,
             "in": "query",
@@ -1274,6 +1209,15 @@
                 "AR"
               ]
             }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "Informatique",
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -1283,6 +1227,113 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/GetMobileProductsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Product"
+        ]
+      }
+    },
+    "/api/v1/products/dashboard/by-categories": {
+      "get": {
+        "operationId": "ProductController_findAllByCategories",
+        "parameters": [
+          {
+            "name": "categoryIds",
+            "required": false,
+            "in": "query",
+            "description": "List of category IDs to filter by. Omit or leave empty to return all categories.",
+            "schema": {
+              "example": [
+                "cat-id-1",
+                "cat-id-2"
+              ],
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Full-text search on product name",
+            "schema": {
+              "example": "café",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Cursor ID for pagination (last seen product ID)",
+            "schema": {
+              "example": "clxyz...",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of items per page",
+            "schema": {
+              "example": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Products retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetProductsByCategoriesResponseDto"
                 }
               }
             }
@@ -1364,16 +1415,6 @@
             }
           },
           {
-            "name": "category",
-            "required": false,
-            "in": "query",
-            "description": "Filtrer par nom de catégorie",
-            "schema": {
-              "example": "Informatique",
-              "type": "string"
-            }
-          },
-          {
             "name": "lang",
             "required": false,
             "in": "query",
@@ -1385,6 +1426,15 @@
                 "EN",
                 "AR"
               ]
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "Informatique",
+              "type": "string"
             }
           }
         ],
@@ -1708,7 +1758,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DeleteProductsResponseDto"
+                  "$ref": "#/components/schemas/DeleteResponseDto"
                 }
               }
             }
@@ -1798,6 +1848,15 @@
             }
           },
           {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Search by category name (any language)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "name": "isActive",
             "required": false,
             "in": "query",
@@ -1865,16 +1924,6 @@
             }
           },
           {
-            "name": "category",
-            "required": false,
-            "in": "query",
-            "description": "Filtrer par nom de catégorie",
-            "schema": {
-              "example": "Informatique",
-              "type": "string"
-            }
-          },
-          {
             "name": "lang",
             "required": false,
             "in": "query",
@@ -1886,6 +1935,15 @@
                 "EN",
                 "AR"
               ]
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "Informatique",
+              "type": "string"
             }
           }
         ],
@@ -2175,7 +2233,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DeleteCategoriesResponseDto"
+                  "$ref": "#/components/schemas/DeleteResponseDto"
                 }
               }
             }
@@ -2422,6 +2480,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "public_id",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -2561,7 +2627,7 @@
         },
         "responses": {
           "201": {
-            "description": "Create a new internal user (Admin or Support)",
+            "description": "Internal user created successfully",
             "content": {
               "application/json": {
                 "schema": {
@@ -2639,11 +2705,11 @@
         },
         "responses": {
           "200": {
-            "description": "Delete internal users",
+            "description": "Internal users deleted successfully",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/CreateInternalUserResponseDto"
+                  "$ref": "#/components/schemas/DeleteResponseDto"
                 }
               }
             }
@@ -2800,7 +2866,7 @@
         },
         "responses": {
           "200": {
-            "description": "Update an internal user",
+            "description": "Internal user updated successfully",
             "content": {
               "application/json": {
                 "schema": {
@@ -2944,6 +3010,150 @@
         ]
       }
     },
+    "/api/v1/customers/me/{customerId}": {
+      "patch": {
+        "operationId": "CustomersController_update",
+        "parameters": [
+          {
+            "name": "customerId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMeBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Customer updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 404,
+                    "code": 3000,
+                    "message": "User not found"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Customers"
+        ]
+      }
+    },
+    "/api/v1/customers/me": {
+      "get": {
+        "operationId": "CustomersController_getMe",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Profile retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Customers"
+        ]
+      }
+    },
     "/api/v1/customers": {
       "get": {
         "operationId": "CustomersController_findAllCustomers",
@@ -3051,6 +3261,101 @@
         ]
       }
     },
+    "/api/v1/customers/{customerId}/orders": {
+      "get": {
+        "operationId": "CustomersController_findCustomerOrders",
+        "parameters": [
+          {
+            "name": "customerId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Customer orders retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetCustomerOrdersResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 404,
+                    "code": 3000,
+                    "message": "User not found"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Customers"
+        ]
+      }
+    },
     "/api/v1/customers/{customerId}": {
       "get": {
         "operationId": "CustomersController_findOneCustomer",
@@ -3122,6 +3427,1709 @@
         },
         "tags": [
           "Customers"
+        ]
+      }
+    },
+    "/api/v1/customers/{customerId}/verification-status": {
+      "patch": {
+        "operationId": "CustomersController_updateVerificationStatus",
+        "parameters": [
+          {
+            "name": "customerId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateVerificationStatusDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Customer verification status updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 404,
+                    "code": 3000,
+                    "message": "User not found"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Customers"
+        ]
+      }
+    },
+    "/api/v1/discount": {
+      "post": {
+        "operationId": "DiscountsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDiscountBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Discount created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateDiscountResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Discounts"
+        ]
+      },
+      "get": {
+        "operationId": "DiscountsController_findAll",
+        "parameters": [
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "SCHEDULED",
+                "EXPIRED"
+              ]
+            }
+          },
+          {
+            "name": "discountType",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PERCENTAGE",
+                "AMOUNT"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Discounts retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetDiscountsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Discounts"
+        ]
+      },
+      "delete": {
+        "operationId": "DiscountsController_delete",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeleteDiscountsBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Discount(s) deleted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Discounts"
+        ]
+      }
+    },
+    "/api/v1/discount/mobile": {
+      "get": {
+        "operationId": "DiscountsController_findAllMobile",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "507f1f77bcf86cd799439011",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "élec",
+              "type": "string"
+            }
+          },
+          {
+            "name": "lang",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "FR",
+              "type": "string",
+              "enum": [
+                "FR",
+                "EN",
+                "AR"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Discounts retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetMobileDiscountsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Discounts"
+        ]
+      }
+    },
+    "/api/v1/discount/{discountId}": {
+      "patch": {
+        "operationId": "DiscountsController_update",
+        "parameters": [
+          {
+            "name": "discountId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDiscountBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Discount updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateDiscountResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Discounts"
+        ]
+      }
+    },
+    "/api/v1/cart": {
+      "post": {
+        "operationId": "CartController_addItemToCart",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddToCartDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Item added to cart successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddToCartResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Cart"
+        ]
+      },
+      "get": {
+        "operationId": "CartController_getCart",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "507f1f77bcf86cd799439011",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "lang",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "FR",
+              "type": "string",
+              "enum": [
+                "FR",
+                "EN",
+                "AR"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Cart items retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetMobileCartResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Cart"
+        ]
+      },
+      "delete": {
+        "operationId": "CartController_delete",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/deleteCartItemsBodyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cart item(s) deleted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeleteResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  },
+                  {
+                    "status": 404,
+                    "code": 4002,
+                    "message": "some product IDs do not exist"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Cart"
+        ]
+      }
+    },
+    "/api/v1/cart/{cartItemId}": {
+      "patch": {
+        "operationId": "CartController_updateItemInCart",
+        "parameters": [
+          {
+            "name": "cartItemId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCartItemDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cart item updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddToCartResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Cart"
+        ]
+      }
+    },
+    "/api/v1/settings": {
+      "get": {
+        "operationId": "SettingsController_getSettings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Settings retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Settings"
+        ]
+      },
+      "patch": {
+        "operationId": "SettingsController_updateSettings",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSettingsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Settings updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SettingsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Settings"
+        ]
+      }
+    },
+    "/api/v1/orders": {
+      "post": {
+        "operationId": "OrdersController_createOrder",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Order placed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateOrderResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  },
+                  {
+                    "status": 400,
+                    "code": 8004,
+                    "message": "Cart is empty"
+                  },
+                  {
+                    "status": 400,
+                    "code": 9002,
+                    "message": "One or more products are no longer available"
+                  },
+                  {
+                    "status": 400,
+                    "code": 9001,
+                    "message": "One or more products do not have sufficient stock"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Orders"
+        ]
+      }
+    },
+    "/api/v1/orders/dashboard/status/{orderId}": {
+      "patch": {
+        "operationId": "OrdersController_updateOrderStatus",
+        "parameters": [
+          {
+            "name": "orderId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOrderStatusDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Order status updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateOrderStatusResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  },
+                  {
+                    "status": 404,
+                    "code": 9000,
+                    "message": "Order not found"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Orders"
+        ]
+      }
+    },
+    "/api/v1/orders/mobile/status/{orderId}": {
+      "get": {
+        "operationId": "OrdersController_findMyOrderStatus",
+        "parameters": [
+          {
+            "name": "orderId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Order status retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderStatusResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  },
+                  {
+                    "status": 404,
+                    "code": 9000,
+                    "message": "Order not found"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Orders"
+        ]
+      }
+    },
+    "/api/v1/orders/mobile": {
+      "get": {
+        "operationId": "OrdersController_findMyOrders",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "507f1f77bcf86cd799439011",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "lang",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "FR",
+              "type": "string",
+              "enum": [
+                "FR",
+                "EN",
+                "AR"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Orders retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetMyOrdersResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Orders"
+        ]
+      }
+    },
+    "/api/v1/orders/mobile/{orderId}": {
+      "get": {
+        "operationId": "OrdersController_findMyOrder",
+        "parameters": [
+          {
+            "name": "orderId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "507f1f77bcf86cd799439011",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "lang",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "FR",
+              "type": "string",
+              "enum": [
+                "FR",
+                "EN",
+                "AR"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Order retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetMyOrderResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  },
+                  {
+                    "status": 404,
+                    "code": 9000,
+                    "message": "Order not found"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Orders"
+        ]
+      }
+    },
+    "/api/v1/orders/dashboard": {
+      "get": {
+        "operationId": "OrdersController_findAllOrders",
+        "parameters": [
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "CONFIRMED",
+                "SHIPPED",
+                "DELIVERED",
+                "CANCELLED",
+                "REFUNDED"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Search by order number or customer name",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Orders retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetOrdersDashboardResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Orders"
+        ]
+      }
+    },
+    "/api/v1/orders/dashboard/{orderId}": {
+      "get": {
+        "operationId": "OrdersController_findOneOrder",
+        "parameters": [
+          {
+            "name": "orderId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Order retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetOrderDashboardResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  },
+                  {
+                    "status": 404,
+                    "code": 9000,
+                    "message": "Order not found"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Orders"
+        ]
+      }
+    },
+    "/api/v1/dashboard/recent-activity": {
+      "get": {
+        "operationId": "DashboardController_getRecentActivity",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Recent activity retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecentActivityResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Dashboard"
+        ]
+      }
+    },
+    "/api/v1/dashboard/user-activity/{userId}": {
+      "get": {
+        "operationId": "DashboardController_getUserActivity",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User activity retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserActivityResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Dashboard"
         ]
       }
     }
@@ -3765,34 +5773,73 @@
           "categoryDisplayName"
         ]
       },
-      "UpdateProductsResponseDto": {
+      "DiscountProductDto": {
+        "type": "object",
+        "properties": {
+          "discountType": {
+            "type": "string",
+            "description": "Type de remise (pourcentage ou montant fixe)",
+            "enum": [
+              "PERCENTAGE",
+              "AMOUNT"
+            ],
+            "nullable": true
+          },
+          "discountValue": {
+            "type": "number",
+            "description": "Valeur de la remise (pourcentage ou montant fixe)",
+            "nullable": true
+          },
+          "originalPrice": {
+            "type": "number",
+            "description": "Prix original sans remise"
+          },
+          "discountAmount": {
+            "type": "number",
+            "description": "Montant de la remise"
+          },
+          "finalPrice": {
+            "type": "number",
+            "description": "Prix final après remise"
+          }
+        },
+        "required": [
+          "discountType",
+          "discountValue",
+          "originalPrice",
+          "discountAmount",
+          "finalPrice"
+        ]
+      },
+      "ProductFullDto": {
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
-          },
-          "displayNameId": {
-            "type": "string"
-          },
-          "descriptionId": {
-            "type": "string"
+            "type": "string",
+            "example": "uuid"
           },
           "price": {
-            "type": "number"
+            "type": "number",
+            "example": 29.99
           },
           "stock": {
-            "type": "number"
+            "type": "number",
+            "example": 100
+          },
+          "stockStatus": {
+            "type": "string",
+            "example": "IN_STOCK"
           },
           "isActive": {
             "type": "boolean",
             "example": true
           },
-          "stockStatus": {
-            "type": "string"
-          },
           "maxQuantityPerOrder": {
-            "type": "object",
+            "type": "number",
             "nullable": true
+          },
+          "lowStockThreshold": {
+            "type": "number"
           },
           "createdAt": {
             "format": "date-time",
@@ -3801,12 +5848,6 @@
           "updatedAt": {
             "format": "date-time",
             "type": "string"
-          },
-          "categories": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Categories"
-            }
           },
           "images": {
             "type": "array",
@@ -3825,35 +5866,35 @@
               }
             }
           },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Categories"
+            }
+          },
           "productDisplayName": {
-            "description": "Nom de produit avec traductions",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LocalizedTextDto"
-              }
-            ]
+            "$ref": "#/components/schemas/LocalizedTextDto"
           },
           "description": {
-            "description": "Description avec traductions",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/LocalizedTextDto"
-              }
-            ]
+            "$ref": "#/components/schemas/LocalizedTextDto"
+          },
+          "discount": {
+            "$ref": "#/components/schemas/DiscountProductDto"
           }
         },
         "required": [
           "id",
-          "displayNameId",
           "price",
           "stock",
-          "isActive",
           "stockStatus",
+          "isActive",
+          "lowStockThreshold",
           "createdAt",
           "updatedAt",
-          "categories",
           "images",
-          "productDisplayName"
+          "categories",
+          "productDisplayName",
+          "discount"
         ]
       },
       "GetProductsResponseDto": {
@@ -3865,7 +5906,7 @@
           "nodes": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/UpdateProductsResponseDto"
+              "$ref": "#/components/schemas/ProductFullDto"
             }
           }
         },
@@ -3925,6 +5966,16 @@
             ],
             "description": "Statut de stock du produit"
           },
+          "stock": {
+            "type": "number",
+            "example": 100,
+            "description": "Quantité en stock"
+          },
+          "maxQuantityPerOrder": {
+            "type": "object",
+            "example": 10,
+            "description": "Quantité maximale par commande"
+          },
           "price": {
             "type": "number",
             "example": 99.99,
@@ -3946,17 +5997,42 @@
                 }
               }
             }
+          },
+          "discount": {
+            "$ref": "#/components/schemas/DiscountProductDto"
           }
         },
         "required": [
           "id",
           "productDisplayName",
           "stockStatus",
+          "stock",
+          "maxQuantityPerOrder",
           "price",
-          "images"
+          "images",
+          "discount"
         ]
       },
       "GetMobileProductsResponseDto": {
+        "type": "object",
+        "properties": {
+          "pageInfo": {
+            "$ref": "#/components/schemas/MobilePageInfoDto"
+          },
+          "nodes": {
+            "description": "List of items for the current page.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetProductDetailsResponseDto"
+            }
+          }
+        },
+        "required": [
+          "pageInfo",
+          "nodes"
+        ]
+      },
+      "GetProductsByCategoriesResponseDto": {
         "type": "object",
         "properties": {
           "pageInfo": {
@@ -3979,30 +6055,31 @@
         "type": "object",
         "properties": {
           "id": {
-            "type": "string"
-          },
-          "displayNameId": {
-            "type": "string"
-          },
-          "descriptionId": {
-            "type": "string"
+            "type": "string",
+            "example": "uuid"
           },
           "price": {
-            "type": "number"
+            "type": "number",
+            "example": 29.99
           },
           "stock": {
-            "type": "number"
+            "type": "number",
+            "example": 100
+          },
+          "stockStatus": {
+            "type": "string",
+            "example": "IN_STOCK"
           },
           "isActive": {
             "type": "boolean",
             "example": true
           },
-          "stockStatus": {
-            "type": "string"
-          },
           "maxQuantityPerOrder": {
-            "type": "object",
+            "type": "number",
             "nullable": true
+          },
+          "lowStockThreshold": {
+            "type": "number"
           },
           "createdAt": {
             "format": "date-time",
@@ -4011,12 +6088,6 @@
           "updatedAt": {
             "format": "date-time",
             "type": "string"
-          },
-          "categories": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Categories"
-            }
           },
           "images": {
             "type": "array",
@@ -4034,19 +6105,32 @@
                 }
               }
             }
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Categories"
+            }
+          },
+          "displayNameId": {
+            "type": "string"
+          },
+          "descriptionId": {
+            "type": "string"
           }
         },
         "required": [
           "id",
-          "displayNameId",
           "price",
           "stock",
-          "isActive",
           "stockStatus",
+          "isActive",
+          "lowStockThreshold",
           "createdAt",
           "updatedAt",
+          "images",
           "categories",
-          "images"
+          "displayNameId"
         ]
       },
       "CreateProductBodyDto": {
@@ -4082,8 +6166,24 @@
             "example": 50,
             "minimum": 0
           },
-          "maxQuantityPerOrder": {
+          "stockStatus": {
+            "type": "string",
+            "description": "Stock status of the product",
+            "example": "IN_STOCK",
+            "enum": [
+              "IN_STOCK",
+              "LOW_STOCK",
+              "OUT_OF_STOCK"
+            ]
+          },
+          "lowStockThreshold": {
             "type": "number",
+            "description": "Threshold to consider the product as low stock (must be >= 0)",
+            "example": 10,
+            "minimum": 0
+          },
+          "maxQuantityPerOrder": {
+            "type": "object",
             "description": "Quantité maximale autorisée par commande (must be >= 0)",
             "example": 5,
             "minimum": 0
@@ -4128,9 +6228,97 @@
           "displayNameInEn",
           "price",
           "stock",
+          "stockStatus",
+          "lowStockThreshold",
           "isActive",
           "categoryIds",
           "images"
+        ]
+      },
+      "UpdateProductsResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "uuid"
+          },
+          "price": {
+            "type": "number",
+            "example": 29.99
+          },
+          "stock": {
+            "type": "number",
+            "example": 100
+          },
+          "stockStatus": {
+            "type": "string",
+            "example": "IN_STOCK"
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true
+          },
+          "maxQuantityPerOrder": {
+            "type": "number",
+            "nullable": true
+          },
+          "lowStockThreshold": {
+            "type": "number"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "cloudinaryId": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "order": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Categories"
+            }
+          },
+          "productDisplayName": {
+            "$ref": "#/components/schemas/LocalizedTextDto"
+          },
+          "description": {
+            "$ref": "#/components/schemas/LocalizedTextDto"
+          },
+          "discount": {
+            "$ref": "#/components/schemas/DiscountProductDto"
+          }
+        },
+        "required": [
+          "id",
+          "price",
+          "stock",
+          "stockStatus",
+          "isActive",
+          "lowStockThreshold",
+          "createdAt",
+          "updatedAt",
+          "images",
+          "categories",
+          "productDisplayName",
+          "discount"
         ]
       },
       "UpdateProductBodyDto": {
@@ -4166,8 +6354,24 @@
             "example": 50,
             "minimum": 0
           },
-          "maxQuantityPerOrder": {
+          "stockStatus": {
+            "type": "string",
+            "description": "Stock status of the product",
+            "example": "IN_STOCK",
+            "enum": [
+              "IN_STOCK",
+              "LOW_STOCK",
+              "OUT_OF_STOCK"
+            ]
+          },
+          "lowStockThreshold": {
             "type": "number",
+            "description": "Threshold to consider the product as low stock (must be >= 0)",
+            "example": 10,
+            "minimum": 0
+          },
+          "maxQuantityPerOrder": {
+            "type": "object",
             "description": "Quantité maximale autorisée par commande (must be >= 0)",
             "example": 5,
             "minimum": 0
@@ -4207,7 +6411,7 @@
           }
         }
       },
-      "DeleteProductsResponseDto": {
+      "DeleteResponseDto": {
         "type": "object",
         "properties": {
           "deletedCount": {
@@ -4467,19 +6671,6 @@
           }
         }
       },
-      "DeleteCategoriesResponseDto": {
-        "type": "object",
-        "properties": {
-          "deletedCount": {
-            "type": "number",
-            "example": 0,
-            "description": "Number of products deleted"
-          }
-        },
-        "required": [
-          "deletedCount"
-        ]
-      },
       "DeleteCategoriesBodyDto": {
         "type": "object",
         "properties": {
@@ -4674,6 +6865,15 @@
           "mapsUrl": {
             "type": "string"
           },
+          "nationalIdImageUrl": {
+            "type": "string"
+          },
+          "legalDocumentUrl": {
+            "type": "string"
+          },
+          "legalVerificationStatus": {
+            "type": "string"
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -4710,6 +6910,9 @@
           "profile": {
             "$ref": "#/components/schemas/ProfileResponseDto"
           },
+          "orderCount": {
+            "type": "number"
+          },
           "createdAt": {
             "format": "date-time",
             "type": "string"
@@ -4725,9 +6928,39 @@
           "email",
           "isVerified",
           "accountStatus",
+          "orderCount",
           "createdAt",
           "updatedAt"
         ]
+      },
+      "UpdateMeBodyDto": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string"
+          },
+          "shopName": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "postalCode": {
+            "type": "string"
+          },
+          "mapsUrl": {
+            "type": "string"
+          },
+          "nationalIdImageUrl": {
+            "type": "string"
+          },
+          "legalDocumentUrl": {
+            "type": "string"
+          }
+        }
       },
       "GetCustomersResponseDto": {
         "type": "object",
@@ -4745,6 +6978,1253 @@
         "required": [
           "pageInfo",
           "nodes"
+        ]
+      },
+      "CustomerOrderSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "orderNumber": {
+            "type": "string",
+            "example": "#ORD-2026-001"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "CONFIRMED",
+              "SHIPPED",
+              "DELIVERED",
+              "CANCELLED",
+              "REFUNDED"
+            ]
+          },
+          "totalAmount": {
+            "type": "number"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "orderNumber",
+          "status",
+          "totalAmount",
+          "createdAt"
+        ]
+      },
+      "GetCustomerOrdersResponseDto": {
+        "type": "object",
+        "properties": {
+          "pageInfo": {
+            "$ref": "#/components/schemas/PageInfoDto"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CustomerOrderSummaryDto"
+            }
+          }
+        },
+        "required": [
+          "pageInfo",
+          "nodes"
+        ]
+      },
+      "UpdateVerificationStatusDto": {
+        "type": "object",
+        "properties": {
+          "legalVerificationStatus": {
+            "type": "string",
+            "description": "The new legal verification status of the customer",
+            "enum": [
+              "NOT_SUBMITTED",
+              "PENDING",
+              "APPROVED",
+              "REJECTED"
+            ]
+          }
+        },
+        "required": [
+          "legalVerificationStatus"
+        ]
+      },
+      "PromotionCategoryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "clxyz...",
+            "description": "Category ID"
+          },
+          "categoryDisplayName": {
+            "description": "Nom de la catégorie avec traductions",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "categoryDisplayName"
+        ]
+      },
+      "CreateDiscountResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "discountValue": {
+            "type": "number"
+          },
+          "discountType": {
+            "type": "string",
+            "enum": [
+              "PERCENTAGE",
+              "AMOUNT"
+            ]
+          },
+          "startDate": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "endDate": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "productCount": {
+            "type": "number"
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetProductDetailsResponseDto"
+            }
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PromotionCategoryDto"
+            }
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "discountValue",
+          "discountType",
+          "startDate",
+          "endDate",
+          "status",
+          "productCount",
+          "products",
+          "categories",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CreateDiscountBodyDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Summer Sale",
+            "description": "Name of the discount"
+          },
+          "discountType": {
+            "type": "string",
+            "example": "PERCENTAGE",
+            "description": "Type of discount"
+          },
+          "discountValue": {
+            "type": "number",
+            "example": 20,
+            "description": "Value of the discount"
+          },
+          "startDate": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2023-06-01T00:00:00.000Z",
+            "description": "Start date of the Discount"
+          },
+          "endDate": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2023-06-30T23:59:59.000Z",
+            "description": "End date of the Discount"
+          },
+          "productIds": {
+            "example": [
+              "product-1",
+              "product-2"
+            ],
+            "description": "List of product IDs associated with the Discount",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "discountType",
+          "discountValue",
+          "startDate",
+          "endDate",
+          "productIds"
+        ]
+      },
+      "GetDiscountsResponseDto": {
+        "type": "object",
+        "properties": {
+          "pageInfo": {
+            "$ref": "#/components/schemas/PageInfoDto"
+          },
+          "nodes": {
+            "$ref": "#/components/schemas/CreateDiscountResponseDto"
+          }
+        },
+        "required": [
+          "pageInfo",
+          "nodes"
+        ]
+      },
+      "GetMobileDiscountsResponseDto": {
+        "type": "object",
+        "properties": {
+          "pageInfo": {
+            "$ref": "#/components/schemas/MobilePageInfoDto"
+          },
+          "nodes": {
+            "description": "List of items for the current page.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetProductDetailsResponseDto"
+            }
+          }
+        },
+        "required": [
+          "pageInfo",
+          "nodes"
+        ]
+      },
+      "UpdateDiscountBodyDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "Summer Sale",
+            "description": "Name of the Discount"
+          },
+          "discountType": {
+            "type": "string",
+            "example": "PERCENTAGE",
+            "enum": [
+              "PERCENTAGE",
+              "AMOUNT"
+            ]
+          },
+          "discountValue": {
+            "type": "number",
+            "example": 20
+          },
+          "startDate": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-06-01T00:00:00.000Z"
+          },
+          "endDate": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-06-30T23:59:59.000Z"
+          },
+          "productIds": {
+            "example": [
+              "uuid1",
+              "uuid2"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Object": {
+        "type": "object",
+        "properties": {}
+      },
+      "DeleteDiscountsBodyDto": {
+        "type": "object",
+        "properties": {
+          "discountIds": {
+            "example": [
+              "clx1234abc",
+              "clx5678def"
+            ],
+            "description": "List of Discount IDs to delete",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "discountIds"
+        ]
+      },
+      "CartItemProductResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "displayProductName": {
+            "$ref": "#/components/schemas/LocalizedTextDto"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "originalPrice": {
+            "type": "number"
+          },
+          "stock": {
+            "type": "number"
+          },
+          "maxQuantityPerOrder": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "displayProductName",
+          "images",
+          "originalPrice",
+          "stock",
+          "maxQuantityPerOrder"
+        ]
+      },
+      "CartItemDiscountDto": {
+        "type": "object",
+        "properties": {
+          "discountId": {
+            "type": "string"
+          },
+          "discountType": {
+            "type": "string",
+            "enum": [
+              "PERCENTAGE",
+              "AMOUNT"
+            ]
+          },
+          "discountValue": {
+            "type": "number"
+          },
+          "discountAmountPerUnit": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "discountId",
+          "discountType",
+          "discountValue",
+          "discountAmountPerUnit"
+        ]
+      },
+      "CartItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "productId": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "product": {
+            "$ref": "#/components/schemas/CartItemProductResponseDto"
+          },
+          "discount": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CartItemDiscountDto"
+              }
+            ]
+          },
+          "unitPriceAfterDiscount": {
+            "type": "number"
+          },
+          "subtotalOriginal": {
+            "type": "number"
+          },
+          "subtotalAfterDiscount": {
+            "type": "number"
+          },
+          "subtotalDiscount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "productId",
+          "quantity",
+          "product",
+          "discount",
+          "unitPriceAfterDiscount",
+          "subtotalOriginal",
+          "subtotalAfterDiscount",
+          "subtotalDiscount"
+        ]
+      },
+      "CartSummaryDto": {
+        "type": "object",
+        "properties": {
+          "totalOriginal": {
+            "type": "number",
+            "description": "Sum of all originalPrice × quantity"
+          },
+          "totalDiscount": {
+            "type": "number",
+            "description": "Sum of all discounts across items"
+          },
+          "totalAfterDiscount": {
+            "type": "number",
+            "description": "Amount to pay after all discounts"
+          },
+          "itemCount": {
+            "type": "number"
+          },
+          "minOrderAmount": {
+            "type": "number",
+            "nullable": true,
+            "description": "Minimum order amount required to place an order"
+          }
+        },
+        "required": [
+          "totalOriginal",
+          "totalDiscount",
+          "totalAfterDiscount",
+          "itemCount",
+          "minOrderAmount"
+        ]
+      },
+      "AddToCartResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartItemDto"
+            }
+          },
+          "summary": {
+            "$ref": "#/components/schemas/CartSummaryDto"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "items",
+          "summary",
+          "updatedAt"
+        ]
+      },
+      "AddToCartDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "example": "clx123abc",
+            "description": "Product ID to add"
+          },
+          "quantity": {
+            "type": "number",
+            "example": 1,
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "productId",
+          "quantity"
+        ]
+      },
+      "UpdateCartItemDto": {
+        "type": "object",
+        "properties": {
+          "delta": {
+            "type": "number",
+            "example": 2,
+            "description": "Positive to increment, negative to decrement. Cannot be 0.",
+            "minimum": -100,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "delta"
+        ]
+      },
+      "GetMobileCartResponseDto": {
+        "type": "object",
+        "properties": {
+          "pageInfo": {
+            "$ref": "#/components/schemas/MobilePageInfoDto"
+          },
+          "nodes": {
+            "description": "List of items for the current page.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartItemDto"
+            }
+          },
+          "summary": {
+            "$ref": "#/components/schemas/CartSummaryDto"
+          }
+        },
+        "required": [
+          "pageInfo",
+          "nodes",
+          "summary"
+        ]
+      },
+      "deleteCartItemsBodyDto": {
+        "type": "object",
+        "properties": {
+          "cartItemIds": {
+            "description": "Array of cart item IDs to remove",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "cartItemIds"
+        ]
+      },
+      "SettingsResponseDto": {
+        "type": "object",
+        "properties": {
+          "minOrderAmount": {
+            "type": "object",
+            "example": 500,
+            "nullable": true,
+            "description": "Montant minimum par commande (null = pas de minimum)"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "updatedAt"
+        ]
+      },
+      "UpdateSettingsDto": {
+        "type": "object",
+        "properties": {
+          "minOrderAmount": {
+            "type": "object",
+            "example": 500,
+            "description": "Montant minimum (en DZD) requis pour passer une commande. Mettre à null pour désactiver.",
+            "minimum": 0,
+            "nullable": true
+          }
+        }
+      },
+      "OrderItemProductDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "displayProductName": {
+            "$ref": "#/components/schemas/LocalizedTextDto"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "displayProductName",
+          "images"
+        ]
+      },
+      "OrderItemResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "productId": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "unitPrice": {
+            "type": "number"
+          },
+          "unitPriceAfterDiscount": {
+            "type": "number"
+          },
+          "discountAmountPerUnit": {
+            "type": "number"
+          },
+          "subtotalOriginal": {
+            "type": "number"
+          },
+          "subtotalAfterDiscount": {
+            "type": "number"
+          },
+          "product": {
+            "$ref": "#/components/schemas/OrderItemProductDto"
+          }
+        },
+        "required": [
+          "id",
+          "productId",
+          "quantity",
+          "unitPrice",
+          "unitPriceAfterDiscount",
+          "discountAmountPerUnit",
+          "subtotalOriginal",
+          "subtotalAfterDiscount",
+          "product"
+        ]
+      },
+      "OrderSummaryDto": {
+        "type": "object",
+        "properties": {
+          "totalOriginal": {
+            "type": "number"
+          },
+          "totalDiscount": {
+            "type": "number"
+          },
+          "totalAmount": {
+            "type": "number"
+          },
+          "itemCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "totalOriginal",
+          "totalDiscount",
+          "totalAmount",
+          "itemCount"
+        ]
+      },
+      "CreateOrderResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "orderNumber": {
+            "type": "string",
+            "example": "#ORD-2026-001"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "CONFIRMED",
+              "SHIPPED",
+              "DELIVERED",
+              "CANCELLED",
+              "REFUNDED"
+            ]
+          },
+          "internalNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderItemResponseDto"
+            }
+          },
+          "summary": {
+            "$ref": "#/components/schemas/OrderSummaryDto"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "orderNumber",
+          "status",
+          "items",
+          "summary",
+          "createdAt"
+        ]
+      },
+      "CreateOrderDto": {
+        "type": "object",
+        "properties": {
+          "internalNote": {
+            "type": "string",
+            "example": "Livrer avant 18h, sonnette en panne.",
+            "description": "Note interne visible uniquement par le client et le support",
+            "maxLength": 500
+          }
+        }
+      },
+      "UpdateOrderStatusResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "orderNumber": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "CONFIRMED",
+              "SHIPPED",
+              "DELIVERED",
+              "CANCELLED",
+              "REFUNDED"
+            ]
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "orderNumber",
+          "status",
+          "updatedAt"
+        ]
+      },
+      "UpdateOrderStatusDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "CONFIRMED",
+              "SHIPPED",
+              "DELIVERED",
+              "CANCELLED",
+              "REFUNDED"
+            ],
+            "example": "CONFIRMED"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "OrderStatusHistoryEntryDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "CONFIRMED",
+              "SHIPPED",
+              "DELIVERED",
+              "CANCELLED",
+              "REFUNDED"
+            ]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "createdAt"
+        ]
+      },
+      "OrderStatusResponseDto": {
+        "type": "object",
+        "properties": {
+          "orderNumber": {
+            "type": "string",
+            "example": "#ORD-2026-001"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "CONFIRMED",
+              "SHIPPED",
+              "DELIVERED",
+              "CANCELLED",
+              "REFUNDED"
+            ]
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderStatusHistoryEntryDto"
+            }
+          }
+        },
+        "required": [
+          "orderNumber",
+          "status",
+          "updatedAt",
+          "history"
+        ]
+      },
+      "OrderCardDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "orderNumber": {
+            "type": "string",
+            "example": "#ORD-2026-001"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "CONFIRMED",
+              "SHIPPED",
+              "DELIVERED",
+              "CANCELLED",
+              "REFUNDED"
+            ]
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "orderNumber",
+          "status",
+          "createdAt"
+        ]
+      },
+      "GetMyOrdersResponseDto": {
+        "type": "object",
+        "properties": {
+          "pageInfo": {
+            "$ref": "#/components/schemas/MobilePageInfoDto"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderCardDto"
+            }
+          }
+        },
+        "required": [
+          "pageInfo",
+          "nodes"
+        ]
+      },
+      "OrderItemsPageDto": {
+        "type": "object",
+        "properties": {
+          "pageInfo": {
+            "$ref": "#/components/schemas/MobilePageInfoDto"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderItemResponseDto"
+            }
+          }
+        },
+        "required": [
+          "pageInfo",
+          "nodes"
+        ]
+      },
+      "GetMyOrderResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "orderNumber": {
+            "type": "string",
+            "example": "#ORD-2026-001"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "CONFIRMED",
+              "SHIPPED",
+              "DELIVERED",
+              "CANCELLED",
+              "REFUNDED"
+            ]
+          },
+          "internalNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "summary": {
+            "$ref": "#/components/schemas/OrderSummaryDto"
+          },
+          "items": {
+            "$ref": "#/components/schemas/OrderItemsPageDto"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "orderNumber",
+          "status",
+          "summary",
+          "items",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "DashboardOrderCardDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "orderNumber": {
+            "type": "string",
+            "example": "#ORD-2026-001"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "CONFIRMED",
+              "SHIPPED",
+              "DELIVERED",
+              "CANCELLED",
+              "REFUNDED"
+            ]
+          },
+          "totalAmount": {
+            "type": "number"
+          },
+          "itemCount": {
+            "type": "number"
+          },
+          "username": {
+            "type": "string"
+          },
+          "internalNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "orderNumber",
+          "status",
+          "totalAmount",
+          "itemCount",
+          "username",
+          "createdAt"
+        ]
+      },
+      "GetOrdersDashboardResponseDto": {
+        "type": "object",
+        "properties": {
+          "pageInfo": {
+            "$ref": "#/components/schemas/PageInfoDto"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DashboardOrderCardDto"
+            }
+          }
+        },
+        "required": [
+          "pageInfo",
+          "nodes"
+        ]
+      },
+      "DashboardOrderCustomerDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          },
+          "phoneNumber": {
+            "type": "string"
+          },
+          "isVerified": {
+            "type": "boolean"
+          },
+          "shopName": {
+            "type": "string",
+            "nullable": true
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          },
+          "mapsUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "city": {
+            "type": "string",
+            "nullable": true
+          },
+          "postalCode": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "phoneNumber",
+          "isVerified",
+          "shopName",
+          "address",
+          "mapsUrl",
+          "city",
+          "postalCode"
+        ]
+      },
+      "GetOrderDashboardResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "orderNumber": {
+            "type": "string",
+            "example": "#ORD-2026-001"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "CONFIRMED",
+              "SHIPPED",
+              "DELIVERED",
+              "CANCELLED",
+              "REFUNDED"
+            ]
+          },
+          "internalNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderItemResponseDto"
+            }
+          },
+          "summary": {
+            "$ref": "#/components/schemas/OrderSummaryDto"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/DashboardOrderCustomerDto"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "orderNumber",
+          "status",
+          "items",
+          "summary",
+          "customer",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "ActivityItemDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "NEW_ORDER",
+              "NEW_CUSTOMER",
+              "ORDER_STATUS_CHANGED"
+            ]
+          },
+          "actorType": {
+            "type": "string",
+            "enum": [
+              "CUSTOMER",
+              "SUPPORT"
+            ]
+          },
+          "username": {
+            "type": "string",
+            "example": "john_doe"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "orderNumber": {
+            "type": "string",
+            "example": "#ORD-2026-001"
+          },
+          "orderStatus": {
+            "type": "string",
+            "example": "CONFIRMED"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "actorType",
+          "username",
+          "userId",
+          "createdAt"
+        ]
+      },
+      "RecentActivityResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityItemDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "UserActivityItemDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "CREATED_PRODUCT",
+              "UPDATED_PRODUCT",
+              "CREATED_CATEGORY",
+              "UPDATED_CATEGORY",
+              "CREATED_DISCOUNT",
+              "UPDATED_DISCOUNT"
+            ]
+          },
+          "entityId": {
+            "type": "string"
+          },
+          "entityName": {
+            "type": "string",
+            "example": "Running Shoes"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "entityId",
+          "entityName",
+          "createdAt"
+        ]
+      },
+      "UserActivityResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserActivityItemDto"
+            }
+          }
+        },
+        "required": [
+          "items"
         ]
       }
     }

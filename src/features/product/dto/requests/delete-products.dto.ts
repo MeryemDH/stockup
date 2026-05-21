@@ -23,5 +23,5 @@ export class DeleteProductsBodyDto {
     each: true,
     message: VALIDATION_MESSAGES.product.productIds.string,
   })
-  productIds: string[];
+  productIds!: string[];
 }

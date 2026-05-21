@@ -342,16 +342,6 @@ export class MobileAuthService {
       user: this.formatUser(user),
     };
   }
-  /*************************************getMe***********************************/
-
-  /**
-   * Retrieves the current authenticated user's profile information.
-   * @param user - MobileUser object containing user information
-   * @returns Promise with GetMeResponseDto containing user profile information
-   */
-  async getMe(user: MobileUser): Promise<GetMeResponseDto> {
-    return this.formatUser(user);
-  }
   /*************************************signOut***********************************/
   async mobileSignOut(
     refreshToken: string | undefined,

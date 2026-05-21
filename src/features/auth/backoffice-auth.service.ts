@@ -87,7 +87,7 @@ export class BackOfficeAuthService {
 
     return {
       accessToken,
-      user: this.daschboardUser(user),
+      user: this.dashboardUser(user),
     };
   }
 
@@ -142,7 +142,7 @@ export class BackOfficeAuthService {
 
     this.setRefreshTokenCookie(res, newRefreshToken);
 
-    return { accessToken: newAccessToken, user: this.daschboardUser(user) };
+    return { accessToken: newAccessToken, user: this.dashboardUser(user) };
   }
   async revokeAllUserTokens(userId: string): Promise<void> {
     await this.databaseService.refreshToken.updateMany({
@@ -324,7 +324,7 @@ export class BackOfficeAuthService {
 
     return { passwordIsReset: true };
   }
-  private daschboardUser(user: SafeUser) {
+  private dashboardUser(user: SafeUser) {
     return {
       id: user.id,
       username: user.username,

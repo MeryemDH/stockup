@@ -8,7 +8,6 @@ import {
   Body,
   Res,
   UseGuards,
-  Get,
   Req,
   Patch,
 } from '@nestjs/common';
@@ -38,8 +37,6 @@ import { VerifyPinBodyDto } from './dto/requests/verify-pin.dto';
 import { VerifyPinResponseDto } from './dto/responses/verify-pin.dto';
 import { ResendPinBodyDto } from './dto/requests/resend-pin.dto';
 import { ResendPinResponseDto } from './dto/responses/resend-pin.dto';
-import { Roles } from 'src/common/decorators/roles.decorator';
-import { Role } from 'src/utils/enums';
 import { MobileAuthService } from './mobile-auth.service';
 import { MobileSignInResponseDto } from './dto/responses/sign-in-mobile.dto';
 import { MobileLocalGuard } from 'src/common/guards/mobile-local-auth.guard';
@@ -237,22 +234,6 @@ export class AuthController {
     return this.MobileAuthService.mobileRefreshTokens(JwtRefreshPayload);
   }
 
-  /*************************************MobileGetMe***********************************/
-  @Get(AUTH_ROUTE.ME.path)
-  @ResponseMessage(AUTH_ROUTE.ME.responseMessage)
-  @Roles(Role.CUSTOMER)
-  @SwaggerResponse({
-    ...AUTH_ROUTE.ME,
-    type: GetMeResponseDto,
-  })
-  /**
-   * Get the current authenticated user's profile information.
-   * @param user - SafeUser object containing user information
-   * @returns Promise with user profile information
-   */
-  getMe(@CurrentUser() user: MobileUser): Promise<GetMeResponseDto> {
-    return this.MobileAuthService.getMe(user);
-  }
   /*************************************MobileSignOut***********************************/
   @Post(AUTH_ROUTE.SIGN_OUT.mobilePath)
   @ResponseMessage(AUTH_ROUTE.SIGN_OUT.responseMessage)

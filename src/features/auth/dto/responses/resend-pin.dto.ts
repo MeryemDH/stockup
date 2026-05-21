@@ -9,8 +9,8 @@ import { ApiProperty } from '@nestjs/swagger';
 /* -------------------------------------------------------------------------- */
 export class ResendPinResponseDto {
   @ApiProperty({ example: true })
-  pinCodeIsSent: boolean;
+  pinCodeIsSent!: boolean;
 
   @ApiProperty({ example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...' })
-  verificationToken: string;
+  verificationToken!: string;
 }

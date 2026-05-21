@@ -14,18 +14,18 @@ export class MobilePageInfoDto {
     description:
       'Cursor (id) to pass as ?cursor=... for the next page, or null if none.',
   })
-  nextCursor: string | null;
+  nextCursor!: string | null;
 
   @ApiProperty({ type: Boolean })
-  hasNextPage: boolean;
+  hasNextPage!: boolean;
 }
 export class GetMobileResponseDto<T> {
   @ApiProperty({ type: MobilePageInfoDto })
-  pageInfo: MobilePageInfoDto;
+  pageInfo!: MobilePageInfoDto;
 
   @ApiProperty({
     isArray: true,
     description: 'List of items for the current page.',
   })
-  nodes: T[];
+  nodes!: T[];
 }

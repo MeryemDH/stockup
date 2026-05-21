@@ -24,7 +24,7 @@ export class MobileSignInBodyDto {
   @IsString()
   @IsNotEmpty({ message: VALIDATION_MESSAGES.phone.required })
   @Matches(PHONE_NUMBER_REGEX, { message: VALIDATION_MESSAGES.phone.invalid })
-  phoneNumber: string;
+  phoneNumber!: string;
 
   @ApiProperty({ example: 'P@ssw0rd!', description: 'Password (8–50 chars)' })
   @IsString()
@@ -32,5 +32,5 @@ export class MobileSignInBodyDto {
   @MinLength(8, { message: VALIDATION_MESSAGES.password.minLength })
   @MaxLength(50, { message: VALIDATION_MESSAGES.password.maxLength })
   @Matches(PASSWORD_REGEX, { message: VALIDATION_MESSAGES.password.weak })
-  password: string;
+  password!: string;
 }

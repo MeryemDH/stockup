@@ -2,12 +2,17 @@
 /*                                Dependencies                                */
 /* ************************************************************************** */
 import { ApiProperty } from '@nestjs/swagger';
+import { PageInfoDto } from 'src/common/dto/responses/paginated-response.dto';
+import { CreateDiscountResponseDto } from './create-discount.dto';
 
 /* -------------------------------------------------------------------------- */
-/*                         Delete Products Response DTO                       */
+/*                     Get All Discounts Response DTO                         */
 /* -------------------------------------------------------------------------- */
 
-export class DeleteCategoriesResponseDto {
-  @ApiProperty({ example: 0, description: 'Number of products deleted' })
-  deletedCount: number;
+export class GetDiscountsResponseDto {
+  @ApiProperty({ type: PageInfoDto })
+  pageInfo!: PageInfoDto;
+
+  @ApiProperty({ type: CreateDiscountResponseDto })
+  nodes!: CreateDiscountResponseDto[];
 }

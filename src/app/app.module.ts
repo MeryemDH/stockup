@@ -22,6 +22,11 @@ import { twilioConfig } from 'src/config/twilio.config';
 import { UploadModule } from 'src/common/modules/upload/upload.module';
 import { InternalUsersModule } from 'src/features/internal-users/internal-users.module';
 import { CustomersModule } from 'src/features/customers/customers.module';
+import { CartModule } from 'src/features/cart/cart.module';
+import { DiscountsModule } from 'src/features/discounts/discounts.module';
+import { OrdersModule } from 'src/features/orders/orders.module';
+import { SettingsModule } from 'src/features/settings/settings.module';
+import { DashboardModule } from 'src/features/dashboard/dashboard.module';
 
 /* -------------------------------------------------------------------------- */
 /*                                 App Module                                  */
@@ -42,7 +47,9 @@ import { CustomersModule } from 'src/features/customers/customers.module';
       cache: true,
       isGlobal: true,
       // In K8s (production and staging), variables are injected via Secrets — no .env file exists.
-      ignoreEnvFile: ['production', 'staging'].includes(process.env.NODE_ENV || ''),
+      ignoreEnvFile: ['production', 'staging'].includes(
+        process.env.NODE_ENV || '',
+      ),
       envFilePath: `.env.${process.env.NODE_ENV || 'development'}`,
       load: [databaseConfig, authConfig, twilioConfig],
     }),
@@ -56,15 +63,20 @@ import { CustomersModule } from 'src/features/customers/customers.module';
     UploadModule,
     InternalUsersModule,
     CustomersModule,
+    DiscountsModule,
+    CartModule,
+    OrdersModule,
+    SettingsModule,
+    DashboardModule,
   ],
 
   /* ------------------------------------------------------------------------ */
-  /*                              Controllers                                  */
+  /*                              Controllers                                 */
   /* ------------------------------------------------------------------------ */
   controllers: [AppController],
 
   /* ------------------------------------------------------------------------ */
-  /*                                Providers                                   */
+  /*                                Providers                                 */
   /* ------------------------------------------------------------------------ */
   providers: [
     AppService,
