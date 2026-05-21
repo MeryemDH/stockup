@@ -42,26 +42,10 @@ enum NotificationChannel {
   WHATSAPP
 }
 
-enum NotificationType {
-  ORDER_PLACED
-  ORDER_STATUS_CHANGED
-  LOW_STOCK
-  OUT_OF_STOCK
-  NEW_ORDER
-  PROMOTION
-}
 
-enum CustomNotificationStatus {
-  SCHEDULED
-  SENT
-  FAILED
-}
 
-enum DevicePlatform {
-  ANDROID
-  IOS
-  WEB
-}
+
+
 
 enum LanguageCode {
   FR
@@ -146,9 +130,6 @@ model User {
   refreshTokens         RefreshToken[]
   resetTokens           ResetToken[]
   orders                Order[]
-  deviceTokens          DeviceToken[]
-  notifications         Notification[]
-  customNotifications   CustomNotification[]
 }
 
 model Profile {
