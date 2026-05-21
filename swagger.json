@@ -8152,7 +8152,6 @@
           },
           "discount": {
             "nullable": true,
-            "type": "object",
             "allOf": [
               {
                 "$ref": "#/components/schemas/CartItemDiscountDto"
