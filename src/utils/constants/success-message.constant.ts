@@ -90,15 +90,13 @@ export const SUCCESS_MESSAGES = {
     updated: 'Custom notification updated successfully',
     deleted: 'Custom notification(s) deleted successfully',
   },
-   interaction: {
-  created: 'Interaction tracked successfully',
-  retrievedAll: 'Interactions retrieved successfully',
-  dashboardRetrieved: 'Interactions analytics retrieved successfully',
-},
-recommendation: {
-  retrievedAll: 'Recommendations retrieved successfully',
-  dashboardRetrieved: 'Recommendations retrieved successfully',
-},
-
-
+  interaction: {
+    created: 'Interaction tracked successfully',
+    retrievedAll: 'Interactions retrieved successfully',
+    dashboardRetrieved: 'Interactions analytics retrieved successfully',
+  },
+  recommendation: {
+    retrievedAll: 'Recommendations retrieved successfully',
+    dashboardRetrieved: 'Recommendations retrieved successfully',
+  },
 };

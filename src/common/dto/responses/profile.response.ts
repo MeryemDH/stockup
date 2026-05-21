@@ -1,4 +1,3 @@
-
 /* ************************************************************************** */
 /*                                Dependencies                                */
 /* ************************************************************************** */
@@ -29,7 +28,6 @@ export class ProfileResponseDto {
 
   @ApiPropertyOptional()
   mapsUrl?: string;
-
 
   @ApiPropertyOptional()
   nationalIdImageUrl?: string;

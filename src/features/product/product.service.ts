@@ -24,7 +24,6 @@ import {
   ProductDetailsPayload,
 } from './constants/product.selects';
 import { GetMobileProductsResponseDto } from './dto/responses/get-products-mobile.dto';
-
 import { GetProductsByCategoriesResponseDto } from './dto/responses/get-products-by-categories.dto';
 import { GetMobileQueryWithCategoryDto } from 'src/common/dto/requests/get-mobile-query.dto';
 import { GetProductsByCategoriesQueryDto } from './dto/requests/get-products-by-categories.dto';
@@ -34,7 +33,6 @@ import { applyDiscount } from 'src/utils/helpers/apply-discount.helper';
 import { LanguageCode } from 'src/utils/enums';
 import { DeleteResponseDto } from 'src/common/dto/responses/delete.dto';
 import { ProductFullDto } from './dto/responses/product-full.dto';
-import { GetMobileQueryDto } from 'src/common/dto/requests/get-mobile-querry.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                              Product Service                               */

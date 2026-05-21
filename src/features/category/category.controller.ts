@@ -81,7 +81,6 @@ export class CategoryController {
    */
   findAllMobile(
     @Query() query: GetMobileQueryWithCategoryDto,
-
     @CurrentLang() lang: LanguageCode,
   ): Promise<GetMobileCategoriesResponseDto> {
     return this.categoryService.findAllMobile(query, lang);
@@ -181,12 +180,11 @@ export class CategoryController {
    * Hard-deletes one or more categories.
    *
    * @param deleteCategoriesBodyDto - The request with category IDs array.
-   * @returns A Promise with a DeleteCategoriesResponseDto containing deleted count.
+   * @returns A Promise with a DeleteResponseDto containing deleted count.
    * @throws AppException if one or more category IDs do not exist.
    */
   delete(
     @Body() deleteCategoriesBodyDto: DeleteCategoriesBodyDto,
-
   ): Promise<DeleteResponseDto> {
     return this.categoryService.delete(deleteCategoriesBodyDto);
   }
