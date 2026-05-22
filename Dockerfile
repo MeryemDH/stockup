@@ -10,6 +10,10 @@ COPY package*.json pnpm-lock.yaml ./
 RUN pnpm install
 
 COPY . .
+ARG VITE_ENV
+ARG VITE_CRYPTO_JS_SECRET
+ENV VITE_ENV=$VITE_ENV
+ENV VITE_CRYPTO_JS_SECRET=$VITE_CRYPTO_JS_SECRET
 
 RUN pnpm run build
 
