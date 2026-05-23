@@ -15,10 +15,8 @@ jobs:
   build-and-push:
     name: Build and Push Docker Image
     runs-on: ubuntu-latest
-
     outputs:
       digest: ${{ steps.build_push.outputs.digest }}
-
     permissions:
       contents: read
       packages: write

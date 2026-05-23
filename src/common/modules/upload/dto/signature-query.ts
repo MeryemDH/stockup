@@ -17,4 +17,9 @@ export class SignatureQueryDto {
   @IsOptional()
   @IsString()
   folder?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  public_id?: string;
 }

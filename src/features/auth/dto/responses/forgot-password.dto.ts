@@ -8,8 +8,8 @@ import { ApiProperty } from '@nestjs/swagger';
 /* -------------------------------------------------------------------------- */
 export class ForgotPasswordResponseDto {
   @ApiProperty({ example: 'user@example.com' })
-  email: string;
+  email!: string;
 
   @ApiProperty({ example: true })
-  isEmailSent: boolean;
+  isEmailSent!: boolean;
 }

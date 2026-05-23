@@ -342,16 +342,6 @@ export class MobileAuthService {
       user: this.formatUser(user),
     };
   }
-  /*************************************getMe***********************************/
-
-  /**
-   * Retrieves the current authenticated user's profile information.
-   * @param user - MobileUser object containing user information
-   * @returns Promise with GetMeResponseDto containing user profile information
-   */
-  async getMe(user: MobileUser): Promise<GetMeResponseDto> {
-    return this.formatUser(user);
-  }
   /*************************************signOut***********************************/
   async mobileSignOut(
     refreshToken: string | undefined,
@@ -368,48 +358,51 @@ export class MobileAuthService {
     return { refreshTokenIsCleared: true };
   }
 
-  /*************************************forgotPassword***********************************/
-  async mobileForgotPassword(
-    mobileForgotPasswordDto: MobileForgotPasswordDto,
-  ): Promise<MobileForgotPasswordResponseDto> {
-    const profile = await this.databaseService.profile.findUnique({
-      where: { phoneNumber: mobileForgotPasswordDto.phoneNumber },
-      include: { user: true },
-    });
+ /*************************************forgotPassword***********************************/
 
-    if (!profile) {
-      return { pinCodeIsSent: true, verificationToken: '' };
-    }
+async mobileForgotPassword(
+  mobileForgotPasswordDto: MobileForgotPasswordDto,
+): Promise<MobileForgotPasswordResponseDto> {
+  const { phoneNumber } = mobileForgotPasswordDto;
 
-    checkUserStatus(profile.user.accountStatus);
+  const profile = await this.databaseService.profile.findUnique({
+    where: { phoneNumber },
+    include: { user: true },
+  });
 
-    if (!profile.user.isVerified) {
-      throw new AppException(ERRORS.auth.accountNotVerified);
-    }
-
-    const pin = generatePin();
-    const hashedPin = await this.hashValueHelper.hashValue(pin);
-
-    await this.databaseService.user.update({
-      where: { id: profile.user.id },
-      data: {
-        pinCode: hashedPin,
-        pinExpiresAt: getPinExpiry(),
-      },
-    });
-
-    const verificationToken = this.jwtHelper.generateVerificationToken({
-      phoneNumber: mobileForgotPasswordDto.phoneNumber,
-    });
-
-    await this.otpService.sendOtp(
-      mobileForgotPasswordDto.phoneNumber,
-      pin,
-      profile.notificationChannel,
-    );
-
-    return { pinCodeIsSent: true, verificationToken };
+  if (!profile) {
+    return { pinCodeIsSent: true, verificationToken: '' };
   }
+
+  checkUserStatus(profile.user.accountStatus);
+
+  if (!profile.user.isVerified) {
+    throw new AppException(ERRORS.auth.accountNotVerified);
+  }
+
+  const pin = generatePin();
+  const hashedPin = await this.hashValueHelper.hashValue(pin);
+
+  await this.databaseService.user.update({
+    where: { id: profile.user.id },
+    data: {
+      pinCode: hashedPin,
+      pinExpiresAt: getPinExpiry(),
+    },
+  });
+
+  const verificationToken = this.jwtHelper.generateVerificationToken({
+  phoneNumber: mobileForgotPasswordDto.phoneNumber,
+});
+
+  await this.otpService.sendOtp(
+  mobileForgotPasswordDto.phoneNumber,
+  pin,
+  mobileForgotPasswordDto.notificationChannel,
+);
+
+  return { pinCodeIsSent: true, verificationToken };
+}
   /*************************************verifyResetPin***********************************/
 
   async mobileVerifyResetPin(

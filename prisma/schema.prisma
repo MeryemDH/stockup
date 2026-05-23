@@ -6,167 +6,17 @@ datasource db {
   provider = "postgresql"
 }
 
-model TranslationKey {
-  id                   String        @id @default(cuid())
-  createdAt            DateTime      @default(now())
-  updatedAt            DateTime      @updatedAt
-  categoryDescriptions Category[]    @relation("CategoryDescription")
-  categoryDisplayNames Category[]    @relation("CategoryDisplayName")
-  productDescriptions  Product[]     @relation("ProductDescription")
-  productDisplayNames  Product[]     @relation("ProductDisplayName")
-  translations         Translation[]
+/* ************************************************************************ */
+/*                                  Enums                                   */
+/* ************************************************************************ */
+enum DiscountStatus {
+  ACTIVE      //  (startDate <= now <= endDate)
+  SCHEDULED   //  (startDate > now)
+  EXPIRED     //  (endDate < now)
 }
-
-model Translation {
-  id               String         @id @default(cuid())
-  text             String
-  language         LanguageCode
-  translationKeyId String
-  createdAt        DateTime       @default(now())
-  updatedAt        DateTime       @updatedAt
-  translationKey   TranslationKey @relation(fields: [translationKeyId], references: [id], onDelete: Cascade)
-
-  @@unique([translationKeyId, language])
-  @@index([language])
-}
-
-model User {
-  id                String         @id @default(cuid())
-  email             String?        @unique
-  password          String
-  role              Role           @default(CUSTOMER)
-  createdAt         DateTime       @default(now())
-  updatedAt         DateTime       @updatedAt
-  deletedAt         DateTime?
-  accountStatus     AccountStatus  @default(ACTIVE)
-  passwordChangedAt DateTime?
-  isVerified        Boolean        @default(false)
-  pinCode           String?
-  pinExpiresAt      DateTime?
-  username          String
-  categoriesCreated Category[]     @relation("CategoryCreatedBy")
-  categoriesUpdated Category[]     @relation("CategoryUpdatedBy")
-  productsCreated   Product[]      @relation("ProductCreatedBy")
-  productsUpdated   Product[]      @relation("ProductUpdatedBy")
-  profile           Profile?
-  refreshTokens     RefreshToken[]
-  resetTokens       ResetToken[]
-}
-
-model Profile {
-  id                  String              @id @default(cuid())
-  address             String?
-  createdAt           DateTime            @default(now())
-  updatedAt           DateTime            @updatedAt
-  userId              String              @unique
-  phoneNumber         String              @unique
-  shopName            String              @unique
-  notificationChannel NotificationChannel @default(SMS)
-  city                String?
-  mapsUrl             String?
-  postalCode          String?
-  user                User                @relation(fields: [userId], references: [id])
-}
-
-/// *
-///  * RefreshToken Model
-///  *
-///  * Stores refresh tokens for authentication.
-///  * Each token belongs to one User.
-///  * Used to generate new access tokens.
-///  * Can be revoked and has an expiration date.
-///  * Deleted automatically if the related User is deleted.
-model RefreshToken {
-  id        String   @id @default(uuid())
-  token     String   @unique
-  userId    String
-  isRevoked Boolean  @default(false)
-  expiresAt DateTime
-  createdAt DateTime @default(now())
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-}
-
-/// *
-///  * ResetToken Model
-///  *
-///  * Stores password reset tokens for secure password reset flow.
-///  * - Tokens are hashed using SHA256 before storage (never store raw tokens)
-///  * - Each token is single-use and expires after 15 minutes
-///  * - Deleted automatically if the related User is deleted
-///  * - Prevents enumeration attacks through constant timing hash checks
-///  *
-///  * Security features:
-///  * - tokenHash: SHA256 hash of the random token (not the raw token)
-///  * - expiresAt: Token validity period (15 minutes from generation)
-///  * - used: Prevents token reuse after password reset
-///  * - Cascade delete on user deletion ensures no orphaned tokens
-model ResetToken {
-  id        String   @id @default(cuid())
-  tokenHash String   @unique
-  expiresAt DateTime
-  used      Boolean  @default(false)
-  userId    String
-  createdAt DateTime @default(now())
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-}
-
-/// *
-///  * Category Model
-model Category {
-  id             String          @id @default(cuid())
-  isActive       Boolean         @default(true)
-  isPopular      Boolean         @default(false)
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
-  createdById    String?
-  updatedById    String?
-  descriptionId  String?
-  displayNameId  String
-  createdBy      User?           @relation("CategoryCreatedBy", fields: [createdById], references: [id])
-  descriptionKey TranslationKey? @relation("CategoryDescription", fields: [descriptionId], references: [id])
-  displayNameKey TranslationKey  @relation("CategoryDisplayName", fields: [displayNameId], references: [id])
-  updatedBy      User?           @relation("CategoryUpdatedBy", fields: [updatedById], references: [id])
-  products       Product[]       @relation("CategoryToProduct")
-
-  @@index([displayNameId])
-}
-
-/// *
-///  * Product Model
-model Product {
-  id                  String          @id @default(cuid())
-  price               Float
-  stock               Int
-  isActive            Boolean         @default(true)
-  createdAt           DateTime        @default(now())
-  updatedAt           DateTime        @updatedAt
-  createdById         String?
-  updatedById         String?
-  stockStatus         StockStatus     @default(IN_STOCK)
-  descriptionId       String?
-  displayNameId       String
-  createdBy           User?           @relation("ProductCreatedBy", fields: [createdById], references: [id])
-  descriptionKey      TranslationKey? @relation("ProductDescription", fields: [descriptionId], references: [id])
-  displayNameKey      TranslationKey @relation("ProductDisplayName", fields: [displayNameId], references: [id])
-  updatedBy           User?           @relation("ProductUpdatedBy", fields: [updatedById], references: [id])
-  images              ProductImage[]
-  categories          Category[]      @relation("CategoryToProduct")
-  maxQuantityPerOrder Int?
-
-  @@index([displayNameId])
-}
-
-model ProductImage {
-  id           String   @id @default(cuid())
-  cloudinaryId String
-  url          String
-  order        Int
-  createdAt    DateTime @default(now())
-  productId    String
-  product      Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-
-  @@index([productId])
-  @@index([productId, order])
+enum DiscountType {
+  PERCENTAGE
+  AMOUNT
 }
 
 enum Role {
@@ -192,8 +42,392 @@ enum NotificationChannel {
   WHATSAPP
 }
 
+
+
+
+
+
 enum LanguageCode {
   FR
   EN
   AR
+}
+
+enum LegalVerificationStatus {
+  NOT_SUBMITTED
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+/* ************************************************************************ */
+/*                                I18n modals                              */
+/* ************************************************************************ */
+
+
+model TranslationKey {
+  id                   String        @id @default(cuid())
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+  categoryDescriptions Category[]    @relation("CategoryDescription")
+  categoryDisplayNames Category[]    @relation("CategoryDisplayName")
+  productDescriptions  Product[]     @relation("ProductDescription")
+  productDisplayNames  Product[]     @relation("ProductDisplayName")
+  translations         Translation[]
+}
+
+model Translation {
+  id               String         @id @default(cuid())
+  text             String
+  language         LanguageCode
+  translationKeyId String
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  translationKey   TranslationKey @relation(fields: [translationKeyId], references: [id], onDelete: Cascade)
+
+  @@unique([translationKeyId, language])
+  @@index([language])
+}
+
+/* ************************************************************************ */
+/*                                user models                              */
+/* ************************************************************************ */
+
+model User {
+  id                String         @id @default(cuid())
+  email             String?        @unique
+  password          String
+  role              Role           @default(CUSTOMER)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  deletedAt         DateTime?
+  accountStatus     AccountStatus  @default(ACTIVE)
+  passwordChangedAt DateTime?
+  isVerified        Boolean        @default(false)
+  pinCode           String?
+  pinExpiresAt      DateTime?
+  username          String
+  categoriesCreated Category[]     @relation("CategoryCreatedBy")
+  categoriesUpdated Category[]     @relation("CategoryUpdatedBy")
+  productsCreated   Product[]      @relation("ProductCreatedBy")
+  productsUpdated   Product[]      @relation("ProductUpdatedBy")
+  DiscountsCreated  Discount[]     @relation("DiscountCreatedBy")
+  DiscountsUpdated  Discount[]     @relation("DiscountUpdatedBy")
+  interactions    Interaction[]
+  recommendations Recommendation[]
+
+  cart                  Cart?
+  profile               Profile?
+  refreshTokens         RefreshToken[]
+  resetTokens           ResetToken[]
+  orders                Order[]
+}
+
+model Profile {
+  id                      String              @id @default(cuid())
+  address                 String?
+  createdAt               DateTime            @default(now())
+  updatedAt               DateTime            @updatedAt
+  userId                  String              @unique
+  phoneNumber             String              @unique
+  shopName                String              @unique
+  nationalIdImageUrl      String?
+  legalDocumentUrl        String?
+  legalVerificationStatus LegalVerificationStatus @default(NOT_SUBMITTED)
+  notificationChannel     NotificationChannel @default(SMS)
+  city                    String?
+  mapsUrl                 String?
+  postalCode              String?
+  user                    User                @relation(fields: [userId], references: [id])
+}
+
+
+/* ************************************************************************ */
+/*                            RefreshToken Model                            */
+/* ************************************************************************ */
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String
+  isRevoked Boolean  @default(false)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/* ************************************************************************ */
+/*                            ResetToken Model                              */
+/* ************************************************************************ */
+
+model ResetToken {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  userId    String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+/* ************************************************************************ */
+/*                            Category Model                                */
+/* ************************************************************************ */
+
+model Category {
+  id             String          @id @default(cuid())
+  isActive       Boolean         @default(true)
+  isPopular      Boolean         @default(false)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  createdById    String?
+  updatedById    String?
+  descriptionId  String?
+  displayNameId  String
+  createdBy      User?           @relation("CategoryCreatedBy", fields: [createdById], references: [id])
+  descriptionKey TranslationKey? @relation("CategoryDescription", fields: [descriptionId], references: [id])
+  displayNameKey TranslationKey  @relation("CategoryDisplayName", fields: [displayNameId], references: [id])
+  updatedBy      User?           @relation("CategoryUpdatedBy", fields: [updatedById], references: [id])
+  products       Product[]       @relation("CategoryToProduct")
+
+  @@index([displayNameId])
+}
+/* ************************************************************************ */
+/*                            Product Model                                 */
+/* ************************************************************************ */
+
+model Product {
+  id                  String          @id @default(cuid())
+  price               Float
+  stock               Int
+  isActive            Boolean         @default(true)
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+  createdById         String?
+  updatedById         String?
+  stockStatus         StockStatus     @default(IN_STOCK)
+  descriptionId       String?
+  displayNameId       String
+  createdBy           User?           @relation("ProductCreatedBy", fields: [createdById], references: [id])
+  updatedBy           User?           @relation("ProductUpdatedBy", fields: [updatedById], references: [id])
+  descriptionKey      TranslationKey? @relation("ProductDescription", fields: [descriptionId], references: [id])
+  displayNameKey      TranslationKey @relation("ProductDisplayName", fields: [displayNameId], references: [id])
+  images              ProductImage[]
+  categories          Category[]      @relation("CategoryToProduct")
+  Discounts          DiscountProduct[]
+  cartItems           CartItem[]
+  orderItems          OrderItem[]
+  maxQuantityPerOrder Int?
+  lowStockThreshold   Int             @default(10)
+  interactions        Interaction[]
+  recommendations     Recommendation[]
+
+  @@index([displayNameId])
+}
+
+model ProductImage {
+  id           String   @id @default(cuid())
+  cloudinaryId String
+  url          String
+  order        Int
+  createdAt    DateTime @default(now())
+  productId    String
+  product      Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@index([productId, order])
+}
+
+/* ************************************************************************ */
+/*                             Discount Model                              */
+/* ************************************************************************ */
+
+model Discount {
+  id            String       @id @default(cuid())
+  name          String
+  discountType  DiscountType
+  discountValue Float
+  startDate     DateTime
+  endDate       DateTime
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  createdById   String?
+  updatedById   String?
+  createdBy     User?        @relation("DiscountCreatedBy", fields: [createdById], references: [id])
+  updatedBy     User?        @relation("DiscountUpdatedBy", fields: [updatedById], references: [id])
+
+  products      DiscountProduct[]
+
+  @@index([startDate, endDate])
+}
+
+model DiscountProduct {
+  discountId String
+  productId  String
+  discount   Discount @relation(fields: [discountId], references: [id], onDelete: Cascade)
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([discountId, productId])
+}
+/* ************************************************************************ */
+/*                              Cart Model                                  */
+/* ************************************************************************ */
+
+model Cart {
+  id        String     @id @default(cuid())
+  userId    String     @unique
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     CartItem[]
+
+  @@index([userId])
+}
+
+model CartItem {
+  id        String   @id @default(cuid())
+  cartId    String
+  productId String
+  quantity  Int      @default(1)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([cartId, productId])
+  @@index([cartId])
+  @@index([productId])
+}
+
+/* ************************************************************************ */
+/*                           AppSettings Model                              */
+/* ************************************************************************ */
+
+model AppSettings {
+  id             String   @id @default("global")
+  minOrderAmount Float?
+  updatedAt      DateTime @updatedAt
+}
+
+/* ************************************************************************ */
+/*                              Order Model                                 */
+/* ************************************************************************ */
+
+model Order {
+  id            String      @id @default(cuid())
+  orderNumber   String      @unique
+  userId        String
+  status        OrderStatus @default(PENDING)
+  internalNote  String?
+  totalOriginal Float
+  totalDiscount Float       @default(0)
+  totalAmount   Float
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  user          User                 @relation(fields: [userId], references: [id])
+  items         OrderItem[]
+  statusHistory OrderStatusHistory[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([orderNumber])
+}
+
+model OrderItem {
+  id                     String  @id @default(cuid())
+  orderId                String
+  productId              String
+  quantity               Int
+  unitPrice              Float
+  unitPriceAfterDiscount Float
+  discountAmountPerUnit  Float   @default(0)
+  subtotalOriginal       Float
+  subtotalAfterDiscount  Float
+  createdAt              DateTime @default(now())
+  order                  Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product                Product @relation(fields: [productId], references: [id])
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+/* ************************************************************************ */
+/*                         OrderStatusHistory Model                         */
+/* ************************************************************************ */
+
+model OrderStatusHistory {
+  id        String      @id @default(cuid())
+  orderId   String
+  status    OrderStatus
+  createdAt DateTime    @default(now())
+  order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+}
+
+/**
+ * ***********************************************************************
+ */
+/**
+ * Interaction Tracking Model
+ */
+/**
+ * ***********************************************************************
+ */
+
+model Interaction {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  productId String   @map("product_id")
+  action    String
+  metadata  Json     @default("{}")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([productId])
+  @@index([action])
+  @@index([createdAt])
+  @@map("interactions")
+}
+
+/**
+ * ***********************************************************************
+ */
+/**
+ * Recommendation Model
+ */
+/**
+ * ***********************************************************************
+ */
+
+model Recommendation {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  productId String   @map("product_id")
+  score     Float
+  reason    String
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId, reason])
+  @@index([userId])
+  @@index([productId])
+  @@index([reason])
+  @@index([score])
+  @@map("recommendations")
 }

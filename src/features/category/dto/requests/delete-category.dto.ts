@@ -23,5 +23,5 @@ export class DeleteCategoriesBodyDto {
     each: true,
     message: VALIDATION_MESSAGES.category.categoryIds.string,
   })
-  categoryIds: string[];
+  categoryIds!: string[];
 }

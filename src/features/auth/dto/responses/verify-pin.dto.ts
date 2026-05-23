@@ -8,5 +8,5 @@ import { ApiProperty } from '@nestjs/swagger';
 /* -------------------------------------------------------------------------- */
 export class VerifyPinResponseDto {
   @ApiProperty({ example: true })
-  pinCodeIsValid: boolean;
+  pinCodeIsValid!: boolean;
 }

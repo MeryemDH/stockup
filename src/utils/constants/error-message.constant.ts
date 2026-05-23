@@ -209,6 +209,11 @@ export const ERRORS = {
       message: 'User not found',
       status: HttpStatus.NOT_FOUND,
     },
+    profileNotFound: {
+      code: 3001,
+      message: 'User profile not found',
+      status: HttpStatus.NOT_FOUND,
+    },
   },
 
   /* ── product (4xxx) ─────────────────────────────────────────────── */
@@ -227,6 +232,11 @@ export const ERRORS = {
       code: 4002,
       message: 'some product IDs do not exist',
       status: HttpStatus.NOT_FOUND,
+    },
+    outOfStock: {
+      code: 4003,
+      message: 'Product is out of stock',
+      status: HttpStatus.BAD_REQUEST,
     },
   },
   /* ── category (5xxx) ────────────────────────────────────────────── */
@@ -288,6 +298,172 @@ export const ERRORS = {
       code: 6005,
       status: HttpStatus.FORBIDDEN,
       message: 'Cannot modify or delete an ADMIN user',
+    },
+  },
+  Discount: {
+    invalidPercentage: {
+      code: 7000,
+      status: HttpStatus.BAD_REQUEST,
+      message: 'percentage must be between 0 and 100',
+    },
+    invalidAmount: {
+      code: 7001,
+      status: HttpStatus.BAD_REQUEST,
+      message: 'The discount amount must be positive',
+    },
+    invalidDates: {
+      code: 7002,
+      status: HttpStatus.BAD_REQUEST,
+      message: 'startDate must be before endDate',
+    },
+    productsNotFound: {
+      code: 7003,
+      status: HttpStatus.BAD_REQUEST,
+      message: 'One or more products not found',
+    },
+    productsConflict: {
+      code: 7004,
+      status: HttpStatus.BAD_REQUEST,
+      message: 'These products already have an active or scheduled Discount',
+    },
+    notFound: {
+      code: 7005,
+      status: HttpStatus.NOT_FOUND,
+      message: 'Discount not found',
+    },
+    alreadyExists: {
+      code: 7006,
+      status: HttpStatus.CONFLICT,
+      message: 'A Discount with this name already exists',
+    },
+    productsOutOfStock: {
+      code: 7007,
+      status: HttpStatus.BAD_REQUEST,
+      message: 'One or more products are out of stock',
+    },
+    invalidStartDate: {
+      code: 7008,
+      status: HttpStatus.BAD_REQUEST,
+      message: 'startDate must be in the future or today',
+    },
+    discountExceedsPrice: {
+      code: 7009,
+      status: HttpStatus.BAD_REQUEST,
+      message: 'The discount amount exceeds the product price',
+    },
+    productsConflictDetails: {
+      code: 7010,
+      status: HttpStatus.BAD_REQUEST,
+      message:
+        'One or more products are already assigned to an overlapping promotion. ' +
+        'A product can only be added if the existing promotion ends before the new one starts.',
+    },
+    invalidEndDate: {
+      code: 7011,
+      status: HttpStatus.BAD_REQUEST,
+      message: 'endDate must be in the future or today',
+    },
+  },
+  cart: {
+    notFound: {
+      code: 8000,
+      message: 'Cart not found',
+      status: HttpStatus.NOT_FOUND,
+    },
+    itemNotFound: {
+      code: 8001,
+      status: HttpStatus.NOT_FOUND,
+      message: 'Cart item not found or does not belong to this cart',
+    },
+    exceedsStock: {
+      code: 8002,
+      status: HttpStatus.BAD_REQUEST,
+      message: 'Requested quantity exceeds available stock',
+    },
+    exceedsMaxPerOrder: {
+      code: 8003,
+      status: HttpStatus.BAD_REQUEST,
+      message: 'Requested quantity exceeds the maximum allowed per order',
+    },
+    empty: {
+      code: 8004,
+      status: HttpStatus.BAD_REQUEST,
+      message: 'Cart is empty',
+    },
+    quantityBelowMin: {
+      code: 8005,
+      status: HttpStatus.BAD_REQUEST,
+      message: 'Quantity cannot be less than 1',
+    },
+  },
+  order: {
+    notFound: {
+      code: 9000,
+      status: HttpStatus.NOT_FOUND,
+      message: 'Order not found',
+    },
+    insufficientStock: {
+      code: 9001,
+      status: HttpStatus.BAD_REQUEST,
+      message: 'One or more products do not have sufficient stock',
+    },
+    productUnavailable: {
+      code: 9002,
+      status: HttpStatus.BAD_REQUEST,
+      message: 'One or more products are no longer available',
+    },
+    belowMinAmount: {
+      code: 9003,
+      status: HttpStatus.BAD_REQUEST,
+      message: 'Order total is below the minimum required amount {{min}}',
+    },
+  },
+
+  /* ── customNotification (10xxx) ─────────────────────────────────── */
+  customNotification: {
+    notFound: {
+      code: 10000,
+      message: 'Custom notification not found',
+      status: HttpStatus.NOT_FOUND,
+    },
+    cannotEditSent: {
+      code: 10001,
+      message: 'Cannot modify a notification that has already been sent',
+      status: HttpStatus.CONFLICT,
+    },
+    scheduledInPast: {
+      code: 10002,
+      message: 'Scheduled date cannot be in the past',
+      status: HttpStatus.BAD_REQUEST,
+    },
+    scheduledBeforeCurrent: {
+      code: 10003,
+      message: 'New scheduled date must be after the current scheduled date',
+      status: HttpStatus.BAD_REQUEST,
+    },
+  },
+  /* ── notification (11xxx) ───────────────────────────────────────── */
+  notification: {
+    notFound: {
+      code: 11000,
+      message: 'One or more notifications not found',
+      status: HttpStatus.NOT_FOUND,
+    },
+  },
+  /* ── Recommendation (12xxx) ───────────────────────────────────────── */
+
+  recommendation: {
+    notFound: {
+      code: 12000,
+      message: 'No recommendations found for this user',
+      status: HttpStatus.NOT_FOUND,
+    },
+    /* ── Interactions (13xxx) ───────────────────────────────────────── */
+
+    noInteractionsFound: {
+      code: 13000,
+      message: 'No interactions found to compute recommendations',
+      status: HttpStatus.BAD_REQUEST,
     },
   },
 } as const satisfies Record<string, Record<string, Error>>;

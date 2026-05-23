@@ -1,8 +1,15 @@
+/* ************************************************************************** */
+/*                                Dependencies                                */
+/* ************************************************************************** */
+
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
+/* -------------------------------------------------------------------------- */
+/*                          Profile Response DTO                             */
+/* -------------------------------------------------------------------------- */
 export class ProfileResponseDto {
   @ApiProperty()
-  id: string;
+  id!: string;
 
   @ApiPropertyOptional()
   phoneNumber?: string;
@@ -22,9 +29,18 @@ export class ProfileResponseDto {
   @ApiPropertyOptional()
   mapsUrl?: string;
 
-  @ApiProperty()
-  createdAt: Date;
+  @ApiPropertyOptional()
+  nationalIdImageUrl?: string;
+
+  @ApiPropertyOptional()
+  legalDocumentUrl?: string;
+
+  @ApiPropertyOptional()
+  legalVerificationStatus?: string;
 
   @ApiProperty()
-  updatedAt: Date;
+  createdAt!: Date;
+
+  @ApiProperty()
+  updatedAt!: Date;
 }

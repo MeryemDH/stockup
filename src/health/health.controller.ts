@@ -4,7 +4,7 @@ import { Public } from 'src/common/decorators/public.decorator';
 
 @Controller('health')
 export class HealthController {
-  constructor(private readonly health: HealthCheckService) {}
+  constructor(private health: HealthCheckService) {}
   @Public()
   @Get()
   @HealthCheck()

@@ -15,5 +15,5 @@ export class MobileSignOutDto {
   })
   @IsNotEmpty()
   @IsString()
-  refreshToken: string;
+  refreshToken!: string;
 }

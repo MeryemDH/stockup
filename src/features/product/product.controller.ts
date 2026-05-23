@@ -17,7 +17,6 @@ import { UpdateProductBodyDto } from './dto/requests/update-product.dto';
 import { DeleteProductsBodyDto } from './dto/requests/delete-products.dto';
 import { GetProductsQueryDto } from './dto/requests/get-products.dto';
 import { CreateProductResponseDto } from './dto/responses/create-product.dto';
-import { DeleteProductsResponseDto } from './dto/responses/delete-products.dto';
 import { GetProductDetailsResponseDto } from './dto/responses/get-product.dto';
 import { GetProductsResponseDto } from './dto/responses/get-products.dto';
 import { UpdateProductsResponseDto } from './dto/responses/update-product.dto';
@@ -30,7 +29,10 @@ import { LanguageCode, Role } from 'src/utils/enums';
 import type { SafeUser } from 'src/features/auth/types';
 import { CurrentLang } from 'src/common/decorators/i18n.decorator';
 import { GetMobileProductsResponseDto } from './dto/responses/get-products-mobile.dto';
-import { GetMobileQueryDto } from 'src/common/dto/requests/get-mobile-querry.dto';
+import { GetMobileQueryWithCategoryDto } from 'src/common/dto/requests/get-mobile-query.dto';
+import { GetProductsByCategoriesQueryDto } from './dto/requests/get-products-by-categories.dto';
+import { GetProductsByCategoriesResponseDto } from './dto/responses/get-products-by-categories.dto';
+import { DeleteResponseDto } from 'src/common/dto/responses/delete.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                             Product Controller                             */
@@ -67,15 +69,30 @@ export class ProductController {
     type: GetMobileProductsResponseDto,
   })
   findAllMobile(
-    @Query() query: GetMobileQueryDto,
+    @Query() query: GetMobileQueryWithCategoryDto,
     @CurrentLang() lang: LanguageCode,
   ): Promise<GetMobileProductsResponseDto> {
     return this.productService.findAllMobile(query, lang);
   }
 
+  /*************************************findAllByCategories***********************************/
+
+  @Roles(Role.SUPPORT, Role.ADMIN)
+  @Get(PRODUCT_ROUTE.FIND_ALL_BY_CATEGORIES.dashboardPath)
+  @ResponseMessage(PRODUCT_ROUTE.FIND_ALL_BY_CATEGORIES.responseMessage)
+  @SwaggerResponse({
+    ...PRODUCT_ROUTE.FIND_ALL_BY_CATEGORIES,
+    type: GetProductsByCategoriesResponseDto,
+  })
+  findAllByCategories(
+    @Query() query: GetProductsByCategoriesQueryDto,
+  ): Promise<GetProductsByCategoriesResponseDto> {
+    return this.productService.findAllByCategories(query);
+  }
+
   /*************************************findPopularProducts***********************************/
 
-  @Roles(Role.CUSTOMER, Role.SUPPORT, Role.ADMIN)
+  @Roles(Role.CUSTOMER)
   @Get(PRODUCT_ROUTE.FIND_POPULAR.mobilePath)
   @ResponseMessage(PRODUCT_ROUTE.FIND_POPULAR.responseMessage)
   @SwaggerResponse({
@@ -83,13 +100,14 @@ export class ProductController {
     type: GetMobileProductsResponseDto,
   })
   findPopularProducts(
-    @Query() query: GetMobileQueryDto,
+    @Query() query: GetMobileQueryWithCategoryDto,
     @CurrentLang() lang: LanguageCode,
   ): Promise<GetMobileProductsResponseDto> {
     return this.productService.findPopularProducts(query, lang);
   }
 
   /*************************************findOne***********************************/
+  @Roles(Role.CUSTOMER)
   @Get(PRODUCT_ROUTE.FIND_ONE.path)
   @ResponseMessage(PRODUCT_ROUTE.FIND_ONE.responseMessage)
   @SwaggerResponse({
@@ -153,7 +171,7 @@ export class ProductController {
   @Delete(PRODUCT_ROUTE.DELETE.path)
   @Roles(Role.ADMIN, Role.SUPPORT)
   @ResponseMessage(PRODUCT_ROUTE.DELETE.responseMessage)
-  @SwaggerResponse({ ...PRODUCT_ROUTE.DELETE, type: DeleteProductsResponseDto })
+  @SwaggerResponse({ ...PRODUCT_ROUTE.DELETE, type: DeleteResponseDto })
   /**
    * Hard-deletes one or more products.
    * @param deleteProductsBodyDto - Body containing productIds array.
@@ -161,7 +179,7 @@ export class ProductController {
    */
   delete(
     @Body() deleteProductsBodyDto: DeleteProductsBodyDto,
-  ): Promise<DeleteProductsResponseDto> {
+  ): Promise<DeleteResponseDto> {
     return this.productService.delete(deleteProductsBodyDto);
   }
 }

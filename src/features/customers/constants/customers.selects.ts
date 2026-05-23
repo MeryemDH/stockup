@@ -18,9 +18,15 @@ export const CUSTOMER_DETAILS_SELECT = {
       city: true,
       postalCode: true,
       mapsUrl: true,
+      nationalIdImageUrl: true,
+      legalDocumentUrl: true,
+      legalVerificationStatus: true,
       notificationChannel: true,
       createdAt: true,
       updatedAt: true,
     },
+  },
+  _count: {
+    select: { orders: true },
   },
 };

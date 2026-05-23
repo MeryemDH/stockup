@@ -9,7 +9,6 @@ import { ERRORS } from 'src/utils/constants';
 import { DatabaseService } from 'src/database/database.service';
 import { AppException } from 'src/common/exceptions/app.exception';
 import { DeleteCategoriesBodyDto } from 'src/features/category/dto/requests/delete-category.dto';
-import { DeleteCategoriesResponseDto } from './dto/responses/delete-category.dto';
 import { CreateCategoryResponseDto } from './dto/responses/create-category.dto';
 import { GetCategoryDetailsResponseDto } from './dto/responses/get-category.dto';
 import { GetCategoriesQueryDto } from './dto/requests/get-categories.dto';
@@ -26,9 +25,10 @@ import {
   CategoryDetailsWithProductCountPayload,
 } from './constants/category.select';
 import { I18nService } from 'src/common/modules/i18n/i18n.service';
-import { GetMobileQueryDto } from 'src/common/dto/requests/get-mobile-querry.dto';
+import { GetMobileQueryWithCategoryDto } from 'src/common/dto/requests/get-mobile-query.dto';
 import { GetMobileCategoriesResponseDto } from './dto/responses/get-categories-mobile.dto';
 import { buildCursorResult } from 'src/utils/helpers/build-cursor-result.helper';
+import { DeleteResponseDto } from 'src/common/dto/responses/delete.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                               Category Service                             */
@@ -51,14 +51,16 @@ export class CategoryService {
   async findAll(
     query: GetCategoriesQueryDto,
   ): Promise<GetCategoriesResponseDto> {
-    const { page, limit, name, isActive, isPopular } = query;
+    const { page, limit, name, search, isActive, isPopular } = query;
     const skip = (page - 1) * limit;
 
+    const searchTerm = search ?? name;
+
     const where: Prisma.CategoryWhereInput = {
-      ...(name && {
+      ...(searchTerm && {
         displayNameKey: {
           translations: {
-            some: { text: { contains: name, mode: 'insensitive' } },
+            some: { text: { contains: searchTerm, mode: 'insensitive' } },
           },
         },
       }),
@@ -84,7 +86,7 @@ export class CategoryService {
   }
   /*************************************findAllMobile***********************************/
   async findAllMobile(
-    query: GetMobileQueryDto,
+    query: GetMobileQueryWithCategoryDto,
     lang: LanguageCode,
   ): Promise<GetMobileCategoriesResponseDto> {
     const { cursor, search, limit } = query;
@@ -124,7 +126,6 @@ export class CategoryService {
       nodes: nodes.map((c) => this.format(c, lang)),
     };
   }
-
   /*************************************findOne***********************************/
   /**
    * Finds a category by ID
@@ -302,7 +303,7 @@ export class CategoryService {
    */
   async delete(
     deleteCategoriesBodyDto: DeleteCategoriesBodyDto,
-  ): Promise<DeleteCategoriesResponseDto> {
+  ): Promise<DeleteResponseDto> {
     const { categoryIds } = deleteCategoriesBodyDto;
 
     if (!categoryIds.length) return { deletedCount: 0 };

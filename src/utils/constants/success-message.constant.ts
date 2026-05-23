@@ -42,5 +42,61 @@ export const SUCCESS_MESSAGES = {
   customers: {
     foundAll: 'Customers retrieved successfully',
     found: 'Customer retrieved successfully',
+    foundOrders: 'Customer orders retrieved successfully',
+    updated: 'Customer updated successfully',
+    verificationStatusUpdated:
+      'Customer verification status updated successfully',
+  },
+  Discount: {
+    created: 'Discount created successfully',
+    findAll: 'Discounts retrieved successfully',
+    updated: 'Discount updated successfully',
+    deleted: 'Discount(s) deleted successfully',
+  },
+  cart: {
+    created: 'Item added to cart successfully',
+    findAll: 'Cart items retrieved successfully',
+    updated: 'Cart item updated successfully',
+    deleted: 'Cart item(s) deleted successfully',
+  },
+  order: {
+    created: 'Order placed successfully',
+    statusUpdated: 'Order status updated successfully',
+    found: 'Order retrieved successfully',
+    foundAll: 'Orders retrieved successfully',
+    statusFound: 'Order status retrieved successfully',
+  },
+  settings: {
+    updated: 'Settings updated successfully',
+    found: 'Settings retrieved successfully',
+  },
+  dashboard: {
+    recentActivity: 'Recent activity retrieved successfully',
+    userActivity: 'User activity retrieved successfully',
+    stockAlerts: 'Stock alerts retrieved successfully',
+  },
+  notifications: {
+    tokenRegistered: 'Device token registered successfully',
+    tokenRemoved: 'Device token removed successfully',
+    foundAll: 'Notifications retrieved successfully',
+    unreadCount: 'Unread count retrieved successfully',
+    markedRead: 'Notification marked as read',
+    markedAllRead: 'All notifications marked as read',
+    deleted: 'Notification(s) deleted successfully',
+  },
+  customNotifications: {
+    created: 'Custom notification scheduled successfully',
+    foundAll: 'Custom notifications retrieved successfully',
+    updated: 'Custom notification updated successfully',
+    deleted: 'Custom notification(s) deleted successfully',
+  },
+  interaction: {
+    created: 'Interaction tracked successfully',
+    retrievedAll: 'Interactions retrieved successfully',
+    dashboardRetrieved: 'Interactions analytics retrieved successfully',
+  },
+  recommendation: {
+    retrievedAll: 'Recommendations retrieved successfully',
+    dashboardRetrieved: 'Recommendations retrieved successfully',
   },
 };

@@ -1,13 +1,16 @@
 /* ************************************************************************** */
 /*                                Dependencies                                */
 /* ************************************************************************** */
+
 import { ApiProperty } from '@nestjs/swagger';
+import { PaginatedResponseDto } from 'src/common/dto/responses/paginated-response.dto';
+import { CreateInteractionResponseDto } from './create-interaction.dto';
 
 /* -------------------------------------------------------------------------- */
-/*                         Delete Products Response DTO                       */
+/*                         Get Interactions Response DTO                       */
 /* -------------------------------------------------------------------------- */
 
-export class DeleteCategoriesResponseDto {
-  @ApiProperty({ example: 0, description: 'Number of products deleted' })
-  deletedCount: number;
+export class GetInteractionsResponseDto extends PaginatedResponseDto<CreateInteractionResponseDto> {
+  @ApiProperty({ type: [CreateInteractionResponseDto] })
+  declare nodes: CreateInteractionResponseDto[];
 }

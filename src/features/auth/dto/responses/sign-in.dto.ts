@@ -13,7 +13,7 @@ export class SignInResponseDto {
     description: 'JWT Access Token — valid for 60 minutes',
     example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',
   })
-  accessToken: string;
+  accessToken!: string;
 
   @ApiProperty({
     type: 'object',
@@ -48,7 +48,7 @@ export class SignInResponseDto {
       },
     },
   })
-  user: {
+  user!: {
     id: string;
     username: string;
     isVerified: boolean;

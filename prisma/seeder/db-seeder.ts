@@ -28,10 +28,15 @@ async function main() {
     saltRounds,
   );
 
+  const adminEmail = process.env.ADMIN_EMAIL;
+  if (!adminEmail) {
+    throw new Error('ADMIN_EMAIL environment variable is required for seeding');
+  }
+
   const admin = await prisma.user.create({
     data: {
-      email: process.env.ADMIN_EMAIL ?? 'meriamdhouib25@gmail.com',
-      username: 'Meriam Dhouib',
+      email: adminEmail,
+      username: process.env.ADMIN_USERNAME ?? 'Admin',
       password: hashedPassword,
       role: Role.ADMIN,
       accountStatus: AccountStatus.ACTIVE,

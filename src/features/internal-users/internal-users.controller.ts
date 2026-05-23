@@ -17,7 +17,6 @@ import { ResponseMessage } from 'src/common/decorators/response-message.decorato
 import { SwaggerResponse } from 'src/common/decorators/swagger-response.decorator';
 import { Roles } from 'src/common/decorators/roles.decorator';
 import { Role } from 'src/utils/enums';
-import { INTERNAL_USERS_ROUTE } from './constants/internal-users.routes';
 import { InternalUsersService } from './internal-users.service';
 import { CreateInternalUserDto } from './dto/requests/create-internal-users';
 import { UpdateInternalUserBodyDto } from './dto/requests/update-internal-user';
@@ -26,6 +25,8 @@ import { CreateInternalUserResponseDto } from './dto/response/create-internal-us
 import { UpdateInternalUserCredentialsDto } from './dto/requests/update-internal-user-credentials';
 import { CurrentUser } from 'src/common/decorators/current-user.decorator';
 import type { SafeUser } from '../auth/types';
+import { DeleteResponseDto } from 'src/common/dto/responses/delete.dto';
+import { INTERNAL_USERS_ROUTE } from './constants/internal-users.routes';
 
 /* -------------------------------------------------------------------------- */
 /*                             InternalUsers Controller                       */
@@ -109,7 +110,7 @@ export class InternalUsersController {
   update(
     @Param('internalUserId') internalUserId: string,
     @Body() updateInternalUserBodyDto: UpdateInternalUserBodyDto,
-  ) {
+  ): Promise<CreateInternalUserResponseDto> {
     return this.internalUsersService.update(
       internalUserId,
       updateInternalUserBodyDto,
@@ -120,7 +121,7 @@ export class InternalUsersController {
   @ResponseMessage(INTERNAL_USERS_ROUTE.DELETE.responseMessage)
   @SwaggerResponse({
     ...INTERNAL_USERS_ROUTE.DELETE,
-    type: CreateInternalUserResponseDto,
+    type: DeleteResponseDto,
   })
   @Roles(Role.ADMIN)
   delete(@Body() deleteInternalUsersBodyDto: DeleteInternalUsersBodyDto) {

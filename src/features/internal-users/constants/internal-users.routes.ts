@@ -17,7 +17,7 @@ export const INTERNAL_USERS_ROUTE = {
     path: '',
     status: HttpStatus.CREATED,
     responseMessage: SUCCESS_MESSAGES.internalUsers.created,
-    description: 'Create a new internal user (Admin or Support)',
+    description: SUCCESS_MESSAGES.internalUsers.created,
     errors: [
       ERRORS.nest.validation,
       ERRORS.internalUsers.userAlreadyExists,
@@ -31,7 +31,8 @@ export const INTERNAL_USERS_ROUTE = {
     path: ':internalUserId',
     status: HttpStatus.OK,
     responseMessage: SUCCESS_MESSAGES.internalUsers.updated,
-    description: 'Update an internal user',
+    description: SUCCESS_MESSAGES.internalUsers.updated,
+
     errors: [
       ERRORS.nest.validation,
       ERRORS.user.userNotFound,
@@ -45,7 +46,7 @@ export const INTERNAL_USERS_ROUTE = {
     path: '',
     status: HttpStatus.OK,
     responseMessage: SUCCESS_MESSAGES.internalUsers.deleted,
-    description: 'Delete internal users',
+    description: SUCCESS_MESSAGES.internalUsers.deleted,
     errors: [
       ERRORS.nest.validation,
       ERRORS.auth.authRequired,
@@ -96,7 +97,7 @@ export const INTERNAL_USERS_ROUTE = {
     path: '/customers',
     status: HttpStatus.OK,
     responseMessage: SUCCESS_MESSAGES.customers.foundAll,
-    description: 'Retrieve all customers with pagination, search, and filters',
+    description: SUCCESS_MESSAGES.customers.foundAll,
     errors: [
       ERRORS.nest.validation,
       ERRORS.auth.authRequired,
@@ -109,7 +110,7 @@ export const INTERNAL_USERS_ROUTE = {
     path: ':customerId',
     status: HttpStatus.OK,
     responseMessage: SUCCESS_MESSAGES.customers.found,
-    description: 'Retrieve a specific customer by ID',
+    description: SUCCESS_MESSAGES.customers.found,
     errors: [
       ERRORS.user.userNotFound,
       ERRORS.auth.authRequired,
