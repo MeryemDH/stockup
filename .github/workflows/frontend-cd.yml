@@ -74,7 +74,6 @@ jobs:
           DIGEST="${{ needs.build-and-push.outputs.digest }}"
 
           sed -i "s|ghcr.io/stockup-tn-2026/stockup-frontend@sha256:[a-zA-Z0-9]*|ghcr.io/stockup-tn-2026/stockup-frontend@${DIGEST}|g" kubernetes/staging/frontend.yaml
-
       - name: Commit updated digest
         run: |
           cd infra
