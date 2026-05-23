@@ -74,8 +74,7 @@ jobs:
           DIGEST="${{ needs.build-and-push.outputs.digest }}"
 
           sed -i "s|ghcr.io/stockup-tn-2026/stockup-frontend@sha256:[a-zA-Z0-9]*|ghcr.io/stockup-tn-2026/stockup-frontend@${DIGEST}|g" kubernetes/staging/frontend.yaml
-
-      - name: Commit and push updated digest
+      - name: Commit updated digest
         run: |
           cd infra
 
@@ -86,7 +85,19 @@ jobs:
 
           git commit -m "Update staging frontend image digest" || echo "No changes to commit"
 
-          git push
+      - name: Create Pull Request
+        uses: peter-evans/create-pull-request@v6
+        with:
+          token: ${{ secrets.INFRA_REPO_TOKEN }}
+          path: infra
+          commit-message: "Update staging frontend image digest"
+          branch: "gitops/frontend-digest-update"
+          delete-branch: true
+          title: "Update staging frontend image digest"
+          body: |
+            Automated GitOps digest update for staging frontend deployment.
+
+            Triggered from frontend CD workflow after successful image build/push.
 
   deploy-production:
     name: Deploy to Production
