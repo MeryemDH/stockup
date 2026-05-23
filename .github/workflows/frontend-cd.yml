@@ -58,6 +58,9 @@ jobs:
     name: Update staging manifests
     runs-on: ubuntu-latest
     needs: build-and-push
+    permissions:
+      contents: write
+      pull-requests: write
 
     steps:
       - name: Checkout infra repository
