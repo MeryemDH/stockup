@@ -5,10 +5,10 @@ import { PaginatedResponseDto } from 'src/common/dto/responses/paginated-respons
 export class CustomNotificationDto {
   @ApiProperty() id: string;
   @ApiProperty({ type: LocalizedTextDto }) titleI18n: LocalizedTextDto;
-  @ApiProperty({ type: LocalizedTextDto }) bodyI18n: LocalizedTextDto;
-  @ApiPropertyOptional({ nullable: true, type: String }) imageUrl:
-    | string
+  @ApiPropertyOptional({ nullable: true, type: LocalizedTextDto }) bodyI18n:
+    | LocalizedTextDto
     | null;
+  @ApiProperty() imageUrl: string;
   @ApiProperty() scheduledAt: Date;
   @ApiProperty({ enum: CustomNotificationStatus })
   status: CustomNotificationStatus;

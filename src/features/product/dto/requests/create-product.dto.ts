@@ -20,7 +20,7 @@ import {
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { VALIDATION_MESSAGES } from 'src/utils/constants';
-import { StockStatus } from '@prisma/client';
+import { SaleUnit, StockStatus } from '@prisma/client';
 
 /* -------------------------------------------------------------------------- */
 /*                              Create Product DTO                            */
@@ -105,6 +105,16 @@ export class CreateProductBodyDto {
   })
   @IsEnum(StockStatus)
   stockStatus!: StockStatus;
+
+  @ApiPropertyOptional({
+    description: 'Whether the product is sold per piece or per box',
+    example: SaleUnit.PIECE,
+    enum: SaleUnit,
+    default: SaleUnit.PIECE,
+  })
+  @IsOptional()
+  @IsEnum(SaleUnit)
+  saleUnit?: SaleUnit;
 
   @ApiProperty({
     description:

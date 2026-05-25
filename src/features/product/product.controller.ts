@@ -106,6 +106,22 @@ export class ProductController {
     return this.productService.findPopularProducts(query, lang);
   }
 
+  /*************************************findNewProducts***********************************/
+
+  @Roles(Role.CUSTOMER)
+  @Get(PRODUCT_ROUTE.FIND_NEW.mobilePath)
+  @ResponseMessage(PRODUCT_ROUTE.FIND_NEW.responseMessage)
+  @SwaggerResponse({
+    ...PRODUCT_ROUTE.FIND_NEW,
+    type: GetMobileProductsResponseDto,
+  })
+  findNewProducts(
+    @Query() query: GetMobileQueryWithCategoryDto,
+    @CurrentLang() lang: LanguageCode,
+  ): Promise<GetMobileProductsResponseDto> {
+    return this.productService.findNewProducts(query, lang);
+  }
+
   /*************************************findOne***********************************/
   @Roles(Role.CUSTOMER)
   @Get(PRODUCT_ROUTE.FIND_ONE.path)

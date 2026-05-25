@@ -138,8 +138,13 @@ export class InternalUsersService {
   async update(
     internalUserId: string,
     updateInternalUserBodyDto: UpdateInternalUserBodyDto,
+    callerId: string,
   ): Promise<CreateInternalUserResponseDto> {
     const { role, accountStatus } = updateInternalUserBodyDto;
+
+    if (internalUserId === callerId) {
+      throw new AppException(ERRORS.internalUsers.cannotModifySelf);
+    }
 
     const user = await this.databaseService.user.findFirst({
       where: {
@@ -168,11 +173,16 @@ export class InternalUsersService {
   /**************************************delete************************************** */
   async delete(
     deleteInternalUsersBodyDto: DeleteInternalUsersBodyDto,
+    callerId: string,
   ): Promise<DeleteResponseDto> {
     const { internalUserIds } = deleteInternalUsersBodyDto;
 
     if (!internalUserIds.length) {
       return { deletedCount: 0 };
+    }
+
+    if (internalUserIds.includes(callerId)) {
+      throw new AppException(ERRORS.internalUsers.cannotModifySelf);
     }
 
     const deletedCount = await this.databaseService.$transaction(async (tx) => {
@@ -182,16 +192,11 @@ export class InternalUsersService {
           role: { in: [Role.ADMIN, Role.SUPPORT] },
           deletedAt: null,
         },
-        select: { id: true, role: true },
+        select: { id: true },
       });
 
       if (users.length !== internalUserIds.length) {
         throw new AppException(ERRORS.internalUsers.userIdsNotFound);
-      }
-
-      const hasAdmin = users.some((u) => u.role === Role.ADMIN);
-      if (hasAdmin) {
-        throw new AppException(ERRORS.internalUsers.cannotModifyAdmin);
       }
 
       await tx.refreshToken.deleteMany({

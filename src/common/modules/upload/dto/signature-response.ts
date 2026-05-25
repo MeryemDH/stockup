@@ -8,10 +8,10 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 /* -------------------------------------------------------------------------- */
 export class SignatureResponseDto {
   @ApiProperty()
-  signature: string;
+  signature!: string;
 
   @ApiProperty()
-  timestamp: number;
+  timestamp!: number;
 
   @ApiPropertyOptional()
   upload_preset?: string;

@@ -285,6 +285,40 @@ export class ProductService {
     };
   }
 
+  /********************************findNewProducts************************************* */
+  async findNewProducts(
+    query: GetMobileQueryWithCategoryDto,
+    lang: LanguageCode,
+  ): Promise<GetMobileProductsResponseDto> {
+    const { cursor, limit } = query;
+
+    const where: Prisma.ProductWhereInput = {
+      isActive: true,
+      categories: {
+        some: {
+          isNew: true,
+        },
+      },
+    };
+
+    const products = await this.databaseService.product.findMany({
+      where,
+      take: limit + 1,
+      ...(cursor && { cursor: { id: cursor }, skip: 1 }),
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      select: PRODUCT_DETAILS_SELECT,
+    });
+
+    const { nodes, hasNextPage, nextCursor } = buildCursorResult(
+      products,
+      limit,
+    );
+    return {
+      pageInfo: buildCursorPageInfo(nextCursor, hasNextPage),
+      nodes: nodes.map((product) => this.formatMobile(product, lang)),
+    };
+  }
+
   /*************************************findOne***********************************/
 
   /**
@@ -353,6 +387,7 @@ export class ProductService {
         price: productData.price,
         stock: productData.stock,
         stockStatus: productData.stockStatus,
+        saleUnit: productData.saleUnit ?? 'PIECE',
         lowStockThreshold: productData.lowStockThreshold,
         maxQuantityPerOrder: productData.maxQuantityPerOrder ?? null,
         isActive: productData.isActive ?? true,
@@ -378,6 +413,7 @@ export class ProductService {
       price: product.price,
       stock: product.stock,
       stockStatus: product.stockStatus,
+      saleUnit: product.saleUnit,
       maxQuantityPerOrder: product.maxQuantityPerOrder ?? null,
       lowStockThreshold: product.lowStockThreshold ?? null,
       isActive: product.isActive,
@@ -425,6 +461,7 @@ export class ProductService {
       maxQuantityPerOrder,
       lowStockThreshold,
       stockStatus,
+      saleUnit,
     } = updateProductBodyDto;
 
     // ── Step 1 : Check product exists ────────────────────────────────
@@ -478,6 +515,7 @@ export class ProductService {
         ...(stockStatus !== undefined && { stockStatus }),
         ...(maxQuantityPerOrder !== undefined && { maxQuantityPerOrder }),
         ...(lowStockThreshold !== undefined && { lowStockThreshold }),
+        ...(saleUnit !== undefined && { saleUnit }),
         updatedById: userId,
         ...(categoryIds && {
           categories: { set: categoryIds.map((id) => ({ id })) },
@@ -620,6 +658,7 @@ export class ProductService {
       price: product.price,
       stock: product.stock,
       stockStatus: product.stockStatus,
+      saleUnit: product.saleUnit,
       maxQuantityPerOrder: product.maxQuantityPerOrder ?? null,
       lowStockThreshold: product.lowStockThreshold,
       isActive: product.isActive,
@@ -664,6 +703,7 @@ export class ProductService {
       price: product.price,
       stockStatus: product.stockStatus,
       stock: product.stock,
+      saleUnit: product.saleUnit,
       maxQuantityPerOrder: product.maxQuantityPerOrder ?? null,
       productDisplayName: this.i18nService.buildDisplayName(
         product.displayNameKey,

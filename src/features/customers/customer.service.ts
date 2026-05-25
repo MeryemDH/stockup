@@ -181,6 +181,7 @@ export class CustomersService {
       mapsUrl,
       nationalIdImageUrl,
       legalDocumentUrl,
+      userImageUrl,
     } = dto;
 
     const updated = await this.databaseService.user.update({
@@ -195,6 +196,7 @@ export class CustomersService {
             ...(postalCode !== undefined && { postalCode }),
             ...(mapsUrl !== undefined && { mapsUrl }),
             ...(nationalIdImageUrl !== undefined && { nationalIdImageUrl }),
+            ...(userImageUrl !== undefined && { userImageUrl }),
             ...(legalDocumentUrl !== undefined && {
               legalDocumentUrl,
               legalVerificationStatus: LegalVerificationStatus.PENDING,
@@ -237,6 +239,7 @@ export class CustomersService {
             mapsUrl: customer.profile.mapsUrl,
             nationalIdImageUrl: customer.profile.nationalIdImageUrl,
             legalDocumentUrl: customer.profile.legalDocumentUrl,
+            userImageUrl: customer.profile.userImageUrl,
             legalVerificationStatus: customer.profile.legalVerificationStatus,
             createdAt: customer.profile.createdAt,
             updatedAt: customer.profile.updatedAt,

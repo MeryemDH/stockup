@@ -4,10 +4,10 @@ import { CustomNotificationStatus } from '@prisma/client';
 export class CreateCustomNotificationResponseDto {
   @ApiProperty() id: string;
   @ApiProperty() titleKeyId: string;
-  @ApiProperty() bodyKeyId: string;
-  @ApiPropertyOptional({ nullable: true, type: String }) imageUrl:
+  @ApiPropertyOptional({ nullable: true, type: String }) bodyKeyId:
     | string
     | null;
+  @ApiProperty() imageUrl: string;
   @ApiProperty() scheduledAt: Date;
   @ApiProperty({ enum: CustomNotificationStatus })
   status: CustomNotificationStatus;

@@ -29,13 +29,15 @@ export class DashboardService {
   async getRecentActivity(
     role: Role,
     limit = 15,
+    page = 1,
   ): Promise<RecentActivityResponseDto> {
     const isAdmin = role === Role.ADMIN;
+    const fetchCount = limit * page + 1;
 
     const [recentOrders, recentCustomers, recentStatusChanges] =
       await Promise.all([
         this.databaseService.order.findMany({
-          take: limit,
+          take: fetchCount,
           orderBy: { createdAt: 'desc' },
           select: {
             id: true,
@@ -47,18 +49,19 @@ export class DashboardService {
         }),
         this.databaseService.user.findMany({
           where: { role: Role.CUSTOMER, deletedAt: null },
-          take: limit,
+          take: fetchCount,
           orderBy: { createdAt: 'desc' },
           select: { id: true, username: true, createdAt: true },
         }),
         isAdmin
           ? this.databaseService.orderStatusHistory.findMany({
               where: { status: { not: 'PENDING' } },
-              take: limit,
+              take: fetchCount,
               orderBy: { createdAt: 'desc' },
               select: {
                 status: true,
                 createdAt: true,
+                changedBy: { select: { role: true } },
                 order: {
                   select: {
                     id: true,
@@ -91,7 +94,7 @@ export class DashboardService {
       })),
       ...recentStatusChanges.map((h) => ({
         type: 'ORDER_STATUS_CHANGED' as const,
-        actorType: 'SUPPORT' as const,
+        actorType: (h.changedBy?.role ?? 'SUPPORT') as 'ADMIN' | 'SUPPORT',
         username: h.order.user.username,
         userId: h.order.user.id,
         orderId: h.order.id,
@@ -102,17 +105,21 @@ export class DashboardService {
     ];
 
     const sorted = items
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-      .slice(0, limit);
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 
-    return { items: sorted };
+    const start = (page - 1) * limit;
+    const pageItems = sorted.slice(start, start + limit);
+
+    return { items: pageItems, hasNextPage: sorted.length > start + limit };
   }
 
   /* ======================== getUserActivity (specific internal user) ======================== */
   async getUserActivity(
     userId: string,
     limit = 15,
+    page = 1,
   ): Promise<UserActivityResponseDto> {
+    const fetchCount = limit * page + 1;
     const translationSelect = {
       select: {
         translations: { select: { text: true, language: true } },
@@ -129,7 +136,7 @@ export class DashboardService {
     ] = await Promise.all([
       this.databaseService.product.findMany({
         where: { createdById: userId },
-        take: limit,
+        take: fetchCount,
         orderBy: { createdAt: 'desc' },
         select: {
           id: true,
@@ -139,7 +146,7 @@ export class DashboardService {
       }),
       this.databaseService.product.findMany({
         where: { updatedById: userId },
-        take: limit,
+        take: fetchCount,
         orderBy: { updatedAt: 'desc' },
         select: {
           id: true,
@@ -150,7 +157,7 @@ export class DashboardService {
       }),
       this.databaseService.category.findMany({
         where: { createdById: userId },
-        take: limit,
+        take: fetchCount,
         orderBy: { createdAt: 'desc' },
         select: {
           id: true,
@@ -160,7 +167,7 @@ export class DashboardService {
       }),
       this.databaseService.category.findMany({
         where: { updatedById: userId },
-        take: limit,
+        take: fetchCount,
         orderBy: { updatedAt: 'desc' },
         select: {
           id: true,
@@ -171,13 +178,13 @@ export class DashboardService {
       }),
       this.databaseService.discount.findMany({
         where: { createdById: userId },
-        take: limit,
+        take: fetchCount,
         orderBy: { createdAt: 'desc' },
         select: { id: true, name: true, createdAt: true },
       }),
       this.databaseService.discount.findMany({
         where: { updatedById: userId },
-        take: limit,
+        take: fetchCount,
         orderBy: { updatedAt: 'desc' },
         select: { id: true, name: true, createdAt: true, updatedAt: true },
       }),
@@ -236,11 +243,11 @@ export class DashboardService {
         })),
     ];
 
-    return {
-      items: items
-        .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-        .slice(0, limit),
-    };
+    const sorted = items.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    const start = (page - 1) * limit;
+    const pageItems = sorted.slice(start, start + limit);
+
+    return { items: pageItems, hasNextPage: sorted.length > start + limit };
   }
 
   /* ======================== getStockAlerts ======================== */

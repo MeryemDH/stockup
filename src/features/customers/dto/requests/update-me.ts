@@ -44,4 +44,10 @@ export class UpdateMeBodyDto {
   @IsString()
   @IsUrl()
   legalDocumentUrl?: string;
+
+  @ApiPropertyOptional({})
+  @IsOptional()
+  @IsString()
+  @IsUrl()
+  userImageUrl?: string;
 }

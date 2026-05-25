@@ -12,7 +12,7 @@ export class UpdateInternalUserBodyDto {
   @ApiProperty({ enum: ['ADMIN', 'SUPPORT'] })
   @IsEnum(Role)
   @IsOptional()
-  role: Role;
+  role!: Role;
 
   @ApiProperty({ enum: ['ACTIVE', 'INACTIVE'] })
   @IsEnum(AccountStatus)

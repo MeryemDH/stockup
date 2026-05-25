@@ -15,6 +15,7 @@ const Discount_INCLUDE = {
           id: true,
           price: true,
           stockStatus: true,
+          saleUnit: true,
           stock: true,
           maxQuantityPerOrder: true,
           displayNameKey: { include: { translations: true } },

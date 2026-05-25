@@ -492,6 +492,7 @@ export class DiscountsService {
             undefined,
           price: p.product.price,
           stockStatus: p.product.stockStatus,
+          saleUnit: p.product.saleUnit,
           stock: p.product.stock,
           maxQuantityPerOrder: p.product.maxQuantityPerOrder ?? null,
           images: p.product.images.map(({ cloudinaryId, url, order }) => ({
@@ -555,6 +556,7 @@ export class DiscountsService {
         )!,
         price: p.product.price,
         stockStatus: p.product.stockStatus,
+        saleUnit: p.product.saleUnit,
         stock: p.product.stock,
         maxQuantityPerOrder: p.product.maxQuantityPerOrder ?? null,
         images: p.product.images.map(({ cloudinaryId, url, order }) => ({

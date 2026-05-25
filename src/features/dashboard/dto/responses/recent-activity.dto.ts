@@ -37,4 +37,7 @@ export class ActivityItemDto {
 export class RecentActivityResponseDto {
   @ApiProperty({ type: [ActivityItemDto] })
   items!: ActivityItemDto[];
+
+  @ApiProperty()
+  hasNextPage!: boolean;
 }

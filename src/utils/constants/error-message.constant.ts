@@ -299,6 +299,11 @@ export const ERRORS = {
       status: HttpStatus.FORBIDDEN,
       message: 'Cannot modify or delete an ADMIN user',
     },
+    cannotModifySelf: {
+      code: 6006,
+      status: HttpStatus.FORBIDDEN,
+      message: 'You cannot modify or delete your own account',
+    },
   },
   Discount: {
     invalidPercentage: {

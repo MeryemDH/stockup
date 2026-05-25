@@ -14,44 +14,53 @@ export class CreateCustomNotificationDto {
   @IsString()
   @IsNotEmpty()
   @MinLength(2)
-  titleFr: string;
+  titleFr!: string;
 
   @ApiProperty({ example: 'Special offer' })
   @IsString()
   @IsNotEmpty()
   @MinLength(2)
-  titleEn: string;
+  titleEn!: string;
 
   @ApiProperty({ example: 'عرض خاص' })
   @IsString()
   @IsNotEmpty()
   @MinLength(2)
-  titleAr: string;
+  titleAr!: string;
 
-  @ApiProperty({ example: 'Profitez de -20% sur toute la collection.' })
+  @ApiProperty({
+    example: 'Profitez de -20% sur toute la collection.',
+    required: false,
+  })
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
   @MaxLength(255)
-  bodyFr: string;
+  bodyFr?: string;
 
-  @ApiProperty({ example: 'Enjoy 20% off the entire collection.' })
+  @ApiProperty({
+    example: 'Enjoy 20% off the entire collection.',
+    required: false,
+  })
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
   @MaxLength(255)
-  bodyEn: string;
+  bodyEn?: string;
 
-  @ApiProperty({ example: 'استمتع بخصم 20% على المجموعة كاملة.' })
+  @ApiProperty({
+    example: 'استمتع بخصم 20% على المجموعة كاملة.',
+    required: false,
+  })
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
   @MaxLength(255)
-  bodyAr: string;
+  bodyAr?: string;
 
   @ApiProperty({ example: 'https://cdn.example.com/promo.jpg' })
-  @IsOptional()
+  @IsNotEmpty()
   @IsUrl()
-  imageUrl: string;
+  imageUrl!: string;
 
   @ApiProperty({ example: '2026-05-20T09:00:00.000Z' })
   @IsDateString()
-  scheduledAt: string;
+  scheduledAt!: string;
 }
