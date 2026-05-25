@@ -48,6 +48,7 @@ const PRODUCT_DETAILS_SELECT = {
   ...PRODUCT_LIST_SELECT,
   price: true,
   stock: true,
+  saleUnit: true,
   lowStockThreshold: true,
   maxQuantityPerOrder: true,
   displayNameKey: TRANSLATION_SELECT,

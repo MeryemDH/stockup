@@ -41,6 +41,12 @@ export class GetCategoryDetailsResponseDto {
   isPopular!: boolean;
 
   @ApiProperty({
+    example: false,
+    description: 'Indique si la catégorie est marquée comme nouvelle',
+  })
+  isNew!: boolean;
+
+  @ApiProperty({
     example: '2026-01-01T10:00:00.000Z',
     description: 'Date de création',
   })

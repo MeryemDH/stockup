@@ -187,6 +187,7 @@ export class OrdersService {
   async updateOrderStatus(
     orderId: string,
     dto: UpdateOrderStatusDto,
+    callerId: string,
   ): Promise<UpdateOrderStatusResponseDto> {
     const existing = await this.databaseService.order.findUnique({
       where: { id: orderId },
@@ -202,7 +203,7 @@ export class OrdersService {
         select: { id: true, orderNumber: true, status: true, updatedAt: true },
       });
       await tx.orderStatusHistory.create({
-        data: { orderId, status: dto.status },
+        data: { orderId, status: dto.status, changedById: callerId },
       });
       return order;
     });
@@ -428,6 +429,7 @@ export class OrdersService {
       username: order.user.username,
       isVerified: order.user.isVerified,
       phoneNumber: order.user.profile?.phoneNumber ?? '',
+      userImageUrl: order.user.profile?.userImageUrl ?? '',
       shopName: order.user.profile?.shopName ?? null,
       address: order.user.profile?.address ?? null,
       mapsUrl: order.user.profile?.mapsUrl ?? null,

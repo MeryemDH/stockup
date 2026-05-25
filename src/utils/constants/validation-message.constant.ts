@@ -182,6 +182,11 @@ export const VALIDATION_MESSAGES = {
     isPopular: {
       boolean: COMMON.boolean('Category popularity status'),
     },
+
+    /* ── isNew ───────────────────────────────────────────────────────────────── */
+    isNew: {
+      boolean: COMMON.boolean('Category new status'),
+    },
   },
 
   stockStatus: {

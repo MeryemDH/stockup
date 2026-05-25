@@ -51,7 +51,7 @@ export class CategoryService {
   async findAll(
     query: GetCategoriesQueryDto,
   ): Promise<GetCategoriesResponseDto> {
-    const { page, limit, name, search, isActive, isPopular } = query;
+    const { page, limit, name, search, isActive, isPopular, isNew } = query;
     const skip = (page - 1) * limit;
 
     const searchTerm = search ?? name;
@@ -66,6 +66,7 @@ export class CategoryService {
       }),
       ...(isActive !== undefined && { isActive }),
       ...(isPopular !== undefined && { isPopular }),
+      ...(isNew !== undefined && { isNew }),
     };
 
     const [categories, totalCount] = await Promise.all([
@@ -196,6 +197,7 @@ export class CategoryService {
         descriptionId,
         isActive: createCategoryBodyDto.isActive ?? true,
         isPopular: createCategoryBodyDto.isPopular ?? false,
+        isNew: createCategoryBodyDto.isNew ?? false,
         createdById: userId,
       },
       select: CATEGORY_LIST_SELECT,
@@ -282,6 +284,7 @@ export class CategoryService {
       data: {
         isActive: updateCategoryBodyDto.isActive,
         isPopular: updateCategoryBodyDto.isPopular,
+        isNew: updateCategoryBodyDto.isNew,
         updatedById: userId,
       },
       select: CATEGORY_DETAILS_SELECT,
@@ -455,6 +458,7 @@ export class CategoryService {
       descriptionId: category.descriptionId ?? undefined,
       isActive: category.isActive,
       isPopular: category.isPopular,
+      isNew: category.isNew,
       createdAt: category.createdAt,
       updatedAt: category.updatedAt,
       categoryDisplayName: this.i18nService.buildDisplayName(

@@ -53,24 +53,27 @@ export class CustomNotificationsService {
       throw new AppException(ERRORS.customNotification.scheduledInPast);
     }
 
+    const hasBody = dto.bodyFr || dto.bodyEn || dto.bodyAr;
     const [titleKeyId, bodyKeyId] = await Promise.all([
       this.i18n.createTranslationKey({
         FR: dto.titleFr,
         EN: dto.titleEn,
         AR: dto.titleAr,
       }),
-      this.i18n.createTranslationKey({
-        FR: dto.bodyFr,
-        EN: dto.bodyEn,
-        AR: dto.bodyAr,
-      }),
+      hasBody
+        ? this.i18n.createTranslationKey({
+            FR: dto.bodyFr ?? '',
+            EN: dto.bodyEn ?? '',
+            AR: dto.bodyAr ?? '',
+          })
+        : Promise.resolve(undefined),
     ]);
 
     const notification = await this.db.customNotification.create({
       data: {
         titleKeyId,
         bodyKeyId,
-        imageUrl: dto.imageUrl ?? null,
+        imageUrl: dto.imageUrl,
         scheduledAt,
         createdById: userId,
       },
@@ -210,10 +213,10 @@ export class CustomNotificationsService {
   /* ─── Delete (one or many) ────────────────────────────────────────────── */
 
   async delete(dto: DeleteNotificationsDto): Promise<DeleteResponseDto> {
-    const notifs = (await this.db.customNotification.findMany({
+    const notifs = await this.db.customNotification.findMany({
       where: { id: { in: dto.notificationsIds } },
       select: { titleKeyId: true, bodyKeyId: true },
-    })) as Array<{ titleKeyId: string; bodyKeyId: string }>;
+    });
 
     if (notifs.length !== dto.notificationsIds.length) {
       throw new AppException(ERRORS.customNotification.notFound);
@@ -226,7 +229,7 @@ export class CustomNotificationsService {
     await Promise.all(
       notifs.flatMap((n) => [
         this.i18n.deleteTranslationKey(n.titleKeyId),
-        this.i18n.deleteTranslationKey(n.bodyKeyId),
+        ...(n.bodyKeyId ? [this.i18n.deleteTranslationKey(n.bodyKeyId)] : []),
       ]),
     );
 
@@ -274,18 +277,15 @@ export class CustomNotificationsService {
           notif.titleKey.translations,
           LanguageCode.AR,
         );
-        const bodyFr = this.getText(
-          notif.bodyKey.translations,
-          LanguageCode.FR,
-        );
-        const bodyEn = this.getText(
-          notif.bodyKey.translations,
-          LanguageCode.EN,
-        );
-        const bodyAr = this.getText(
-          notif.bodyKey.translations,
-          LanguageCode.AR,
-        );
+        const bodyFr = notif.bodyKey
+          ? this.getText(notif.bodyKey.translations, LanguageCode.FR)
+          : '';
+        const bodyEn = notif.bodyKey
+          ? this.getText(notif.bodyKey.translations, LanguageCode.EN)
+          : '';
+        const bodyAr = notif.bodyKey
+          ? this.getText(notif.bodyKey.translations, LanguageCode.AR)
+          : '';
 
         const titleI18n = { fr: titleFr, en: titleEn, ar: titleAr };
         const bodyI18n = { fr: bodyFr, en: bodyEn, ar: bodyAr };
@@ -348,7 +348,9 @@ export class CustomNotificationsService {
     return {
       id: n.id,
       titleI18n: this.i18n.buildDisplayName(n.titleKey)!,
-      bodyI18n: this.i18n.buildDisplayName(n.bodyKey)!,
+      bodyI18n: n.bodyKey
+        ? (this.i18n.buildDisplayName(n.bodyKey) ?? null)
+        : null,
       imageUrl: n.imageUrl,
       scheduledAt: n.scheduledAt,
       status: n.status,

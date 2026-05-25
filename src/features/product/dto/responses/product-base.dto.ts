@@ -3,6 +3,7 @@
 /* ************************************************************************** */
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { LocalizedTextDto } from 'src/common/dto/responses/localized-text.dto';
+import { SaleUnit } from 'src/utils/enums';
 
 /* -------------------------------------------------------------------------- */
 /*                         Product Category DTO                               */
@@ -37,6 +38,9 @@ export class ProductBaseDto {
 
   @ApiProperty({ example: 'IN_STOCK' })
   stockStatus!: string;
+
+  @ApiProperty({ enum: SaleUnit, example: SaleUnit.PIECE, description: 'Unit of sale: PIECE or BOX' })
+  saleUnit!: SaleUnit;
 
   @ApiProperty({ example: true })
   isActive!: boolean;

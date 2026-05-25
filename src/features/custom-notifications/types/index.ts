@@ -18,8 +18,8 @@ type RawTranslationKey = { id: string; translations: RawTranslation[] };
 type RawCustomNotification = {
   id: string;
   titleKey: RawTranslationKey;
-  bodyKey: RawTranslationKey;
-  imageUrl: string | null;
+  bodyKey: RawTranslationKey | null;
+  imageUrl: string;
   scheduledAt: Date;
   status: CustomNotificationStatus;
   sentAt: Date | null;

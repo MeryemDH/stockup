@@ -108,12 +108,14 @@ export class InternalUsersController {
   })
   @Roles(Role.ADMIN)
   update(
+    @CurrentUser() caller: SafeUser,
     @Param('internalUserId') internalUserId: string,
     @Body() updateInternalUserBodyDto: UpdateInternalUserBodyDto,
   ): Promise<CreateInternalUserResponseDto> {
     return this.internalUsersService.update(
       internalUserId,
       updateInternalUserBodyDto,
+      caller.id,
     );
   }
   /***************************************Delete********************************** */
@@ -124,7 +126,13 @@ export class InternalUsersController {
     type: DeleteResponseDto,
   })
   @Roles(Role.ADMIN)
-  delete(@Body() deleteInternalUsersBodyDto: DeleteInternalUsersBodyDto) {
-    return this.internalUsersService.delete(deleteInternalUsersBodyDto);
+  delete(
+    @CurrentUser() caller: SafeUser,
+    @Body() deleteInternalUsersBodyDto: DeleteInternalUsersBodyDto,
+  ) {
+    return this.internalUsersService.delete(
+      deleteInternalUsersBodyDto,
+      caller.id,
+    );
   }
 }

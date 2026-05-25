@@ -32,10 +32,12 @@ export class DashboardController {
   getRecentActivity(
     @CurrentUser() user: SafeUser,
     @Query('limit') limit?: string,
+    @Query('page') page?: string,
   ): Promise<RecentActivityResponseDto> {
     return this.dashboardService.getRecentActivity(
       user.role as Role,
       limit ? Math.min(parseInt(limit, 10), 50) : 15,
+      page ? Math.max(parseInt(page, 10), 1) : 1,
     );
   }
 
@@ -50,10 +52,12 @@ export class DashboardController {
   getUserActivity(
     @Param('userId') userId: string,
     @Query('limit') limit?: string,
+    @Query('page') page?: string,
   ): Promise<UserActivityResponseDto> {
     return this.dashboardService.getUserActivity(
       userId,
       limit ? Math.min(parseInt(limit, 10), 50) : 15,
+      page ? Math.max(parseInt(page, 10), 1) : 1,
     );
   }
 

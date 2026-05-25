@@ -20,6 +20,7 @@ export const CUSTOMER_DETAILS_SELECT = {
       mapsUrl: true,
       nationalIdImageUrl: true,
       legalDocumentUrl: true,
+      userImageUrl: true,
       legalVerificationStatus: true,
       notificationChannel: true,
       createdAt: true,

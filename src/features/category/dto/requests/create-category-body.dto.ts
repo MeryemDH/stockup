@@ -70,4 +70,13 @@ export class CreateCategoryBodyDto {
   @IsOptional()
   @IsBoolean({ message: VALIDATION_MESSAGES.category.isPopular.boolean })
   isPopular?: boolean;
+
+  @ApiPropertyOptional({
+    example: false,
+    description: 'Category new status',
+    default: false,
+  })
+  @IsOptional()
+  @IsBoolean({ message: VALIDATION_MESSAGES.category.isNew.boolean })
+  isNew?: boolean;
 }

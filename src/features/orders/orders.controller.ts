@@ -18,7 +18,7 @@ import { ResponseMessage } from 'src/common/decorators/response-message.decorato
 import { SwaggerResponse } from 'src/common/decorators/swagger-response.decorator';
 import { LanguageCode, Role } from 'src/utils/enums';
 import { ORDER_ROUTE } from './constants/order.routes';
-import type { MobileUser } from '../auth/types';
+import type { MobileUser, SafeUser } from '../auth/types';
 import { CreateOrderDto } from './dto/requests/create-order.dto';
 import { UpdateOrderStatusDto } from './dto/requests/update-order-status.dto';
 import {
@@ -68,10 +68,11 @@ export class OrdersController {
     type: UpdateOrderStatusResponseDto,
   })
   updateOrderStatus(
+    @CurrentUser() caller: SafeUser,
     @Param('orderId') orderId: string,
     @Body() dto: UpdateOrderStatusDto,
   ): Promise<UpdateOrderStatusResponseDto> {
-    return this.ordersService.updateOrderStatus(orderId, dto);
+    return this.ordersService.updateOrderStatus(orderId, dto, caller.id);
   }
 
   /*********************************findMyOrderStatus (mobile)*********************************** */

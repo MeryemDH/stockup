@@ -37,6 +37,11 @@ enum StockStatus {
   OUT_OF_STOCK
 }
 
+enum SaleUnit {
+  PIECE
+  BOX
+}
+
 enum NotificationChannel {
   SMS
   WHATSAPP
@@ -151,6 +156,7 @@ model User {
   deviceTokens          DeviceToken[]
   notifications         Notification[]
   customNotifications   CustomNotification[]
+  orderStatusChanges    OrderStatusHistory[]
 }
 
 model Profile {
@@ -163,6 +169,7 @@ model Profile {
   shopName                String              @unique
   nationalIdImageUrl      String?
   legalDocumentUrl        String?
+  userImageUrl            String?
   legalVerificationStatus LegalVerificationStatus @default(NOT_SUBMITTED)
   notificationChannel     NotificationChannel @default(SMS)
   city                    String?
@@ -244,9 +251,9 @@ model CustomNotification {
   id          String                   @id @default(cuid())
   titleKeyId  String
   titleKey    TranslationKey           @relation("CustomNotificationTitle", fields: [titleKeyId], references: [id])
-  bodyKeyId   String
-  bodyKey     TranslationKey           @relation("CustomNotificationBody", fields: [bodyKeyId], references: [id])
-  imageUrl    String?
+  bodyKeyId   String?
+  bodyKey     TranslationKey?          @relation("CustomNotificationBody", fields: [bodyKeyId], references: [id])
+  imageUrl    String
   scheduledAt DateTime
   status      CustomNotificationStatus @default(SCHEDULED)
   sentAt      DateTime?
@@ -266,6 +273,7 @@ model Category {
   id             String          @id @default(cuid())
   isActive       Boolean         @default(true)
   isPopular      Boolean         @default(false)
+  isNew          Boolean         @default(false)
   createdAt      DateTime        @default(now())
   updatedAt      DateTime        @updatedAt
   createdById    String?
@@ -294,6 +302,7 @@ model Product {
   createdById         String?
   updatedById         String?
   stockStatus         StockStatus     @default(IN_STOCK)
+  saleUnit            SaleUnit        @default(PIECE)
   descriptionId       String?
   displayNameId       String
   createdBy           User?           @relation("ProductCreatedBy", fields: [createdById], references: [id])
@@ -444,11 +453,13 @@ model OrderItem {
 /* ************************************************************************ */
 
 model OrderStatusHistory {
-  id        String      @id @default(cuid())
-  orderId   String
-  status    OrderStatus
-  createdAt DateTime    @default(now())
-  order     Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  id          String      @id @default(cuid())
+  orderId     String
+  status      OrderStatus
+  createdAt   DateTime    @default(now())
+  changedById String?
+  changedBy   User?       @relation(fields: [changedById], references: [id], onDelete: SetNull)
+  order       Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@index([orderId])
 }

@@ -4,7 +4,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { DiscountProductDto } from 'src/common/dto/responses/discout.dto';
 import { LocalizedTextDto } from 'src/common/dto/responses/localized-text.dto';
-import { StockStatus } from 'src/utils/enums';
+import { SaleUnit, StockStatus } from 'src/utils/enums';
 
 /* -------------------------------------------------------------------------- */
 /*                         Get Product Response DTO                           */
@@ -27,6 +27,13 @@ export class GetProductDetailsResponseDto {
 
   @ApiProperty({ enum: StockStatus, description: 'Statut de stock du produit' })
   stockStatus!: StockStatus;
+
+  @ApiProperty({
+    enum: SaleUnit,
+    example: SaleUnit.PIECE,
+    description: 'Unit of sale: PIECE or BOX',
+  })
+  saleUnit!: SaleUnit;
 
   @ApiProperty({ example: 100, description: 'Quantité en stock' })
   stock!: number;
