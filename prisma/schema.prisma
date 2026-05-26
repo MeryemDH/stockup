@@ -90,6 +90,13 @@ enum OrderStatus {
   REFUNDED
 }
 
+enum RecommendationJobStatus {
+  PENDING
+  PROCESSING
+  DONE
+  FAILED
+}
+
 /* ************************************************************************ */
 /*                                I18n modals                              */
 /* ************************************************************************ */
@@ -147,7 +154,7 @@ model User {
   DiscountsUpdated  Discount[]     @relation("DiscountUpdatedBy")
   interactions    Interaction[]
   recommendations Recommendation[]
-
+  favorites         Favorite[]
   cart                  Cart?
   profile               Profile?
   refreshTokens         RefreshToken[]
@@ -320,6 +327,7 @@ model Product {
   lowStockThreshold   Int             @default(10)
   interactions        Interaction[]
   recommendations     Recommendation[]
+  favorites           Favorite[]
 
   @@index([displayNameId])
 }
@@ -524,3 +532,47 @@ model Recommendation {
   @@index([score])
   @@map("recommendations")
 }
+
+/**
+ * ***********************************************************************
+ */
+/**
+ * RecommendationJob Model
+ */
+/**
+ * ***********************************************************************
+ */
+model RecommendationJob {
+  id          String                  @id @default(uuid())
+  userId      String                  @unique
+  status      RecommendationJobStatus @default(PENDING)
+  attempts    Int                     @default(0)
+  lastError   String?
+  lockedAt    DateTime?
+  processedAt DateTime?
+  createdAt   DateTime                @default(now())
+  updatedAt   DateTime                @updatedAt
+}
+
+/**
+ * ***********************************************************************
+ */
+/**
+ * Favorites Model
+ */
+/**
+ * ***********************************************************************
+ */
+model Favorite {
+  id        String   @id @default(uuid())
+  userId    String
+  productId String
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+  @@map("favorites")
+}
+
