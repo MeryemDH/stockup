@@ -13,18 +13,18 @@ export class CreateInternalUserDto {
   @ApiProperty({})
   @IsString()
   @MinLength(3)
-  username: string;
+  username!: string;
 
   @ApiProperty({})
   @IsEmail()
-  email: string;
+  email!: string;
 
   @ApiProperty({})
   @IsString()
   @MinLength(8)
-  password: string;
+  password!: string;
 
   @ApiProperty({ enum: ['ADMIN', 'SUPPORT'] })
   @IsEnum([Role.ADMIN, Role.SUPPORT])
-  role: Role;
+  role!: Role;
 }

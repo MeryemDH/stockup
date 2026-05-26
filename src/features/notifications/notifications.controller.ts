@@ -43,7 +43,7 @@ export class NotificationsController {
     private readonly sseProvider: SseProvider,
   ) {}
 
-  /* ─── Mobile only: register FCM token ───────────────────────────────── */
+  /* *******************************registerToken************************** */
   @Post(NOTIFICATION_ROUTE.REGISTER_TOKEN.path)
   @Roles(Role.CUSTOMER)
   @ResponseMessage(NOTIFICATION_ROUTE.REGISTER_TOKEN.responseMessage)
@@ -54,7 +54,7 @@ export class NotificationsController {
     return this.notificationsService.registerDeviceToken(user.id, dto);
   }
 
-  /* ─── Mobile only: unregister FCM token (logout) ────────────────────── */
+  /* *******************************unregister FCM token (logout)**************************** */
   @Delete(NOTIFICATION_ROUTE.REMOVE_TOKEN.path)
   @Roles(Role.CUSTOMER)
   @ResponseMessage(NOTIFICATION_ROUTE.REMOVE_TOKEN.responseMessage)
@@ -65,7 +65,7 @@ export class NotificationsController {
     return this.notificationsService.removeDeviceToken(user.id, token);
   }
 
-  /* ─── All roles: paginated notification feed ─────────────────────────── */
+  /* **********************************getNotifications************************ */
   @Get(NOTIFICATION_ROUTE.GET_ALL.path)
   @Roles(Role.CUSTOMER, Role.ADMIN, Role.SUPPORT)
   @ResponseMessage(NOTIFICATION_ROUTE.GET_ALL.responseMessage)
@@ -80,7 +80,8 @@ export class NotificationsController {
     return this.notificationsService.getNotifications(user.id, query);
   }
 
-  /* ─── All roles: unread badge count ─────────────────────────────────── */
+  /* *********************************unread count************************* */
+
   @Get(NOTIFICATION_ROUTE.UNREAD_COUNT.path)
   @Roles(Role.CUSTOMER, Role.ADMIN, Role.SUPPORT)
   @ResponseMessage(NOTIFICATION_ROUTE.UNREAD_COUNT.responseMessage)
@@ -93,7 +94,8 @@ export class NotificationsController {
     return { count };
   }
 
-  /* ─── All roles: mark single notification as read ────────────────────── */
+  /* ******************************markAsRead********************************* */
+
   @Patch(NOTIFICATION_ROUTE.MARK_READ.path)
   @Roles(Role.CUSTOMER, Role.ADMIN, Role.SUPPORT)
   @HttpCode(HttpStatus.NO_CONTENT)
@@ -105,7 +107,7 @@ export class NotificationsController {
     return this.notificationsService.markAsRead(user.id, notificationId);
   }
 
-  /* ─── All roles: mark all notifications as read ──────────────────────── */
+  /* ******************************markAllAsRead********************************* */
   @Patch(NOTIFICATION_ROUTE.MARK_ALL_READ.path)
   @Roles(Role.CUSTOMER, Role.ADMIN, Role.SUPPORT)
   @HttpCode(HttpStatus.NO_CONTENT)
@@ -114,7 +116,7 @@ export class NotificationsController {
     return this.notificationsService.markAllAsRead(user.id);
   }
 
-  /* ─── All roles: delete one or many notifications ───────────────────── */
+  /* ******************************deleteNotifications********************************* */
   @Delete(NOTIFICATION_ROUTE.DELETE.path)
   @Roles(Role.CUSTOMER, Role.ADMIN, Role.SUPPORT)
   @ResponseMessage(NOTIFICATION_ROUTE.DELETE.responseMessage)
@@ -126,7 +128,7 @@ export class NotificationsController {
     return this.notificationsService.deleteNotifications(user.id, dto);
   }
 
-  /* ─── Admin & Support only: SSE real-time stream ────────────────────── */
+  /********** Admin & Support only: SSE real-time stream **********************/
   @Sse(NOTIFICATION_ROUTE.STREAM.path)
   @Roles(Role.ADMIN, Role.SUPPORT)
   stream(@CurrentUser() user: SafeUser): Observable<MessageEvent> {

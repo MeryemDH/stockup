@@ -198,6 +198,8 @@ export class CategoryService {
         isActive: createCategoryBodyDto.isActive ?? true,
         isPopular: createCategoryBodyDto.isPopular ?? false,
         isNew: createCategoryBodyDto.isNew ?? false,
+        iconUrl: createCategoryBodyDto.iconUrl ?? null,
+        iconCloudinaryId: createCategoryBodyDto.iconCloudinaryId ?? null,
         createdById: userId,
       },
       select: CATEGORY_LIST_SELECT,
@@ -285,6 +287,12 @@ export class CategoryService {
         isActive: updateCategoryBodyDto.isActive,
         isPopular: updateCategoryBodyDto.isPopular,
         isNew: updateCategoryBodyDto.isNew,
+        ...(updateCategoryBodyDto.iconUrl !== undefined && {
+          iconUrl: updateCategoryBodyDto.iconUrl,
+        }),
+        ...(updateCategoryBodyDto.iconCloudinaryId !== undefined && {
+          iconCloudinaryId: updateCategoryBodyDto.iconCloudinaryId,
+        }),
         updatedById: userId,
       },
       select: CATEGORY_DETAILS_SELECT,
@@ -459,6 +467,8 @@ export class CategoryService {
       isActive: category.isActive,
       isPopular: category.isPopular,
       isNew: category.isNew,
+      iconUrl: category.iconUrl ?? null,
+      iconCloudinaryId: category.iconCloudinaryId ?? null,
       createdAt: category.createdAt,
       updatedAt: category.updatedAt,
       categoryDisplayName: this.i18nService.buildDisplayName(

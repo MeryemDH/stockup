@@ -79,4 +79,20 @@ export class CreateCategoryBodyDto {
   @IsOptional()
   @IsBoolean({ message: VALIDATION_MESSAGES.category.isNew.boolean })
   isNew?: boolean;
+
+  @ApiPropertyOptional({
+    example: 'https://res.cloudinary.com/demo/image/upload/icon.png',
+    description: 'URL of the category icon stored on Cloudinary',
+  })
+  @IsOptional()
+  @IsString()
+  iconUrl?: string;
+
+  @ApiPropertyOptional({
+    example: 'categories/abc123',
+    description: 'Cloudinary public_id for the category icon',
+  })
+  @IsOptional()
+  @IsString()
+  iconCloudinaryId?: string;
 }

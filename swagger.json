@@ -7794,6 +7794,18 @@
               }
             ]
           },
+          "iconUrl": {
+            "type": "object",
+            "example": "https://res.cloudinary.com/demo/image/upload/icon.png",
+            "description": "URL de l'icône de la catégorie",
+            "nullable": true
+          },
+          "iconCloudinaryId": {
+            "type": "object",
+            "example": "categories/abc123",
+            "description": "Cloudinary public_id de l'icône",
+            "nullable": true
+          },
           "productsCount": {
             "type": "number",
             "example": 12,
@@ -7933,6 +7945,16 @@
             "example": false,
             "description": "Category new status",
             "default": false
+          },
+          "iconUrl": {
+            "type": "string",
+            "example": "https://res.cloudinary.com/demo/image/upload/icon.png",
+            "description": "URL of the category icon stored on Cloudinary"
+          },
+          "iconCloudinaryId": {
+            "type": "string",
+            "example": "categories/abc123",
+            "description": "Cloudinary public_id for the category icon"
           }
         },
         "required": [
@@ -7979,6 +8001,16 @@
             "example": false,
             "description": "Category new status",
             "default": false
+          },
+          "iconUrl": {
+            "type": "string",
+            "example": "https://res.cloudinary.com/demo/image/upload/icon.png",
+            "description": "URL of the category icon stored on Cloudinary"
+          },
+          "iconCloudinaryId": {
+            "type": "string",
+            "example": "categories/abc123",
+            "description": "Cloudinary public_id for the category icon"
           }
         }
       },
@@ -9452,7 +9484,8 @@
             "type": "string",
             "enum": [
               "CUSTOMER",
-              "SUPPORT"
+              "SUPPORT",
+              "ADMIN"
             ]
           },
           "username": {
@@ -10028,6 +10061,7 @@
             "$ref": "#/components/schemas/MobilePageInfoDto"
           },
           "nodes": {
+            "description": "List of items for the current page.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/NotificationDto"

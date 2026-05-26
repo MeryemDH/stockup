@@ -58,9 +58,9 @@ export class InteractionService {
         action: createInteractionBodyDto.action,
         metadata: (createInteractionBodyDto.metadata ??
           {}) as Prisma.InputJsonValue,
-      },  
+      },
       select: {
-        id: true, 
+        id: true,
         userId: true,
         productId: true,
         action: true,

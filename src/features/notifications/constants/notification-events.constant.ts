@@ -1,3 +1,7 @@
+/* -------------------------------------------------------------------------- */
+/*                        Notification Events                                */
+/* -------------------------------------------------------------------------- */
+
 export const NOTIFICATION_EVENTS = {
   ORDER_PLACED: 'notification.order_placed',
   ORDER_STATUS_CHANGED: 'notification.order_status_changed',

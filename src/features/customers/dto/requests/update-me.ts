@@ -1,7 +1,12 @@
-// dto/requests/update-customer.dto.ts
+/* ************************************************************************** */
+/*                                Dependencies                                */
+/* ************************************************************************** */
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsOptional, IsString, IsUrl } from 'class-validator';
 
+/* -------------------------------------------------------------------------- */
+/*                         Update Me Request DTO                            */
+/* -------------------------------------------------------------------------- */
 export class UpdateMeBodyDto {
   @ApiPropertyOptional({})
   @IsOptional()

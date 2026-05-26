@@ -14,7 +14,7 @@ import type {
   OrderStatusChangedEvent,
   OutOfStockEvent,
   PromotionEvent,
-} from '../events/notification-event.types';
+} from '../types';
 import { NotificationsService } from '../notifications.service';
 
 /* -------------------------------------------------------------------------- */
