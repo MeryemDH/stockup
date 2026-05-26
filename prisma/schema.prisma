@@ -97,6 +97,8 @@ enum RecommendationJobStatus {
   FAILED
 }
 
+
+
 /* ************************************************************************ */
 /*                                I18n modals                              */
 /* ************************************************************************ */
@@ -164,6 +166,7 @@ model User {
   notifications         Notification[]
   customNotifications   CustomNotification[]
   orderStatusChanges    OrderStatusHistory[]
+  suggestedProducts     SuggestedProduct[]
 }
 
 model Profile {
@@ -574,5 +577,21 @@ model Favorite {
 
   @@unique([userId, productId])
   @@map("favorites")
+}
+
+/* ************************************************************************ */
+/*                        SuggestedProduct Model                            */
+/* ************************************************************************ */
+
+model SuggestedProduct {
+  id          String                 @id @default(cuid())
+  userId      String
+  brand       String
+  description String
+  createdAt   DateTime               @default(now())
+  updatedAt   DateTime               @updatedAt
+  user        User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
