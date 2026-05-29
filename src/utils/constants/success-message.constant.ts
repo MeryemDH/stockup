@@ -99,4 +99,8 @@ export const SUCCESS_MESSAGES = {
     retrievedAll: 'Recommendations retrieved successfully',
     dashboardRetrieved: 'Recommendations retrieved successfully',
   },
+  suggestedProduct: {
+    created: 'Product suggestion submitted successfully',
+    foundAll: 'Suggested products retrieved successfully',
+  },
 };
