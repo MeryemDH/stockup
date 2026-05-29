@@ -154,6 +154,11 @@ export const TRANSLATIONS_FR = {
         signin: 'Se connecter',
         signing: 'Connexion en cours…',
         forgotPassword: 'Mot de passe oublié ?'
+      },
+      feature: {
+        orders: 'Gérez vos commandes en temps réel',
+        products: 'Suivez votre catalogue produits',
+        analytics: 'Analysez vos performances'
       }
     },
     forgotPassword: {
@@ -211,7 +216,8 @@ export const TRANSLATIONS_FR = {
     logout: 'Déconnexion',
     promos: 'Promotions',
     marketing: 'Marketing',
-    customNotifications: 'Notifications custom'
+    customNotifications: 'Notifications custom',
+    suggestedProducts: 'Suggestions produits'
   },
   common: {
     search: 'Rechercher…',
@@ -281,8 +287,11 @@ export const TRANSLATIONS_FR = {
     clickToActivate: 'Cliquer pour activer',
     clickToDeactivate: 'Cliquer pour désactiver',
     deleteDescription: 'La catégorie {name} sera définitivement supprimée.',
-    popular: 'Catégorie populaire',
-    popularHint: 'Mettez en évidence cette catégorie sur la page d’accueil'
+    icon: "Icône de la catégorie",
+    popular: "Catégorie populaire",
+    popularHint: "Mettez en évidence cette catégorie sur la page d’accueil",
+    new: "Nouvelle catégorie",
+    newHint: "Afficher les produits de cette catégorie dans la section \"Nouveautés\""
   },
   pagination: {
     show: 'Afficher',
@@ -299,6 +308,9 @@ export const TRANSLATIONS_FR = {
     allCategories: 'Toutes les catégories',
     popular: 'Populaire',
     notPopular: 'Non populaire',
+    new: 'Nouveautés',
+    isNew: 'Nouvelle',
+    notNew: 'Non nouvelle',
     stockStatus: {
       all: 'Tous les stocks',
       inStock: 'En stock',
@@ -369,6 +381,10 @@ export const TRANSLATIONS_FR = {
     lowStock: 'Stock bas',
     outOfStock: 'Rupture de stock',
     stockStatusHint: 'Définit manuellement le statut affiché aux clients.',
+    saleUnit: "Vendu par",
+    saleUnitPiece: "Par pièce",
+    saleUnitBox: "Par carton",
+    saleUnitHint: "Indique si ce produit est vendu à l'unité ou par carton.",
     details: 'Détails du produit',
     active: 'Produit actif',
     inactive: 'Produit inactif',
@@ -654,6 +670,7 @@ export const TRANSLATIONS_FR = {
     searchPlaceholder: 'Nom de promo...',
     allStatuses: 'Tous les statuts',
     allTypes: 'Tous les types',
+    createdAt: 'Créé le',
     noPromos: 'Aucune promotion',
     noPromosDesc: 'Créez votre première promotion',
     noResults: 'Aucun résultat',
@@ -674,8 +691,11 @@ export const TRANSLATIONS_FR = {
     title: 'Tableau de bord',
     recentActivity: 'Activité récente',
     noActivity: 'Aucune activité récente',
+    noActivityDesc: 'Les actions apparaîtront ici dès qu\'elles se produisent',
     customerActivity: 'Client',
     staffActivity: 'Support',
+    adminActivity: 'Admin',
+    viewDetails: 'Voir tout',
     newOrder: 'a passé une nouvelle commande',
     newCustomer: 'a rejoint en tant que nouveau client',
     orderStatusChanged: 'Statut de commande mis à jour :',
@@ -748,6 +768,13 @@ export const TRANSLATIONS_FR = {
     cannotUndo: 'Cette action ne peut pas être annulée.',
    statuses: { DRAFT: 'Brouillon', SCHEDULED: 'Planifiée', SENT: 'Envoyée', FAILED: 'Échouée' },
     kpi: { total: 'Total', drafts: 'Brouillons', scheduled: 'Planifiées', sent: 'Envoyées', failed: 'Échouées', totalReach: 'Destinataires total' },
+  },
+  suggestedProducts: {
+    title: 'Suggestions de produits',
+    suggestions: 'suggestion(s)',
+    searchPlaceholder: 'Rechercher par marque, description ou client…',
+    noSuggestions: 'Aucune suggestion pour le moment',
+    noSuggestionsDesc: 'Les suggestions des clients apparaîtront ici'
   },
   datePicker: {
     date: 'Date',

@@ -126,8 +126,8 @@ apiClient.interceptors.response.use(
           {}
         )) as RefreshTokensResponse;
 
-        //console.log('[REFRESH] response:', refreshed);
-        //console.log('[REFRESH] accessToken:', refreshed?.data?.accessToken);
+        console.log('[REFRESH] response:', refreshed);
+        console.log('[REFRESH] accessToken:', refreshed?.data?.accessToken);
         const { accessToken, user } = refreshed.data;
 
         // Always re-hydrate the store from the refresh response so the new

@@ -28,6 +28,11 @@ enum StockStatus {
   OUT_OF_STOCK = 'OUT_OF_STOCK'
 }
 
+enum SaleUnit {
+  PIECE = 'PIECE',
+  BOX = 'BOX'
+}
+
 //*******************************DISCOUNTS************************************* */
 
 enum DiscountStatus {
@@ -64,6 +69,7 @@ export {
   UserAccountStatus,
   UserRole,
   StockStatus,
+  SaleUnit,
   UserLegalVerificationStatus,
   DiscountStatus,
   DiscountType,

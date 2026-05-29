@@ -25,7 +25,10 @@ export const createCategorySchema = () => {
       ar: z.string().max(255, max255Msg).optional()
     }),
     isActive: z.boolean(),
-    isPopular: z.boolean().optional()
+    isPopular: z.boolean().optional(),
+    isNew: z.boolean().optional(),
+    iconUrl: z.string().optional(),
+    iconCloudinaryId: z.string().optional()
   });
 };
 

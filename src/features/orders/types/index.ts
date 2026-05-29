@@ -51,6 +51,7 @@ type OrderCustomer = {
   username: string;
   phoneNumber: string;
   isVerified: boolean;
+  userImageUrl: string;
   shopName: string | null;
   address: string | null;
   mapsUrl: string | null;

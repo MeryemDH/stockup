@@ -19,7 +19,10 @@ export const CreateCategoryBodyInputSchema = z.object({
   descriptionInEn: z.string().optional(),
   descriptionInAr: z.string().optional(),
   isActive: z.boolean(),
-  isPopular: z.boolean().optional()
+  isPopular: z.boolean().optional(),
+  isNew: z.boolean().optional(),
+  iconUrl: z.string().optional(),
+  iconCloudinaryId: z.string().optional()
 });
 
 /* -------------------------------------------------------------------------- */

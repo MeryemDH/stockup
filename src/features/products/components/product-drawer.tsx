@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { StockStatus } from '@shared/types/enum';
+import { SaleUnit, StockStatus } from '@shared/types/enum';
 
 import type { ProductNode } from '../types';
 import {
@@ -230,6 +230,7 @@ export function ProductDrawer({ product }: ProductDrawerProps) {
   const watchNames = watch('names');
   const watchDescs = watch('descriptions');
   const watchStatus = watch('stockStatus');
+  const watchSaleUnit = watch('saleUnit');
   const watchThreshold = watch('lowStockThreshold');
 
   /* ─── Derived ────────────────────────────────────────────────────────────── */
@@ -529,6 +530,53 @@ export function ProductDrawer({ product }: ProductDrawerProps) {
                     <Info className="h-3 w-3 text-(--muted-foreground) shrink-0" />
                     <span className="text-[11px] italic text-(--muted-foreground)">
                       {i18n.t('products.stockStatusHint')}
+                    </span>
+                  </div>
+                </FormFieldWrapper>
+
+                {/* Sale unit */}
+                <FormFieldWrapper label={i18n.t('products.saleUnit')}>
+                  <div className="flex gap-2 mt-3">
+                    {([SaleUnit.PIECE, SaleUnit.BOX] as const).map((unit) => {
+                      const isActive = watchSaleUnit === unit;
+                      return (
+                        <Button
+                          key={unit}
+                          type="button"
+                          onClick={() =>
+                            setValue('saleUnit', unit, {
+                              shouldDirty: true,
+                              shouldValidate: true
+                            })
+                          }
+                          className="flex-1 py-2 rounded-xl text-xs font-semibold border transition-all duration-200"
+                          style={
+                            isActive
+                              ? {
+                                  background: 'rgba(245,158,11,0.15)',
+                                  color: '#F59E0B',
+                                  borderColor: 'rgba(245,158,11,0.4)'
+                                }
+                              : {
+                                  background: 'transparent',
+                                  color: 'var(--muted-foreground)',
+                                  borderColor: 'var(--border)'
+                                }
+                          }
+                        >
+                          {i18n.t(
+                            unit === SaleUnit.PIECE
+                              ? 'products.saleUnitPiece'
+                              : 'products.saleUnitBox'
+                          )}
+                        </Button>
+                      );
+                    })}
+                  </div>
+                  <div className="flex items-center gap-1.5 mt-1.5">
+                    <Info className="h-3 w-3 text-(--muted-foreground) shrink-0" />
+                    <span className="text-[11px] italic text-(--muted-foreground)">
+                      {i18n.t('products.saleUnitHint')}
                     </span>
                   </div>
                 </FormFieldWrapper>

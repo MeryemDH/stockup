@@ -193,7 +193,8 @@ export const TRANSLATIONS_EN = {
     calendar: 'Calendar',
     promos: 'Discounts',
     marketing: 'Marketing',
-    customNotifications: 'Custom notifications'
+    customNotifications: 'Custom notifications',
+    suggestedProducts: 'Product suggestions'
   },
   common: {
     search: 'Search…',
@@ -263,8 +264,11 @@ export const TRANSLATIONS_EN = {
     clickToActivate: 'Click to activate',
     clickToDeactivate: 'Click to deactivate',
     deleteDescription: 'The category {name} will be permanently deleted.',
+    icon: 'Category icon',
     popular: 'Popular category',
-    popularHint: 'Highlight this category on the homepage'
+    popularHint: 'Highlight this category on the homepage',
+    new: 'New category',
+    newHint: 'Show products from this category in the "New arrivals" section'
   },
   pagination: {
     show: 'Show',
@@ -281,6 +285,9 @@ export const TRANSLATIONS_EN = {
     allCategories: 'All categories',
     popular: 'Popular',
     notPopular: 'Not popular',
+    new: 'New arrivals',
+    isNew: 'New',
+    notNew: 'Not new',
     stockStatus: {
       all: 'All stock',
       inStock: 'In stock',
@@ -349,6 +356,10 @@ export const TRANSLATIONS_EN = {
     lowStock: 'Low Stock',
     outOfStock: 'Out of Stock',
     stockStatusHint: 'Manually sets the status displayed to customers.',
+    saleUnit: 'Sold by',
+    saleUnitPiece: 'Per piece',
+    saleUnitBox: 'Per box',
+    saleUnitHint: 'Indicates whether this product is sold individually or by the box.',
     details: 'Product details',
     active: 'Active product',
     inactive: 'Inactive product',
@@ -632,6 +643,7 @@ export const TRANSLATIONS_EN = {
     searchPlaceholder: 'Discount name...',
     allStatuses: 'All statuses',
     allTypes: 'All types',
+    createdAt: 'Created at',
     noPromos: 'No discounts yet',
     noPromosDesc: 'Create your first discount',
     noResults: 'No results',
@@ -652,8 +664,11 @@ export const TRANSLATIONS_EN = {
     title: 'Dashboard',
     recentActivity: 'Recent Activity',
     noActivity: 'No recent activity',
+    noActivityDesc: 'Actions will appear here as they happen',
     customerActivity: 'Customer',
     staffActivity: 'Support',
+    adminActivity: 'Admin',
+    viewDetails: 'View all',
     newOrder: 'placed a new order',
     newCustomer: 'joined as a new customer',
     orderStatusChanged: 'Order status updated to',
@@ -725,6 +740,13 @@ export const TRANSLATIONS_EN = {
     confirmSendBody: 'The notification will be sent immediately to all active users.',
     cannotUndo: 'This action cannot be undone.',
     kpi: { total: 'Total', drafts: 'Drafts', scheduled: 'Scheduled', sent: 'Sent', failed: 'Failed', totalReach: 'Total reach' },
+  },
+  suggestedProducts: {
+    title: 'Product Suggestions',
+    suggestions: 'suggestion(s)',
+    searchPlaceholder: 'Search by brand, description or customer…',
+    noSuggestions: 'No suggestions yet',
+    noSuggestionsDesc: 'Customer suggestions will appear here'
   },
   datePicker: {
     date: 'Date',

@@ -4,6 +4,9 @@ type Categories = {
   descriptionId: string;
   isActive: boolean;
   isPopular: boolean;
+  isNew: boolean;
+  iconUrl?: string | null;
+  iconCloudinaryId?: string | null;
   createdAt: string;
   updatedAt: string;
 };

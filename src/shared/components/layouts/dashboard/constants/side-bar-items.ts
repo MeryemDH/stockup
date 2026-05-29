@@ -2,7 +2,7 @@
 /*                                   Dependencies                             */
 /* -------------------------------------------------------------------------- */
 
-import { BarChart2, Package, Percent, ShoppingCart, Tag, BellRing } from 'lucide-react';
+import { BarChart2, Package, Percent, ShoppingCart, Tag, BellRing, Lightbulb } from 'lucide-react';
 import { UserRole } from '@shared/types/enum';
 import { FileText, Shield, Users } from 'lucide-react';
 import React from 'react';
@@ -58,6 +58,12 @@ const buildSideBarItems = (
         path: '/orders',
         icon: ShoppingCart,
         badge: pendingOrders > 0 ? pendingOrders : undefined
+      },
+      {
+        label: t('nav.suggestedProducts'),
+        path: '/suggested-products',
+        icon: Lightbulb,
+        roles: [UserRole.ADMIN, UserRole.SUPPORT]
       }
     ]
   },

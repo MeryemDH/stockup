@@ -2,9 +2,10 @@
 /*                                Dependencies                                */
 /* -------------------------------------------------------------------------- */
 import { useForm } from 'react-hook-form';
+import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
-import { Package } from 'lucide-react';
+import { Package, Star, Sparkles } from 'lucide-react';
 import { Badge } from '@shared/components/ui/badge';
 import { FormDrawer } from '@shared/components/ui/form-drawer';
 import { MultiLangInput } from '@shared/components/ui/multi-lang-input';
@@ -25,8 +26,9 @@ import {
 import { useDrawerFormReset } from '@shared/hooks/use-drawer-form-reset';
 import { MAX_DESCRIPTION_LENGTH } from '@features/products/components/product-drawer';
 import { StatusToggle } from '@shared/components/ui/status-toggle';
-import { Star } from 'lucide-react';
 import { Switch } from '@shared/components/ui/switch';
+import { SingleImageUploader } from '@shared/components/ui/single-image-uploader';
+import { uploadCategoryIcon } from '@lib/cloudinary';
 
 /* -------------------------------------------------------------------------- */
 /*                                Types                                       */
@@ -48,6 +50,8 @@ export function CategoryDrawer({
   const { i18n } = useTranslation();
 
   const isEdit = !!category;
+  const [iconFile, setIconFile] = useState<File | null>(null);
+
   const form = useForm<CategoryFormValues>({
     resolver: zodResolver(createCategorySchema()),
     defaultValues: CATEGORY_EMPTY_DEFAULTS,
@@ -91,6 +95,8 @@ export function CategoryDrawer({
   const watchNames = watch('names');
   const watchDescriptions = watch('descriptions');
   const watchPopular = watch('isPopular');
+  const watchNew = watch('isNew');
+  const watchIconUrl = watch('iconUrl');
 
   const nameErrors = {
     fr: errors.names?.fr?.message,
@@ -104,7 +110,20 @@ export function CategoryDrawer({
   };
 
   const onSubmit = async (data: CategoryFormValues) => {
-    const payload = buildCategoryPayload(data);
+    let iconUrl = data.iconUrl;
+    let iconCloudinaryId = data.iconCloudinaryId;
+
+    if (iconFile) {
+      const uploaded = await uploadCategoryIcon(iconFile);
+      iconUrl = uploaded.url;
+      iconCloudinaryId = uploaded.cloudinaryId;
+    }
+
+    const payload = buildCategoryPayload({
+      ...data,
+      iconUrl,
+      iconCloudinaryId
+    });
     if (isEdit && category) {
       await updateCategory({
         params: { categoryId: category.id },
@@ -175,6 +194,17 @@ export function CategoryDrawer({
           maxLength={MAX_DESCRIPTION_LENGTH}
         />
 
+        {/* Icon upload */}
+        <div>
+          <p className="text-sm font-medium text-(--foreground) mb-2">
+            {i18n.t('categories.icon')}
+          </p>
+          <SingleImageUploader
+            value={watchIconUrl ?? ''}
+            onChange={(url) => setValue('iconUrl', url, { shouldDirty: true })}
+            onFileChange={(file) => setIconFile(file)}
+          />
+        </div>
         <StatusToggle
           checked={watchActive}
           onCheckedChange={(val) =>
@@ -186,10 +216,10 @@ export function CategoryDrawer({
           titleKey="common.statusTitle"
           hintKey="common.statusHint"
         />
-        <div className="flex items-center justify-between rounded-xl bg-amber-100 border border-(--border) px-4 py-3">
+        <div className="flex items-center justify-between rounded-xl bg-amber-500/10 border border-(--border) px-4 py-3">
           <div className="flex items-center gap-2">
-            <div className="h-8 w-8 flex items-center justify-center rounded-xl bg-(--primary)" >
-            <Star className="h-4 w-4 text-[#fef3c6] fill-[#fef3c6]" />
+            <div className="h-8 w-8 flex items-center justify-center rounded-xl bg-(--primary)">
+              <Star className="h-4 w-4 text-[#fef3c6] fill-[#fef3c6]" />
             </div>
             <div className="flex flex-col gap-0.5">
               <span className="text-sm font-semibold text-(--foreground)">
@@ -204,6 +234,32 @@ export function CategoryDrawer({
             checked={watchPopular ?? false}
             onCheckedChange={(val) =>
               setValue('isPopular', val, {
+                shouldDirty: true,
+                shouldValidate: true
+              })
+            }
+          />
+        </div>
+
+        <div className="flex items-center justify-between rounded-xl bg-emerald-500/10 border border-(--border) px-4 py-3">
+          <div className="flex items-center gap-2">
+            <div className="h-8 w-8 flex items-center justify-center rounded-xl bg-emerald-500">
+              <Sparkles className="h-4 w-4 text-white" />
+            </div>
+            <div className="flex flex-col gap-0.5">
+              <span className="text-sm font-semibold text-(--foreground)">
+                {i18n.t('categories.new')}
+              </span>
+              <span className="text-xs text-(--muted-foreground)">
+                {i18n.t('categories.newHint')}
+              </span>
+            </div>
+          </div>
+          <Switch
+            checked={watchNew ?? false}
+            className="data-[state=checked]:bg-emerald-500 focus-visible:ring-emerald-400/50"
+            onCheckedChange={(val) =>
+              setValue('isNew', val, {
                 shouldDirty: true,
                 shouldValidate: true
               })

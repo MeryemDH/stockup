@@ -23,6 +23,7 @@ type UserProfile = {
   city: string;
   postalCode: string;
   mapsUrl: string;
+  userImageUrl?: string;
   nationalIdImageUrl?: string;
   legalDocumentUrl?: string;
   legalVerificationStatus: UserLegalVerificationStatus;

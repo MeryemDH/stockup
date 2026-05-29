@@ -67,5 +67,10 @@ export const queryKeys = {
     getCustomNotifications: {
       key: 'custom-notifications'
     }
+  },
+  suggestedProducts: {
+    getSuggestedProducts: {
+      key: 'suggested-products'
+    }
   }
 } as const;

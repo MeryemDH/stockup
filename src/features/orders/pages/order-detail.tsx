@@ -19,6 +19,7 @@ import {
   LocateFixed
 } from 'lucide-react';
 import { Button } from '@shared/components/ui/button';
+import { Avatar, AvatarImage, AvatarFallback } from '@shared/components/ui/avatar';
 import { Loader } from '@shared/components/ui/loader';
 import { OrderLifecycle } from '../components/order-lifecycle';
 import { OrderStatusDrawer } from '../components/order-status-drawer';
@@ -118,9 +119,12 @@ export function OrderDetailPage() {
           </div>
 
           <div className="flex items-center gap-3 mb-3">
-            <div className="h-11 w-11 rounded-full bg-(--primary)/15 text-(--primary) flex items-center justify-center font-bold text-sm shrink-0">
-              {customer.username.slice(0, 2).toUpperCase()}
-            </div>
+            <Avatar className="h-11 w-11 shrink-0">
+              <AvatarImage src={customer.userImageUrl} alt={customer.username} />
+              <AvatarFallback className="gradient-primary text-sm font-bold">
+                {customer.username.slice(0, 2).toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <p className="font-semibold text-(--foreground) truncate">

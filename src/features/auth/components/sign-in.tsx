@@ -149,7 +149,7 @@ const SignInForm = () => {
 
         <Button
           type="submit"
-          className="btn-gradient-primary shadow-amber "
+          className="btn-gradient-primary shadow-amber rounded-xl "
           disabled={isPending}
         >
           {isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}

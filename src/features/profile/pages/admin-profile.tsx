@@ -3,6 +3,8 @@
 /* -------------------------------------------------------------------------- */
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
+import { Link } from '@tanstack/react-router';
+import { ArrowRight } from 'lucide-react';
 import { useSession } from '@shared/hooks/use-session';
 import { PageHeader } from '@shared/components/ui/page-header';
 
@@ -31,10 +33,18 @@ export default function AdminProfilePage() {
           <ProfileCard />
 
           <div className="glass-card p-6 flex flex-col lg:flex-1 lg:min-h-0">
-            <h2 className="text-lg font-heading font-bold mb-4">
-              {i18n.t('users.profile.recentActivity')}
-            </h2>
-              <RecentActivityCard />
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-lg font-heading font-bold">
+                {i18n.t('users.profile.recentActivity')}
+              </h2>
+              <Link
+                to="/dashboard/activity"
+                className="flex items-center gap-1 text-xs font-medium text-(--muted-foreground) hover:text-(--foreground) transition-colors"
+              >
+                {i18n.t('dashboard.viewDetails')} <ArrowRight className="h-3 w-3" />
+              </Link>
+            </div>
+            <RecentActivityCard />
           </div>
         </div>
 

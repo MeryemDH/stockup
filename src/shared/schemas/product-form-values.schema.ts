@@ -2,7 +2,7 @@
 /*                                Dependencies                                */
 /* -------------------------------------------------------------------------- */
 import i18n from '@i18n/index';
-import { StockStatus } from '@shared/types/enum';
+import { SaleUnit, StockStatus } from '@shared/types/enum';
 import { z } from 'zod';
 
 /* -------------------------------------------------------------------------- */
@@ -42,6 +42,7 @@ export const createProductSchema = () => {
       .finite()
       .min(0, requiredMsg),
     stockStatus: z.nativeEnum(StockStatus).default(StockStatus.IN_STOCK),
+    saleUnit: z.nativeEnum(SaleUnit).default(SaleUnit.PIECE),
 
     images: z.array(z.string()).min(1, requiredMsg),
 

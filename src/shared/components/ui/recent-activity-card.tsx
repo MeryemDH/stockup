@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { useEffect, useRef } from 'react';
 import {
   ShoppingCart,
   UserPlus,
@@ -6,6 +7,7 @@ import {
   Package,
   Tag,
   LayoutGrid,
+  ActivityIcon,
 } from 'lucide-react';
 import {
   useRecentActivity,
@@ -55,14 +57,21 @@ const generalIconConfig: Record<
   ActivityType,
   { icon: React.ElementType; bg: string; color: string }
 > = {
-  NEW_ORDER: { icon: ShoppingCart, bg: 'bg-blue-500/10', color: 'text-blue-500' },
+  NEW_ORDER: { icon: ShoppingCart, bg: 'bg-purple-500/10', color: 'text-purple-500' },
   NEW_CUSTOMER: { icon: UserPlus, bg: 'bg-green-500/10', color: 'text-green-500' },
   ORDER_STATUS_CHANGED: { icon: RefreshCw, bg: 'bg-yellow-500/10', color: 'text-yellow-500' },
 };
 
 function GeneralActivityRow({ item }: { item: ActivityItem }) {
   const { i18n } = useTranslation();
-  const { icon: Icon, bg, color } = generalIconConfig[item.type];
+  const base = generalIconConfig[item.type];
+  const { icon: Icon } = base;
+  const { bg, color } =
+    item.type === 'ORDER_STATUS_CHANGED'
+      ? item.actorType === 'ADMIN'
+        ? { bg: 'bg-blue-500/10', color: 'text-blue-500' }
+        : { bg: 'bg-orange-500/10', color: 'text-orange-500' }
+      : base;
 
   const description = {
     NEW_ORDER: `${i18n.t('dashboard.newOrder')} ${item.orderNumber ?? ''}`,
@@ -83,12 +92,16 @@ function GeneralActivityRow({ item }: { item: ActivityItem }) {
         <div className="mt-1 flex items-center gap-2">
           <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-full ${
             item.actorType === 'CUSTOMER'
-              ? 'bg-blue-500/10 text-blue-500'
-              : 'bg-orange-500/10 text-orange-500'
+              ? 'bg-purple-500/10 text-purple-500'
+              : item.actorType === 'ADMIN'
+                ? 'bg-blue-500/10 text-blue-500'
+                : 'bg-orange-500/10 text-orange-500'
           }`}>
             {item.actorType === 'CUSTOMER'
               ? i18n.t('dashboard.customerActivity')
-              : i18n.t('dashboard.staffActivity')}
+              : item.actorType === 'ADMIN'
+                ? i18n.t('dashboard.adminActivity')
+                : i18n.t('dashboard.staffActivity')}
           </span>
           <span className="text-[11px] text-(--muted-foreground)">
             {formatRelativeTime(item.createdAt)}
@@ -142,27 +155,64 @@ function UserActivityRow({ item }: { item: UserActivityItem }) {
 function EmptyState() {
   const { i18n } = useTranslation();
   return (
-    <p className="py-8 text-center text-sm text-(--muted-foreground)">
-      {i18n.t('dashboard.noActivity')}
-    </p>
+    <div className="flex flex-col items-center justify-center py-12 gap-3">
+      <div className="h-12 w-12 rounded-full bg-(--muted) flex items-center justify-center">
+        <ActivityIcon className="h-5 w-5 text-(--muted-foreground)" />
+      </div>
+      <p className="text-sm font-medium text-(--foreground)">
+        {i18n.t('dashboard.noActivity')}
+      </p>
+      <p className="text-xs text-(--muted-foreground)">
+        {i18n.t('dashboard.noActivityDesc')}
+      </p>
+    </div>
   );
 }
 
 /* -------------------------------------------------------------------------- */
 /*                          General activity feed                             */
 /* -------------------------------------------------------------------------- */
-function GeneralActivityFeed({ className }: { className?: string }) {
-  const { data, isLoading } = useRecentActivity({ limit: 15 });
-  const items = data?.data?.items ?? [];
+function GeneralActivityFeed({
+  limit,
+  className,
+  infiniteScroll,
+}: {
+  limit?: number;
+  className?: string;
+  infiniteScroll?: boolean;
+}) {
+  const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } =
+    useRecentActivity(limit ?? 15);
+  const items = data?.pages.flatMap((p) => p.data.items) ?? [];
+  const sentinelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!infiniteScroll) return;
+    const el = sentinelRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting && hasNextPage) fetchNextPage(); },
+      { threshold: 0.1 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [infiniteScroll, hasNextPage, fetchNextPage]);
 
   if (isLoading) return <SkeletonRows />;
   if (items.length === 0) return <EmptyState />;
 
   return (
-    <div className={`overflow-y-auto scrollbar-discrete pr-1 ${className ?? 'max-h-80'}`}>
-      {items.map((item, idx) => (
-        <GeneralActivityRow key={`${item.type}-${item.userId}-${idx}`} item={item} />
-      ))}
+    <div className={className ?? 'overflow-y-auto scrollbar-discrete max-h-80'}>
+      <div className="pr-1">
+        {items.map((item, idx) => (
+          <GeneralActivityRow key={`${item.type}-${item.userId}-${idx}`} item={item} />
+        ))}
+        {infiniteScroll && (
+          <div ref={sentinelRef} className="py-1">
+            {isFetchingNextPage && <SkeletonRows />}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -170,18 +220,49 @@ function GeneralActivityFeed({ className }: { className?: string }) {
 /* -------------------------------------------------------------------------- */
 /*                         User-specific activity feed                        */
 /* -------------------------------------------------------------------------- */
-function UserSpecificActivityFeed({ userId, className }: { userId: string; className?: string }) {
-  const { data, isLoading } = useUserActivity({ userId, limit: 15 });
-  const items = data?.data?.items ?? [];
+function UserSpecificActivityFeed({
+  userId,
+  limit,
+  className,
+  infiniteScroll,
+}: {
+  userId: string;
+  limit?: number;
+  className?: string;
+  infiniteScroll?: boolean;
+}) {
+  const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } =
+    useUserActivity(userId, limit ?? 15);
+  const items = data?.pages.flatMap((p) => p.data.items) ?? [];
+  const sentinelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!infiniteScroll) return;
+    const el = sentinelRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting && hasNextPage) fetchNextPage(); },
+      { threshold: 0.1 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [infiniteScroll, hasNextPage, fetchNextPage]);
 
   if (isLoading) return <SkeletonRows />;
   if (items.length === 0) return <EmptyState />;
 
   return (
-    <div className={`overflow-y-auto scrollbar-discrete pr-1 ${className ?? 'max-h-80'}`}>
-      {items.map((item, idx) => (
-        <UserActivityRow key={`${item.type}-${item.entityId}-${idx}`} item={item} />
-      ))}
+    <div className={className ?? 'overflow-y-auto scrollbar-discrete max-h-80'}>
+      <div className="pr-1">
+        {items.map((item, idx) => (
+          <UserActivityRow key={`${item.type}-${item.entityId}-${idx}`} item={item} />
+        ))}
+        {infiniteScroll && (
+          <div ref={sentinelRef} className="py-1">
+            {isFetchingNextPage && <SkeletonRows />}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
@@ -189,7 +270,23 @@ function UserSpecificActivityFeed({ userId, className }: { userId: string; class
 /* -------------------------------------------------------------------------- */
 /*                           Main exported component                          */
 /* -------------------------------------------------------------------------- */
-export function RecentActivityCard({ userId, className }: { userId?: string; className?: string }) {
-  if (userId) return <UserSpecificActivityFeed userId={userId} className={className} />;
-  return <GeneralActivityFeed className={className} />;
+export function RecentActivityCard({
+  userId,
+  className,
+  limit,
+  infiniteScroll,
+}: {
+  userId?: string;
+  className?: string;
+  limit?: number;
+  infiniteScroll?: boolean;
+}) {
+  return (
+    <div className="flex flex-col flex-1 min-h-0">
+      {userId
+        ? <UserSpecificActivityFeed userId={userId} limit={limit} className={className} infiniteScroll={infiniteScroll} />
+        : <GeneralActivityFeed limit={limit} className={className} infiniteScroll={infiniteScroll} />
+      }
+    </div>
+  );
 }

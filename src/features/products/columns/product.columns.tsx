@@ -6,8 +6,9 @@ import { ProductNode } from '../types';
 import { CustomColumn } from '@shared/components/ui/datatable/index';
 import { getLocalizedText } from '@shared/helpers/translate-to-local-language';
 import { formatCurrency } from '@shared/helpers/convert-price-to-currency-fomat';
-import { DiscountType } from '@shared/types/enum';
+import { DiscountType, SaleUnit } from '@shared/types/enum';
 import i18n from '@i18n/index';
+import { Package, Tag } from 'lucide-react';
 
 /* -------------------------------------------------------------------------- */
 /*                                  Columns                                  */
@@ -68,6 +69,22 @@ export const productColumns: CustomColumn<ProductNode>[] = [
     title: i18n.t('products.stock'),
     type: 'StockBadge',
     className: 'w-[200px]'
+  },
+  {
+    key: 'saleUnit',
+    title: i18n.t('products.saleUnit'),
+    className: 'w-[130px]',
+    render: (row) => (
+      <span className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full whitespace-nowrap ${
+        row.saleUnit === SaleUnit.BOX
+          ? 'bg-(--primary)/10 text-(--primary)'
+          : 'bg-(--muted) text-(--muted-foreground)'
+      }`}>
+        {row.saleUnit === SaleUnit.BOX
+          ? <><Package className="h-3 w-3" />{i18n.t('products.saleUnitBox')}</>
+          : <><Tag className="h-3 w-3" />{i18n.t('products.saleUnitPiece')}</>}
+      </span>
+    )
   },
   {
     key: 'isActive',

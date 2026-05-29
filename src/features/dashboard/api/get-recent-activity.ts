@@ -1,13 +1,12 @@
-import { queryOptions, useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
 import { apiClient } from '@lib/api-client';
-import { QueryConfig } from '@lib/react-query';
 import { queryKeys } from '@shared/constants/query-keys';
 
 /* -------------------------------------------------------------------------- */
 /*                         General recent activity types                      */
 /* -------------------------------------------------------------------------- */
 export type ActivityType = 'NEW_ORDER' | 'NEW_CUSTOMER' | 'ORDER_STATUS_CHANGED';
-export type ActorType = 'CUSTOMER' | 'SUPPORT';
+export type ActorType = 'CUSTOMER' | 'SUPPORT' | 'ADMIN';
 
 export type ActivityItem = {
   type: ActivityType;
@@ -41,55 +40,38 @@ export type UserActivityItem = {
 /* -------------------------------------------------------------------------- */
 /*                         General recent activity API                        */
 /* -------------------------------------------------------------------------- */
-type RecentActivityResponse = { data: { items: ActivityItem[] } };
+type RecentActivityResponse = { data: { items: ActivityItem[]; hasNextPage: boolean } };
 
-export const getRecentActivity = (limit = 15): Promise<RecentActivityResponse> =>
-  apiClient.get('/dashboard/recent-activity', { params: { limit } });
+export const getRecentActivity = (limit: number, page: number): Promise<RecentActivityResponse> =>
+  apiClient.get('/dashboard/recent-activity', { params: { limit, page } });
 
-export const recentActivityQueryOptions = (limit = 15) =>
-  queryOptions({
+export const useRecentActivity = (limit = 15) =>
+  useInfiniteQuery({
     queryKey: [queryKeys.dashboard.recentActivity.key, limit],
-    queryFn: () => getRecentActivity(limit),
+    queryFn: ({ pageParam = 1 }) => getRecentActivity(limit, pageParam as number),
+    initialPageParam: 1,
+    getNextPageParam: (last, _, lastPageParam) =>
+      last.data.hasNextPage ? (lastPageParam as number) + 1 : undefined,
   });
-
-type UseRecentActivityOptions = {
-  limit?: number;
-  queryConfig?: QueryConfig<typeof recentActivityQueryOptions>;
-};
-
-export const useRecentActivity = ({
-  limit = 15,
-  queryConfig,
-}: UseRecentActivityOptions = {}) =>
-  useQuery({ ...recentActivityQueryOptions(limit), ...queryConfig });
 
 /* -------------------------------------------------------------------------- */
 /*                        User-specific activity API                          */
 /* -------------------------------------------------------------------------- */
-type UserActivityResponse = { data: { items: UserActivityItem[] } };
+type UserActivityResponse = { data: { items: UserActivityItem[]; hasNextPage: boolean } };
 
 export const getUserActivity = (
   userId: string,
-  limit = 15,
+  limit: number,
+  page: number,
 ): Promise<UserActivityResponse> =>
-  apiClient.get(`/dashboard/user-activity/${userId}`, { params: { limit } });
+  apiClient.get(`/dashboard/user-activity/${userId}`, { params: { limit, page } });
 
-export const userActivityQueryOptions = (userId: string, limit = 15) =>
-  queryOptions({
+export const useUserActivity = (userId: string, limit = 15) =>
+  useInfiniteQuery({
     queryKey: [queryKeys.dashboard.recentActivity.key, 'user', userId, limit],
-    queryFn: () => getUserActivity(userId, limit),
+    queryFn: ({ pageParam = 1 }) => getUserActivity(userId, limit, pageParam as number),
+    initialPageParam: 1,
+    getNextPageParam: (last, _, lastPageParam) =>
+      last.data.hasNextPage ? (lastPageParam as number) + 1 : undefined,
     enabled: !!userId,
   });
-
-type UseUserActivityOptions = {
-  userId: string;
-  limit?: number;
-  queryConfig?: QueryConfig<typeof userActivityQueryOptions>;
-};
-
-export const useUserActivity = ({
-  userId,
-  limit = 15,
-  queryConfig,
-}: UseUserActivityOptions) =>
-  useQuery({ ...userActivityQueryOptions(userId, limit), ...queryConfig });

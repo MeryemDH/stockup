@@ -18,6 +18,9 @@ export type CategoryPayload = {
   descriptionInAr?: string;
   isActive: boolean;
   isPopular: boolean;
+  isNew: boolean;
+  iconUrl?: string;
+  iconCloudinaryId?: string;
 };
 
 /* -------------------------------------------------------------------------- */
@@ -27,7 +30,10 @@ export const CATEGORY_EMPTY_DEFAULTS: CategoryFormValues = {
   names: { fr: '', en: '', ar: '' },
   descriptions: { fr: '', en: '', ar: '' },
   isActive: false,
-  isPopular: false
+  isPopular: false,
+  isNew: false,
+  iconUrl: undefined,
+  iconCloudinaryId: undefined
 };
 
 /* -------------------------------------------------------------------------- */
@@ -54,7 +60,10 @@ export function buildCategoryEditDefaults(
     names: toMultiLang(category.categoryDisplayName),
     descriptions: toMultiLang(category.description),
     isActive: category.isActive,
-    isPopular: category.isPopular
+    isPopular: category.isPopular,
+    isNew: category.isNew,
+    iconUrl: category.iconUrl ?? undefined,
+    iconCloudinaryId: category.iconCloudinaryId ?? undefined
   };
 }
 
@@ -87,6 +96,9 @@ export function buildCategoryPayload(
     descriptionInAr: cleanOptional(data.descriptions.ar ?? ''),
 
     isActive: data.isActive,
-    isPopular: data.isPopular ?? false
+    isPopular: data.isPopular ?? false,
+    isNew: data.isNew ?? false,
+    iconUrl: data.iconUrl || undefined,
+    iconCloudinaryId: data.iconCloudinaryId || undefined
   };
 }

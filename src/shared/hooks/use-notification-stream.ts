@@ -29,6 +29,17 @@ export function useNotificationStream() {
     };
 
     const connect = async () => {
+      if (!useStore.getState()._isHydrated) {
+        await Promise.race([
+          new Promise<void>((resolve) => {
+            const unsub = useStore.subscribe((state) => {
+              if (state._isHydrated) { unsub(); resolve(); }
+            });
+          }),
+          new Promise<void>((resolve) => setTimeout(resolve, 1000))
+        ]);
+      }
+
       const token = await useStore.getState().getAuthAccessToken();
       if (!token || !active) return;
 

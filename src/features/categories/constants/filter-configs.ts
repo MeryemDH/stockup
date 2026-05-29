@@ -34,6 +34,15 @@ export const useCategoryFilterConfigs = (): FilterConfig[] => {
         { label: i18n.t('filters.popular'), value: 'true' },
         { label: i18n.t('filters.notPopular'), value: 'false' }
       ]
+    },
+    {
+      key: 'isNew',
+      label: i18n.t('filters.new'),
+      type: 'select',
+      options: [
+        { label: i18n.t('filters.isNew'), value: 'true' },
+        { label: i18n.t('filters.notNew'), value: 'false' }
+      ]
     }
   ];
 

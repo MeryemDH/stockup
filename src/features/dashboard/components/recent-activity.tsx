@@ -74,8 +74,8 @@ function ActivityRow({ item }: { item: ActivityItem }) {
 /* -------------------------------------------------------------------------- */
 export function RecentActivity() {
   const { i18n } = useTranslation();
-  const { data, isLoading } = useRecentActivity({ limit: 15 });
-  const items = data?.data?.items ?? [];
+  const { data, isLoading } = useRecentActivity(15);
+  const items = data?.pages.flatMap((p) => p.data.items) ?? [];
 
   return (
     <div className="rounded-xl border border-(--border) bg-(--card) p-5">

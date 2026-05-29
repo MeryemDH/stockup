@@ -6,7 +6,7 @@ import type { UploadedImage } from '@lib/cloudinary';
 import { toMultiLang } from '@shared/helpers/convert-to-multiLang.helper';
 import type { ProductFormValues } from '@shared/schemas/product-form-values.schema';
 import { cleanOptional } from './clean-optional.helper';
-import { StockStatus } from '@shared/types/enum';
+import { SaleUnit, StockStatus } from '@shared/types/enum';
 
 /*-------------------------------------------------------------------------- */
 /*                                Types                                       */
@@ -25,6 +25,7 @@ export type ProductBasePayload = {
   categoryIds: string[];
   lowStockThreshold: number;
   stockStatus: StockStatus;
+  saleUnit: SaleUnit;
 };
 
 /* -------------------------------------------------------------------------- */
@@ -41,6 +42,7 @@ export const PRODUCT_EMPTY_DEFAULTS: ProductFormValues = {
   isActive: true,
   categoryIds: [],
   stockStatus: StockStatus.IN_STOCK,
+  saleUnit: SaleUnit.PIECE,
   lowStockThreshold: NaN
 };
 
@@ -86,6 +88,7 @@ export function buildProductEditDefaults(
     isActive: product.isActive,
     categoryIds: product.categories.map((c) => c.id),
     stockStatus: product.stockStatus ?? StockStatus.IN_STOCK,
+    saleUnit: product.saleUnit ?? SaleUnit.PIECE,
     lowStockThreshold: product.lowStockThreshold ?? 1
   };
 }
@@ -127,7 +130,8 @@ export function buildProductBasePayload(
     isActive: values.isActive,
     categoryIds: values.categoryIds,
     lowStockThreshold: values.lowStockThreshold as number,
-    stockStatus: values.stockStatus
+    stockStatus: values.stockStatus,
+    saleUnit: values.saleUnit
   };
 }
 

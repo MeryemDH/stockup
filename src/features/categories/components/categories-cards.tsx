@@ -3,11 +3,19 @@
 /* -------------------------------------------------------------------------- */
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Tag, Package, Calendar, Pencil, Trash2, Star } from 'lucide-react';
+import {
+  Package,
+  Calendar,
+  Pencil,
+  Trash2,
+  Star,
+  Sparkles
+} from 'lucide-react';
 import { formatDate } from '@shared/helpers/format-date-helper';
 import { Button } from '@shared/components/ui';
 import { CategoryNode } from '../types';
 import { getLocalizedText } from '@shared/helpers/translate-to-local-language';
+import fallback from '@assets/fallback.svg';
 
 /* -------------------------------------------------------------------------- */
 /*                                  Types                                     */
@@ -57,10 +65,18 @@ export function CategoryCard({
 
       <div className="p-4 flex flex-col gap-3 flex-1">
         <div className="flex items-center justify-between">
-          <div
-            className="h-9 w-9 rounded-xl flex items-center justify-center bg-(--badge-active-bg)"
-          >
-            <Tag className="h-4 w-4 text-[#f08c00]" />
+          <div className="h-9 w-9 rounded-xl flex items-center justify-center bg-(--badge-active-bg)">
+            <img
+              src={category.iconUrl || ''}
+              onError={(e) => {
+                (e.currentTarget as HTMLImageElement).src = fallback;
+              }}
+              alt={getLocalizedText({
+                text: category?.categoryDisplayName,
+                language: i18n.language
+              })}
+              className="w-9 h-9 rounded-lg text-(--primary) object-cover"
+            />
           </div>
           <Button
             type="button"
@@ -88,12 +104,19 @@ export function CategoryCard({
               {getLocalizedText({
                 text: category?.categoryDisplayName,
                 language: i18n.language
-              })}{' '}
+              })}
             </h3>
             <Star
-              className={`h-3 w-3 ${
+              className={`h-3 w-3 shrink-0 ${
                 category?.isPopular
                   ? 'text-(--primary) fill-(--primary)'
+                  : 'text-(--muted-foreground)'
+              }`}
+            />
+            <Sparkles
+              className={`h-3 w-3 shrink-0 ${
+                category?.isNew
+                  ? 'text-emerald-500 fill-emerald-500'
                   : 'text-(--muted-foreground)'
               }`}
             />
@@ -110,7 +133,6 @@ export function CategoryCard({
           </p>
         </div>
 
-
         <div className="flex items-center justify-between text-xs text-(--muted-foreground) pb-2 border-b pt-2 border-t">
           <div className="flex items-center gap-1.5">
             <Package className="h-3 w-3 text-(--primary) " />
@@ -125,7 +147,6 @@ export function CategoryCard({
             </div>
           )}
         </div>
-
 
         <div className="flex items-center gap-2">
           <Button

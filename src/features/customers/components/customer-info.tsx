@@ -16,7 +16,7 @@ import {
   FileText,
   LocateFixed
 } from 'lucide-react';
-import { Avatar, AvatarFallback } from '@shared/components/ui/avatar';
+import { Avatar, AvatarImage, AvatarFallback } from '@shared/components/ui/avatar';
 import { useGetCustomerById } from '../api/get-customer';
 import { UserAccountStatus } from '@shared/types/enum';
 import { Badge, StatusBadge } from '@shared/components/ui';
@@ -52,6 +52,7 @@ export default function CustomerInfo() {
           {/* AVATAR */}
           <div className="relative w-full flex justify-center">
             <Avatar className="h-16 w-16">
+              <AvatarImage src={customer?.profile?.userImageUrl} alt={customer?.username} />
               <AvatarFallback className="gradient-primary text-xl font-bold">
                 {initials}
               </AvatarFallback>
