@@ -27,3 +27,7 @@ export type PromotionEvent = {
   discountValue: number;
   discountType: 'PERCENTAGE' | 'AMOUNT';
 };
+
+export type NewProductsEvent = {
+  productId: string;
+};

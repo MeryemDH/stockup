@@ -96,17 +96,28 @@ export class NotificationsService {
     if (sendPush && isMobile) {
       const tokens = await this.db.deviceToken.findMany({
         where: { userId: payload.userId, isActive: true },
-        select: { token: true },
+        select: { token: true, language: true },
       });
       if (tokens.length > 0) {
-        this.fcm
-          .sendToTokens(
-            tokens.map((t) => t.token),
-            payload.titleI18n,
-            payload.bodyI18n,
-            payload.data,
-          )
-          .catch((err) => this.logger.warn('FCM dispatch error', err));
+        const byLang = tokens.reduce<Record<string, string[]>>((acc, t) => {
+          const lang = t.language.toLowerCase() as 'fr' | 'en' | 'ar';
+          (acc[lang] ??= []).push(t.token);
+          return acc;
+        }, {});
+
+        Promise.all(
+          Object.entries(byLang).map(([lang, toks]) =>
+            this.fcm
+              .sendToTokens(
+                toks,
+                payload.titleI18n,
+                payload.bodyI18n,
+                payload.data,
+                lang as 'fr' | 'en' | 'ar',
+              )
+              .catch((err) => this.logger.warn('FCM dispatch error', err)),
+          ),
+        ).catch(() => undefined);
       }
     }
   }
@@ -184,8 +195,8 @@ export class NotificationsService {
   ): Promise<void> {
     await this.db.deviceToken.upsert({
       where: { token: dto.token },
-      create: { userId, token: dto.token, platform: dto.platform },
-      update: { userId, isActive: true, platform: dto.platform },
+      create: { userId, token: dto.token, platform: dto.platform, language: dto.language },
+      update: { userId, isActive: true, platform: dto.platform, language: dto.language },
     });
   }
 

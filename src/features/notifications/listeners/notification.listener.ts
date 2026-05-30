@@ -10,6 +10,7 @@ import { NOTIFICATION_EVENTS } from '../constants/notification-events.constant';
 import type {
   LowStockEvent,
   NewOrderEvent,
+  NewProductsEvent,
   OrderPlacedEvent,
   OrderStatusChangedEvent,
   OutOfStockEvent,
@@ -53,14 +54,14 @@ export class NotificationListener {
         userId,
         type: NotificationType.ORDER_PLACED,
         titleI18n: {
-          fr: 'Commande confirmée',
-          en: 'Order confirmed',
-          ar: 'تم تأكيد الطلب',
+          fr: 'Commande reçue',
+          en: 'Order received',
+          ar: 'تم استلام طلبك',
         },
         bodyI18n: {
-          fr: `Votre commande ${orderNumber} (${totalAmount.toFixed(2)} TND) a bien été reçue.`,
-          en: `Your order ${orderNumber} (${totalAmount.toFixed(2)} TND) has been received.`,
-          ar: `تم استلام طلبك ${orderNumber} (${totalAmount.toFixed(2)} دينار) بنجاح.`,
+          fr: `Votre commande ${orderNumber} (${totalAmount.toFixed(2)} TND) a bien été reçue. Nous la traitons dès que possible.`,
+          en: `Your order ${orderNumber} (${totalAmount.toFixed(2)} TND) has been received. We will process it shortly.`,
+          ar: `تم استلام طلبك ${orderNumber} (${totalAmount.toFixed(2)} دينار) بنجاح. سنقوم بمعالجته في أقرب وقت.`,
         },
         data: { orderNumber },
         channel: 'MOBILE',
@@ -322,6 +323,61 @@ export class NotificationListener {
     } catch (err) {
       this.logger.warn(
         'handlePromotion failed',
+        err instanceof Error ? err.message : err,
+      );
+    }
+  }
+
+  /* ─── Customers: new product available ──────────────────────────────────── */
+  @OnEvent(NOTIFICATION_EVENTS.NEW_PRODUCTS)
+  async handleNewProducts({ productId }: NewProductsEvent) {
+    try {
+      const product = await this.db.product.findUnique({
+        where: { id: productId },
+        select: {
+          displayNameKey: {
+            select: {
+              translations: { select: { text: true, language: true } },
+            },
+          },
+        },
+      });
+
+      if (!product) return;
+
+      const name = this.resolveProductName(
+        product.displayNameKey?.translations ?? [],
+      );
+
+      const customers = await this.db.user.findMany({
+        where: { role: Role.CUSTOMER, accountStatus: 'ACTIVE' },
+        select: { id: true },
+      });
+
+      await Promise.all(
+        customers.map((u) =>
+          this.notificationsService.send({
+            userId: u.id,
+            type: NotificationType.NEW_PRODUCTS,
+            titleI18n: {
+              fr: 'Nouveau produit disponible',
+              en: 'New product available',
+              ar: 'منتج جديد متاح',
+            },
+            bodyI18n: {
+              fr: `"${name.fr}" est maintenant disponible. Découvrez-le !`,
+              en: `"${name.en}" is now available. Check it out!`,
+              ar: `"${name.ar}" متاح الآن. اكتشفه!`,
+            },
+            data: { productId },
+            channel: 'MOBILE',
+            delivery: 'BOTH',
+          }),
+        ),
+      );
+    } catch (err) {
+      this.logger.warn(
+        'handleNewProducts failed',
         err instanceof Error ? err.message : err,
       );
     }

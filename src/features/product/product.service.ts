@@ -3,8 +3,10 @@
 /* ************************************************************************ */
 
 import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Prisma } from '@prisma/client';
 import { DatabaseService } from 'src/database/database.service';
+import { NOTIFICATION_EVENTS } from 'src/features/notifications/constants/notification-events.constant';
 import { CreateProductBodyDto } from './dto/requests/create-product.dto';
 import { UpdateProductBodyDto } from './dto/requests/update-product.dto';
 import { DeleteProductsBodyDto } from './dto/requests/delete-products.dto';
@@ -43,6 +45,7 @@ export class ProductService {
   constructor(
     private readonly databaseService: DatabaseService,
     private readonly i18nService: I18nService,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   /*************************************findAllDashboard***********************************/
@@ -406,6 +409,12 @@ export class ProductService {
       select: PRODUCT_DETAILS_SELECT,
     });
 
+    if (product.isActive) {
+      this.eventEmitter.emit(NOTIFICATION_EVENTS.NEW_PRODUCTS, {
+        productId: product.id,
+      });
+    }
+
     return {
       id: product.id,
       displayNameId: product.displayNameId,
@@ -534,6 +543,13 @@ export class ProductService {
       },
       select: PRODUCT_DETAILS_SELECT,
     });
+
+    // Notify customers when a product is re-activated
+    if (isActive === true && !existingProduct.isActive) {
+      this.eventEmitter.emit(NOTIFICATION_EVENTS.NEW_PRODUCTS, {
+        productId: product.id,
+      });
+    }
 
     return this.format(product) as UpdateProductsResponseDto;
   }

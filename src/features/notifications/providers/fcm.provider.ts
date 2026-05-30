@@ -47,12 +47,13 @@ export class FcmProvider implements OnModuleInit {
     titleI18n: LocalizedText,
     bodyI18n: LocalizedText,
     data: Record<string, string> = {},
+    lang: 'fr' | 'en' | 'ar' = 'fr',
   ): Promise<void> {
     if (!this.app || tokens.length === 0) return;
 
     const message: admin.messaging.MulticastMessage = {
       tokens,
-      notification: { title: titleI18n.fr, body: bodyI18n.fr },
+      notification: { title: titleI18n[lang], body: bodyI18n[lang] },
       data: {
         titleFr: titleI18n.fr,
         titleEn: titleI18n.en,

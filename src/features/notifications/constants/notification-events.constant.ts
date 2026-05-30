@@ -9,4 +9,5 @@ export const NOTIFICATION_EVENTS = {
   LOW_STOCK: 'notification.low_stock',
   OUT_OF_STOCK: 'notification.out_of_stock',
   PROMOTION: 'notification.promotion',
+  NEW_PRODUCTS: 'notification.new_products',
 } as const;

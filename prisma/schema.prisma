@@ -54,6 +54,7 @@ enum NotificationType {
   OUT_OF_STOCK
   NEW_ORDER
   PROMOTION
+  NEW_PRODUCTS
 }
 
 enum CustomNotificationStatus {
@@ -226,6 +227,7 @@ model DeviceToken {
   user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
   token     String         @unique
   platform  DevicePlatform
+  language  LanguageCode   @default(FR)
   isActive  Boolean        @default(true)
   createdAt DateTime       @default(now())
   updatedAt DateTime       @updatedAt
