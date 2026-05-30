@@ -6357,7 +6357,7 @@
         ]
       }
     },
-    "/api/v1/suggested-products": {
+    "/api/v1/suggested-products/mobile": {
       "post": {
         "operationId": "SuggestedProductsController_createSuggestion",
         "parameters": [],
@@ -6970,6 +6970,11 @@
             "type": "string",
             "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
             "description": "Refresh token to revoke"
+          },
+          "deviceToken": {
+            "type": "string",
+            "example": "eGMKN04DTfaX...",
+            "description": "FCM device token to deactivate"
           }
         },
         "required": [
