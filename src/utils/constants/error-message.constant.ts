@@ -471,7 +471,7 @@ export const ERRORS = {
       status: HttpStatus.BAD_REQUEST,
     },
   },
-    /* ── Favorite (15xxx) ───────────────────────────────────────── */
+  /* ── Favorite (15xxx) ───────────────────────────────────────── */
   favorite: {
     productNotFound: {
       code: 15000,
@@ -481,6 +481,15 @@ export const ERRORS = {
     notFound: {
       code: 15001,
       message: 'Favorite not found',
+      status: HttpStatus.NOT_FOUND,
+    },
+  },
+
+  /* ── suggestedProduct (14xxx) ───────────────────────────────────── */
+  suggestedProduct: {
+    notFound: {
+      code: 14000,
+      message: 'Suggested product not found',
       status: HttpStatus.NOT_FOUND,
     },
   },

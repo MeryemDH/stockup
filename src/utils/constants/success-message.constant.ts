@@ -105,4 +105,8 @@ export const SUCCESS_MESSAGES = {
     findAll: 'Favorites retrieved successfully',
     findIds: 'Favorite product ids retrieved successfully',
   },
+  suggestedProduct: {
+    created: 'Product suggestion submitted successfully',
+    foundAll: 'Suggested products retrieved successfully',
+  },
 };

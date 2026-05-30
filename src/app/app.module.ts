@@ -33,6 +33,7 @@ import { RecommendationModule } from 'src/features/recommendation/recommendation
 import { NotificationsModule } from 'src/features/notifications/notifications.module';
 import { CustomNotificationsModule } from 'src/features/custom-notifications/custom-notifications.module';
 import { FavoritesModule } from 'src/features/favorites/favorites.module';
+import { SuggestedProductsModule } from 'src/features/suggested-products/suggested-products.module';
 
 /* -------------------------------------------------------------------------- */
 /*                                 App Module                                  */
@@ -81,6 +82,7 @@ import { FavoritesModule } from 'src/features/favorites/favorites.module';
     NotificationsModule,
     CustomNotificationsModule,
     FavoritesModule,
+    SuggestedProductsModule,
   ],
 
   /* ------------------------------------------------------------------------ */
