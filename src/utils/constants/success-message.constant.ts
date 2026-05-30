@@ -99,4 +99,10 @@ export const SUCCESS_MESSAGES = {
     retrievedAll: 'Recommendations retrieved successfully',
     dashboardRetrieved: 'Recommendations retrieved successfully',
   },
+  Favorite: {
+    added: 'Product added to favorites successfully',
+    removed: 'Product removed from favorites successfully',
+    findAll: 'Favorites retrieved successfully',
+    findIds: 'Favorite product ids retrieved successfully',
+  },
 };

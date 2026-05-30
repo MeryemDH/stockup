@@ -297,6 +297,7 @@ export class CartService {
         images: item.product.images ?? [],
         originalPrice,
         stock: item.product.stock,
+        saleUnit: item.product.saleUnit,
         maxQuantityPerOrder: item.product.maxQuantityPerOrder ?? null,
       },
       discount,

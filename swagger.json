@@ -6356,6 +6356,308 @@
           "CustomNotifications"
         ]
       }
+    },
+    "/api/v1/favorite/{productId}": {
+      "post": {
+        "operationId": "FavoritesController_add",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Product added to favorites successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FavoriteActionResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  },
+                  {
+                    "status": 404,
+                    "code": 15000,
+                    "message": "Product not found"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Favorites"
+        ]
+      },
+      "delete": {
+        "operationId": "FavoritesController_remove",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Product removed from favorites successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FavoriteActionResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Favorites"
+        ]
+      }
+    },
+    "/api/v1/favorite/ids": {
+      "get": {
+        "operationId": "FavoritesController_findIds",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Favorite product ids retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetFavoriteIdsResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Favorites"
+        ]
+      }
+    },
+    "/api/v1/favorite/mobile": {
+      "get": {
+        "operationId": "FavoritesController_findAllMobile",
+        "parameters": [
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "Cursor favorite id for next page",
+            "schema": {
+              "example": "cmmlvw4ku0002wgv1ymbgds61",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of favorites to load",
+            "schema": {
+              "example": 10,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Favorites retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetFavoritesResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Possible client errors",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "number",
+                        "example": 400
+                      },
+                      "code": {
+                        "type": "number",
+                        "example": 1003
+                      },
+                      "message": {
+                        "type": "string",
+                        "example": "Validation error"
+                      }
+                    }
+                  }
+                },
+                "example": [
+                  {
+                    "status": 400,
+                    "code": 1003,
+                    "message": "Validation error"
+                  },
+                  {
+                    "status": 401,
+                    "code": 2002,
+                    "message": "Authorization is required"
+                  },
+                  {
+                    "status": 403,
+                    "code": 2007,
+                    "message": "Access denied permissions required"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "tags": [
+          "Favorites"
+        ]
+      }
     }
   },
   "info": {
@@ -8664,6 +8966,10 @@
           "stock": {
             "type": "number"
           },
+          "saleUnit": {
+            "type": "object",
+            "nullable": true
+          },
           "maxQuantityPerOrder": {
             "type": "number",
             "nullable": true
@@ -8675,6 +8981,7 @@
           "images",
           "originalPrice",
           "stock",
+          "saleUnit",
           "maxQuantityPerOrder"
         ]
       },
@@ -8722,6 +9029,7 @@
           },
           "discount": {
             "nullable": true,
+            "type": "object",
             "allOf": [
               {
                 "$ref": "#/components/schemas/CartItemDiscountDto"
@@ -9859,6 +10167,14 @@
             "type": "string",
             "example": "IN_STOCK"
           },
+          "saleUnit": {
+            "type": "string",
+            "example": "BOX",
+            "enum": [
+              "PIECE",
+              "BOX"
+            ]
+          },
           "price": {
             "type": "object"
           },
@@ -9903,6 +10219,7 @@
           "id",
           "displayNameId",
           "stockStatus",
+          "saleUnit",
           "isActive",
           "categories",
           "images"
@@ -10208,6 +10525,7 @@
           },
           "bodyI18n": {
             "nullable": true,
+            "type": "object",
             "allOf": [
               {
                 "$ref": "#/components/schemas/LocalizedTextDto"
@@ -10366,6 +10684,169 @@
             "example": "2026-05-20T09:00:00.000Z"
           }
         }
+      },
+      "FavoriteActionResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "Product added to favorites successfully"
+          }
+        },
+        "required": [
+          "success",
+          "message"
+        ]
+      },
+      "GetFavoriteIdsResponseDto": {
+        "type": "object",
+        "properties": {
+          "productIds": {
+            "example": [
+              "product-id-1",
+              "product-id-2"
+            ],
+            "description": "List of favorite product IDs of the current user",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "productIds"
+        ]
+      },
+      "FavoriteProductImageDto": {
+        "type": "object",
+        "properties": {
+          "cloudinaryId": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "order": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "cloudinaryId",
+          "url",
+          "order"
+        ]
+      },
+      "FavoriteProductNodeDto": {
+        "type": "object",
+        "properties": {
+          "favoriteId": {
+            "type": "string",
+            "example": "cmmlvw4ku0002wgv1ymbgds61",
+            "description": "Favorite relation ID"
+          },
+          "favoriteCreatedAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2026-05-27T20:40:01.284Z",
+            "description": "Date when the product was added to favorites"
+          },
+          "id": {
+            "type": "string",
+            "example": "clxyz5678",
+            "description": "Product ID"
+          },
+          "productDisplayName": {
+            "description": "Nom de produit avec traductions",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextDto"
+              }
+            ]
+          },
+          "description": {
+            "description": "Description avec traductions",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LocalizedTextDto"
+              }
+            ]
+          },
+          "stockStatus": {
+            "type": "string",
+            "enum": [
+              "IN_STOCK",
+              "LOW_STOCK",
+              "OUT_OF_STOCK"
+            ]
+          },
+          "saleUnit": {
+            "type": "string",
+            "enum": [
+              "PIECE",
+              "BOX"
+            ]
+          },
+          "stock": {
+            "type": "number"
+          },
+          "maxQuantityPerOrder": {
+            "type": "object",
+            "nullable": true
+          },
+          "price": {
+            "type": "number"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FavoriteProductImageDto"
+            }
+          },
+          "discount": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DiscountProductDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "favoriteId",
+          "favoriteCreatedAt",
+          "id",
+          "productDisplayName",
+          "stockStatus",
+          "saleUnit",
+          "stock",
+          "maxQuantityPerOrder",
+          "price",
+          "images"
+        ]
+      },
+      "GetFavoritesResponseDto": {
+        "type": "object",
+        "properties": {
+          "pageInfo": {
+            "$ref": "#/components/schemas/MobilePageInfoDto"
+          },
+          "nodes": {
+            "description": "List of items for the current page.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FavoriteProductNodeDto"
+            }
+          }
+        },
+        "required": [
+          "pageInfo",
+          "nodes"
+        ]
       }
     }
   }

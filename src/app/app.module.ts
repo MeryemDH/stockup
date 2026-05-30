@@ -32,6 +32,7 @@ import { InteractionModule } from 'src/features/interaction/interaction.module';
 import { RecommendationModule } from 'src/features/recommendation/recommendation.module';
 import { NotificationsModule } from 'src/features/notifications/notifications.module';
 import { CustomNotificationsModule } from 'src/features/custom-notifications/custom-notifications.module';
+import { FavoritesModule } from 'src/features/favorites/favorites.module';
 
 /* -------------------------------------------------------------------------- */
 /*                                 App Module                                  */
@@ -79,6 +80,7 @@ import { CustomNotificationsModule } from 'src/features/custom-notifications/cus
     RecommendationModule,
     NotificationsModule,
     CustomNotificationsModule,
+    FavoritesModule,
   ],
 
   /* ------------------------------------------------------------------------ */

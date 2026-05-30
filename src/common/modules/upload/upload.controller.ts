@@ -15,7 +15,7 @@ import { Role } from 'src/utils/enums';
 @Controller('upload')
 export class UploadController {
   constructor(private readonly uploadService: UploadService) {}
-  @Roles(Role.ADMIN, Role.SUPPORT)
+  @Roles(Role.ADMIN, Role.SUPPORT, Role.CUSTOMER)
   @Get('signature')
   @SwaggerResponse({
     description: 'Signature generated successfully',
