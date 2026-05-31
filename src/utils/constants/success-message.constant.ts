@@ -78,6 +78,7 @@ export const SUCCESS_MESSAGES = {
   notifications: {
     tokenRegistered: 'Device token registered successfully',
     tokenRemoved: 'Device token removed successfully',
+    tokenLanguageUpdated: 'Device token language updated successfully',
     foundAll: 'Notifications retrieved successfully',
     unreadCount: 'Unread count retrieved successfully',
     markedRead: 'Notification marked as read',

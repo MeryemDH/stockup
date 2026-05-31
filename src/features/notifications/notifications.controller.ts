@@ -25,6 +25,7 @@ import type { SafeUser } from 'src/features/auth/types';
 import { DeleteNotificationsDto } from './dto/requests/delete-notifications.dto';
 import { GetNotificationsQueryDto } from './dto/requests/get-notifications.dto';
 import { RegisterDeviceTokenDto } from './dto/requests/register-device-token.dto';
+import { UpdateDeviceTokenLanguageDto } from './dto/requests/update-device-token-language.dto';
 import { DeleteResponseDto } from 'src/common/dto/responses/delete.dto';
 import { NotificationsService } from './notifications.service';
 import { SseProvider } from './providers/sse.provider';
@@ -63,6 +64,23 @@ export class NotificationsController {
     @Query('token') token: string,
   ): Promise<void> {
     return this.notificationsService.removeDeviceToken(user.id, token);
+  }
+
+  /* *******************************update token language**************************** */
+  @Patch(NOTIFICATION_ROUTE.UPDATE_TOKEN_LANGUAGE.path)
+  @Roles(Role.CUSTOMER)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ResponseMessage(NOTIFICATION_ROUTE.UPDATE_TOKEN_LANGUAGE.responseMessage)
+  updateTokenLanguage(
+    @CurrentUser() user: SafeUser,
+    @Param('token') token: string,
+    @Body() dto: UpdateDeviceTokenLanguageDto,
+  ): Promise<void> {
+    return this.notificationsService.updateDeviceTokenLanguage(
+      user.id,
+      token,
+      dto.language,
+    );
   }
 
   /* **********************************getNotifications************************ */

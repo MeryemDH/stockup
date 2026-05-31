@@ -195,8 +195,18 @@ export class NotificationsService {
   ): Promise<void> {
     await this.db.deviceToken.upsert({
       where: { token: dto.token },
-      create: { userId, token: dto.token, platform: dto.platform, language: dto.language },
-      update: { userId, isActive: true, platform: dto.platform, language: dto.language },
+      create: {
+        userId,
+        token: dto.token,
+        platform: dto.platform,
+        language: dto.language,
+      },
+      update: {
+        userId,
+        isActive: true,
+        platform: dto.platform,
+        language: dto.language,
+      },
     });
   }
 
@@ -206,6 +216,19 @@ export class NotificationsService {
     await this.db.deviceToken.updateMany({
       where: { userId, token },
       data: { isActive: false },
+    });
+  }
+
+  /* ──────────────────────── updateDeviceTokenLanguage ────────────────────── */
+
+  async updateDeviceTokenLanguage(
+    userId: string,
+    token: string,
+    language: LanguageCode,
+  ): Promise<void> {
+    await this.db.deviceToken.updateMany({
+      where: { userId, token },
+      data: { language },
     });
   }
 
