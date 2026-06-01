@@ -72,5 +72,10 @@ export const queryKeys = {
     getSuggestedProducts: {
       key: 'suggested-products'
     }
+  },
+  calendar: {
+    getCalendarEvents: {
+      key: 'calendar-events'
+    }
   }
 } as const;

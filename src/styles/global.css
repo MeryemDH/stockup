@@ -576,3 +576,142 @@ button {
     transition: background-color 5000s ease-in-out 0s;
   }
 }
+
+/* ─── FullCalendar — theme integration ───────────────────────────────────────
+   Override FC's hardcoded light-mode values with the app's CSS variables so
+   the calendar adapts automatically to dark / light mode.
+   ────────────────────────────────────────────────────────────────────────── */
+.fc {
+  --fc-page-bg-color: transparent;
+  --fc-border-color: var(--border);
+  --fc-neutral-bg-color: var(--muted);
+  --fc-neutral-text-color: var(--muted-foreground);
+  --fc-today-bg-color: hsla(33 100% 47% / 0.08);
+  --fc-non-business-color: hsla(0 0% 50% / 0.06);
+  --fc-highlight-color: hsla(217 91% 60% / 0.1);
+  --fc-more-link-bg-color: var(--muted);
+  --fc-more-link-text-color: var(--muted-foreground);
+  --fc-event-text-color: #fff;
+  --fc-button-text-color: var(--muted-foreground);
+  --fc-button-bg-color: var(--muted);
+  --fc-button-border-color: var(--border);
+  --fc-button-hover-bg-color: var(--accent);
+  --fc-button-hover-border-color: var(--border);
+  --fc-button-active-bg-color: var(--primary);
+  --fc-button-active-border-color: var(--primary);
+}
+
+/* Typography */
+.fc .fc-toolbar-title {
+  color: var(--foreground);
+  font-size: 1rem;
+  font-weight: 600;
+  font-family: var(--font);
+}
+
+.fc .fc-col-header-cell-cushion {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+}
+
+.fc .fc-daygrid-day-number {
+  color: var(--foreground);
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.fc .fc-daygrid-day.fc-day-other .fc-daygrid-day-number {
+  color: var(--muted-foreground);
+  opacity: 0.5;
+}
+
+/* Buttons */
+.fc .fc-button-primary {
+  background-color: var(--muted);
+  border-color: var(--border);
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 0.5rem;
+  padding: 0.3rem 0.75rem;
+  box-shadow: none;
+  text-transform: none;
+  font-family: var(--font);
+}
+
+.fc .fc-button-primary:hover:not(:disabled) {
+  background-color: var(--accent);
+  border-color: var(--border);
+  color: var(--foreground);
+}
+
+.fc .fc-button-primary:not(:disabled).fc-button-active,
+.fc .fc-button-primary:not(:disabled):active {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: none;
+}
+
+.fc .fc-button-primary:focus {
+  box-shadow: 0 0 0 2px hsla(33 100% 47% / 0.35);
+}
+
+/* Grid borders */
+.fc-theme-standard td,
+.fc-theme-standard th,
+.fc-theme-standard .fc-scrollgrid {
+  border-color: var(--border);
+}
+
+/* Events */
+.fc .fc-event {
+  border: none !important;
+  border-radius: 5px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 2px 6px;
+  cursor: pointer;
+  font-family: var(--font);
+  transition: opacity 0.15s, transform 0.15s;
+}
+
+.fc .fc-event:hover {
+  opacity: 0.82;
+  transform: translateY(-1px);
+}
+
+/* "+N more" link */
+.fc .fc-more-link {
+  color: var(--muted-foreground);
+  font-size: 0.7rem;
+  padding: 0 4px;
+}
+
+.fc .fc-more-link:hover {
+  color: var(--foreground);
+  text-decoration: none;
+}
+
+/* Popover ("+more" expanded) */
+.fc .fc-popover {
+  background-color: var(--card);
+  border-color: var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.fc .fc-popover-header {
+  background-color: var(--muted);
+  color: var(--foreground);
+  font-size: 0.8rem;
+}
+
+.fc .fc-popover-close {
+  color: var(--muted-foreground);
+}

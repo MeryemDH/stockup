@@ -217,7 +217,8 @@ export const TRANSLATIONS_FR = {
     promos: 'Promotions',
     marketing: 'Marketing',
     customNotifications: 'Notifications custom',
-    suggestedProducts: 'Suggestions produits'
+    suggestedProducts: 'Suggestions produits',
+    calendar: 'Calendrier'
   },
   common: {
     search: 'Rechercher…',
@@ -786,5 +787,59 @@ export const TRANSLATIONS_FR = {
     hour: 'Heure',
     minutes: 'Minutes',
   },
-
+  calendar: {
+    title: 'Calendrier',
+    description: 'Visualisez les promotions, commandes et notifications par date.',
+    orders: 'commandes',
+    today: "Aujourd'hui",
+    viewMonth: 'Mois',
+    viewWeek: 'Semaine',
+    viewDay: 'Jour',
+    legend: {
+      discountActive: 'Promotion active',
+      discountScheduled: 'Promotion planifiee',
+      discountExpired: 'Promotion expiree',
+      orders: 'Commandes',
+      notifScheduled: 'Notification (planifiee)',
+      notifSent: 'Notification (envoyee)',
+      notifFailed: 'Notification (echouee)',
+    },
+    status: {
+      discount: {
+        ACTIVE: 'Active',
+        SCHEDULED: 'Planifiee',
+        EXPIRED: 'Expiree',
+      },
+      notification: {
+        SCHEDULED: 'Planifiee',
+        SENT: 'Envoyee',
+        FAILED: 'Echouee',
+      },
+    },
+    detail: {
+      discount: 'Details de la promotion',
+      notification: 'Details de la notification',
+      ordersTitle: 'Commandes ce jour',
+      status: 'Statut',
+      startDate: 'Date de debut',
+      endDate: 'Date de fin',
+      orderCount: 'Nombre de commandes',
+      scheduledAt: 'Planifiee le',
+    },
+    filter: {
+      discounts: 'Promotions',
+      orders: 'Commandes',
+      notifications: 'Notifications',
+      allDiscounts: 'Toutes les promotions',
+      allNotifications: 'Toutes les notifications',
+    },
+    orderStatus: {
+      PENDING: 'En attente',
+      CONFIRMED: 'Confirmee',
+      SHIPPED: 'Expediee',
+      DELIVERED: 'Livree',
+      CANCELLED: 'Annulee',
+      REFUNDED: 'Remboursee',
+    },
+  },
 };
