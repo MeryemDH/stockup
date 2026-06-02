@@ -25,6 +25,7 @@ type ProductListNode = Pick<
   discount: discountEntity | null;
 };
 
+
 type ProductListResponse = CursorPaginateResponse<ProductListNode>;
 
 type DiscountEditPromo = {

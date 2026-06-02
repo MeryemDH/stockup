@@ -67,7 +67,8 @@ export default function CategoriesPage() {
         limit: pageSize,
         search: filters.search,
         isActive: parseIsActive(filters.isActive),
-        isPopular: parseIsActive(filters.isPopular)
+        isPopular: parseIsActive(filters.isPopular),
+        isNew: parseIsActive(filters.isNew)
       }
     }
   );
