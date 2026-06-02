@@ -355,18 +355,19 @@ model ProductImage {
 /* ************************************************************************ */
 
 model Discount {
-  id            String       @id @default(cuid())
-  name          String
-  discountType  DiscountType
-  discountValue Float
-  startDate     DateTime
-  endDate       DateTime
-  createdAt     DateTime     @default(now())
-  updatedAt     DateTime     @updatedAt
-  createdById   String?
-  updatedById   String?
-  createdBy     User?        @relation("DiscountCreatedBy", fields: [createdById], references: [id])
-  updatedBy     User?        @relation("DiscountUpdatedBy", fields: [updatedById], references: [id])
+  id                String       @id @default(cuid())
+  name              String
+  discountType      DiscountType
+  discountValue     Float
+  startDate         DateTime
+  endDate           DateTime
+  notificationSent  Boolean      @default(false)
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  createdById       String?
+  updatedById       String?
+  createdBy         User?        @relation("DiscountCreatedBy", fields: [createdById], references: [id])
+  updatedBy         User?        @relation("DiscountUpdatedBy", fields: [updatedById], references: [id])
 
   products      DiscountProduct[]
 

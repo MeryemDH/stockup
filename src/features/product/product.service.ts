@@ -544,11 +544,19 @@ export class ProductService {
       select: PRODUCT_DETAILS_SELECT,
     });
 
-    // Notify customers when a product is re-activated
-    if (isActive === true && !existingProduct.isActive) {
-      this.eventEmitter.emit(NOTIFICATION_EVENTS.NEW_PRODUCTS, {
-        productId: product.id,
+    const productIsActive =
+      isActive === true || (isActive === undefined && existingProduct.isActive);
+
+    // Notify when product is assigned to an isNew category
+    if (categoryIds?.length && productIsActive) {
+      const hasNewCategory = await this.databaseService.category.count({
+        where: { id: { in: categoryIds }, isNew: true },
       });
+      if (hasNewCategory > 0) {
+        this.eventEmitter.emit(NOTIFICATION_EVENTS.NEW_PRODUCTS, {
+          productId: product.id,
+        });
+      }
     }
 
     return this.format(product) as UpdateProductsResponseDto;

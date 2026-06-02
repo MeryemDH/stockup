@@ -2,7 +2,6 @@
 /*                                Dependencies                                */
 /* ************************************************************************** */
 import { Injectable, Logger } from '@nestjs/common';
-import { NotificationType } from '@prisma/client';
 import { AppException } from 'src/common/exceptions/app.exception';
 import { ERRORS } from 'src/utils/constants/error-message.constant';
 import { LanguageCode } from 'src/utils/enums';
@@ -16,25 +15,15 @@ import { RegisterDeviceTokenDto } from './dto/requests/register-device-token.dto
 import { NotificationDto } from './dto/responses/notification.dto';
 import {
   LocalizedText,
+  RawNotification,
   SendNotificationPayload,
-} from './interfaces/notification.interface';
+} from './types/index';
 import { FcmProvider } from './providers/fcm.provider';
 import { SseProvider } from './providers/sse.provider';
 
 /* -------------------------------------------------------------------------- */
 /*                           Notifications Service                            */
 /* -------------------------------------------------------------------------- */
-
-type RawNotification = {
-  id: string;
-  type: NotificationType;
-  titleI18n: unknown; // { fr: string; en: string; ar: string }
-  bodyI18n: unknown;
-  data: unknown;
-  isRead: boolean;
-  readAt: Date | null;
-  createdAt: Date;
-};
 
 @Injectable()
 export class NotificationsService {
@@ -58,7 +47,7 @@ export class NotificationsService {
     // 1. Persist to DB (in-app feed)
     let notification: RawNotification | null = null;
     if (storeInDb) {
-      notification = await this.db.notification.create({
+      notification = (await this.db.notification.create({
         data: {
           userId: payload.userId,
           type: payload.type,
@@ -66,7 +55,7 @@ export class NotificationsService {
           bodyI18n: payload.bodyI18n,
           data: payload.data ?? {},
         },
-      });
+      })) as unknown as RawNotification;
     }
 
     // 2. SSE — real-time push to web dashboard
@@ -127,12 +116,12 @@ export class NotificationsService {
   async getNotifications(userId: string, query: GetNotificationsQueryDto) {
     const { cursor, limit, unreadOnly, lang = LanguageCode.FR } = query;
 
-    const raw = await this.db.notification.findMany({
+    const raw = (await this.db.notification.findMany({
       where: { userId, ...(unreadOnly ? { isRead: false } : {}) },
       take: limit + 1,
       ...(cursor && { cursor: { id: cursor }, skip: 1 }),
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-    });
+    })) as unknown as RawNotification[];
 
     const { nodes, hasNextPage, nextCursor } = buildCursorResult(raw, limit);
 

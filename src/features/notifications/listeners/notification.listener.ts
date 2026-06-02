@@ -316,7 +316,7 @@ export class NotificationListener {
             },
             data: { discountId },
             channel: 'MOBILE',
-            delivery: 'PUSH',
+            delivery: 'BOTH',
           }),
         ),
       );
@@ -335,19 +335,14 @@ export class NotificationListener {
       const product = await this.db.product.findUnique({
         where: { id: productId },
         select: {
-          displayNameKey: {
-            select: {
-              translations: { select: { text: true, language: true } },
-            },
+          categories: {
+            where: { isNew: true },
+            select: { id: true },
           },
         },
       });
 
-      if (!product) return;
-
-      const name = this.resolveProductName(
-        product.displayNameKey?.translations ?? [],
-      );
+      if (!product || product.categories.length === 0) return;
 
       const customers = await this.db.user.findMany({
         where: { role: Role.CUSTOMER, accountStatus: 'ACTIVE' },
@@ -360,14 +355,14 @@ export class NotificationListener {
             userId: u.id,
             type: NotificationType.NEW_PRODUCTS,
             titleI18n: {
-              fr: 'Nouveau produit disponible',
-              en: 'New product available',
-              ar: 'منتج جديد متاح',
+              fr: 'Nouveaux produits disponibles',
+              en: 'New products available',
+              ar: 'منتجات جديدة متاحة',
             },
             bodyI18n: {
-              fr: `"${name.fr}" est maintenant disponible. Découvrez-le !`,
-              en: `"${name.en}" is now available. Check it out!`,
-              ar: `"${name.ar}" متاح الآن. اكتشفه!`,
+              fr: "De nouveaux produits viennent d'être ajoutés. Découvrez-les !",
+              en: 'New products have just been added. Check them out!',
+              ar: 'تمت إضافة منتجات جديدة. اكتشفها الآن!',
             },
             data: { productId },
             channel: 'MOBILE',
