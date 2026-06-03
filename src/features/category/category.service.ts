@@ -94,6 +94,8 @@ export class CategoryService {
 
     const where: Prisma.CategoryWhereInput = {
       isActive: true,
+      isNew: false,
+      isPopular: false,
 
       ...(search && {
         displayNameKey: {

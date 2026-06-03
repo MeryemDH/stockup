@@ -255,12 +255,21 @@ export class CustomNotificationsService {
         where: { role: Role.CUSTOMER, accountStatus: 'ACTIVE' },
         select: {
           id: true,
-          deviceTokens: { where: { isActive: true }, select: { token: true } },
+          deviceTokens: {
+            where: { isActive: true },
+            select: { token: true, language: true },
+          },
         },
       });
 
-      const tokens = activeCustomers.flatMap((u) =>
-        u.deviceTokens.map((d) => d.token),
+      const allTokens = activeCustomers.flatMap((u) => u.deviceTokens);
+      const tokensByLang = allTokens.reduce<Record<string, string[]>>(
+        (acc, t) => {
+          const lang = t.language.toLowerCase() as 'fr' | 'en' | 'ar';
+          (acc[lang] ??= []).push(t.token);
+          return acc;
+        },
+        {},
       );
       const userIds = activeCustomers.map((u) => u.id);
 
@@ -291,12 +300,17 @@ export class CustomNotificationsService {
         const bodyI18n = { fr: bodyFr, en: bodyEn, ar: bodyAr };
 
         try {
-          if (tokens.length > 0) {
-            await this.fcm.sendToTokens(
-              tokens,
-              { fr: titleFr, en: titleEn, ar: titleAr },
-              { fr: bodyFr, en: bodyEn, ar: bodyAr },
-              { ...(notif.imageUrl && { imageUrl: notif.imageUrl }) },
+          if (Object.keys(tokensByLang).length > 0) {
+            await Promise.all(
+              Object.entries(tokensByLang).map(([lang, toks]) =>
+                this.fcm.sendToTokens(
+                  toks,
+                  { fr: titleFr, en: titleEn, ar: titleAr },
+                  { fr: bodyFr, en: bodyEn, ar: bodyAr },
+                  { ...(notif.imageUrl && { imageUrl: notif.imageUrl }) },
+                  lang as 'fr' | 'en' | 'ar',
+                ),
+              ),
             );
           }
 
@@ -316,8 +330,12 @@ export class CustomNotificationsService {
             data: { status: CustomNotificationStatus.SENT, sentAt: new Date() },
           });
 
+          const totalTokens = Object.values(tokensByLang).reduce(
+            (sum, t) => sum + t.length,
+            0,
+          );
           this.logger.log(
-            `Custom notification ${notif.id} dispatched to ${tokens.length} token(s), ${userIds.length} in-app record(s) created`,
+            `Custom notification ${notif.id} dispatched to ${totalTokens} token(s), ${userIds.length} in-app record(s) created`,
           );
         } catch (err) {
           this.logger.error(`Failed to dispatch notification ${notif.id}`, err);

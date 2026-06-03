@@ -78,6 +78,7 @@ export const SUCCESS_MESSAGES = {
   notifications: {
     tokenRegistered: 'Device token registered successfully',
     tokenRemoved: 'Device token removed successfully',
+    tokenLanguageUpdated: 'Device token language updated successfully',
     foundAll: 'Notifications retrieved successfully',
     unreadCount: 'Unread count retrieved successfully',
     markedRead: 'Notification marked as read',
@@ -98,5 +99,15 @@ export const SUCCESS_MESSAGES = {
   recommendation: {
     retrievedAll: 'Recommendations retrieved successfully',
     dashboardRetrieved: 'Recommendations retrieved successfully',
+  },
+  Favorite: {
+    added: 'Product added to favorites successfully',
+    removed: 'Product removed from favorites successfully',
+    findAll: 'Favorites retrieved successfully',
+    findIds: 'Favorite product ids retrieved successfully',
+  },
+  suggestedProduct: {
+    created: 'Product suggestion submitted successfully',
+    foundAll: 'Suggested products retrieved successfully',
   },
 };

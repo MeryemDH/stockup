@@ -28,6 +28,14 @@ export const NOTIFICATION_ROUTE = {
     errors: [],
   },
 
+  UPDATE_TOKEN_LANGUAGE: {
+    path: 'device-token/:token/language',
+    status: HttpStatus.NO_CONTENT,
+    responseMessage: SUCCESS_MESSAGES.notifications.tokenLanguageUpdated,
+    description: SUCCESS_MESSAGES.notifications.tokenLanguageUpdated,
+    errors: [],
+  },
+
   GET_ALL: {
     path: '',
     status: HttpStatus.OK,

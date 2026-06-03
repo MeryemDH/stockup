@@ -244,7 +244,10 @@ export class AuthController {
   async mobileSignOut(
     @Body() dto: MobileSignOutDto,
   ): Promise<SignOutResponseDto> {
-    return this.MobileAuthService.mobileSignOut(dto.refreshToken);
+    return this.MobileAuthService.mobileSignOut(
+      dto.refreshToken,
+      dto.deviceToken,
+    );
   }
 
   /*********************************MobileForgotPassword*********************************/
