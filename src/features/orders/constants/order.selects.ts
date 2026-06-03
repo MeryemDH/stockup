@@ -40,6 +40,7 @@ export const ORDER_INCLUDE_WITH_USER = {
       profile: {
         select: {
           phoneNumber: true,
+          userImageUrl: true,
           shopName: true,
           address: true,
           mapsUrl: true,

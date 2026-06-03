@@ -3,8 +3,10 @@
 /* ************************************************************************ */
 
 import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Prisma } from '@prisma/client';
 import { DatabaseService } from 'src/database/database.service';
+import { NOTIFICATION_EVENTS } from 'src/features/notifications/constants/notification-events.constant';
 import { CreateProductBodyDto } from './dto/requests/create-product.dto';
 import { UpdateProductBodyDto } from './dto/requests/update-product.dto';
 import { DeleteProductsBodyDto } from './dto/requests/delete-products.dto';
@@ -43,6 +45,7 @@ export class ProductService {
   constructor(
     private readonly databaseService: DatabaseService,
     private readonly i18nService: I18nService,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   /*************************************findAllDashboard***********************************/
@@ -285,6 +288,40 @@ export class ProductService {
     };
   }
 
+  /********************************findNewProducts************************************* */
+  async findNewProducts(
+    query: GetMobileQueryWithCategoryDto,
+    lang: LanguageCode,
+  ): Promise<GetMobileProductsResponseDto> {
+    const { cursor, limit } = query;
+
+    const where: Prisma.ProductWhereInput = {
+      isActive: true,
+      categories: {
+        some: {
+          isNew: true,
+        },
+      },
+    };
+
+    const products = await this.databaseService.product.findMany({
+      where,
+      take: limit + 1,
+      ...(cursor && { cursor: { id: cursor }, skip: 1 }),
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      select: PRODUCT_DETAILS_SELECT,
+    });
+
+    const { nodes, hasNextPage, nextCursor } = buildCursorResult(
+      products,
+      limit,
+    );
+    return {
+      pageInfo: buildCursorPageInfo(nextCursor, hasNextPage),
+      nodes: nodes.map((product) => this.formatMobile(product, lang)),
+    };
+  }
+
   /*************************************findOne***********************************/
 
   /**
@@ -336,7 +373,6 @@ export class ProductService {
 
     const hasDescription =
       createProductBodyDto.descriptionInFr ||
-      createProductBodyDto.descriptionInEn ||
       createProductBodyDto.descriptionInAr;
 
     const descriptionId = hasDescription
@@ -353,6 +389,7 @@ export class ProductService {
         price: productData.price,
         stock: productData.stock,
         stockStatus: productData.stockStatus,
+        saleUnit: productData.saleUnit ?? 'PIECE',
         lowStockThreshold: productData.lowStockThreshold,
         maxQuantityPerOrder: productData.maxQuantityPerOrder ?? null,
         isActive: productData.isActive ?? true,
@@ -371,6 +408,12 @@ export class ProductService {
       select: PRODUCT_DETAILS_SELECT,
     });
 
+    if (product.isActive) {
+      this.eventEmitter.emit(NOTIFICATION_EVENTS.NEW_PRODUCTS, {
+        productId: product.id,
+      });
+    }
+
     return {
       id: product.id,
       displayNameId: product.displayNameId,
@@ -378,6 +421,7 @@ export class ProductService {
       price: product.price,
       stock: product.stock,
       stockStatus: product.stockStatus,
+      saleUnit: product.saleUnit,
       maxQuantityPerOrder: product.maxQuantityPerOrder ?? null,
       lowStockThreshold: product.lowStockThreshold ?? null,
       isActive: product.isActive,
@@ -416,6 +460,14 @@ export class ProductService {
     updateProductBodyDto: UpdateProductBodyDto,
     userId: string,
   ): Promise<UpdateProductsResponseDto> {
+    console.log(
+      '[update] descriptionInFr:',
+      JSON.stringify(updateProductBodyDto.descriptionInFr),
+    );
+    console.log(
+      '[update] descriptionInAr:',
+      JSON.stringify(updateProductBodyDto.descriptionInAr),
+    );
     const {
       categoryIds,
       images,
@@ -425,6 +477,7 @@ export class ProductService {
       maxQuantityPerOrder,
       lowStockThreshold,
       stockStatus,
+      saleUnit,
     } = updateProductBodyDto;
 
     // ── Step 1 : Check product exists ────────────────────────────────
@@ -452,13 +505,71 @@ export class ProductService {
       updateProductBodyDto,
       'description',
     );
-    if (Object.values(descInput).some(Boolean)) {
+    const descSent =
+      updateProductBodyDto.descriptionInFr !== undefined ||
+      updateProductBodyDto.descriptionInAr !== undefined;
+
+    if (descSent) {
+      const clearedLangs = (
+        [LanguageCode.FR, LanguageCode.AR] as LanguageCode[]
+      ).filter((lang) => {
+        const v = descInput[lang];
+        return v !== undefined && v.trim() === '';
+      });
+
+      const hasDesc = Object.values(descInput).some(
+        (v) => v !== undefined && v.trim().length > 0,
+      );
+
+      console.log('[desc] descInput:', JSON.stringify(descInput));
+      console.log('[desc] clearedLangs:', clearedLangs);
+      console.log('[desc] hasDesc:', hasDesc);
+      console.log(
+        '[desc] existingDescriptionId:',
+        existingProduct.descriptionId,
+      );
+
       if (existingProduct.descriptionId) {
-        await this.i18nService.updateTranslationKey(
-          existingProduct.descriptionId,
-          descInput,
-        );
-      } else {
+        if (hasDesc) {
+          // Upsert non-empty translations
+          await this.i18nService.updateTranslationKey(
+            existingProduct.descriptionId,
+            descInput,
+          );
+          // Delete translations that were explicitly cleared
+          if (clearedLangs.length > 0) {
+            const deleted = await this.databaseService.translation.deleteMany({
+              where: {
+                translationKeyId: existingProduct.descriptionId,
+                language: { in: clearedLangs },
+              },
+            });
+            console.log('[desc] deleted translations count:', deleted.count);
+          }
+          // If nothing remains, remove the TranslationKey entirely
+          const remaining = await this.databaseService.translation.count({
+            where: { translationKeyId: existingProduct.descriptionId },
+          });
+          if (remaining === 0) {
+            await this.databaseService.product.update({
+              where: { id: productId },
+              data: { descriptionId: null },
+            });
+            await this.i18nService.deleteTranslationKey(
+              existingProduct.descriptionId,
+            );
+          }
+        } else {
+          // All langs cleared — remove description entirely
+          await this.databaseService.product.update({
+            where: { id: productId },
+            data: { descriptionId: null },
+          });
+          await this.i18nService.deleteTranslationKey(
+            existingProduct.descriptionId,
+          );
+        }
+      } else if (hasDesc) {
         const descriptionId =
           await this.i18nService.createTranslationKey(descInput);
         await this.databaseService.product.update({
@@ -478,6 +589,7 @@ export class ProductService {
         ...(stockStatus !== undefined && { stockStatus }),
         ...(maxQuantityPerOrder !== undefined && { maxQuantityPerOrder }),
         ...(lowStockThreshold !== undefined && { lowStockThreshold }),
+        ...(saleUnit !== undefined && { saleUnit }),
         updatedById: userId,
         ...(categoryIds && {
           categories: { set: categoryIds.map((id) => ({ id })) },
@@ -496,6 +608,21 @@ export class ProductService {
       },
       select: PRODUCT_DETAILS_SELECT,
     });
+
+    const productIsActive =
+      isActive === true || (isActive === undefined && existingProduct.isActive);
+
+    // Notify when product is assigned to an isNew category
+    if (categoryIds?.length && productIsActive) {
+      const hasNewCategory = await this.databaseService.category.count({
+        where: { id: { in: categoryIds }, isNew: true },
+      });
+      if (hasNewCategory > 0) {
+        this.eventEmitter.emit(NOTIFICATION_EVENTS.NEW_PRODUCTS, {
+          productId: product.id,
+        });
+      }
+    }
 
     return this.format(product) as UpdateProductsResponseDto;
   }
@@ -608,8 +735,7 @@ export class ProductService {
 
   /* ---------------------- format ----------------------------- */
 
-
- private format(product: ProductDetailsPayload): ProductFullDto {
+  private format(product: ProductDetailsPayload): ProductFullDto {
     const activePromo = product.Discounts?.[0]?.discount ?? null;
     const { finalPrice, discountAmount } = applyDiscount(
       product.price,
@@ -621,6 +747,7 @@ export class ProductService {
       price: product.price,
       stock: product.stock,
       stockStatus: product.stockStatus,
+      saleUnit: product.saleUnit,
       maxQuantityPerOrder: product.maxQuantityPerOrder ?? null,
       lowStockThreshold: product.lowStockThreshold,
       isActive: product.isActive,
@@ -665,14 +792,17 @@ export class ProductService {
       price: product.price,
       stockStatus: product.stockStatus,
       stock: product.stock,
+      saleUnit: product.saleUnit,
       maxQuantityPerOrder: product.maxQuantityPerOrder ?? null,
       productDisplayName: this.i18nService.buildDisplayName(
         product.displayNameKey,
         lang,
       )!,
       description:
-        this.i18nService.buildDisplayName(product.descriptionKey, lang) ??
-        undefined,
+        this.i18nService.buildDisplayNameStrict(
+          product.descriptionKey,
+          lang ?? LanguageCode.FR,
+        ) ?? undefined,
       images: product.images ?? [],
       discount: {
         originalPrice: product.price,
@@ -682,5 +812,5 @@ export class ProductService {
         finalPrice,
       },
     };
-}
+  }
 }

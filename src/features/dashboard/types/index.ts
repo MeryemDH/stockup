@@ -4,7 +4,7 @@
 
 type ActivityType = 'NEW_ORDER' | 'NEW_CUSTOMER' | 'ORDER_STATUS_CHANGED';
 
-type ActorType = 'CUSTOMER' | 'SUPPORT';
+type ActorType = 'CUSTOMER' | 'SUPPORT' | 'ADMIN';
 
 type UserActivityType =
   | 'CREATED_PRODUCT'

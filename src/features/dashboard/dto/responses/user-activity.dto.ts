@@ -1,6 +1,13 @@
+/* ************************************************************************** */
+/*                                Dependencies                                */
+/* ************************************************************************** */
+
 import { ApiProperty } from '@nestjs/swagger';
 import type { UserActivityType } from '../../types';
 
+/* -------------------------------------------------------------------------- */
+/*                                User Activity Item                               */
+/* -------------------------------------------------------------------------- */
 export class UserActivityItemDto {
   @ApiProperty({
     enum: [
@@ -24,7 +31,13 @@ export class UserActivityItemDto {
   createdAt!: Date;
 }
 
+/* -------------------------------------------------------------------------- */
+/*                                User Activity Response                               */
+/* -------------------------------------------------------------------------- */
 export class UserActivityResponseDto {
   @ApiProperty({ type: [UserActivityItemDto] })
   items!: UserActivityItemDto[];
+
+  @ApiProperty()
+  hasNextPage!: boolean;
 }

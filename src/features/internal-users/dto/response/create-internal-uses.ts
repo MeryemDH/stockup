@@ -10,26 +10,26 @@ import { AccountStatus, Role } from 'src/utils/enums';
 /* -------------------------------------------------------------------------- */
 export class CreateInternalUserResponseDto {
   @ApiProperty()
-  id: string;
+  id!: string;
 
   @ApiProperty()
-  username: string;
+  username!: string;
 
   @ApiProperty()
-  email: string;
+  email!: string;
 
   @ApiProperty()
-  role: Role;
+  role!: Role;
 
   @ApiProperty()
-  isVerified: boolean;
+  isVerified!: boolean;
 
   @ApiProperty()
-  accountStatus: AccountStatus;
+  accountStatus!: AccountStatus;
 
   @ApiProperty()
-  createdAt: Date;
+  createdAt!: Date;
 
   @ApiProperty()
-  updatedAt: Date;
+  updatedAt!: Date;
 }

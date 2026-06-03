@@ -84,6 +84,15 @@ export const PRODUCT_ROUTE = {
     errors: [ERRORS.nest.validation, ERRORS.auth.authRequired],
   },
 
+  /********************FIND-NEW*********************/
+  FIND_NEW: {
+    mobilePath: 'mobile/new',
+    status: HttpStatus.OK,
+    responseMessage: SUCCESS_MESSAGES.product.foundAll,
+    description: SUCCESS_MESSAGES.product.foundAll,
+    errors: [ERRORS.nest.validation, ERRORS.auth.authRequired],
+  },
+
   /********************FIND-ONE*********************/
   FIND_ONE: {
     path: ':productId',

@@ -29,4 +29,13 @@ export const DASHBOARD_ROUTE = {
     description: SUCCESS_MESSAGES.dashboard.userActivity,
     errors: [],
   },
+
+  /********************STOCK_ALERTS*********************/
+  STOCK_ALERTS: {
+    path: 'stock-alerts',
+    status: HttpStatus.OK,
+    responseMessage: SUCCESS_MESSAGES.dashboard.stockAlerts,
+    description: SUCCESS_MESSAGES.dashboard.stockAlerts,
+    errors: [],
+  },
 };

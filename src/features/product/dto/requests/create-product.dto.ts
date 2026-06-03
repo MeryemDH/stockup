@@ -20,7 +20,7 @@ import {
 import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { VALIDATION_MESSAGES } from 'src/utils/constants';
-import { StockStatus } from '@prisma/client';
+import { SaleUnit, StockStatus } from '@prisma/client';
 
 /* -------------------------------------------------------------------------- */
 /*                              Create Product DTO                            */
@@ -54,12 +54,6 @@ export class CreateProductBodyDto {
   @MaxLength(100, { message: VALIDATION_MESSAGES.product.name.max })
   displayNameInAr!: string;
 
-  @ApiProperty({})
-  @IsString({ message: VALIDATION_MESSAGES.product.name.string })
-  @IsNotEmpty({ message: VALIDATION_MESSAGES.product.name.required })
-  @MaxLength(100, { message: VALIDATION_MESSAGES.product.name.max })
-  displayNameInEn!: string;
-
   @ApiPropertyOptional({})
   @IsString({ message: VALIDATION_MESSAGES.product.description.string })
   @IsOptional()
@@ -71,12 +65,6 @@ export class CreateProductBodyDto {
   @IsOptional()
   @MaxLength(255, { message: VALIDATION_MESSAGES.product.description.max })
   descriptionInAr?: string;
-
-  @ApiPropertyOptional({})
-  @IsOptional()
-  @IsString({ message: VALIDATION_MESSAGES.product.description.string })
-  @MaxLength(255, { message: VALIDATION_MESSAGES.product.description.max })
-  descriptionInEn?: string;
 
   @ApiProperty({
     description: 'Product price (must be >= 0)',
@@ -105,6 +93,16 @@ export class CreateProductBodyDto {
   })
   @IsEnum(StockStatus)
   stockStatus!: StockStatus;
+
+  @ApiPropertyOptional({
+    description: 'Whether the product is sold per piece or per box',
+    example: SaleUnit.PIECE,
+    enum: SaleUnit,
+    default: SaleUnit.PIECE,
+  })
+  @IsOptional()
+  @IsEnum(SaleUnit)
+  saleUnit?: SaleUnit;
 
   @ApiProperty({
     description:

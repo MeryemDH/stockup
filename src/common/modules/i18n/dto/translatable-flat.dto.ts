@@ -8,6 +8,5 @@ import { LanguageCode } from 'src/utils/enums';
 /* -------------------------------------------------------------------------- */
 export class FlatTranslationInput {
   [LanguageCode.FR]?: string;
-  [LanguageCode.EN]?: string;
   [LanguageCode.AR]?: string;
 }

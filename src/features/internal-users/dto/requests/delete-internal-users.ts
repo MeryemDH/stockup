@@ -13,5 +13,5 @@ export class DeleteInternalUsersBodyDto {
   @IsArray()
   @ArrayNotEmpty()
   @IsString({ each: true })
-  internalUserIds: string[];
+  internalUserIds!: string[];
 }

@@ -4,7 +4,7 @@
 
 import { Injectable } from '@nestjs/common';
 import { DatabaseService } from 'src/database/database.service';
-import { Role } from 'src/utils/enums';
+import { Role, StockStatus } from 'src/utils/enums';
 import {
   ActivityItemDto,
   RecentActivityResponseDto,
@@ -13,6 +13,10 @@ import {
   UserActivityItemDto,
   UserActivityResponseDto,
 } from './dto/responses/user-activity.dto';
+import {
+  StockAlertProductDto,
+  StockAlertsResponseDto,
+} from './dto/responses/stock-alerts.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                              Dashboard Service                              */
@@ -25,13 +29,15 @@ export class DashboardService {
   async getRecentActivity(
     role: Role,
     limit = 15,
+    page = 1,
   ): Promise<RecentActivityResponseDto> {
     const isAdmin = role === Role.ADMIN;
+    const fetchCount = limit * page + 1;
 
     const [recentOrders, recentCustomers, recentStatusChanges] =
       await Promise.all([
         this.databaseService.order.findMany({
-          take: limit,
+          take: fetchCount,
           orderBy: { createdAt: 'desc' },
           select: {
             id: true,
@@ -43,18 +49,19 @@ export class DashboardService {
         }),
         this.databaseService.user.findMany({
           where: { role: Role.CUSTOMER, deletedAt: null },
-          take: limit,
+          take: fetchCount,
           orderBy: { createdAt: 'desc' },
           select: { id: true, username: true, createdAt: true },
         }),
         isAdmin
           ? this.databaseService.orderStatusHistory.findMany({
               where: { status: { not: 'PENDING' } },
-              take: limit,
+              take: fetchCount,
               orderBy: { createdAt: 'desc' },
               select: {
                 status: true,
                 createdAt: true,
+                changedBy: { select: { role: true } },
                 order: {
                   select: {
                     id: true,
@@ -87,7 +94,7 @@ export class DashboardService {
       })),
       ...recentStatusChanges.map((h) => ({
         type: 'ORDER_STATUS_CHANGED' as const,
-        actorType: 'SUPPORT' as const,
+        actorType: (h.changedBy?.role ?? 'SUPPORT') as 'ADMIN' | 'SUPPORT',
         username: h.order.user.username,
         userId: h.order.user.id,
         orderId: h.order.id,
@@ -97,18 +104,23 @@ export class DashboardService {
       })),
     ];
 
-    const sorted = items
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-      .slice(0, limit);
+    const sorted = items.sort(
+      (a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
+    );
 
-    return { items: sorted };
+    const start = (page - 1) * limit;
+    const pageItems = sorted.slice(start, start + limit);
+
+    return { items: pageItems, hasNextPage: sorted.length > start + limit };
   }
 
   /* ======================== getUserActivity (specific internal user) ======================== */
   async getUserActivity(
     userId: string,
     limit = 15,
+    page = 1,
   ): Promise<UserActivityResponseDto> {
+    const fetchCount = limit * page + 1;
     const translationSelect = {
       select: {
         translations: { select: { text: true, language: true } },
@@ -125,7 +137,7 @@ export class DashboardService {
     ] = await Promise.all([
       this.databaseService.product.findMany({
         where: { createdById: userId },
-        take: limit,
+        take: fetchCount,
         orderBy: { createdAt: 'desc' },
         select: {
           id: true,
@@ -135,7 +147,7 @@ export class DashboardService {
       }),
       this.databaseService.product.findMany({
         where: { updatedById: userId },
-        take: limit,
+        take: fetchCount,
         orderBy: { updatedAt: 'desc' },
         select: {
           id: true,
@@ -146,7 +158,7 @@ export class DashboardService {
       }),
       this.databaseService.category.findMany({
         where: { createdById: userId },
-        take: limit,
+        take: fetchCount,
         orderBy: { createdAt: 'desc' },
         select: {
           id: true,
@@ -156,7 +168,7 @@ export class DashboardService {
       }),
       this.databaseService.category.findMany({
         where: { updatedById: userId },
-        take: limit,
+        take: fetchCount,
         orderBy: { updatedAt: 'desc' },
         select: {
           id: true,
@@ -167,13 +179,13 @@ export class DashboardService {
       }),
       this.databaseService.discount.findMany({
         where: { createdById: userId },
-        take: limit,
+        take: fetchCount,
         orderBy: { createdAt: 'desc' },
         select: { id: true, name: true, createdAt: true },
       }),
       this.databaseService.discount.findMany({
         where: { updatedById: userId },
-        take: limit,
+        take: fetchCount,
         orderBy: { updatedAt: 'desc' },
         select: { id: true, name: true, createdAt: true, updatedAt: true },
       }),
@@ -232,10 +244,67 @@ export class DashboardService {
         })),
     ];
 
+    const sorted = items.sort(
+      (a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
+    );
+    const start = (page - 1) * limit;
+    const pageItems = sorted.slice(start, start + limit);
+
+    return { items: pageItems, hasNextPage: sorted.length > start + limit };
+  }
+
+  /* ======================== getStockAlerts ======================== */
+  async getStockAlerts(): Promise<StockAlertsResponseDto> {
+    const products = await this.databaseService.product.findMany({
+      where: {
+        stockStatus: {
+          in: [
+            StockStatus.LOW_STOCK,
+            StockStatus.OUT_OF_STOCK,
+          ] as StockStatus[],
+        },
+        isActive: true,
+      },
+      orderBy: [{ stockStatus: 'asc' }, { stock: 'asc' }],
+      select: {
+        id: true,
+        stock: true,
+        stockStatus: true,
+        images: { take: 1, select: { url: true } },
+        displayNameKey: {
+          select: { translations: { select: { text: true, language: true } } },
+        },
+      },
+    });
+
+    const mapped: StockAlertProductDto[] = products.map((p) => {
+      const name =
+        p.displayNameKey.translations.find((t) => t.language === 'FR')?.text ??
+        p.displayNameKey.translations.find((t) => t.language === 'EN')?.text ??
+        p.displayNameKey.translations[0]?.text ??
+        '—';
+
+      return {
+        id: p.id,
+        name,
+        stock: p.stock,
+        stockStatus: p.stockStatus as 'LOW_STOCK' | 'OUT_OF_STOCK',
+        imageUrl: p.images[0]?.url ?? null,
+      };
+    });
+
+    const lowStock = mapped.filter(
+      (p) => p.stockStatus === StockStatus.LOW_STOCK,
+    ).length;
+    const outOfStock = mapped.filter(
+      (p) => p.stockStatus === StockStatus.OUT_OF_STOCK,
+    ).length;
+
     return {
-      items: items
-        .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-        .slice(0, limit),
+      totalAlerts: mapped.length,
+      lowStock,
+      outOfStock,
+      products: mapped,
     };
   }
 }

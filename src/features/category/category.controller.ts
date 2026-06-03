@@ -31,7 +31,6 @@ import { DeleteResponseDto } from 'src/common/dto/responses/delete.dto';
 import { CurrentLang } from 'src/common/decorators/i18n.decorator';
 import { GetMobileCategoriesResponseDto } from './dto/responses/get-categories-mobile.dto';
 
-
 /* -------------------------------------------------------------------------- */
 /*                             Category Controller                            */
 /* -------------------------------------------------------------------------- */

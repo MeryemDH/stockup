@@ -41,6 +41,12 @@ export class GetCategoryDetailsResponseDto {
   isPopular!: boolean;
 
   @ApiProperty({
+    example: false,
+    description: 'Indique si la catégorie est marquée comme nouvelle',
+  })
+  isNew!: boolean;
+
+  @ApiProperty({
     example: '2026-01-01T10:00:00.000Z',
     description: 'Date de création',
   })
@@ -63,6 +69,20 @@ export class GetCategoryDetailsResponseDto {
     description: 'Description avec traductions',
   })
   description?: LocalizedTextDto;
+
+  @ApiPropertyOptional({
+    example: 'https://res.cloudinary.com/demo/image/upload/icon.png',
+    description: "URL de l'icône de la catégorie",
+    nullable: true,
+  })
+  iconUrl?: string | null;
+
+  @ApiPropertyOptional({
+    example: 'categories/abc123',
+    description: "Cloudinary public_id de l'icône",
+    nullable: true,
+  })
+  iconCloudinaryId?: string | null;
 
   @ApiPropertyOptional({
     example: 12,

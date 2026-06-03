@@ -12,6 +12,7 @@ import { DASHBOARD_ROUTE } from './constants/dashboard.routes';
 import type { SafeUser } from '../auth/types';
 import { RecentActivityResponseDto } from './dto/responses/recent-activity.dto';
 import { UserActivityResponseDto } from './dto/responses/user-activity.dto';
+import { StockAlertsResponseDto } from './dto/responses/stock-alerts.dto';
 
 /*-------------------------------------------------------------------------- */
 /*                             Dashboard Controller                          */
@@ -31,10 +32,12 @@ export class DashboardController {
   getRecentActivity(
     @CurrentUser() user: SafeUser,
     @Query('limit') limit?: string,
+    @Query('page') page?: string,
   ): Promise<RecentActivityResponseDto> {
     return this.dashboardService.getRecentActivity(
       user.role as Role,
       limit ? Math.min(parseInt(limit, 10), 50) : 15,
+      page ? Math.max(parseInt(page, 10), 1) : 1,
     );
   }
 
@@ -49,10 +52,24 @@ export class DashboardController {
   getUserActivity(
     @Param('userId') userId: string,
     @Query('limit') limit?: string,
+    @Query('page') page?: string,
   ): Promise<UserActivityResponseDto> {
     return this.dashboardService.getUserActivity(
       userId,
       limit ? Math.min(parseInt(limit, 10), 50) : 15,
+      page ? Math.max(parseInt(page, 10), 1) : 1,
     );
+  }
+
+  /* ── Stock alerts: LOW_STOCK + OUT_OF_STOCK products ── */
+  @Get(DASHBOARD_ROUTE.STOCK_ALERTS.path)
+  @Roles(Role.ADMIN, Role.SUPPORT)
+  @ResponseMessage(DASHBOARD_ROUTE.STOCK_ALERTS.responseMessage)
+  @SwaggerResponse({
+    ...DASHBOARD_ROUTE.STOCK_ALERTS,
+    type: StockAlertsResponseDto,
+  })
+  getStockAlerts(): Promise<StockAlertsResponseDto> {
+    return this.dashboardService.getStockAlerts();
   }
 }

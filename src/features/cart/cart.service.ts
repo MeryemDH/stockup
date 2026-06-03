@@ -95,7 +95,6 @@ export class CartService {
     if (newQty < 1) throw new AppException(ERRORS.cart.quantityBelowMin);
 
     const product = await this.findActiveProduct(item.productId);
-
     this.validateQuantity(newQty, product.stock, product.maxQuantityPerOrder);
 
     await this.databaseService.cartItem.update({
@@ -298,6 +297,7 @@ export class CartService {
         images: item.product.images ?? [],
         originalPrice,
         stock: item.product.stock,
+        saleUnit: item.product.saleUnit,
         maxQuantityPerOrder: item.product.maxQuantityPerOrder ?? null,
       },
       discount,

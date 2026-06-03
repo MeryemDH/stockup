@@ -16,7 +16,8 @@ export const INTERACTION_ROUTE = {
     path: '',
     status: HttpStatus.CREATED,
     responseMessage:
-      SUCCESS_MESSAGES.interaction?.created ?? 'Interaction tracked successfully',
+      SUCCESS_MESSAGES.interaction?.created ??
+      'Interaction tracked successfully',
     description: 'Track a user interaction with a product',
     errors: [
       ERRORS.nest.validation,

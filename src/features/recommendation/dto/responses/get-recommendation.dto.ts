@@ -10,51 +10,51 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class RecommendationTranslationDto {
   @ApiProperty()
-  id: string;
+  id!: string;
 
   @ApiProperty({
     example: 'Shampoing',
   })
-  text: string;
+  text!: string;
 
   @ApiProperty({
     example: 'FR',
   })
-  language: string;
+  language!: string;
 }
 
 export class RecommendationLocalizedTextDto {
   @ApiProperty()
-  id: string;
+  id!: string;
 
   @ApiProperty({ type: [RecommendationTranslationDto] })
-  translations: RecommendationTranslationDto[];
+  translations!: RecommendationTranslationDto[];
 }
 
 export class RecommendationProductCategoryDto {
   @ApiProperty()
-  id: string;
+  id!: string;
 
   @ApiProperty({
     example: 'Boissons',
   })
-  name: string;
+  name!: string;
 }
 
 export class RecommendationProductImageDto {
   @ApiProperty()
-  cloudinaryId: string;
+  cloudinaryId!: string;
 
   @ApiProperty()
-  url: string;
+  url!: string;
 
   @ApiProperty()
-  order: number;
+  order!: number;
 }
 
 export class RecommendationProductDiscountDto {
   @ApiProperty()
-  originalPrice: number;
+  originalPrice!: number;
 
   @ApiPropertyOptional({
     example: 'PERCENTAGE',
@@ -67,18 +67,18 @@ export class RecommendationProductDiscountDto {
   discountValue?: number | null;
 
   @ApiProperty()
-  discountAmount: number;
+  discountAmount!: number;
 
   @ApiProperty()
-  finalPrice: number;
+  finalPrice!: number;
 }
 
 export class RecommendationProductDto {
   @ApiProperty()
-  id: string;
+  id!: string;
 
   @ApiProperty()
-  displayNameId: string;
+  displayNameId!: string;
 
   @ApiPropertyOptional()
   descriptionId?: string | null;
@@ -86,8 +86,12 @@ export class RecommendationProductDto {
   @ApiProperty({
     example: 'IN_STOCK',
   })
-  stockStatus: string;
-
+  stockStatus!: string;
+  @ApiProperty({
+    example: 'BOX',
+    enum: ['PIECE', 'BOX'],
+  })
+  saleUnit!: string;
   @ApiPropertyOptional()
   price?: number | null;
 
@@ -95,7 +99,7 @@ export class RecommendationProductDto {
   stock?: number | null;
 
   @ApiProperty()
-  isActive: boolean;
+  isActive!: boolean;
 
   @ApiPropertyOptional()
   createdAt?: Date | null;
@@ -107,7 +111,7 @@ export class RecommendationProductDto {
   maxQuantityPerOrder?: number | null;
 
   @ApiProperty({ type: [RecommendationProductCategoryDto] })
-  categories: RecommendationProductCategoryDto[];
+  categories!: RecommendationProductCategoryDto[];
 
   @ApiPropertyOptional({ type: RecommendationLocalizedTextDto })
   productDisplayName?: RecommendationLocalizedTextDto | null;
@@ -116,7 +120,7 @@ export class RecommendationProductDto {
   description?: RecommendationLocalizedTextDto | null;
 
   @ApiProperty({ type: [RecommendationProductImageDto] })
-  images: RecommendationProductImageDto[];
+  images!: RecommendationProductImageDto[];
 
   @ApiPropertyOptional({ type: RecommendationProductDiscountDto })
   discount?: RecommendationProductDiscountDto | null;
@@ -128,16 +132,16 @@ export class RecommendationProductDto {
 
 export class RecommendationItemDto {
   @ApiProperty()
-  id: string;
+  id!: string;
 
   @ApiProperty()
-  userId: string;
+  userId!: string;
 
   @ApiProperty()
-  productId: string;
+  productId!: string;
 
   @ApiProperty()
-  score: number;
+  score!: number;
 
   @ApiPropertyOptional({
     example: 'ITEM_BASED_CF',
@@ -146,11 +150,11 @@ export class RecommendationItemDto {
   reason?: string;
 
   @ApiProperty()
-  createdAt: Date;
+  createdAt!: Date;
 
   @ApiProperty()
-  updatedAt: Date;
+  updatedAt!: Date;
 
   @ApiProperty({ type: RecommendationProductDto })
-  product: RecommendationProductDto;
+  product!: RecommendationProductDto;
 }

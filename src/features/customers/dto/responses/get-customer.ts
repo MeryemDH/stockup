@@ -4,23 +4,22 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { AccountStatus, OrderStatus } from 'src/utils/enums';
 import { ProfileResponseDto } from '../../../../common/dto/responses/profile.response';
-import { PageInfoDto } from 'src/common/dto/responses/paginated-response.dto';
+import { PaginatedResponseDto } from 'src/common/dto/responses/paginated-response.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                       Customer Order Summary DTO                           */
 /* -------------------------------------------------------------------------- */
 export class CustomerOrderSummaryDto {
-  @ApiProperty() id: string;
-  @ApiProperty({ example: '#ORD-2026-001' }) orderNumber: string;
-  @ApiProperty({ enum: OrderStatus }) status: OrderStatus;
-  @ApiProperty() totalAmount: number;
-  @ApiProperty() createdAt: Date;
+  @ApiProperty() id!: string;
+  @ApiProperty({ example: '#ORD-2026-001' }) orderNumber!: string;
+  @ApiProperty({ enum: OrderStatus }) status!: OrderStatus;
+  @ApiProperty() totalAmount!: number;
+  @ApiProperty() createdAt!: Date;
 }
 
-export class GetCustomerOrdersResponseDto {
-  @ApiProperty({ type: PageInfoDto }) pageInfo: PageInfoDto;
+export class GetCustomerOrdersResponseDto extends PaginatedResponseDto<CustomerOrderSummaryDto> {
   @ApiProperty({ type: [CustomerOrderSummaryDto] })
-  nodes: CustomerOrderSummaryDto[];
+  declare nodes: CustomerOrderSummaryDto[];
 }
 
 /* -------------------------------------------------------------------------- */
@@ -28,29 +27,29 @@ export class GetCustomerOrdersResponseDto {
 /* -------------------------------------------------------------------------- */
 export class CustomerResponseDto {
   @ApiProperty()
-  id: string;
+  id!: string;
 
   @ApiProperty()
-  username: string;
+  username!: string;
 
   @ApiProperty()
-  email: string;
+  email!: string;
 
   @ApiProperty()
-  isVerified: boolean;
+  isVerified!: boolean;
 
   @ApiProperty()
-  accountStatus: AccountStatus;
+  accountStatus!: AccountStatus;
 
   @ApiPropertyOptional({ type: ProfileResponseDto })
   profile?: ProfileResponseDto | null;
 
   @ApiProperty()
-  orderCount: number;
+  orderCount!: number;
 
   @ApiProperty()
-  createdAt: Date;
+  createdAt!: Date;
 
   @ApiProperty()
-  updatedAt: Date;
+  updatedAt!: Date;
 }
