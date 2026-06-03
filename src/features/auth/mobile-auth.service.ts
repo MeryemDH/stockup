@@ -358,6 +358,9 @@ export class MobileAuthService {
         ];
 
         if (deviceToken) {
+          this.logger.log(
+            `[mobileSignOut] disabling deviceToken userId=${payload.sub} token=${deviceToken}`,
+          );
           ops.push(
             this.databaseService.deviceToken.updateMany({
               where: { userId: payload.sub, token: deviceToken },

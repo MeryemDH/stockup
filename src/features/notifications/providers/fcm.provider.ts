@@ -47,7 +47,7 @@ export class FcmProvider implements OnModuleInit {
     titleI18n: LocalizedText,
     bodyI18n: LocalizedText,
     data: Record<string, string> = {},
-    lang: 'fr' | 'en' | 'ar' = 'fr',
+    lang: 'fr' | 'ar' = 'fr',
   ): Promise<void> {
     if (!this.app || tokens.length === 0) return;
 
@@ -62,10 +62,8 @@ export class FcmProvider implements OnModuleInit {
       },
       data: {
         titleFr: titleI18n.fr,
-        titleEn: titleI18n.en,
         titleAr: titleI18n.ar,
         bodyFr: bodyI18n.fr,
-        bodyEn: bodyI18n.en,
         bodyAr: bodyI18n.ar,
         ...data,
       },

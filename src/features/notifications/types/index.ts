@@ -8,7 +8,7 @@ import { NotificationType } from 'src/utils/enums';
 /* ************************************************************************** */
 /*                                Types                                       */
 /* ************************************************************************** */
-type LocalizedText = { fr: string; en: string; ar: string };
+type LocalizedText = { fr: string; en?: string; ar: string };
 
 type NotificationTargetChannel = 'MOBILE' | 'WEB' | 'ALL';
 type NotificationDelivery = 'PUSH' | 'IN_APP' | 'BOTH';

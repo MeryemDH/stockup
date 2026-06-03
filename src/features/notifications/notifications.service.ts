@@ -89,7 +89,9 @@ export class NotificationsService {
       });
       if (tokens.length > 0) {
         const byLang = tokens.reduce<Record<string, string[]>>((acc, t) => {
-          const lang = t.language.toLowerCase() as 'fr' | 'en' | 'ar';
+          const raw = t.language.toLowerCase() as 'fr' | 'en' | 'ar';
+          const lang =
+            raw === 'en' && !payload.titleI18n.en ? 'fr' : raw;
           (acc[lang] ??= []).push(t.token);
           return acc;
         }, {});
@@ -202,6 +204,7 @@ export class NotificationsService {
   /* ────────────────────────── removeDeviceToken ──────────────────────────── */
 
   async removeDeviceToken(userId: string, token: string): Promise<void> {
+    this.logger.log(`[removeDeviceToken] userId=${userId} token=${token}`);
     await this.db.deviceToken.updateMany({
       where: { userId, token },
       data: { isActive: false },

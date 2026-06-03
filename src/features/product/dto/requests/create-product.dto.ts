@@ -54,12 +54,6 @@ export class CreateProductBodyDto {
   @MaxLength(100, { message: VALIDATION_MESSAGES.product.name.max })
   displayNameInAr!: string;
 
-  @ApiProperty({})
-  @IsString({ message: VALIDATION_MESSAGES.product.name.string })
-  @IsNotEmpty({ message: VALIDATION_MESSAGES.product.name.required })
-  @MaxLength(100, { message: VALIDATION_MESSAGES.product.name.max })
-  displayNameInEn!: string;
-
   @ApiPropertyOptional({})
   @IsString({ message: VALIDATION_MESSAGES.product.description.string })
   @IsOptional()
@@ -71,12 +65,6 @@ export class CreateProductBodyDto {
   @IsOptional()
   @MaxLength(255, { message: VALIDATION_MESSAGES.product.description.max })
   descriptionInAr?: string;
-
-  @ApiPropertyOptional({})
-  @IsOptional()
-  @IsString({ message: VALIDATION_MESSAGES.product.description.string })
-  @MaxLength(255, { message: VALIDATION_MESSAGES.product.description.max })
-  descriptionInEn?: string;
 
   @ApiProperty({
     description: 'Product price (must be >= 0)',

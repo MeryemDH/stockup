@@ -49,7 +49,6 @@ export class I18nService {
   ): FlatTranslationInput {
     return {
       [LanguageCode.FR]: dto[`${prefix}InFr`],
-      [LanguageCode.EN]: dto[`${prefix}InEn`],
       [LanguageCode.AR]: dto[`${prefix}InAr`],
     };
   }
@@ -173,6 +172,25 @@ export class I18nService {
       id: String(key.id),
       originalText,
       originalLanguage: { code: targetLang },
+      translations: key.translations.map((t) => ({
+        id: String(t.id),
+        text: t.text,
+        language: { code: t.language },
+      })),
+    };
+  }
+
+  buildDisplayNameStrict(
+    key: RawTranslationKey | null,
+    lang: LanguageCode,
+  ): DisplayNameResponse | null {
+    if (!key) return null;
+    const translation = key.translations.find((t) => t.language === lang);
+    if (!translation) return null;
+    return {
+      id: String(key.id),
+      originalText: translation.text,
+      originalLanguage: { code: lang },
       translations: key.translations.map((t) => ({
         id: String(t.id),
         text: t.text,

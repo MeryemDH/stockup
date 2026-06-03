@@ -265,7 +265,7 @@ model CustomNotification {
   titleKey    TranslationKey           @relation("CustomNotificationTitle", fields: [titleKeyId], references: [id])
   bodyKeyId   String?
   bodyKey     TranslationKey?          @relation("CustomNotificationBody", fields: [bodyKeyId], references: [id])
-  imageUrl    String
+  imageUrl    String?
   scheduledAt DateTime
   status      CustomNotificationStatus @default(SCHEDULED)
   sentAt      DateTime?

@@ -205,7 +205,7 @@ export class NotificationListener {
             },
             bodyI18n: {
               fr: `"${name.fr}" — seulement ${stock} unité(s) restante(s).`,
-              en: `"${name.en}" — only ${stock} unit(s) remaining.`,
+              en: `"${name.fr}" — only ${stock} unit(s) remaining.`,
               ar: `"${name.ar}" — لم يتبق سوى ${stock} وحدة.`,
             },
             data: { productId },
@@ -259,7 +259,7 @@ export class NotificationListener {
             },
             bodyI18n: {
               fr: `"${name.fr}" est en rupture de stock.`,
-              en: `"${name.en}" is out of stock.`,
+              en: `"${name.fr}" is out of stock.`,
               ar: `"${name.ar}" نفد من المخزون.`,
             },
             data: { productId },
@@ -381,9 +381,9 @@ export class NotificationListener {
   /* ─── Helper: resolve product display name in all 3 languages ───────────── */
   private resolveProductName(
     translations: Array<{ text: string; language: string }>,
-  ): { fr: string; en: string; ar: string } {
+  ): { fr: string; ar: string } {
     const get = (lang: string) =>
       translations.find((t) => t.language === lang)?.text ?? '—';
-    return { fr: get('FR'), en: get('EN'), ar: get('AR') };
+    return { fr: get('FR'), ar: get('AR') };
   }
 }
