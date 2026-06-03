@@ -29,12 +29,6 @@ export class CreateCategoryBodyDto {
   @MaxLength(100, { message: VALIDATION_MESSAGES.category.name.max })
   displayNameInAr!: string;
 
-  @ApiProperty({})
-  @IsString({ message: VALIDATION_MESSAGES.category.name.string })
-  @IsNotEmpty({ message: VALIDATION_MESSAGES.category.name.required })
-  @MaxLength(100, { message: VALIDATION_MESSAGES.category.name.max })
-  displayNameInEn!: string;
-
   @ApiPropertyOptional({})
   @IsOptional()
   @IsString({ message: VALIDATION_MESSAGES.category.description.string })
@@ -46,12 +40,6 @@ export class CreateCategoryBodyDto {
   @IsString({ message: VALIDATION_MESSAGES.category.description.string })
   @MaxLength(255, { message: VALIDATION_MESSAGES.category.description.max })
   descriptionInAr?: string;
-
-  @ApiPropertyOptional({})
-  @IsOptional()
-  @IsString({ message: VALIDATION_MESSAGES.category.description.string })
-  @MaxLength(255, { message: VALIDATION_MESSAGES.category.description.max })
-  descriptionInEn?: string;
 
   @ApiPropertyOptional({
     example: true,
@@ -79,4 +67,20 @@ export class CreateCategoryBodyDto {
   @IsOptional()
   @IsBoolean({ message: VALIDATION_MESSAGES.category.isNew.boolean })
   isNew?: boolean;
+
+  @ApiPropertyOptional({
+    example: 'https://res.cloudinary.com/demo/image/upload/icon.png',
+    description: 'URL of the category icon stored on Cloudinary',
+  })
+  @IsOptional()
+  @IsString()
+  iconUrl?: string;
+
+  @ApiPropertyOptional({
+    example: 'categories/abc123',
+    description: 'Cloudinary public_id for the category icon',
+  })
+  @IsOptional()
+  @IsString()
+  iconCloudinaryId?: string;
 }

@@ -10,11 +10,12 @@ import { NOTIFICATION_EVENTS } from '../constants/notification-events.constant';
 import type {
   LowStockEvent,
   NewOrderEvent,
+  NewProductsEvent,
   OrderPlacedEvent,
   OrderStatusChangedEvent,
   OutOfStockEvent,
   PromotionEvent,
-} from '../events/notification-event.types';
+} from '../types';
 import { NotificationsService } from '../notifications.service';
 
 /* -------------------------------------------------------------------------- */
@@ -53,14 +54,14 @@ export class NotificationListener {
         userId,
         type: NotificationType.ORDER_PLACED,
         titleI18n: {
-          fr: 'Commande confirmée',
-          en: 'Order confirmed',
-          ar: 'تم تأكيد الطلب',
+          fr: 'Commande reçue',
+          en: 'Order received',
+          ar: 'تم استلام طلبك',
         },
         bodyI18n: {
-          fr: `Votre commande ${orderNumber} (${totalAmount.toFixed(2)} TND) a bien été reçue.`,
-          en: `Your order ${orderNumber} (${totalAmount.toFixed(2)} TND) has been received.`,
-          ar: `تم استلام طلبك ${orderNumber} (${totalAmount.toFixed(2)} دينار) بنجاح.`,
+          fr: `Votre commande ${orderNumber} (${totalAmount.toFixed(2)} TND) a bien été reçue. Nous la traitons dès que possible.`,
+          en: `Your order ${orderNumber} (${totalAmount.toFixed(2)} TND) has been received. We will process it shortly.`,
+          ar: `تم استلام طلبك ${orderNumber} (${totalAmount.toFixed(2)} دينار) بنجاح. سنقوم بمعالجته في أقرب وقت.`,
         },
         data: { orderNumber },
         channel: 'MOBILE',
@@ -204,7 +205,7 @@ export class NotificationListener {
             },
             bodyI18n: {
               fr: `"${name.fr}" — seulement ${stock} unité(s) restante(s).`,
-              en: `"${name.en}" — only ${stock} unit(s) remaining.`,
+              en: `"${name.fr}" — only ${stock} unit(s) remaining.`,
               ar: `"${name.ar}" — لم يتبق سوى ${stock} وحدة.`,
             },
             data: { productId },
@@ -258,7 +259,7 @@ export class NotificationListener {
             },
             bodyI18n: {
               fr: `"${name.fr}" est en rupture de stock.`,
-              en: `"${name.en}" is out of stock.`,
+              en: `"${name.fr}" is out of stock.`,
               ar: `"${name.ar}" نفد من المخزون.`,
             },
             data: { productId },
@@ -315,7 +316,7 @@ export class NotificationListener {
             },
             data: { discountId },
             channel: 'MOBILE',
-            delivery: 'PUSH',
+            delivery: 'BOTH',
           }),
         ),
       );
@@ -327,12 +328,62 @@ export class NotificationListener {
     }
   }
 
+  /* ─── Customers: new product available ──────────────────────────────────── */
+  @OnEvent(NOTIFICATION_EVENTS.NEW_PRODUCTS)
+  async handleNewProducts({ productId }: NewProductsEvent) {
+    try {
+      const product = await this.db.product.findUnique({
+        where: { id: productId },
+        select: {
+          categories: {
+            where: { isNew: true },
+            select: { id: true },
+          },
+        },
+      });
+
+      if (!product || product.categories.length === 0) return;
+
+      const customers = await this.db.user.findMany({
+        where: { role: Role.CUSTOMER, accountStatus: 'ACTIVE' },
+        select: { id: true },
+      });
+
+      await Promise.all(
+        customers.map((u) =>
+          this.notificationsService.send({
+            userId: u.id,
+            type: NotificationType.NEW_PRODUCTS,
+            titleI18n: {
+              fr: 'Nouveaux produits disponibles',
+              en: 'New products available',
+              ar: 'منتجات جديدة متاحة',
+            },
+            bodyI18n: {
+              fr: "De nouveaux produits viennent d'être ajoutés. Découvrez-les !",
+              en: 'New products have just been added. Check them out!',
+              ar: 'تمت إضافة منتجات جديدة. اكتشفها الآن!',
+            },
+            data: { productId },
+            channel: 'MOBILE',
+            delivery: 'BOTH',
+          }),
+        ),
+      );
+    } catch (err) {
+      this.logger.warn(
+        'handleNewProducts failed',
+        err instanceof Error ? err.message : err,
+      );
+    }
+  }
+
   /* ─── Helper: resolve product display name in all 3 languages ───────────── */
   private resolveProductName(
     translations: Array<{ text: string; language: string }>,
-  ): { fr: string; en: string; ar: string } {
+  ): { fr: string; ar: string } {
     const get = (lang: string) =>
       translations.find((t) => t.language === lang)?.text ?? '—';
-    return { fr: get('FR'), en: get('EN'), ar: get('AR') };
+    return { fr: get('FR'), ar: get('AR') };
   }
 }

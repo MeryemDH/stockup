@@ -104,8 +104,9 @@ export class DashboardService {
       })),
     ];
 
-    const sorted = items
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    const sorted = items.sort(
+      (a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
+    );
 
     const start = (page - 1) * limit;
     const pageItems = sorted.slice(start, start + limit);
@@ -243,7 +244,9 @@ export class DashboardService {
         })),
     ];
 
-    const sorted = items.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    const sorted = items.sort(
+      (a, b) => b.createdAt.getTime() - a.createdAt.getTime(),
+    );
     const start = (page - 1) * limit;
     const pageItems = sorted.slice(start, start + limit);
 

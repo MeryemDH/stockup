@@ -31,6 +31,9 @@ export class UserActivityItemDto {
   createdAt!: Date;
 }
 
+/* -------------------------------------------------------------------------- */
+/*                                User Activity Response                               */
+/* -------------------------------------------------------------------------- */
 export class UserActivityResponseDto {
   @ApiProperty({ type: [UserActivityItemDto] })
   items!: UserActivityItemDto[];

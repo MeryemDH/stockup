@@ -51,8 +51,9 @@ import {
   buildCursorPageInfo,
   buildPageInfo,
 } from 'src/utils/helpers/build-page-info.helper';
+import { RECOMMENDATION_EVENTS } from '../recommendation/events/recommendation.events';
 import { NOTIFICATION_EVENTS } from '../notifications/constants/notification-events.constant';
-
+import { OrderStatus } from '@prisma/client';
 /* -------------------------------------------------------------------------- */
 /*                              Orders Service                                */
 /* -------------------------------------------------------------------------- */
@@ -213,7 +214,12 @@ export class OrdersService {
       orderNumber: existing.orderNumber,
       newStatus: dto.status,
     });
-
+    if (dto.status === OrderStatus.CONFIRMED) {
+      await this.eventEmitter.emitAsync(RECOMMENDATION_EVENTS.ORDER_CONFIRMED, {
+        userId: existing.userId,
+        orderId: existing.id,
+      });
+    }
     return updated;
   }
 

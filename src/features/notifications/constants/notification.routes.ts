@@ -1,5 +1,13 @@
+/* ************************************************************************** */
+/*                                Dependencies                                */
+/* ************************************************************************** */
+
 import { HttpStatus } from '@nestjs/common';
 import { SUCCESS_MESSAGES } from 'src/utils/constants';
+
+/* -------------------------------------------------------------------------- */
+/*                           Notifications routes                             */
+/* -------------------------------------------------------------------------- */
 
 export const NOTIFICATION_ROUTE = {
   BASE: 'notifications',
@@ -17,6 +25,14 @@ export const NOTIFICATION_ROUTE = {
     status: HttpStatus.NO_CONTENT,
     responseMessage: SUCCESS_MESSAGES.notifications.tokenRemoved,
     description: SUCCESS_MESSAGES.notifications.tokenRemoved,
+    errors: [],
+  },
+
+  UPDATE_TOKEN_LANGUAGE: {
+    path: 'device-token/:token/language',
+    status: HttpStatus.NO_CONTENT,
+    responseMessage: SUCCESS_MESSAGES.notifications.tokenLanguageUpdated,
+    description: SUCCESS_MESSAGES.notifications.tokenLanguageUpdated,
     errors: [],
   },
 

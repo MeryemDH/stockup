@@ -3,7 +3,13 @@
 /* ************************************************************************** */
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsIn, IsNotEmpty, IsObject, IsOptional, IsString } from 'class-validator';
+import {
+  IsIn,
+  IsNotEmpty,
+  IsObject,
+  IsOptional,
+  IsString,
+} from 'class-validator';
 
 /* -------------------------------------------------------------------------- */
 /*                         Create Interaction Body DTO                         */
@@ -25,7 +31,7 @@ export class CreateInteractionBodyDto {
   })
   @IsString()
   @IsNotEmpty()
-  productId: string;
+  productId!: string;
 
   @ApiProperty({
     example: 'VIEW',
@@ -35,7 +41,7 @@ export class CreateInteractionBodyDto {
   @IsString()
   @IsNotEmpty()
   @IsIn(INTERACTION_ACTIONS)
-  action: InteractionAction;
+  action!: InteractionAction;
 
   @ApiPropertyOptional({
     example: {

@@ -345,14 +345,31 @@ export class MobileAuthService {
   /*************************************signOut***********************************/
   async mobileSignOut(
     refreshToken: string | undefined,
+    deviceToken?: string,
   ): Promise<SignOutResponseDto> {
     if (refreshToken) {
       const payload = this.jwtHelper.verifyRefreshToken(refreshToken);
       if (payload) {
-        await this.databaseService.refreshToken.updateMany({
-          where: { userId: payload.sub, isRevoked: false },
-          data: { isRevoked: true },
-        });
+        const ops: Promise<unknown>[] = [
+          this.databaseService.refreshToken.updateMany({
+            where: { userId: payload.sub, isRevoked: false },
+            data: { isRevoked: true },
+          }),
+        ];
+
+        if (deviceToken) {
+          this.logger.log(
+            `[mobileSignOut] disabling deviceToken userId=${payload.sub} token=${deviceToken}`,
+          );
+          ops.push(
+            this.databaseService.deviceToken.updateMany({
+              where: { userId: payload.sub, token: deviceToken },
+              data: { isActive: false },
+            }),
+          );
+        }
+
+        await Promise.all(ops);
       }
     }
     return { refreshTokenIsCleared: true };

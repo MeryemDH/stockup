@@ -4,7 +4,7 @@
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import * as admin from 'firebase-admin';
-import { LocalizedText } from '../interfaces/notification.interface';
+import { LocalizedText } from '../types/index';
 
 /* -------------------------------------------------------------------------- */
 /*                              FCM Provider                                  */
@@ -47,35 +47,52 @@ export class FcmProvider implements OnModuleInit {
     titleI18n: LocalizedText,
     bodyI18n: LocalizedText,
     data: Record<string, string> = {},
+    lang: 'fr' | 'ar' = 'fr',
   ): Promise<void> {
     if (!this.app || tokens.length === 0) return;
 
+    const imageUrl = data.imageUrl;
+
     const message: admin.messaging.MulticastMessage = {
       tokens,
-      notification: { title: titleI18n.fr, body: bodyI18n.fr },
+      notification: {
+        title: titleI18n[lang],
+        body: bodyI18n[lang],
+        ...(imageUrl && { imageUrl }),
+      },
       data: {
         titleFr: titleI18n.fr,
-        titleEn: titleI18n.en,
         titleAr: titleI18n.ar,
         bodyFr: bodyI18n.fr,
-        bodyEn: bodyI18n.en,
         bodyAr: bodyI18n.ar,
         ...data,
       },
       android: { priority: 'high' },
       apns: {
         payload: { aps: { sound: 'default', contentAvailable: true } },
+        fcmOptions: { ...(imageUrl && { imageUrl }) },
       },
     };
 
+    this.logger.log(
+      `FCM: sending to ${tokens.length} token(s) [lang=${lang}] — title: "${titleI18n[lang]}"`,
+    );
+
     const response = await this.app.messaging().sendEachForMulticast(message);
 
-    if (response.failureCount > 0) {
+    const successCount = response.successCount;
+    const failureCount = response.failureCount;
+
+    if (failureCount === 0) {
+      this.logger.log(`FCM: ✅ ${successCount}/${tokens.length} delivered`);
+    } else {
       const failed = response.responses
-        .map((r, i) => (!r.success ? tokens[i] : null))
+        .map((r, i) =>
+          !r.success ? `${tokens[i]} (${r.error?.code ?? 'unknown'})` : null,
+        )
         .filter(Boolean);
       this.logger.warn(
-        `FCM: ${response.failureCount} failed — tokens: ${failed.join(', ')}`,
+        `FCM: ⚠️ ${successCount} delivered, ${failureCount} failed — ${failed.join(', ')}`,
       );
     }
   }

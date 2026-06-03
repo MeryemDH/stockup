@@ -71,6 +71,20 @@ export class GetCategoryDetailsResponseDto {
   description?: LocalizedTextDto;
 
   @ApiPropertyOptional({
+    example: 'https://res.cloudinary.com/demo/image/upload/icon.png',
+    description: "URL de l'icône de la catégorie",
+    nullable: true,
+  })
+  iconUrl?: string | null;
+
+  @ApiPropertyOptional({
+    example: 'categories/abc123',
+    description: "Cloudinary public_id de l'icône",
+    nullable: true,
+  })
+  iconCloudinaryId?: string | null;
+
+  @ApiPropertyOptional({
     example: 12,
     description: 'Nombre de produits associés à cette catégorie',
   })

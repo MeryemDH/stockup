@@ -37,7 +37,7 @@ import { UpdateCustomNotificationResponseDto } from './dto/responses/update-cust
 export class CustomNotificationsController {
   constructor(private readonly service: CustomNotificationsService) {}
 
-  /* ─── POST / — schedule a new notification ──────────────────────────── */
+  /*********************create scheduled notification***********************/
   @Post()
   @ResponseMessage(CUSTOM_NOTIFICATIONS_ROUTE.CREATE.responseMessage)
   @SwaggerResponse({
@@ -51,7 +51,7 @@ export class CustomNotificationsController {
     return this.service.create(user.id, dto);
   }
 
-  /* ─── GET / — paginated list ────────────────────────────────────────── */
+  /**************************find all notifications************************** */
   @Get()
   @ResponseMessage(CUSTOM_NOTIFICATIONS_ROUTE.FIND_ALL.responseMessage)
   @SwaggerResponse({
@@ -64,8 +64,9 @@ export class CustomNotificationsController {
     return this.service.findAll(query);
   }
 
-  /* ─── PATCH /:id — edit scheduled notification ──────────────────────── */
-  @Patch(CUSTOM_NOTIFICATIONS_ROUTE.UPDATE.path)
+  /************************update one notification***************************/ @Patch(
+    CUSTOM_NOTIFICATIONS_ROUTE.UPDATE.path,
+  )
   @ResponseMessage(CUSTOM_NOTIFICATIONS_ROUTE.UPDATE.responseMessage)
   @SwaggerResponse({
     ...CUSTOM_NOTIFICATIONS_ROUTE.UPDATE,
@@ -78,7 +79,7 @@ export class CustomNotificationsController {
     return this.service.update(id, dto);
   }
 
-  /* ─── DELETE / — delete one or many by ids in body ─────────────────── */
+  /************************delete notifications***************************/
   @Delete()
   @ResponseMessage(CUSTOM_NOTIFICATIONS_ROUTE.DELETE.responseMessage)
   @SwaggerResponse({

@@ -16,7 +16,6 @@ import { CreateInteractionResponseDto } from './dto/responses/create-interaction
 import { InteractionService } from './interaction.service';
 import { GetInteractionsResponseDto } from './dto/responses/get-interactions.dto';
 
-
 /* -------------------------------------------------------------------------- */
 /*                           Interaction Controller                           */
 /* -------------------------------------------------------------------------- */
@@ -41,7 +40,7 @@ export class InteractionController {
   ): Promise<CreateInteractionResponseDto> {
     return this.interactionService.create(user.id, createInteractionBodyDto);
   }
-   
+
   /**
    * Get the interactions of the current customer.
    */

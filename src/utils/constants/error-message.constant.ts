@@ -471,4 +471,26 @@ export const ERRORS = {
       status: HttpStatus.BAD_REQUEST,
     },
   },
+  /* ── Favorite (15xxx) ───────────────────────────────────────── */
+  favorite: {
+    productNotFound: {
+      code: 15000,
+      message: 'Product not found',
+      status: HttpStatus.NOT_FOUND,
+    },
+    notFound: {
+      code: 15001,
+      message: 'Favorite not found',
+      status: HttpStatus.NOT_FOUND,
+    },
+  },
+
+  /* ── suggestedProduct (14xxx) ───────────────────────────────────── */
+  suggestedProduct: {
+    notFound: {
+      code: 14000,
+      message: 'Suggested product not found',
+      status: HttpStatus.NOT_FOUND,
+    },
+  },
 } as const satisfies Record<string, Record<string, Error>>;

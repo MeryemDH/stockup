@@ -1,3 +1,7 @@
+/* ************************************************************************** */
+/*                                Dependencies                                */
+/* ************************************************************************** */
+
 import { ApiProperty } from '@nestjs/swagger';
 import { ArrayMinSize, IsArray, IsString } from 'class-validator';
 
@@ -6,5 +10,5 @@ export class DeleteNotificationsDto {
   @IsArray()
   @ArrayMinSize(1)
   @IsString({ each: true })
-  notificationsIds: string[];
+  notificationsIds!: string[];
 }

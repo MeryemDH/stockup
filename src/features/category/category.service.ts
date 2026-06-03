@@ -94,6 +94,8 @@ export class CategoryService {
 
     const where: Prisma.CategoryWhereInput = {
       isActive: true,
+      isNew: false,
+      isPopular: false,
 
       ...(search && {
         displayNameKey: {
@@ -170,7 +172,6 @@ export class CategoryService {
   ): Promise<CreateCategoryResponseDto> {
     await this.checkNameUniqueness({
       fr: createCategoryBodyDto.displayNameInFr,
-      en: createCategoryBodyDto.displayNameInEn,
       ar: createCategoryBodyDto.displayNameInAr,
     });
     const displayNameId = await this.i18nService.createTranslationKey(
@@ -179,7 +180,6 @@ export class CategoryService {
 
     const hasDescription =
       createCategoryBodyDto.descriptionInFr ||
-      createCategoryBodyDto.descriptionInEn ||
       createCategoryBodyDto.descriptionInAr;
 
     const descriptionId = hasDescription
@@ -198,6 +198,8 @@ export class CategoryService {
         isActive: createCategoryBodyDto.isActive ?? true,
         isPopular: createCategoryBodyDto.isPopular ?? false,
         isNew: createCategoryBodyDto.isNew ?? false,
+        iconUrl: createCategoryBodyDto.iconUrl ?? null,
+        iconCloudinaryId: createCategoryBodyDto.iconCloudinaryId ?? null,
         createdById: userId,
       },
       select: CATEGORY_LIST_SELECT,
@@ -230,14 +232,12 @@ export class CategoryService {
     }
     const hasNewName =
       updateCategoryBodyDto.displayNameInFr ||
-      updateCategoryBodyDto.displayNameInEn ||
       updateCategoryBodyDto.displayNameInAr;
 
     if (hasNewName) {
       await this.checkNameUniqueness(
         {
           fr: updateCategoryBodyDto.displayNameInFr,
-          en: updateCategoryBodyDto.displayNameInEn,
           ar: updateCategoryBodyDto.displayNameInAr,
         },
         categoryId,
@@ -261,20 +261,63 @@ export class CategoryService {
       updateCategoryBodyDto,
       'description',
     );
-    if (Object.values(categoryDescription).some(Boolean)) {
+    const descSent =
+      updateCategoryBodyDto.descriptionInFr !== undefined ||
+      updateCategoryBodyDto.descriptionInAr !== undefined;
+
+    if (descSent) {
+      const clearedLangs = (
+        [LanguageCode.FR, LanguageCode.AR] as LanguageCode[]
+      ).filter((lang) => {
+        const v = categoryDescription[lang];
+        return v !== undefined && v.trim() === '';
+      });
+
+      const hasDesc = Object.values(categoryDescription).some(
+        (v) => v !== undefined && v.trim().length > 0,
+      );
+
       if (existingCategory.descriptionId) {
-        await this.i18nService.updateTranslationKey(
-          existingCategory.descriptionId,
-          categoryDescription,
-        );
-      } else {
+        if (hasDesc) {
+          await this.i18nService.updateTranslationKey(
+            existingCategory.descriptionId,
+            categoryDescription,
+          );
+          if (clearedLangs.length > 0) {
+            await this.databaseService.translation.deleteMany({
+              where: {
+                translationKeyId: existingCategory.descriptionId,
+                language: { in: clearedLangs },
+              },
+            });
+          }
+          const remaining = await this.databaseService.translation.count({
+            where: { translationKeyId: existingCategory.descriptionId },
+          });
+          if (remaining === 0) {
+            await this.databaseService.category.update({
+              where: { id: categoryId },
+              data: { descriptionId: null },
+            });
+            await this.i18nService.deleteTranslationKey(
+              existingCategory.descriptionId,
+            );
+          }
+        } else {
+          await this.databaseService.category.update({
+            where: { id: categoryId },
+            data: { descriptionId: null },
+          });
+          await this.i18nService.deleteTranslationKey(
+            existingCategory.descriptionId,
+          );
+        }
+      } else if (hasDesc) {
         const descriptionId =
           await this.i18nService.createTranslationKey(categoryDescription);
         await this.databaseService.category.update({
           where: { id: categoryId },
-          data: {
-            descriptionId,
-          },
+          data: { descriptionId },
         });
       }
     }
@@ -285,6 +328,12 @@ export class CategoryService {
         isActive: updateCategoryBodyDto.isActive,
         isPopular: updateCategoryBodyDto.isPopular,
         isNew: updateCategoryBodyDto.isNew,
+        ...(updateCategoryBodyDto.iconUrl !== undefined && {
+          iconUrl: updateCategoryBodyDto.iconUrl,
+        }),
+        ...(updateCategoryBodyDto.iconCloudinaryId !== undefined && {
+          iconCloudinaryId: updateCategoryBodyDto.iconCloudinaryId,
+        }),
         updatedById: userId,
       },
       select: CATEGORY_DETAILS_SELECT,
@@ -459,6 +508,8 @@ export class CategoryService {
       isActive: category.isActive,
       isPopular: category.isPopular,
       isNew: category.isNew,
+      iconUrl: category.iconUrl ?? null,
+      iconCloudinaryId: category.iconCloudinaryId ?? null,
       createdAt: category.createdAt,
       updatedAt: category.updatedAt,
       categoryDisplayName: this.i18nService.buildDisplayName(
@@ -466,8 +517,10 @@ export class CategoryService {
         lang,
       )!,
       description:
-        this.i18nService.buildDisplayName(category.descriptionKey, lang) ??
-        undefined,
+        this.i18nService.buildDisplayNameStrict(
+          category.descriptionKey,
+          lang ?? LanguageCode.FR,
+        ) ?? undefined,
       productsCount:
         '_count' in category ? category._count.products : undefined,
     };

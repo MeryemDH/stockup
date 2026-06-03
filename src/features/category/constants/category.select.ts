@@ -14,6 +14,8 @@ const CATEGORY_LIST_SELECT = {
   isActive: true,
   isPopular: true,
   isNew: true,
+  iconUrl: true,
+  iconCloudinaryId: true,
   createdAt: true,
   updatedAt: true,
 } satisfies Prisma.CategorySelect;
