@@ -90,8 +90,7 @@ export class NotificationsService {
       if (tokens.length > 0) {
         const byLang = tokens.reduce<Record<string, string[]>>((acc, t) => {
           const raw = t.language.toLowerCase() as 'fr' | 'en' | 'ar';
-          const lang =
-            raw === 'en' && !payload.titleI18n.en ? 'fr' : raw;
+          const lang = raw === 'en' && !payload.titleI18n.en ? 'fr' : raw;
           (acc[lang] ??= []).push(t.token);
           return acc;
         }, {});
@@ -104,7 +103,7 @@ export class NotificationsService {
                 payload.titleI18n,
                 payload.bodyI18n,
                 payload.data,
-                lang as 'fr' | 'en' | 'ar',
+                lang as 'fr' | 'ar',
               )
               .catch((err) => this.logger.warn('FCM dispatch error', err)),
           ),
