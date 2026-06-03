@@ -47,6 +47,7 @@ export class NotificationsController {
   /* *******************************registerToken************************** */
   @Post(NOTIFICATION_ROUTE.REGISTER_TOKEN.path)
   @Roles(Role.CUSTOMER)
+  @HttpCode(HttpStatus.NO_CONTENT)
   @ResponseMessage(NOTIFICATION_ROUTE.REGISTER_TOKEN.responseMessage)
   registerToken(
     @CurrentUser() user: SafeUser,
@@ -58,6 +59,7 @@ export class NotificationsController {
   /* *******************************unregister FCM token (logout)**************************** */
   @Delete(NOTIFICATION_ROUTE.REMOVE_TOKEN.path)
   @Roles(Role.CUSTOMER)
+  @HttpCode(HttpStatus.NO_CONTENT)
   @ResponseMessage(NOTIFICATION_ROUTE.REMOVE_TOKEN.responseMessage)
   removeToken(
     @CurrentUser() user: SafeUser,

@@ -3,7 +3,7 @@
 /* ************************************************************************** */
 
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { IsNotEmpty, IsString } from 'class-validator';
 
 /* -------------------------------------------------------------------------- */
 /*                          Mobile Sign-Out Body DTO                          */
@@ -16,13 +16,4 @@ export class MobileSignOutDto {
   @IsNotEmpty()
   @IsString()
   refreshToken!: string;
-
-  @ApiProperty({
-    example: 'eGMKN04DTfaX...',
-    description: 'FCM device token to deactivate',
-    required: false,
-  })
-  @IsOptional()
-  @IsString()
-  deviceToken?: string;
 }
