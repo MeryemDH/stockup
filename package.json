@@ -25,7 +25,8 @@
       "@nestjs/core",
       "@prisma/engines",
       "prisma",
-      "@scarf/scarf"
+      "@scarf/scarf",
+      "unrs-resolver"
     ]
   },
   "dependencies": {

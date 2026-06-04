@@ -28,17 +28,26 @@ export class TwilioService {
     }
   }
 
+  private get messagingServiceSid(): string | undefined {
+    return this.configService.get<string>('twilio.messagingServiceSid');
+  }
+
   async sendSms(to: string, message: string): Promise<void> {
     if (!this.client) {
       this.logger.debug(`[SMS][SIMULATED] → ${to}: ${message}`);
       return;
     }
     try {
-      await this.client.messages.create({
-        body: message,
-        from: this.configService.getOrThrow<string>('twilio.phoneNumber'),
-        to,
-      });
+      const messagingServiceSid = this.messagingServiceSid;
+      await this.client.messages.create(
+        messagingServiceSid
+          ? { body: message, messagingServiceSid, to }
+          : {
+              body: message,
+              from: this.configService.getOrThrow<string>('twilio.phoneNumber'),
+              to,
+            },
+      );
       this.logger.log(`[SMS] Sent successfully → ${to}`);
     } catch (error) {
       this.logger.error(`[SMS] Failed → ${to}`, error);
@@ -52,11 +61,16 @@ export class TwilioService {
       return;
     }
     try {
-      await this.client.messages.create({
-        body: message,
-        from: `whatsapp:${this.configService.getOrThrow<string>('twilio.whatsappNumber')}`,
-        to: `whatsapp:${to}`,
-      });
+      const messagingServiceSid = this.messagingServiceSid;
+      await this.client.messages.create(
+        messagingServiceSid
+          ? { body: message, messagingServiceSid, to: `whatsapp:${to}` }
+          : {
+              body: message,
+              from: `whatsapp:${this.configService.getOrThrow<string>('twilio.whatsappNumber')}`,
+              to: `whatsapp:${to}`,
+            },
+      );
       this.logger.log(`[WhatsApp] Sent successfully → ${to}`);
     } catch (error) {
       this.logger.error(`[WhatsApp] Failed → ${to}`, error);

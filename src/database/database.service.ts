@@ -35,13 +35,8 @@ export class DatabaseService
    */
   constructor() {
     // Create PostgreSQL connection pool using DATABASE_URL
-
     const pool = new Pool({
       connectionString: process.env.DATABASE_URL,
-      keepAlive: true,
-      keepAliveInitialDelayMillis: 10_000,
-      idleTimeoutMillis: 30_000,
-      connectionTimeoutMillis: 10_000,
     });
 
     // Attach Prisma to the pg pool via adapter

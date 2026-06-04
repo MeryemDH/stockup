@@ -53,17 +53,15 @@ export class CustomNotificationsService {
       throw new AppException(ERRORS.customNotification.scheduledInPast);
     }
 
-    const hasBody = dto.bodyFr || dto.bodyEn || dto.bodyAr;
+    const hasBody = dto.bodyFr || dto.bodyAr;
     const [titleKeyId, bodyKeyId] = await Promise.all([
       this.i18n.createTranslationKey({
         FR: dto.titleFr,
-        EN: dto.titleEn,
         AR: dto.titleAr,
       }),
       hasBody
         ? this.i18n.createTranslationKey({
             FR: dto.bodyFr ?? '',
-            EN: dto.bodyEn ?? '',
             AR: dto.bodyAr ?? '',
           })
         : Promise.resolve(undefined),
@@ -172,18 +170,16 @@ export class CustomNotificationsService {
     }
 
     await Promise.all([
-      (dto.titleFr || dto.titleEn || dto.titleAr) &&
+      (dto.titleFr || dto.titleAr) &&
         existing.titleKeyId &&
         this.i18n.updateTranslationKey(existing.titleKeyId, {
           ...(dto.titleFr && { FR: dto.titleFr }),
-          ...(dto.titleEn && { EN: dto.titleEn }),
           ...(dto.titleAr && { AR: dto.titleAr }),
         }),
-      (dto.bodyFr || dto.bodyEn || dto.bodyAr) &&
+      (dto.bodyFr || dto.bodyAr) &&
         existing.bodyKeyId &&
         this.i18n.updateTranslationKey(existing.bodyKeyId, {
           ...(dto.bodyFr && { FR: dto.bodyFr }),
-          ...(dto.bodyEn && { EN: dto.bodyEn }),
           ...(dto.bodyAr && { AR: dto.bodyAr }),
         }),
     ]);
@@ -265,7 +261,8 @@ export class CustomNotificationsService {
       const allTokens = activeCustomers.flatMap((u) => u.deviceTokens);
       const tokensByLang = allTokens.reduce<Record<string, string[]>>(
         (acc, t) => {
-          const lang = t.language.toLowerCase() as 'fr' | 'en' | 'ar';
+          const raw = t.language.toLowerCase() as 'fr' | 'en' | 'ar';
+          const lang = raw === 'en' ? 'fr' : raw;
           (acc[lang] ??= []).push(t.token);
           return acc;
         },
@@ -278,10 +275,6 @@ export class CustomNotificationsService {
           notif.titleKey.translations,
           LanguageCode.FR,
         );
-        const titleEn = this.getText(
-          notif.titleKey.translations,
-          LanguageCode.EN,
-        );
         const titleAr = this.getText(
           notif.titleKey.translations,
           LanguageCode.AR,
@@ -289,15 +282,12 @@ export class CustomNotificationsService {
         const bodyFr = notif.bodyKey
           ? this.getText(notif.bodyKey.translations, LanguageCode.FR)
           : '';
-        const bodyEn = notif.bodyKey
-          ? this.getText(notif.bodyKey.translations, LanguageCode.EN)
-          : '';
         const bodyAr = notif.bodyKey
           ? this.getText(notif.bodyKey.translations, LanguageCode.AR)
           : '';
 
-        const titleI18n = { fr: titleFr, en: titleEn, ar: titleAr };
-        const bodyI18n = { fr: bodyFr, en: bodyEn, ar: bodyAr };
+        const titleI18n = { fr: titleFr, ar: titleAr };
+        const bodyI18n = { fr: bodyFr, ar: bodyAr };
 
         try {
           if (Object.keys(tokensByLang).length > 0) {
@@ -305,10 +295,10 @@ export class CustomNotificationsService {
               Object.entries(tokensByLang).map(([lang, toks]) =>
                 this.fcm.sendToTokens(
                   toks,
-                  { fr: titleFr, en: titleEn, ar: titleAr },
-                  { fr: bodyFr, en: bodyEn, ar: bodyAr },
+                  { fr: titleFr, ar: titleAr },
+                  { fr: bodyFr, ar: bodyAr },
                   { ...(notif.imageUrl && { imageUrl: notif.imageUrl }) },
-                  lang as 'fr' | 'en' | 'ar',
+                  lang as 'fr' | 'ar',
                 ),
               ),
             );

@@ -7,7 +7,7 @@ export class CustomNotificationDto {
   @ApiProperty({ type: LocalizedTextDto }) titleI18n!: LocalizedTextDto;
   @ApiPropertyOptional({ nullable: true, type: LocalizedTextDto })
   bodyI18n!: LocalizedTextDto | null;
-  @ApiProperty() imageUrl!: string;
+  @ApiPropertyOptional({ nullable: true }) imageUrl!: string | null;
   @ApiProperty() scheduledAt!: Date;
   @ApiProperty({ enum: CustomNotificationStatus })
   status!: CustomNotificationStatus;

@@ -7,7 +7,9 @@ export class CreateCustomNotificationResponseDto {
   @ApiPropertyOptional({ nullable: true, type: String }) bodyKeyId!:
     | string
     | null;
-  @ApiProperty() imageUrl!: string;
+  @ApiPropertyOptional({ nullable: true, type: String }) imageUrl!:
+    | string
+    | null;
   @ApiProperty() scheduledAt!: Date;
   @ApiProperty({ enum: CustomNotificationStatus })
   status!: CustomNotificationStatus;

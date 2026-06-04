@@ -373,7 +373,6 @@ export class ProductService {
 
     const hasDescription =
       createProductBodyDto.descriptionInFr ||
-      createProductBodyDto.descriptionInEn ||
       createProductBodyDto.descriptionInAr;
 
     const descriptionId = hasDescription
@@ -461,6 +460,14 @@ export class ProductService {
     updateProductBodyDto: UpdateProductBodyDto,
     userId: string,
   ): Promise<UpdateProductsResponseDto> {
+    console.log(
+      '[update] descriptionInFr:',
+      JSON.stringify(updateProductBodyDto.descriptionInFr),
+    );
+    console.log(
+      '[update] descriptionInAr:',
+      JSON.stringify(updateProductBodyDto.descriptionInAr),
+    );
     const {
       categoryIds,
       images,
@@ -498,13 +505,71 @@ export class ProductService {
       updateProductBodyDto,
       'description',
     );
-    if (Object.values(descInput).some(Boolean)) {
+    const descSent =
+      updateProductBodyDto.descriptionInFr !== undefined ||
+      updateProductBodyDto.descriptionInAr !== undefined;
+
+    if (descSent) {
+      const clearedLangs = (
+        [LanguageCode.FR, LanguageCode.AR] as LanguageCode[]
+      ).filter((lang) => {
+        const v = descInput[lang];
+        return v !== undefined && v.trim() === '';
+      });
+
+      const hasDesc = Object.values(descInput).some(
+        (v) => v !== undefined && v.trim().length > 0,
+      );
+
+      console.log('[desc] descInput:', JSON.stringify(descInput));
+      console.log('[desc] clearedLangs:', clearedLangs);
+      console.log('[desc] hasDesc:', hasDesc);
+      console.log(
+        '[desc] existingDescriptionId:',
+        existingProduct.descriptionId,
+      );
+
       if (existingProduct.descriptionId) {
-        await this.i18nService.updateTranslationKey(
-          existingProduct.descriptionId,
-          descInput,
-        );
-      } else {
+        if (hasDesc) {
+          // Upsert non-empty translations
+          await this.i18nService.updateTranslationKey(
+            existingProduct.descriptionId,
+            descInput,
+          );
+          // Delete translations that were explicitly cleared
+          if (clearedLangs.length > 0) {
+            const deleted = await this.databaseService.translation.deleteMany({
+              where: {
+                translationKeyId: existingProduct.descriptionId,
+                language: { in: clearedLangs },
+              },
+            });
+            console.log('[desc] deleted translations count:', deleted.count);
+          }
+          // If nothing remains, remove the TranslationKey entirely
+          const remaining = await this.databaseService.translation.count({
+            where: { translationKeyId: existingProduct.descriptionId },
+          });
+          if (remaining === 0) {
+            await this.databaseService.product.update({
+              where: { id: productId },
+              data: { descriptionId: null },
+            });
+            await this.i18nService.deleteTranslationKey(
+              existingProduct.descriptionId,
+            );
+          }
+        } else {
+          // All langs cleared — remove description entirely
+          await this.databaseService.product.update({
+            where: { id: productId },
+            data: { descriptionId: null },
+          });
+          await this.i18nService.deleteTranslationKey(
+            existingProduct.descriptionId,
+          );
+        }
+      } else if (hasDesc) {
         const descriptionId =
           await this.i18nService.createTranslationKey(descInput);
         await this.databaseService.product.update({
@@ -544,11 +609,19 @@ export class ProductService {
       select: PRODUCT_DETAILS_SELECT,
     });
 
-    // Notify customers when a product is re-activated
-    if (isActive === true && !existingProduct.isActive) {
-      this.eventEmitter.emit(NOTIFICATION_EVENTS.NEW_PRODUCTS, {
-        productId: product.id,
+    const productIsActive =
+      isActive === true || (isActive === undefined && existingProduct.isActive);
+
+    // Notify when product is assigned to an isNew category
+    if (categoryIds?.length && productIsActive) {
+      const hasNewCategory = await this.databaseService.category.count({
+        where: { id: { in: categoryIds }, isNew: true },
       });
+      if (hasNewCategory > 0) {
+        this.eventEmitter.emit(NOTIFICATION_EVENTS.NEW_PRODUCTS, {
+          productId: product.id,
+        });
+      }
     }
 
     return this.format(product) as UpdateProductsResponseDto;

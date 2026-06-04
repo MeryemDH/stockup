@@ -205,7 +205,7 @@ export class NotificationListener {
             },
             bodyI18n: {
               fr: `"${name.fr}" — seulement ${stock} unité(s) restante(s).`,
-              en: `"${name.en}" — only ${stock} unit(s) remaining.`,
+              en: `"${name.fr}" — only ${stock} unit(s) remaining.`,
               ar: `"${name.ar}" — لم يتبق سوى ${stock} وحدة.`,
             },
             data: { productId },
@@ -259,7 +259,7 @@ export class NotificationListener {
             },
             bodyI18n: {
               fr: `"${name.fr}" est en rupture de stock.`,
-              en: `"${name.en}" is out of stock.`,
+              en: `"${name.fr}" is out of stock.`,
               ar: `"${name.ar}" نفد من المخزون.`,
             },
             data: { productId },
@@ -316,7 +316,7 @@ export class NotificationListener {
             },
             data: { discountId },
             channel: 'MOBILE',
-            delivery: 'PUSH',
+            delivery: 'BOTH',
           }),
         ),
       );
@@ -335,19 +335,14 @@ export class NotificationListener {
       const product = await this.db.product.findUnique({
         where: { id: productId },
         select: {
-          displayNameKey: {
-            select: {
-              translations: { select: { text: true, language: true } },
-            },
+          categories: {
+            where: { isNew: true },
+            select: { id: true },
           },
         },
       });
 
-      if (!product) return;
-
-      const name = this.resolveProductName(
-        product.displayNameKey?.translations ?? [],
-      );
+      if (!product || product.categories.length === 0) return;
 
       const customers = await this.db.user.findMany({
         where: { role: Role.CUSTOMER, accountStatus: 'ACTIVE' },
@@ -360,14 +355,14 @@ export class NotificationListener {
             userId: u.id,
             type: NotificationType.NEW_PRODUCTS,
             titleI18n: {
-              fr: 'Nouveau produit disponible',
-              en: 'New product available',
-              ar: 'منتج جديد متاح',
+              fr: 'Nouveaux produits disponibles',
+              en: 'New products available',
+              ar: 'منتجات جديدة متاحة',
             },
             bodyI18n: {
-              fr: `"${name.fr}" est maintenant disponible. Découvrez-le !`,
-              en: `"${name.en}" is now available. Check it out!`,
-              ar: `"${name.ar}" متاح الآن. اكتشفه!`,
+              fr: "De nouveaux produits viennent d'être ajoutés. Découvrez-les !",
+              en: 'New products have just been added. Check them out!',
+              ar: 'تمت إضافة منتجات جديدة. اكتشفها الآن!',
             },
             data: { productId },
             channel: 'MOBILE',
@@ -386,9 +381,9 @@ export class NotificationListener {
   /* ─── Helper: resolve product display name in all 3 languages ───────────── */
   private resolveProductName(
     translations: Array<{ text: string; language: string }>,
-  ): { fr: string; en: string; ar: string } {
+  ): { fr: string; ar: string } {
     const get = (lang: string) =>
       translations.find((t) => t.language === lang)?.text ?? '—';
-    return { fr: get('FR'), en: get('EN'), ar: get('AR') };
+    return { fr: get('FR'), ar: get('AR') };
   }
 }
