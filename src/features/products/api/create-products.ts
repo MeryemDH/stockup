@@ -15,10 +15,8 @@ import { SaleUnit, StockStatus } from '@shared/types/enum';
 /* -------------------------------------------------------------------------- */
 export const CreateProductBodyInputSchema = z.object({
   displayNameInFr: z.string().nonempty(),
-  displayNameInEn: z.string().nonempty(),
   displayNameInAr: z.string().nonempty(),
   descriptionInFr: z.string().optional(),
-  descriptionInEn: z.string().optional(),
   descriptionInAr: z.string().optional(),
   price: z.number().finite().min(0),
   stock: z.number().int().finite().min(0),

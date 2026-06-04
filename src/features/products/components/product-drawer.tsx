@@ -2,7 +2,7 @@
 /*                                Dependencies                                */
 /* -------------------------------------------------------------------------- */
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
@@ -13,12 +13,11 @@ import {
   Settings2,
   Info,
   AlertTriangle,
-  InfoIcon,
-  Cog
+
 } from 'lucide-react';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { SaleUnit, StockStatus } from '@shared/types/enum';
+import { SaleUnit } from '@shared/types/enum';
 
 import type { ProductNode } from '../types';
 import {
@@ -48,45 +47,16 @@ import {
   PRODUCT_EMPTY_DEFAULTS
 } from '@shared/helpers/product-drawer.helper';
 import { useDrawerFormReset } from '@shared/hooks/use-drawer-form-reset';
+import { STOCK_STATUS_OPTIONS } from '../constants/stock-statuts-options';
+import { StepIndicator } from '@shared/components/ui/step-indicator';
 
 /* -------------------------------------------------------------------------- */
 /*                                Constants                                   */
 /* -------------------------------------------------------------------------- */
 
-const PRICE_STEP = '0.01';
 const CATEGORIES_LIMIT = 10000;
 const MAX_IMAGES = 5;
 export const MAX_DESCRIPTION_LENGTH = 255;
-
-const STOCK_STATUS_OPTIONS = [
-  {
-    value: StockStatus.IN_STOCK,
-    labelKey: 'products.inStock',
-    activeStyle: {
-      background: 'rgba(34,197,94,0.15)',
-      color: '#4ADE80',
-      borderColor: 'rgba(34,197,94,0.35)'
-    }
-  },
-  {
-    value: StockStatus.LOW_STOCK,
-    labelKey: 'products.lowStock',
-    activeStyle: {
-      background: 'rgba(245,158,11,0.15)',
-      color: '#FBBF24',
-      borderColor: 'rgba(245,158,11,0.35)'
-    }
-  },
-  {
-    value: StockStatus.OUT_OF_STOCK,
-    labelKey: 'products.outOfStock',
-    activeStyle: {
-      background: 'rgba(239,68,68,0.15)',
-      color: '#F87171',
-      borderColor: 'rgba(239,68,68,0.35)'
-    }
-  }
-] as const;
 
 /* -------------------------------------------------------------------------- */
 /*                                Types                                       */
@@ -95,57 +65,6 @@ const STOCK_STATUS_OPTIONS = [
 type ProductDrawerProps = {
   product?: ProductNode | null;
 };
-
-/* -------------------------------------------------------------------------- */
-/*                            Step indicator                                  */
-/* -------------------------------------------------------------------------- */
-
-function StepIndicator({
-  currentStep,
-  steps
-}: {
-  currentStep: number;
-  steps: { label: string; icon: React.ReactNode }[];
-}) {
-  return (
-    <div className="flex items-center gap-0 w-full">
-      {steps.map((step, index) => {
-        const isActive = index === currentStep;
-        const isDone = index < currentStep;
-        return (
-          <div key={index} className="flex items-center flex-1 last:flex-none">
-            <div className="flex items-center gap-2">
-              <div
-                className={`
-                  flex items-center justify-center w-7 h-7 rounded-full border text-xs font-bold transition-all duration-300
-                  ${isDone ? 'bg-(--primary) border-(--primary) text-white' : ''}
-                  ${isActive ? 'border-(--primary) text-(--primary) bg-(--primary)/10' : ''}
-                  ${!isActive && !isDone ? 'border-(--border) text-(--muted-foreground)' : ''}
-                `}
-              >
-                {isDone ? '✓' : step.icon}
-              </div>
-              <span
-                className={`text-xs font-medium transition-colors duration-300 ${
-                  isActive ? 'text-(--foreground)' : 'text-(--muted-foreground)'
-                }`}
-              >
-                {step.label}
-              </span>
-            </div>
-            {index < steps.length - 1 && (
-              <div
-                className={`flex-1 h-px mx-3 transition-all duration-500 ${
-                  isDone ? 'bg-(--primary)' : 'bg-(--border)'
-                }`}
-              />
-            )}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
 
 /* -------------------------------------------------------------------------- */
 /*                                Component                                   */
@@ -172,6 +91,7 @@ export function ProductDrawer({ product }: ProductDrawerProps) {
   const [step, setStep] = useState(0);
   const [direction, setDirection] = useState(1);
   const [imageFiles, setImageFiles] = useState<File[]>([]);
+  const [priceDisplay, setPriceDisplay] = useState('');
 
   const form = useForm<ProductFormValues>({
     resolver: zodResolver(createProductSchema()),
@@ -186,6 +106,12 @@ export function ProductDrawer({ product }: ProductDrawerProps) {
     editValues: product ? buildProductEditDefaults(product) : null,
     resetKey: product?.id ?? null
   });
+
+  useEffect(() => {
+    if (!open) return;
+    const p = product?.price;
+    setPriceDisplay(p != null && Number.isFinite(p) ? String(p) : '');
+  }, [open, product?.id, product?.price]);
 
   // Reset step on open/close
   useState(() => {
@@ -234,15 +160,10 @@ export function ProductDrawer({ product }: ProductDrawerProps) {
   const watchThreshold = watch('lowStockThreshold');
 
   /* ─── Derived ────────────────────────────────────────────────────────────── */
-  const nameError =
-    errors.names?.fr?.message ??
-    errors.names?.en?.message ??
-    errors.names?.ar?.message;
+  const nameError = errors.names?.fr?.message ?? errors.names?.ar?.message;
 
   const descriptionsError =
-    errors.descriptions?.fr?.message ??
-    errors.descriptions?.en?.message ??
-    errors.descriptions?.ar?.message;
+    errors.descriptions?.fr?.message ?? errors.descriptions?.ar?.message;
 
   const isNearThreshold =
     Number.isFinite(watchStock) &&
@@ -331,17 +252,7 @@ export function ProductDrawer({ product }: ProductDrawerProps) {
     setStep(0);
   };
 
-  const STEPS = [
-    {
-      label: i18n.t('products.steps.info'),
-      icon: <InfoIcon className="h-3.5 w-3.5" />
-    },
-    {
-      label: i18n.t('products.steps.config'),
-      icon: <Cog className="h-3.5 w-3.5" />
-    }
-  ];
-
+ 
   /* ─── Rendering ──────────────────────────────────────────────────────────── */
   if (!open) return null;
 
@@ -380,7 +291,7 @@ export function ProductDrawer({ product }: ProductDrawerProps) {
         </div>
         <div className="flex items-center gap-2 px-6 py-4 shrink-0">
           {' '}
-          <StepIndicator currentStep={step} steps={STEPS} />
+          <StepIndicator currentStep={step}  />
         </div>
         {/* Scrollable body */}
         <div className="flex-1 overflow-y-auto overscroll-contain scrollbar-discrete relative">
@@ -402,7 +313,6 @@ export function ProductDrawer({ product }: ProductDrawerProps) {
                   required
                   value={{
                     fr: watchNames?.fr ?? '',
-                    en: watchNames?.en ?? '',
                     ar: watchNames?.ar ?? ''
                   }}
                   onChange={(val) =>
@@ -414,7 +324,6 @@ export function ProductDrawer({ product }: ProductDrawerProps) {
                   }
                   placeholder={{
                     fr: 'Ex: Chargeur USB-C 65W...',
-                    en: 'Ex: USB-C Charger 65W...',
                     ar: 'مثال: شاحن USB-C ...'
                   }}
                   error={nameError}
@@ -425,7 +334,6 @@ export function ProductDrawer({ product }: ProductDrawerProps) {
                   label={i18n.t('products.description')}
                   value={{
                     fr: watchDescs?.fr ?? '',
-                    en: watchDescs?.en ?? '',
                     ar: watchDescs?.ar ?? ''
                   }}
                   onChange={(val) =>
@@ -437,7 +345,6 @@ export function ProductDrawer({ product }: ProductDrawerProps) {
                   }
                   placeholder={{
                     fr: 'Décrivez le produit en français...',
-                    en: 'Describe the product in English...',
                     ar: 'صف المنتج بالعربية...'
                   }}
                   maxLength={MAX_DESCRIPTION_LENGTH}
@@ -466,12 +373,28 @@ export function ProductDrawer({ product }: ProductDrawerProps) {
                     required
                     error={errors.price?.message}
                   >
-                    <Input
-                      type="number"
-                      step={PRICE_STEP}
-                      placeholder="0.00"
-                      aria-invalid={errors.price ? 'true' : undefined}
-                      {...register('price', { valueAsNumber: true })}
+                    <Controller
+                      name="price"
+                      control={form.control}
+                      render={({ field }) => (
+                        <Input
+                          type="text"
+                          inputMode="decimal"
+                          placeholder="0.000"
+                          aria-invalid={errors.price ? 'true' : undefined}
+                          value={priceDisplay}
+                          onChange={(e) => {
+                            const raw = e.target.value;
+                            setPriceDisplay(raw);
+                            const normalized = raw.replace(',', '.');
+                            field.onChange(
+                              normalized === '' ? NaN : parseFloat(normalized)
+                            );
+                          }}
+                          onBlur={field.onBlur}
+                          ref={field.ref}
+                        />
+                      )}
                     />
                   </FormFieldWrapper>
 

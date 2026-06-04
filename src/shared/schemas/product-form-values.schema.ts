@@ -15,13 +15,11 @@ export const createProductSchema = () => {
   return z.object({
     names: z.object({
       fr: z.string().trim().min(1, requiredMsg),
-      en: z.string().trim().min(1, requiredMsg),
       ar: z.string().trim().min(1, requiredMsg)
     }),
 
     descriptions: z.object({
       fr: z.string().trim().optional().default(''),
-      en: z.string().trim().optional().default(''),
       ar: z.string().trim().optional().default('')
     }),
 
@@ -31,7 +29,7 @@ export const createProductSchema = () => {
         invalid_type_error: mustBeNumber
       })
       .finite()
-      .min(1, requiredMsg),
+      .positive(i18n.t('forms.validation.mustBeGreaterThan', { value: 0 })),
 
     stock: z.coerce
       .number({

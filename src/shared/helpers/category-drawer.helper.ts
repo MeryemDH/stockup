@@ -4,17 +4,16 @@
 import { CategoryFormValues } from '@shared/schemas/category-form-values.schema';
 import { CategoryNode } from '@features/categories/types';
 import { toMultiLang } from '@shared/helpers/convert-to-multiLang.helper';
-import { cleanOptional } from './clean-optional.helper';
+import { stripHtmlAll } from './strip-html-helper';
+import type { localizedText } from '@shared/types/translation';
 
 /* -------------------------------------------------------------------------- */
 /*                                Types                                       */
 /* -------------------------------------------------------------------------- */
 export type CategoryPayload = {
   displayNameInFr: string;
-  displayNameInEn: string;
   displayNameInAr: string;
   descriptionInFr?: string;
-  descriptionInEn?: string;
   descriptionInAr?: string;
   isActive: boolean;
   isPopular: boolean;
@@ -27,8 +26,8 @@ export type CategoryPayload = {
 /*                                Constants                                   */
 /* -------------------------------------------------------------------------- */
 export const CATEGORY_EMPTY_DEFAULTS: CategoryFormValues = {
-  names: { fr: '', en: '', ar: '' },
-  descriptions: { fr: '', en: '', ar: '' },
+  names: { fr: '', ar: '' },
+  descriptions: { fr: '', ar: '' },
   isActive: false,
   isPopular: false,
   isNew: false,
@@ -53,12 +52,26 @@ export const CATEGORY_EMPTY_DEFAULTS: CategoryFormValues = {
  * @param category - the CategoryNode object to build the defaults from
  * @returns a CategoryFormValues object
  */
+function translationsToMultiLang(text: localizedText | null | undefined) {
+  const result = { fr: '', ar: '' };
+  if (!text) return result;
+  for (const t of text.translations ?? []) {
+    const code = t.language?.code?.toLowerCase();
+    if (code === 'fr' || code === 'ar') {
+      result[code as 'fr' | 'ar'] = t.text;
+    }
+  }
+  return result;
+}
+
 export function buildCategoryEditDefaults(
   category: CategoryNode
 ): CategoryFormValues {
+  const names = toMultiLang(category.categoryDisplayName);
+  const descriptions = translationsToMultiLang(category.description);
   return {
-    names: toMultiLang(category.categoryDisplayName),
-    descriptions: toMultiLang(category.description),
+    names: { fr: names.fr ?? '', ar: names.ar ?? '' },
+    descriptions: { fr: descriptions.fr ?? '', ar: descriptions.ar ?? '' },
     isActive: category.isActive,
     isPopular: category.isPopular,
     isNew: category.isNew,
@@ -88,12 +101,10 @@ export function buildCategoryPayload(
 ): CategoryPayload {
   return {
     displayNameInFr: data.names.fr,
-    displayNameInEn: data.names.en,
     displayNameInAr: data.names.ar,
 
-    descriptionInFr: cleanOptional(data.descriptions.fr ?? ''),
-    descriptionInEn: cleanOptional(data.descriptions.en ?? ''),
-    descriptionInAr: cleanOptional(data.descriptions.ar ?? ''),
+    descriptionInFr: stripHtmlAll(data.descriptions.fr ?? '').trim(),
+    descriptionInAr: stripHtmlAll(data.descriptions.ar ?? '').trim(),
 
     isActive: data.isActive,
     isPopular: data.isPopular ?? false,

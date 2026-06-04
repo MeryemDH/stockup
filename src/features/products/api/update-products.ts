@@ -42,6 +42,7 @@ export const updateProduct = ({
   params: UpdateProductsParamsInput;
   body: UpdateProductBodyInput;
 }): Promise<ApiUpdateProduct> => {
+  console.log('[updateProduct] body sent:', JSON.stringify(body, null, 2));
   return apiClient.patch(`/products/${params.productId}`, body);
 };
 

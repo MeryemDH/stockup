@@ -100,7 +100,6 @@ export function CategoryDrawer({
 
   const nameErrors = {
     fr: errors.names?.fr?.message,
-    en: errors.names?.en?.message,
     ar: errors.names?.ar?.message
   };
 
@@ -155,7 +154,6 @@ export function CategoryDrawer({
           required
           value={{
             fr: watchNames?.fr ?? '',
-            en: watchNames?.en ?? '',
             ar: watchNames?.ar ?? ''
           }}
           onChange={(val) =>
@@ -167,7 +165,6 @@ export function CategoryDrawer({
           }
           placeholder={{
             fr: 'Ex: Accessoires, Électronique...',
-            en: 'Ex: Accessories, Electronics...',
             ar: 'مثال: إكسسوارات، إلكترونيات...'
           }}
           error={nameErrors}
@@ -177,7 +174,6 @@ export function CategoryDrawer({
           label={i18n.t('categories.description')}
           value={{
             fr: watchDescriptions?.fr ?? '',
-            en: watchDescriptions?.en ?? '',
             ar: watchDescriptions?.ar ?? ''
           }}
           onChange={(description) =>
@@ -188,7 +184,6 @@ export function CategoryDrawer({
           }
           placeholder={{
             fr: 'Description de la catégorie...',
-            en: 'Category description...',
             ar: 'وصف الفئة...'
           }}
           maxLength={MAX_DESCRIPTION_LENGTH}

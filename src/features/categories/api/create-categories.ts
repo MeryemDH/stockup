@@ -13,10 +13,8 @@ import { ApiCreateCategory } from '../types';
 /* -------------------------------------------------------------------------- */
 export const CreateCategoryBodyInputSchema = z.object({
   displayNameInFr: z.string().nonempty(),
-  displayNameInEn: z.string().nonempty(),
   displayNameInAr: z.string().nonempty(),
   descriptionInFr: z.string().optional(),
-  descriptionInEn: z.string().optional(),
   descriptionInAr: z.string().optional(),
   isActive: z.boolean(),
   isPopular: z.boolean().optional(),
