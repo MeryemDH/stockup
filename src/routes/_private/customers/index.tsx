@@ -2,10 +2,7 @@
 /*                                Dependencies                                */
 /* -------------------------------------------------------------------------- */
 
-// Lib dependencies
 import { createFileRoute } from '@tanstack/react-router'
-
-// Helpers
 
 /* -------------------------------------------------------------------------- */
 /*                                     Route                                  */

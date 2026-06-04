@@ -20,6 +20,7 @@ import {
 import applyTheme from '@shared/helpers/apply-theme.helper.ts';
 import { createModalSlice, TModalSlice } from './modal-slice.ts';
 import { TDrawerSlice, createDrawerSlice } from './drawer-slice.ts';
+import { TCalendarSlice, createCalendarSlice } from './calandar.ts';
 
 /* -------------------------------------------------------------------------- */
 /*                                   Store                                    */
@@ -28,7 +29,8 @@ export type TStore = TAuthSlice &
   TToastSlice &
   TSharedSlice &
   TModalSlice &
-  TDrawerSlice;
+  TDrawerSlice &
+  TCalendarSlice;
 
 export const useStore = create<TStore>()(
   devtools(
@@ -39,7 +41,8 @@ export const useStore = create<TStore>()(
           ...createToastSlice(...a),
           ...createSharedSlice(...a),
           ...createModalSlice(...a),
-          ...createDrawerSlice(...a)
+          ...createDrawerSlice(...a),
+          ...createCalendarSlice(...a)
         }),
         {
           name: 'persist-stockup-store',

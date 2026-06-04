@@ -34,7 +34,8 @@ import { DeleteModal } from '@shared/components/ui/delete-model';
 import { useDeleteProductsMutation } from '../api/delete-products';
 import {
   showErrorNotification,
-  showSuccessNotification
+  showSuccessNotification,
+  showWarningNotification
 } from '@shared/helpers/show-notification.helper';
 import { getLocalizedText } from '@shared/helpers/translate-to-local-language';
 import { exportAllProductsCsv } from '../../../shared/helpers/products-csv-export.helper';
@@ -114,11 +115,18 @@ export default function ProductsPage() {
   const { mutate: deleteProducts, isPending: isPendingDelete } =
     useDeleteProductsMutation({
       mutationConfig: {
-        onSuccess: () => {
+        onSuccess: (data) => {
           closeModal();
           setDeletingProduct(null);
           setSelectedProducts([]);
           showSuccessNotification(i18n.t('forms.success.deleted'));
+          if (data.data.archivedCount > 0) {
+            showWarningNotification(
+              i18n.t('products.archivedNotice', {
+                count: data.data.archivedCount
+              })
+            );
+          }
         }
       }
     });

@@ -14,6 +14,7 @@ export const TRANSLATIONS_FR = {
   errors: {
     errorTitle: 'Erreur',
     successTitle: 'Succès',
+    warningTitle: 'Attention',
     genericError: 'Une erreur s’est produite',
     backHome: 'Retour au tableau de bord',
     somethingWentWrong:
@@ -288,11 +289,12 @@ export const TRANSLATIONS_FR = {
     clickToActivate: 'Cliquer pour activer',
     clickToDeactivate: 'Cliquer pour désactiver',
     deleteDescription: 'La catégorie {name} sera définitivement supprimée.',
-    icon: "Icône de la catégorie",
-    popular: "Catégorie populaire",
-    popularHint: "Mettez en évidence cette catégorie sur la page d’accueil",
-    new: "Nouvelle catégorie",
-    newHint: "Afficher les produits de cette catégorie dans la section \"Nouveautés\""
+    icon: 'Icône de la catégorie',
+    popular: 'Catégorie populaire',
+    popularHint: 'Mettez en évidence cette catégorie sur la page d’accueil',
+    new: 'Nouvelle catégorie',
+    newHint:
+      'Afficher les produits de cette catégorie dans la section "Nouveautés"'
   },
   pagination: {
     show: 'Afficher',
@@ -377,14 +379,16 @@ export const TRANSLATIONS_FR = {
     deleteDescription: 'Le produit {name} sera définitivement supprimé.',
     deleteSelectedDescription:
       'Les produits sélectionnés seront définitivement supprimés.',
+    archivedNotice:
+      "{{count}} produit(s) ont été archivés au lieu d'être supprimés car ils sont liés à des commandes existantes.",
     stockWarning: 'Attention : ce produit a encore {{count}} en stock.',
     inStock: 'En stock',
     lowStock: 'Stock bas',
     outOfStock: 'Rupture de stock',
     stockStatusHint: 'Définit manuellement le statut affiché aux clients.',
-    saleUnit: "Vendu par",
-    saleUnitPiece: "Par pièce",
-    saleUnitBox: "Par carton",
+    saleUnit: 'Vendu par',
+    saleUnitPiece: 'Par pièce',
+    saleUnitBox: 'Par carton',
     saleUnitHint: "Indique si ce produit est vendu à l'unité ou par carton.",
     details: 'Détails du produit',
     active: 'Produit actif',
@@ -692,7 +696,7 @@ export const TRANSLATIONS_FR = {
     title: 'Tableau de bord',
     recentActivity: 'Activité récente',
     noActivity: 'Aucune activité récente',
-    noActivityDesc: 'Les actions apparaîtront ici dès qu\'elles se produisent',
+    noActivityDesc: "Les actions apparaîtront ici dès qu'elles se produisent",
     customerActivity: 'Client',
     staffActivity: 'Support',
     adminActivity: 'Admin',
@@ -763,12 +767,26 @@ export const TRANSLATIONS_FR = {
     sent: 'Notification envoyée !',
     sentDesc: 'La notification a été envoyée avec succès.',
     sendError: "Échec de l'envoi",
-    deleteSentWarning: 'Cette notification a déjà été envoyée et sera supprimée des archives.',
+    deleteSentWarning:
+      'Cette notification a déjà été envoyée et sera supprimée des archives.',
     confirmSend: 'Envoyer la notification maintenant ?',
-    confirmSendBody: 'La notification sera envoyée immédiatement à tous les utilisateurs actifs.',
+    confirmSendBody:
+      'La notification sera envoyée immédiatement à tous les utilisateurs actifs.',
     cannotUndo: 'Cette action ne peut pas être annulée.',
-   statuses: { DRAFT: 'Brouillon', SCHEDULED: 'Planifiée', SENT: 'Envoyée', FAILED: 'Échouée' },
-    kpi: { total: 'Total', drafts: 'Brouillons', scheduled: 'Planifiées', sent: 'Envoyées', failed: 'Échouées', totalReach: 'Destinataires total' },
+    statuses: {
+      DRAFT: 'Brouillon',
+      SCHEDULED: 'Planifiée',
+      SENT: 'Envoyée',
+      FAILED: 'Échouée'
+    },
+    kpi: {
+      total: 'Total',
+      drafts: 'Brouillons',
+      scheduled: 'Planifiées',
+      sent: 'Envoyées',
+      failed: 'Échouées',
+      totalReach: 'Destinataires total'
+    }
   },
   suggestedProducts: {
     title: 'Suggestions de produits',
@@ -785,61 +803,64 @@ export const TRANSLATIONS_FR = {
     noDate: 'Aucune date sélectionnée',
     at: 'à',
     hour: 'Heure',
-    minutes: 'Minutes',
+    minutes: 'Minutes'
   },
   calendar: {
     title: 'Calendrier',
-    description: 'Visualisez les promotions, commandes et notifications par date.',
-    orders: 'commandes',
+    newEvent: 'Nouvel événement',
     today: "Aujourd'hui",
-    viewMonth: 'Mois',
-    viewWeek: 'Semaine',
-    viewDay: 'Jour',
-    legend: {
-      discountActive: 'Promotion active',
-      discountScheduled: 'Promotion planifiee',
-      discountExpired: 'Promotion expiree',
-      orders: 'Commandes',
-      notifScheduled: 'Notification (planifiee)',
-      notifSent: 'Notification (envoyee)',
-      notifFailed: 'Notification (echouee)',
+    views: { month: 'Mois', week: 'Semaine', day: 'Jour', agenda: 'Agenda' },
+    types: {
+      DELIVERY: 'Livraison',
+      PROMOTION: 'Promotion',
+      RESTOCK: 'Réapprovisionnement',
+      NOTIFICATION: 'Notifications'
     },
-    status: {
-      discount: {
-        ACTIVE: 'Active',
-        SCHEDULED: 'Planifiee',
-        EXPIRED: 'Expiree',
-      },
-      notification: {
-        SCHEDULED: 'Planifiee',
-        SENT: 'Envoyee',
-        FAILED: 'Echouee',
-      },
+    statuses: {
+      PLANNED: 'Planifié',
+      IN_PROGRESS: 'En cours',
+      COMPLETED: 'Terminé',
+      CANCELLED: 'Annulé'
     },
-    detail: {
-      discount: 'Details de la promotion',
-      notification: 'Details de la notification',
-      ordersTitle: 'Commandes ce jour',
-      status: 'Statut',
-      startDate: 'Date de debut',
+    form: {
+      title: 'Titre',
+      type: 'Type',
+      description: 'Description',
+      startDate: 'Date de début',
       endDate: 'Date de fin',
-      orderCount: 'Nombre de commandes',
-      scheduledAt: 'Planifiee le',
+      allDay: 'Toute la journée',
+      linkedOrder: 'Commande liée',
+      promoCode: 'Code promo',
+      discount: 'Remise %',
+      linkedProduct: 'Produit concerné',
+      targetStock: 'Stock cible'
     },
-    filter: {
-      discounts: 'Promotions',
-      orders: 'Commandes',
-      notifications: 'Notifications',
-      allDiscounts: 'Toutes les promotions',
-      allNotifications: 'Toutes les notifications',
-    },
-    orderStatus: {
-      PENDING: 'En attente',
-      CONFIRMED: 'Confirmee',
-      SHIPPED: 'Expediee',
-      DELIVERED: 'Livree',
-      CANCELLED: 'Annulee',
-      REFUNDED: 'Remboursee',
-    },
-  },
+    eventCreated: 'Événement créé avec succès',
+    eventUpdated: 'Événement mis à jour',
+    eventDeleted: 'Événement supprimé',
+    confirmDelete: 'Supprimer cet événement ?',
+    noEvents: 'Aucun événement à venir',
+    upcomingEvents: 'Événements à venir',
+    event: 'événement',
+    events: 'événements',
+    more: 'de plus',
+    meta: {
+      order: 'Commande',
+      customer: 'Client',
+      shop: 'Boutique',
+      location: 'Localisation',
+      promo: 'Promotion',
+      discount: 'Réduction',
+      products: 'Produits',
+      allProducts: 'Tous les produits',
+      productsCount: 'produit(s)',
+      until: "Jusqu'au",
+      product: 'Produit',
+      targetStock: 'Stock cible',
+      currentStock: 'Stock actuel',
+      units: 'unité(s)',
+      category: 'Catégorie',
+      scheduledAt: 'Planifiée le'
+    }
+  }
 };

@@ -48,6 +48,7 @@ type ApiUpdateProduct = ApiCreateProduct;
 type ApiDeleteProduct = {
   data: {
     deletedCount: number;
+    archivedCount: number;
   };
 };
 

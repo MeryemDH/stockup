@@ -1,3 +1,7 @@
+/* -------------------------------------------------------------------------- */
+/*                                     Dependencies                           */
+/* -------------------------------------------------------------------------- */
+
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiClient } from '@lib/api-client';
 import { TMutationConfig } from '@lib/react-query';
