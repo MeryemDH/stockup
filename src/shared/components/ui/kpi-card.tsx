@@ -102,7 +102,7 @@ export function KpiGrid({ cards, columns }: KpiGridProps) {
     /******************************* RENDERING ********************************/
     <div
       className={columns ? 'grid gap-3 mb-3' : 'grid grid-cols-2 sm:grid-cols-4 gap-3 mb-3'}
-      style={columns ? { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` } : undefined}
+      style={columns ? { gridTemplateColumns: `repeat(auto-fit, minmax(${Math.floor(1100 / columns)}px, 1fr))` } : undefined}
     >
       {cards.map((card) => (
         <KpiCard key={card.label} {...card} />

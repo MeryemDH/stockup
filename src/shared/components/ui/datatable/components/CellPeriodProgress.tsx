@@ -24,7 +24,7 @@ export function CellPeriodProgress({
   return (
     <div>
       <div className="flex flex-row text-xs text-(--muted-foreground)">
-        {formatDate(startDate)} → {formatDate(endDate)}
+        {formatDate(startDate.slice(0, 10))} → {formatDate(endDate.slice(0, 10))}
       </div>
       <div
         className="mt-1 h-0.75 rounded-full bg-(--muted) overflow-hidden"

@@ -1,8 +1,11 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
 import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
-import { Bell, Clock } from 'lucide-react';
+import { Clock } from 'lucide-react';
 import {
   FormDrawer,
   Label,
@@ -26,20 +29,10 @@ import { useUpdateCustomNotification } from '../api/update-custom-notification';
 import type { CustomNotificationNode } from '../types';
 
 /* -------------------------------------------------------------------------- */
-/*                               Sub-components                               */
-/* -------------------------------------------------------------------------- */
-
-const SectionLabel = ({ children }: { children: React.ReactNode }) => (
-  <p className="text-[10px] font-semibold uppercase tracking-[1px] text-(--muted-foreground) mb-3 mt-6">
-    {children}
-  </p>
-);
-
-/* -------------------------------------------------------------------------- */
 /*                                 Component                                  */
 /* -------------------------------------------------------------------------- */
 
-type Props = {
+type customNotificationDrawerProps = {
   notification?: CustomNotificationNode | null;
   viewMode?: boolean;
 };
@@ -47,7 +40,7 @@ type Props = {
 export function CustomNotificationDrawer({
   notification = null,
   viewMode = false
-}: Props) {
+}: customNotificationDrawerProps) {
   const { i18n } = useTranslation();
   const { drawer, closeDrawer } = useStore();
   const open = drawer?.startsWith('customNotifDrawer-') ?? false;
@@ -103,8 +96,8 @@ export function CustomNotificationDrawer({
 
   /* ─── Watchers ───────────────────────────────────────────────────────────── */
 
-  const titles = watch('titles') ?? { fr: '', en: '', ar: '' };
-  const descriptions = watch('descriptions') ?? { fr: '', en: '', ar: '' };
+  const titles = watch('titles') ?? { fr: '', ar: '' };
+  const descriptions = watch('descriptions') ?? { fr: '', ar: '' };
   const imageUrl = watch('imageUrl') ?? '';
   const scheduledAt = watch('scheduledAt') ?? '';
 
@@ -132,21 +125,10 @@ export function CustomNotificationDrawer({
 
   const isSaving = isSubmitting || isCreating || isUpdating;
 
-  const titleError =
-    errors.titles?.fr?.message ??
-    errors.titles?.en?.message ??
-    errors.titles?.ar?.message;
+  const titleError = errors.titles?.fr?.message ?? errors.titles?.ar?.message;
 
   const descError =
-    errors.descriptions?.fr?.message ??
-    errors.descriptions?.en?.message ??
-    errors.descriptions?.ar?.message;
-
-  const previewTitle = (titles.fr || titles.en || '').trim();
-  const previewDesc = (descriptions.fr || descriptions.en || '')
-    .replace(/<[^>]*>/g, '')
-    .replace(/&nbsp;/g, ' ')
-    .trim();
+    errors.descriptions?.fr?.message ?? errors.descriptions?.ar?.message;
 
   const minDateTime = (() => {
     const d = new Date(Date.now() + 60_000);
@@ -186,7 +168,6 @@ export function CustomNotificationDrawer({
           }
           placeholder={{
             fr: 'Ex: 🎉 Nouvelle promotion disponible !',
-            en: 'Ex: 🎉 New promotion available!',
             ar: 'مثال: 🎉 عرض جديد متاح!'
           }}
           error={titleError}
@@ -204,7 +185,6 @@ export function CustomNotificationDrawer({
           }
           placeholder={{
             fr: 'Décrivez votre notification en français...',
-            en: 'Describe your notification in English...',
             ar: 'صف إشعارك بالعربية...'
           }}
           maxLength={255}
@@ -213,9 +193,7 @@ export function CustomNotificationDrawer({
         />
       </div>
       {/* Image */}
-      <Label required className="mt-4 mb-4">
-        {i18n.t('customNotifications.image')}
-      </Label>
+      <Label className="mt-4 mb-4">{i18n.t('customNotifications.image')}</Label>
       <div className={viewMode ? 'pointer-events-none opacity-70' : undefined}>
         <SingleImageUploader
           value={imageUrl}
@@ -271,57 +249,6 @@ export function CustomNotificationDrawer({
             </strong>
           </span>
         </div>
-      )}
-
-      {/* Preview */}
-      {(previewTitle || previewDesc) && (
-        <>
-          <SectionLabel>{i18n.t('customNotifications.preview')}</SectionLabel>
-          <div
-            className="rounded-lg p-3 flex gap-3 items-start"
-            style={{
-              background: 'var(--muted)',
-              border: '1px solid var(--border)'
-            }}
-          >
-            <div className="h-10 w-10 rounded-[10px] shrink-0 overflow-hidden flex items-center justify-center gradient-primary">
-              {imageUrl ? (
-                <img
-                  src={imageUrl}
-                  className="w-full h-full object-cover"
-                  alt=""
-                  onError={(e) => {
-                    (e.currentTarget as HTMLImageElement).style.display =
-                      'none';
-                  }}
-                />
-              ) : (
-                <Bell
-                  className="h-5 w-5"
-                  style={{ color: 'var(--primary-foreground)' }}
-                />
-              )}
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center justify-between gap-2">
-                <p className="font-bold text-[13px] text-(--foreground) truncate m-0">
-                  {previewTitle ||
-                    i18n.t('customNotifications.titlePlaceholder')}
-                </p>
-                <span className="text-[10px] text-(--muted-foreground) shrink-0">
-                  {i18n.t('customNotifications.now')}
-                </span>
-              </div>
-              <p className="text-[12px] text-(--muted-foreground) mt-0.5 line-clamp-2 leading-snug">
-                {previewDesc ||
-                  i18n.t('customNotifications.descriptionPlaceholder')}
-              </p>
-            </div>
-          </div>
-          <p className="text-[11px] text-(--muted-foreground) mt-1.5 italic">
-            {i18n.t('customNotifications.previewNote')}
-          </p>
-        </>
       )}
     </FormDrawer>
   );

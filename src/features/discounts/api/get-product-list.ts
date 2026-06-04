@@ -22,12 +22,12 @@ export type GetMobileProductsParams = z.infer<typeof getMobileProductsParamsSche
 /* -------------------------------------------------------------------------- */
 /*                                     Api                                    */
 /* -------------------------------------------------------------------------- */
-export const getMobileProducts = async (
+export const getMobileProducts = (
   params: GetMobileProductsParams
 ): Promise<ProductListResponse> => {
   const normalized = getMobileProductsParamsSchema.parse(params);
 
-  const response = await apiClient.get('/products/dashboard/by-categories', {
+  return apiClient.get('/products/dashboard/by-categories', {
     params: normalized,
     paramsSerializer: (p) => {
       const searchParams = new URLSearchParams();
@@ -41,8 +41,6 @@ export const getMobileProducts = async (
       return searchParams.toString();
     }
   });
-
-  return response.data;
 };
 
 /* -------------------------------------------------------------------------- */

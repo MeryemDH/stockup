@@ -11,11 +11,9 @@ import { z } from 'zod';
 
 export const createCustomNotificationBodySchema = z.object({
   titleFr: z.string().min(1),
-  titleEn: z.string().min(1),
   titleAr: z.string().min(1),
-  bodyFr: z.string().min(1),
-  bodyEn: z.string().min(1),
-  bodyAr: z.string().min(1),
+  bodyFr: z.string().optional(),
+  bodyAr: z.string().optional(),
   imageUrl: z.string().optional(),
   scheduledAt: z.string().min(1)
 });

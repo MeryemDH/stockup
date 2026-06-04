@@ -72,7 +72,7 @@ export function CategoryProductCascade({
         showProductPanel &&
         (selectedCategoryIds.length > 0 || !isInitialEditView)
     });
-  const fetchedProducts = productsData?.data ?? [];
+  const fetchedProducts = productsData?.data?.nodes ?? [];
 
   /* ─── Displayed products: selected first, then rest from fetched ─────────── */
   const baseProducts: ProductListNode[] = (() => {

@@ -2,19 +2,13 @@ import { useState, useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Bell,
-  ShoppingCart,
-  XCircle,
-  AlertTriangle,
-  Tag,
   Check,
   Trash2,
   CheckSquare,
-  RefreshCw
 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { Button } from '@shared/components/ui/button';
 import { router } from '@shared/provider/RouterProvider';
-import type { NotificationType } from '@shared/types/notification';
 import { useGetNotifications } from '../api/get-notifications';
 import { useGetUnreadCount } from '../api/get-unread-count';
 import { useMarkAsReadMutation } from '../api/mark-as-read';
@@ -24,46 +18,7 @@ import { useNotificationStream } from '../../../shared/hooks/use-notification-st
 import { useStore } from '@shared/store';
 import { LanguageCodeEnum } from '@shared/enums/language-code';
 import { NotificationNode } from '../types';
-
-/* -------------------------------------------------------------------------- */
-/*                               Type config                                  */
-/* -------------------------------------------------------------------------- */
-
-const TYPE_CONFIG: Record<
-  NotificationType,
-  { icon: React.ElementType; colorClass: string; bgClass: string }
-> = {
-  NEW_ORDER: {
-    icon: ShoppingCart,
-    colorClass: 'text-(--primary)',
-    bgClass: 'bg-(--primary)/10'
-  },
-  LOW_STOCK: {
-    icon: AlertTriangle,
-    colorClass: 'text-(--warning)',
-    bgClass: 'bg-(--warning)/10'
-  },
-  OUT_OF_STOCK: {
-    icon: XCircle,
-    colorClass: 'text-(--destructive)',
-    bgClass: 'bg-(--destructive)/10'
-  },
-  PROMOTION: {
-    icon: Tag,
-    colorClass: 'text-(--info)',
-    bgClass: 'bg-(--info)/10'
-  },
-  ORDER_PLACED: {
-    icon: ShoppingCart,
-    colorClass: 'text-(--primary)',
-    bgClass: 'bg-(--primary)/10'
-  },
-  ORDER_STATUS_CHANGED: {
-    icon: RefreshCw,
-    colorClass: 'text-(--info)',
-    bgClass: 'bg-(--info)/10'
-  }
-};
+import { NOTIFICATION_TYPE_CONFIG } from '../constants/notification-types';
 
 /* -------------------------------------------------------------------------- */
 /*                               Component                                    */
@@ -80,21 +35,37 @@ export function NotificationBell() {
   const [tab, setTab] = useState<'all' | 'unread'>('all');
   const [selectMode, setSelectMode] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [cursor, setCursor] = useState<string | undefined>(undefined);
+  const [allNotifications, setAllNotifications] = useState<NotificationNode[]>([]);
   const ref = useRef<HTMLDivElement>(null);
 
   /* ─── Queries ─────────────────────────────────────────────────────────── */
 
-  const { data: notificationsData } = useGetNotifications({
+  const { data: notificationsData, isFetching } = useGetNotifications({
     queryParamsInput: {
       limit: 10,
       lang,
+      cursor,
       ...(tab === 'unread' && { unreadOnly: true })
     }
   });
 
   const { data: unreadData } = useGetUnreadCount();
 
-  const notifications: NotificationNode[] = notificationsData?.data.nodes ?? [];
+  useEffect(() => {
+    if (!notificationsData) return;
+    const newNodes = notificationsData.data.nodes;
+    setAllNotifications((prev) => (cursor ? [...prev, ...newNodes] : newNodes));
+  }, [notificationsData]);
+
+  useEffect(() => {
+    setCursor(undefined);
+    setAllNotifications([]);
+  }, [tab]);
+
+  const notifications: NotificationNode[] = allNotifications;
+  const hasNextPage = notificationsData?.data.pageInfo.hasNextPage ?? false;
+  const nextCursor = notificationsData?.data.pageInfo.nextCursor ?? undefined;
   const unreadCount = unreadData?.data.count ?? 0;
 
   /* ─── Mutations ───────────────────────────────────────────────────────── */
@@ -271,7 +242,7 @@ export function NotificationBell() {
               </div>
             ) : (
               notifications.map((n) => {
-                const cfg = TYPE_CONFIG[n.type];
+                const cfg = NOTIFICATION_TYPE_CONFIG[n.type];
                 const Icon = cfg.icon;
                 const isSelected = selected.has(n.id);
                 return (
@@ -335,6 +306,15 @@ export function NotificationBell() {
                   </button>
                 );
               })
+            )}
+            {hasNextPage && (
+              <button
+                onClick={() => setCursor(nextCursor)}
+                disabled={isFetching}
+                className="w-full py-2.5 text-xs font-medium text-(--primary) hover:bg-(--muted-foreground)/10 transition-colors disabled:opacity-50"
+              >
+                {isFetching ? i18n.t('common.loading') : i18n.t('notifications.loadMore')}
+              </button>
             )}
           </div>
         </div>

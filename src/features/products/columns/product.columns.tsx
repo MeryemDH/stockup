@@ -18,7 +18,7 @@ export const productColumns: CustomColumn<ProductNode>[] = [
     key: 'image',
     title: i18n.t('products.image'),
     type: 'ProductImage',
-    className: 'w-[150px]'
+    className: 'w-[130px]'
 
   },
   {

@@ -1,4 +1,4 @@
-const INITIAL_CATEGORY_FILTERS = { search: '', isActive: '', isPopular: '' };
+const INITIAL_CATEGORY_FILTERS = { search: '', isActive: '', isPopular: '', isNew: '' };
 const INITIAL_CUSTOMER_FILTERS = {
   search: '',
   accountStatus: '',
