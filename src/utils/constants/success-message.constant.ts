@@ -113,4 +113,11 @@ export const SUCCESS_MESSAGES = {
   calendar: {
     foundAll: 'Calendar events retrieved successfully',
   },
+  analytics: {
+  overview: 'Analytics overview retrieved successfully',
+  topViewedProducts: 'Top viewed products retrieved successfully',
+  topCategories: 'Top categories retrieved successfully',
+  conversionFunnel: 'Conversion funnel retrieved successfully',
+  rushHours: 'Rush hours retrieved successfully',
+},
 };
