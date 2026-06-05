@@ -110,4 +110,11 @@ export const SUCCESS_MESSAGES = {
     created: 'Product suggestion submitted successfully',
     foundAll: 'Suggested products retrieved successfully',
   },
+  analytics: {
+  overview: 'Analytics overview retrieved successfully',
+  topViewedProducts: 'Top viewed products retrieved successfully',
+  topCategories: 'Top categories retrieved successfully',
+  conversionFunnel: 'Conversion funnel retrieved successfully',
+  rushHours: 'Rush hours retrieved successfully',
+},
 };
