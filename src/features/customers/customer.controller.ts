@@ -20,6 +20,7 @@ import { UpdateMeBodyDto } from './dto/requests/update-me';
 import { UpdateVerificationStatusDto } from './dto/requests/update-customer';
 import { CurrentUser } from 'src/common/decorators/current-user.decorator';
 import type { MobileUser } from '../auth/types';
+import { CustomersStatsResponseDto } from './dto/responses/get-customers-stats.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                             Customers Controller                            */
@@ -77,6 +78,15 @@ export class CustomersController {
     return this.customersService.findAllCustomers(query);
   }
 
+  /**************************************getStats****************************** */
+  @Get(CUSTOMERS_ROUTE.STATS.path)
+  @Roles(Role.ADMIN, Role.SUPPORT)
+  @ResponseMessage(CUSTOMERS_ROUTE.STATS.responseMessage)
+  @SwaggerResponse({ ...CUSTOMERS_ROUTE.STATS, type: CustomersStatsResponseDto })
+  getStats(): Promise<CustomersStatsResponseDto> {
+    return this.customersService.getStats();
+  }
+
   /*************************************findCustomerOrders***********************************/
   @Get(CUSTOMERS_ROUTE.FIND_CUSTOMER_ORDERS.path)
   @ResponseMessage(CUSTOMERS_ROUTE.FIND_CUSTOMER_ORDERS.responseMessage)
@@ -129,4 +139,5 @@ export class CustomersController {
   ): Promise<CustomerResponseDto> {
     return this.customersService.updateVerificationStatus(customerId, dto);
   }
+
 }

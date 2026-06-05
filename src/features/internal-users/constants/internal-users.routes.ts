@@ -117,4 +117,13 @@ export const INTERNAL_USERS_ROUTE = {
       ERRORS.auth.accessDenied,
     ],
   },
+
+  /********************STATS*********************/
+  STATS: {
+    path: 'stats',
+    status: HttpStatus.OK,
+    responseMessage: SUCCESS_MESSAGES.internalUsers.stats,
+    description: SUCCESS_MESSAGES.internalUsers.stats,
+    errors: [ERRORS.auth.authRequired, ERRORS.auth.accessDenied],
+  },
 };

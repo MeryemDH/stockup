@@ -33,6 +33,7 @@ import { GetMobileQueryWithCategoryDto } from 'src/common/dto/requests/get-mobil
 import { GetProductsByCategoriesQueryDto } from './dto/requests/get-products-by-categories.dto';
 import { GetProductsByCategoriesResponseDto } from './dto/responses/get-products-by-categories.dto';
 import { DeleteProductsResponseDto } from './dto/responses/delete-products.dto';
+import { ProductsStatsResponseDto } from './dto/responses/get-products-stats.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                             Product Controller                             */
@@ -197,5 +198,14 @@ export class ProductController {
     @Body() deleteProductsBodyDto: DeleteProductsBodyDto,
   ): Promise<DeleteProductsResponseDto> {
     return this.productService.delete(deleteProductsBodyDto);
+  }
+
+  /*************************************getStats (dashboard)***********************************/
+  @Get(PRODUCT_ROUTE.STATS.dashboardPath)
+  @Roles(Role.ADMIN, Role.SUPPORT)
+  @ResponseMessage(PRODUCT_ROUTE.STATS.responseMessage)
+  @SwaggerResponse({ ...PRODUCT_ROUTE.STATS, type: ProductsStatsResponseDto })
+  getStats(): Promise<ProductsStatsResponseDto> {
+    return this.productService.getStats();
   }
 }

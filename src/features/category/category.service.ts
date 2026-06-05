@@ -29,6 +29,7 @@ import { GetMobileQueryWithCategoryDto } from 'src/common/dto/requests/get-mobil
 import { GetMobileCategoriesResponseDto } from './dto/responses/get-categories-mobile.dto';
 import { buildCursorResult } from 'src/utils/helpers/build-cursor-result.helper';
 import { DeleteResponseDto } from 'src/common/dto/responses/delete.dto';
+import { CategoriesStatsResponseDto } from './dto/responses/get-categories-stats.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                               Category Service                             */
@@ -524,5 +525,19 @@ export class CategoryService {
       productsCount:
         '_count' in category ? category._count.products : undefined,
     };
+  }
+
+  /* ======================== getStats ======================== */
+  async getStats(): Promise<CategoriesStatsResponseDto> {
+    const [total, active, popular, withProducts] =
+      await this.databaseService.$transaction([
+        this.databaseService.category.count(),
+        this.databaseService.category.count({ where: { isActive: true } }),
+        this.databaseService.category.count({ where: { isPopular: true } }),
+        this.databaseService.category.count({
+          where: { products: { some: {} } },
+        }),
+      ]);
+    return { total, active, popular, withProducts };
   }
 }

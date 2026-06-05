@@ -35,6 +35,7 @@ import { applyDiscount } from 'src/utils/helpers/apply-discount.helper';
 import { LanguageCode } from 'src/utils/enums';
 import { DeleteProductsResponseDto } from './dto/responses/delete-products.dto';
 import { ProductFullDto } from './dto/responses/product-full.dto';
+import { ProductsStatsResponseDto } from './dto/responses/get-products-stats.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                              Product Service                               */
@@ -854,5 +855,24 @@ export class ProductService {
         finalPrice,
       },
     };
+  }
+
+  /* ======================== getStats ======================== */
+  async getStats(): Promise<ProductsStatsResponseDto> {
+    const base = { deletedAt: null };
+    const [total, active, lowStock, outOfStock] =
+      await this.databaseService.$transaction([
+        this.databaseService.product.count({ where: base }),
+        this.databaseService.product.count({
+          where: { ...base, isActive: true },
+        }),
+        this.databaseService.product.count({
+          where: { ...base, stockStatus: 'LOW_STOCK' },
+        }),
+        this.databaseService.product.count({
+          where: { ...base, stockStatus: 'OUT_OF_STOCK' },
+        }),
+      ]);
+    return { total, active, lowStock, outOfStock };
   }
 }

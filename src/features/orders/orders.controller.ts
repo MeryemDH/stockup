@@ -35,6 +35,7 @@ import {
   GetOrdersDashboardResponseDto,
   OrderStatusResponseDto,
 } from './dto/responses/get-orders.dto';
+import { OrdersStatsResponseDto } from './dto/responses/get-orders-stats.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                             Orders Controller                              */
@@ -134,6 +135,15 @@ export class OrdersController {
     @Query() query: GetOrdersDashboardQueryDto,
   ): Promise<GetOrdersDashboardResponseDto> {
     return this.ordersService.findAllOrders(query);
+  }
+
+  /*********************************getStats (dashboard)*********************************** */
+  @Get(ORDER_ROUTE.STATS.path)
+  @Roles(Role.ADMIN, Role.SUPPORT)
+  @ResponseMessage(ORDER_ROUTE.STATS.responseMessage)
+  @SwaggerResponse({ ...ORDER_ROUTE.STATS, type: OrdersStatsResponseDto })
+  getStats(): Promise<OrdersStatsResponseDto> {
+    return this.ordersService.getStats();
   }
 
   /*********************************findOneOrder (dashboard)*********************************** */

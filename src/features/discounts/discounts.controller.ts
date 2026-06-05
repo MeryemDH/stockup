@@ -28,6 +28,7 @@ import { CurrentLang } from 'src/common/decorators/i18n.decorator';
 import { UpdateDiscountBodyDto } from './dto/requests/update-discount.dto';
 import { DeleteDiscountsBodyDto } from './dto/requests/delete-discount.dto';
 import { DiscountsService } from './discounts.service';
+import { DiscountsStatsResponseDto } from './dto/responses/get-discounts-stats.dto';
 
 @Controller(Discount_ROUTE.BASE)
 export class DiscountsController {
@@ -101,5 +102,14 @@ export class DiscountsController {
     @Body() dto: DeleteDiscountsBodyDto,
   ): Promise<{ deletedCount: number }> {
     return this.discountsService.delete(dto);
+  }
+
+  /****************************************getStats (dashboard)***************************************/
+  @Get(Discount_ROUTE.STATS.path)
+  @Roles(Role.ADMIN, Role.SUPPORT)
+  @ResponseMessage(Discount_ROUTE.STATS.responseMessage)
+  @SwaggerResponse({ ...Discount_ROUTE.STATS, type: DiscountsStatsResponseDto })
+  getStats(): Promise<DiscountsStatsResponseDto> {
+    return this.discountsService.getStats();
   }
 }

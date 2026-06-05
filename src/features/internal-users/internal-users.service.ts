@@ -7,7 +7,7 @@ import { DatabaseService } from 'src/database/database.service';
 import { Prisma, Role } from '@prisma/client';
 import { buildPageInfo } from 'src/utils/helpers/build-page-info.helper';
 import { GetInternalUsersQueryDto } from './dto/requests/get-internal-users';
-import { GetInternalUsersResponseDto } from './dto/response/get-internal-users';
+import { GetInternalUsersResponseDto } from './dto/responses/get-internal-users';
 import { InternalUserNode } from './types';
 import { AppException } from 'src/common/exceptions/app.exception';
 import { CreateInternalUserDto } from './dto/requests/create-internal-users';
@@ -16,9 +16,10 @@ import { ERRORS } from 'src/utils/constants';
 import { MailService } from 'src/common/modules/mail/mail.service';
 import { UpdateInternalUserBodyDto } from './dto/requests/update-internal-user';
 import { DeleteInternalUsersBodyDto } from './dto/requests/delete-internal-users';
-import { CreateInternalUserResponseDto } from './dto/response/create-internal-uses';
+import { CreateInternalUserResponseDto } from './dto/responses/create-internal-uses';
 import { UpdateInternalUserCredentialsDto } from './dto/requests/update-internal-user-credentials';
 import { DeleteResponseDto } from 'src/common/dto/responses/delete.dto';
+import { InternalUsersStatsResponseDto } from './dto/responses/get-internal-users-stats.dto';
 import { INTERNAL_USER_DETAILS_SELECT } from './constants/internal-users.selects';
 
 /* --------------------------------------------------------------------------*/
@@ -287,5 +288,27 @@ export class InternalUsersService {
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
     };
+  }
+
+  /* ======================== getStats ======================== */
+  async getStats(): Promise<InternalUsersStatsResponseDto> {
+    const baseWhere = {
+      role: { in: [Role.ADMIN, Role.SUPPORT] },
+      deletedAt: null,
+    };
+    const [total, active, admins, support] =
+      await this.databaseService.$transaction([
+        this.databaseService.user.count({ where: baseWhere }),
+        this.databaseService.user.count({
+          where: { ...baseWhere, accountStatus: 'ACTIVE' },
+        }),
+        this.databaseService.user.count({
+          where: { role: Role.ADMIN, deletedAt: null },
+        }),
+        this.databaseService.user.count({
+          where: { role: Role.SUPPORT, deletedAt: null },
+        }),
+      ]);
+    return { total, active, admins, support };
   }
 }

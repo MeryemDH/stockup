@@ -78,4 +78,13 @@ export const CATEGORY_ROUTE = {
       ERRORS.category.categoryIdsNotFound,
     ],
   },
+
+  /********************STATS*********************/
+  STATS: {
+    dashboardPath: 'dashboard/stats',
+    status: HttpStatus.OK,
+    responseMessage: SUCCESS_MESSAGES.category.stats,
+    description: SUCCESS_MESSAGES.category.stats,
+    errors: [ERRORS.auth.authRequired, ERRORS.auth.accessDenied],
+  },
 };

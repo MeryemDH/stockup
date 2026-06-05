@@ -27,6 +27,7 @@ import { DeleteResponseDto } from 'src/common/dto/responses/delete.dto';
 import { DeleteNotificationsDto } from '../notifications/dto/requests/delete-notifications.dto';
 import { NOTIF_INCLUDE, RawCustomNotification, RawTranslation } from './types';
 import { UpdateCustomNotificationResponseDto } from './dto/responses/update-custom-notification.dto';
+import { CustomNotificationsStatsResponseDto } from './dto/responses/get-custom-notifications-stats.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                         Custom Notifications Service                       */
@@ -371,5 +372,16 @@ export class CustomNotificationsService {
       createdAt: n.createdAt,
       updatedAt: n.updatedAt,
     };
+  }
+
+  /* ======================== getStats ======================== */
+  async getStats(): Promise<CustomNotificationsStatsResponseDto> {
+    const [total, scheduled, sent, failed] = await this.db.$transaction([
+      this.db.customNotification.count(),
+      this.db.customNotification.count({ where: { status: 'SCHEDULED' } }),
+      this.db.customNotification.count({ where: { status: 'SENT' } }),
+      this.db.customNotification.count({ where: { status: 'FAILED' } }),
+    ]);
+    return { total, scheduled, sent, failed };
   }
 }

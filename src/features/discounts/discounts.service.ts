@@ -29,6 +29,7 @@ import { DeleteDiscountsBodyDto } from './dto/requests/delete-discount.dto';
 import { GetProductDetailsResponseDto } from '../product/dto/responses/get-product.dto';
 import { applyDiscount } from 'src/utils/helpers/apply-discount.helper';
 import { GetMobileQueryDto } from 'src/common/dto/requests/get-mobile-query.dto';
+import { DiscountsStatsResponseDto } from './dto/responses/get-discounts-stats.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                            Discounts Service                               */
@@ -599,5 +600,24 @@ export class DiscountsService {
         },
       };
     });
+  }
+
+  /* ======================== getStats ======================== */
+  async getStats(): Promise<DiscountsStatsResponseDto> {
+    const now = new Date();
+    const [total, active, scheduled, expired] =
+      await this.databaseService.$transaction([
+        this.databaseService.discount.count(),
+        this.databaseService.discount.count({
+          where: { startDate: { lte: now }, endDate: { gte: now } },
+        }),
+        this.databaseService.discount.count({
+          where: { startDate: { gt: now } },
+        }),
+        this.databaseService.discount.count({
+          where: { endDate: { lt: now } },
+        }),
+      ]);
+    return { total, active, scheduled, expired };
   }
 }

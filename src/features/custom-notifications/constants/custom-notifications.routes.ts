@@ -31,4 +31,12 @@ export const CUSTOM_NOTIFICATIONS_ROUTE = {
     description: SUCCESS_MESSAGES.customNotifications.deleted,
     errors: [],
   },
+
+  STATS: {
+    path: 'stats',
+    status: HttpStatus.OK,
+    responseMessage: SUCCESS_MESSAGES.customNotifications.stats,
+    description: SUCCESS_MESSAGES.customNotifications.stats,
+    errors: [],
+  },
 };
