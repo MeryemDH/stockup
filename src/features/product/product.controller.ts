@@ -32,7 +32,7 @@ import { GetMobileProductsResponseDto } from './dto/responses/get-products-mobil
 import { GetMobileQueryWithCategoryDto } from 'src/common/dto/requests/get-mobile-query.dto';
 import { GetProductsByCategoriesQueryDto } from './dto/requests/get-products-by-categories.dto';
 import { GetProductsByCategoriesResponseDto } from './dto/responses/get-products-by-categories.dto';
-import { DeleteResponseDto } from 'src/common/dto/responses/delete.dto';
+import { DeleteProductsResponseDto } from './dto/responses/delete-products.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                             Product Controller                             */
@@ -187,7 +187,7 @@ export class ProductController {
   @Delete(PRODUCT_ROUTE.DELETE.path)
   @Roles(Role.ADMIN, Role.SUPPORT)
   @ResponseMessage(PRODUCT_ROUTE.DELETE.responseMessage)
-  @SwaggerResponse({ ...PRODUCT_ROUTE.DELETE, type: DeleteResponseDto })
+  @SwaggerResponse({ ...PRODUCT_ROUTE.DELETE, type: DeleteProductsResponseDto })
   /**
    * Hard-deletes one or more products.
    * @param deleteProductsBodyDto - Body containing productIds array.
@@ -195,7 +195,7 @@ export class ProductController {
    */
   delete(
     @Body() deleteProductsBodyDto: DeleteProductsBodyDto,
-  ): Promise<DeleteResponseDto> {
+  ): Promise<DeleteProductsResponseDto> {
     return this.productService.delete(deleteProductsBodyDto);
   }
 }

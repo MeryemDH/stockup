@@ -238,6 +238,12 @@ export const ERRORS = {
       message: 'Product is out of stock',
       status: HttpStatus.BAD_REQUEST,
     },
+    productHasActiveOrders: {
+      code: 4004,
+      message:
+        'Cannot delete product with active orders (pending, confirmed or shipped)',
+      status: HttpStatus.CONFLICT,
+    },
   },
   /* ── category (5xxx) ────────────────────────────────────────────── */
   category: {

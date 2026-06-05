@@ -4,7 +4,7 @@
 
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { Prisma } from '@prisma/client';
+import { OrderStatus, Prisma } from '@prisma/client';
 import { DatabaseService } from 'src/database/database.service';
 import { NOTIFICATION_EVENTS } from 'src/features/notifications/constants/notification-events.constant';
 import { CreateProductBodyDto } from './dto/requests/create-product.dto';
@@ -33,7 +33,7 @@ import { buildCursorResult } from 'src/utils/helpers/build-cursor-result.helper'
 import { UpdateProductsResponseDto } from './dto/responses/update-product.dto';
 import { applyDiscount } from 'src/utils/helpers/apply-discount.helper';
 import { LanguageCode } from 'src/utils/enums';
-import { DeleteResponseDto } from 'src/common/dto/responses/delete.dto';
+import { DeleteProductsResponseDto } from './dto/responses/delete-products.dto';
 import { ProductFullDto } from './dto/responses/product-full.dto';
 
 /* -------------------------------------------------------------------------- */
@@ -54,6 +54,7 @@ export class ProductService {
     const skip = (page - 1) * limit;
 
     const where: Prisma.ProductWhereInput = {
+      deletedAt: null,
       ...(stockStatus !== undefined && { stockStatus }),
       ...(isActive !== undefined && { isActive }),
       ...(category && {
@@ -336,7 +337,7 @@ export class ProductService {
     lang: LanguageCode,
   ): Promise<GetProductDetailsResponseDto> {
     const product = await this.databaseService.product.findFirst({
-      where: { id: productId },
+      where: { id: productId, deletedAt: null },
       select: PRODUCT_DETAILS_SELECT,
     });
 
@@ -629,62 +630,105 @@ export class ProductService {
   /*************************************delete***********************************/
 
   /**
-   * Hard-deletes one or more products.
-   * @param deleteProductsBodyDto - Body containing productIds array.
-   * @returns A Promise with a DeleteProductsResponseDto containing deleted count.
+   * Deletes one or more products.
+   * Products with no order history are hard-deleted; those linked to past orders
+   * are soft-deleted (deletedAt + isActive=false) to preserve order integrity.
    * @throws AppException if one or more product IDs do not exist.
    */
   async delete(
     deleteProductsBodyDto: DeleteProductsBodyDto,
-  ): Promise<DeleteResponseDto> {
+  ): Promise<DeleteProductsResponseDto> {
     const { productIds } = deleteProductsBodyDto;
 
     if (!productIds.length) {
-      return { deletedCount: 0 };
+      return { deletedCount: 0, archivedCount: 0 };
     }
 
-    const deletedCount = await this.databaseService.$transaction(async (tx) => {
+    const result = await this.databaseService.$transaction(async (tx) => {
       const products = await tx.product.findMany({
-        where: { id: { in: productIds } },
-        select: { id: true, displayNameId: true, descriptionId: true },
+        where: { id: { in: productIds }, deletedAt: null },
+        select: {
+          id: true,
+          displayNameId: true,
+          descriptionId: true,
+          _count: { select: { orderItems: true } },
+        },
       });
 
       if (products.length !== productIds.length) {
         throw new AppException(ERRORS.product.productIdsNotFound);
       }
 
-      const translationKeyIds = Array.from(
-        new Set(
-          products
-            .flatMap((p) => [p.displayNameId, p.descriptionId])
-            .filter((id): id is string => Boolean(id)),
-        ),
-      );
-
-      // Delete products first to avoid FK restriction from Product -> TranslationKey.
-      const deletedProducts = await tx.product.deleteMany({
-        where: { id: { in: productIds } },
+      // ── Block deletion if any product has an order still in progress ────
+      const activeStatuses = [
+        OrderStatus.PENDING,
+        OrderStatus.CONFIRMED,
+        OrderStatus.SHIPPED,
+      ];
+      const blockedItems = await tx.orderItem.findMany({
+        where: {
+          productId: { in: productIds },
+          order: { status: { in: activeStatuses } },
+        },
+        select: { productId: true },
+        distinct: ['productId'],
       });
+      if (blockedItems.length > 0) {
+        throw new AppException(ERRORS.product.productHasActiveOrders);
+      }
 
-      // Cleanup orphaned translation keys (and their translations via cascade).
-      if (translationKeyIds.length) {
-        await tx.translationKey.deleteMany({
-          where: {
-            id: { in: translationKeyIds },
-            AND: [
-              { productDisplayNames: { none: {} } },
-              { productDescriptions: { none: {} } },
-              { categoryDisplayNames: { none: {} } },
-              { categoryDescriptions: { none: {} } },
-            ],
-          },
+      const toHardDelete = products.filter((p) => p._count.orderItems === 0);
+      const toSoftDelete = products.filter((p) => p._count.orderItems > 0);
+
+      // ── Soft-delete products linked to orders ───────────────────────────
+      if (toSoftDelete.length) {
+        await tx.product.updateMany({
+          where: { id: { in: toSoftDelete.map((p) => p.id) } },
+          data: { deletedAt: new Date(), isActive: false },
         });
       }
 
-      return deletedProducts.count;
+      // ── Hard-delete products with no order history ───────────────────────
+      let hardDeletedCount = 0;
+      if (toHardDelete.length) {
+        const hardIds = toHardDelete.map((p) => p.id);
+        const translationKeyIds = Array.from(
+          new Set(
+            toHardDelete
+              .flatMap((p) => [p.displayNameId, p.descriptionId])
+              .filter((id): id is string => Boolean(id)),
+          ),
+        );
+
+        // Delete products first to avoid FK restriction from Product -> TranslationKey.
+        const deleted = await tx.product.deleteMany({
+          where: { id: { in: hardIds } },
+        });
+        hardDeletedCount = deleted.count;
+
+        // Cleanup orphaned translation keys (and their translations via cascade).
+        if (translationKeyIds.length) {
+          await tx.translationKey.deleteMany({
+            where: {
+              id: { in: translationKeyIds },
+              AND: [
+                { productDisplayNames: { none: {} } },
+                { productDescriptions: { none: {} } },
+                { categoryDisplayNames: { none: {} } },
+                { categoryDescriptions: { none: {} } },
+              ],
+            },
+          });
+        }
+      }
+
+      return {
+        deletedCount: hardDeletedCount,
+        archivedCount: toSoftDelete.length,
+      };
     });
 
-    return { deletedCount };
+    return result;
   }
   /* ======================================================================= */
   /*                              PRIVATE METHODS                            */
@@ -697,7 +741,7 @@ export class ProductService {
    */
   private async findProductOrThrow(id: string) {
     const product = await this.databaseService.product.findFirst({
-      where: { id },
+      where: { id, deletedAt: null },
       select: {
         id: true,
         displayNameId: true,

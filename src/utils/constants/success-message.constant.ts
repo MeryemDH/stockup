@@ -110,4 +110,7 @@ export const SUCCESS_MESSAGES = {
     created: 'Product suggestion submitted successfully',
     foundAll: 'Suggested products retrieved successfully',
   },
+  calendar: {
+    foundAll: 'Calendar events retrieved successfully',
+  },
 };
