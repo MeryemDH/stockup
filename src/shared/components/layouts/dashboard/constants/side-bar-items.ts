@@ -2,7 +2,16 @@
 /*                                   Dependencies                             */
 /* -------------------------------------------------------------------------- */
 
-import { BarChart2, Package, Percent, ShoppingCart, Tag, BellRing, Lightbulb, CalendarDays } from 'lucide-react';
+import {
+  BarChart2,
+  Package,
+  Percent,
+  ShoppingCart,
+  Tag,
+  BellRing,
+  Lightbulb,
+  CalendarDays
+} from 'lucide-react';
 import { UserRole } from '@shared/types/enum';
 import { FileText, Shield, Users } from 'lucide-react';
 import React from 'react';
@@ -64,7 +73,8 @@ const buildSideBarItems = (
         path: '/suggested-products',
         icon: Lightbulb,
         roles: [UserRole.ADMIN, UserRole.SUPPORT]
-      }
+      },
+      { label: t('nav.calendar'), path: '/calendar', icon: CalendarDays }
     ]
   },
   {
@@ -92,10 +102,7 @@ const buildSideBarItems = (
   },
   {
     title: t('nav.analytics'),
-    items: [
-      { label: t('nav.reports'), path: '/reports', icon: FileText },
-      { label: t('nav.calendar'), path: '/calendar', icon: CalendarDays },
-    ]
+    items: [{ label: t('nav.reports'), path: '/reports', icon: FileText }]
   }
 ];
 

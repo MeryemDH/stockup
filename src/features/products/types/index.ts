@@ -25,6 +25,12 @@ type ProductNode = Product & {
   lowStockThreshold: number;
   discount: discountEntity | null;
 };
+type ProductsStats = {
+  total: number;
+  active: number;
+  lowStock: number;
+  outOfStock: number;
+};
 
 /* -------------------------------------------------------------------------- */
 /*                                   Api Types                                */
@@ -52,10 +58,13 @@ type ApiDeleteProduct = {
   };
 };
 
+type ProductsStatsResponse = { data: ProductsStats };
+
 export type {
   ApiGetProducts,
   ProductNode,
   ApiCreateProduct,
   ApiUpdateProduct,
-  ApiDeleteProduct
+  ApiDeleteProduct,
+  ProductsStatsResponse
 };

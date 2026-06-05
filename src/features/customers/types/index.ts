@@ -19,7 +19,15 @@ type CustomerOrderSummaryNode = {
   createdAt: string;
 };
 
-
+/* -------------------------------------------------------------------------- */
+/*                                   Types                                    */
+/* -------------------------------------------------------------------------- */
+export type CustomersStats = {
+  total: number;
+  active: number;
+  verified: number;
+  pendingLegal: number;
+};
 
 /* -------------------------------------------------------------------------- */
 /*                                   Api Types                                */
@@ -30,11 +38,14 @@ type ApiGetCustomerById = { data: CustomerNode };
 type ApiUpdateCustomer = ApiGetCustomerById;
 type ApiGetCustomerOrders = PaginateResponse<CustomerOrderSummaryNode>;
 
+type CustomersStatsResponse = { data: CustomersStats };
+
 export type {
   CustomerNode,
   CustomerOrderSummaryNode,
   ApiGetCustomerNode,
   ApiGetCustomerById,
   ApiUpdateCustomer,
-  ApiGetCustomerOrders
+  ApiGetCustomerOrders,
+  CustomersStatsResponse
 };

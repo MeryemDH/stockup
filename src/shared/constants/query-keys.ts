@@ -6,11 +6,17 @@ export const queryKeys = {
   categories: {
     getCategories: {
       key: 'categories'
+    },
+    stats: {
+      key: 'categories-stats'
     }
   },
   products: {
     getProducts: {
       key: 'products'
+    },
+    stats: {
+      key: 'products-stats'
     }
   },
   internalUsers: {
@@ -19,6 +25,9 @@ export const queryKeys = {
     },
     getInternalUserById: {
       key: 'internal-user-by-id'
+    },
+    stats: {
+      key: 'internal-users-stats'
     }
   },
   customers: {
@@ -30,11 +39,17 @@ export const queryKeys = {
     },
     getCustomerOrders: {
       key: 'customer-orders'
+    },
+    stats: {
+      key: 'customers-stats'
     }
   },
   discounts: {
     getDiscounts: {
       key: 'discounts'
+    },
+    stats: {
+      key: 'discounts-stats'
     }
   },
   orders: {
@@ -43,6 +58,9 @@ export const queryKeys = {
     },
     getOrderById: {
       key: 'order-by-id'
+    },
+    stats: {
+      key: 'orders-stats'
     }
   },
   dashboard: {
@@ -66,6 +84,9 @@ export const queryKeys = {
   customNotifications: {
     getCustomNotifications: {
       key: 'custom-notifications'
+    },
+    stats: {
+      key: 'custom-notifications-stats'
     }
   },
   suggestedProducts: {

@@ -91,7 +91,8 @@ export const TRANSLATIONS_FR = {
     product: {
       productAlreadyExists: 'Un produit avec ce nom existe déjà',
       productNotFound: 'Produit non trouvé',
-      productIdsNotFound: "Certains identifiants de produits n'existent pas"
+      productIdsNotFound: "Certains identifiants de produits n'existent pas",
+      productHasActiveOrders: "Impossible de supprimer un produit lié à des commandes en attente, confirmées ou expédiées"
     },
 
     category: {
@@ -860,7 +861,10 @@ export const TRANSLATIONS_FR = {
       currentStock: 'Stock actuel',
       units: 'unité(s)',
       category: 'Catégorie',
-      scheduledAt: 'Planifiée le'
+      scheduledAt: 'Planifiée le',
+      orderStatus: 'Statut commande',
+      promotionStatus: 'Statut promo',
+      notificationStatus: 'Statut notif.'
     }
   }
 };

@@ -60,6 +60,7 @@ const GLOBAL_ERRORS = [
   { code: 4000, message: () => i18n.t('errors.product.productAlreadyExists') },
   { code: 4001, message: () => i18n.t('errors.product.productNotFound') },
   { code: 4002, message: () => i18n.t('errors.product.productIdsNotFound') },
+  { code: 4004, message: () => i18n.t('errors.product.productHasActiveOrders') },
 
   /* ── category (5xxx) ───────────── */
   { code: 5000, message: () => i18n.t('errors.category.categoryNotFound') },

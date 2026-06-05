@@ -80,7 +80,8 @@ export const TRANSLATIONS_EN = {
     product: {
       productAlreadyExists: 'A product with this name already exists',
       productNotFound: 'Product not found',
-      productIdsNotFound: 'Some product IDs do not exist'
+      productIdsNotFound: 'Some product IDs do not exist',
+      productHasActiveOrders: 'Cannot delete a product linked to pending, confirmed or shipped orders'
     },
 
     category: {
@@ -821,7 +822,10 @@ export const TRANSLATIONS_EN = {
       currentStock: 'Current stock',
       units: 'unit(s)',
       category: 'Category',
-      scheduledAt: 'Scheduled at'
+      scheduledAt: 'Scheduled at',
+      orderStatus: 'Order status',
+      promotionStatus: 'Promo status',
+      notificationStatus: 'Notif. status'
     }
   }
 };

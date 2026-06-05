@@ -14,6 +14,7 @@ import { PageHeader } from '@shared/components/ui/page-header';
 import { Loader } from '@shared/components/ui/loader';
 import { PAGE_SIZES } from '@shared/constants/page-sizes';
 import { useGetDiscounts } from '../api/get-discounts';
+import { useGetDiscountsStats } from '../api/get-discounts-stats';
 import { DiscountStatus, DiscountType } from '@shared/types/enum';
 import { KpiGrid } from '@shared/components/ui/kpi-card';
 import { Tag, CheckCircle, CalendarClock, TimerOff } from 'lucide-react';
@@ -57,8 +58,11 @@ export function DiscountPage() {
     }
   });
 
+  const { data: discountsStats } = useGetDiscountsStats();
+
   const records = discounts?.data.nodes ?? [];
   const totalRecords = discounts?.data?.pageInfo?.totalCount ?? 0;
+  const globalTotal = discountsStats?.data?.total ?? 0;
 
   const { mutate: deleteDiscounts, isPending: isPendingDelete } =
     useDeleteDiscountsMutation({
@@ -148,28 +152,25 @@ export function DiscountPage() {
         cards={[
           {
             label: i18n.t('kpi.total'),
-            value: totalRecords,
+            value: globalTotal,
             icon: Tag,
             color: 'purple'
           },
           {
             label: i18n.t('promos.status.ACTIVE'),
-            value: records.filter((r) => r.status === DiscountStatus.ACTIVE)
-              .length,
+            value: discountsStats?.data?.active ?? 0,
             icon: CheckCircle,
             color: 'success'
           },
           {
             label: i18n.t('promos.status.SCHEDULED'),
-            value: records.filter((r) => r.status === DiscountStatus.SCHEDULED)
-              .length,
+            value: discountsStats?.data?.scheduled ?? 0,
             icon: CalendarClock,
             color: 'info'
           },
           {
             label: i18n.t('promos.status.EXPIRED'),
-            value: records.filter((r) => r.status === DiscountStatus.EXPIRED)
-              .length,
+            value: discountsStats?.data?.expired ?? 0,
             icon: TimerOff,
             color: 'destructive'
           }

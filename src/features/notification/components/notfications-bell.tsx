@@ -294,13 +294,16 @@ export function NotificationBell() {
                         {!n.isRead && (
                           <div className="h-2 w-2 rounded-full bg-(--primary) group-hover:hidden" />
                         )}
-                        <button
+                        <div
+                          role="button"
+                          tabIndex={0}
                           onClick={(e) => handleDeleteOne(n.id, e)}
-                          className="hidden group-hover:flex items-center justify-center h-6 w-6 rounded-md hover:bg-(--destructive)/10 text-(--muted-foreground) hover:text-(--destructive) transition-colors"
+                          onKeyDown={(e) => e.key === 'Enter' && handleDeleteOne(n.id, e as unknown as React.MouseEvent)}
+                          className="hidden group-hover:flex items-center justify-center h-6 w-6 rounded-md hover:bg-(--destructive)/10 text-(--muted-foreground) hover:text-(--destructive) transition-colors cursor-pointer"
                           title={i18n.t('notifications.deleteOne')}
                         >
                           <Trash2 className="h-3.5 w-3.5" />
-                        </button>
+                        </div>
                       </div>
                     )}
                   </button>

@@ -12,7 +12,8 @@ import { useState } from 'react';
 import { CustomerNode } from '../types';
 import { PAGE_SIZES } from '@shared/constants/page-sizes';
 import { useGetCustomers } from '../api/get-customers';
-import { UserAccountStatus, UserLegalVerificationStatus } from '@shared/types/enum';
+import { useGetCustomersStats } from '../api/get-customers-stats';
+import { UserAccountStatus } from '@shared/types/enum';
 import { Loader } from '@shared/components/ui/loader';
 import { EmptyState } from '@shared/components/ui/empty-state';
 import { PaginationBar } from '@shared/components/ui/pagination-bar';
@@ -55,8 +56,11 @@ export function CustomersPage() {
     }
   });
 
+  const { data: customersStats } = useGetCustomersStats();
+
   const records = customers?.data.nodes ?? [];
   const totalRecords = customers?.data.pageInfo?.totalCount ?? 0;
+  const globalTotal = customersStats?.data?.total ?? 0;
 
   /* ----------------------------- Handlers -------------------------------- */
   const handleEdit = (id: string) => {
@@ -80,10 +84,10 @@ export function CustomersPage() {
 
       <KpiGrid
         cards={[
-          { label: i18n.t('kpi.total'), value: totalRecords, icon: Users, color: 'purple' },
-          { label: i18n.t('kpi.active'), value: records.filter((r) => r.accountStatus === UserAccountStatus.ACTIVE).length, icon: UserCheck, color: 'success' },
-          { label: i18n.t('kpi.verified'), value: records.filter((r) => r.isVerified).length, icon: ShieldCheck, color: 'info' },
-          { label: i18n.t('kpi.pendingLegal'), value: records.filter((r) => r.profile?.legalVerificationStatus === UserLegalVerificationStatus.PENDING).length, icon: Clock, color: 'warning' },
+          { label: i18n.t('kpi.total'), value: globalTotal, icon: Users, color: 'purple' },
+          { label: i18n.t('kpi.active'), value: customersStats?.data?.active ?? 0, icon: UserCheck, color: 'success' },
+          { label: i18n.t('kpi.verified'), value: customersStats?.data?.verified ?? 0, icon: ShieldCheck, color: 'info' },
+          { label: i18n.t('kpi.pendingLegal'), value: customersStats?.data?.pendingLegal ?? 0, icon: Clock, color: 'warning' },
         ]}
       />
 

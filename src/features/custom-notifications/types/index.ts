@@ -19,6 +19,13 @@ type CustomNotificationNode = {
   createdAt: string;
   updatedAt: string;
 };
+type CustomNotificationsStats = {
+  total: number;
+  scheduled: number;
+  sent: number;
+  failed: number;
+};
+
 
 /* -------------------------------------------------------------------------- */
 /*                                 Api Types                                  */
@@ -46,11 +53,14 @@ type ApiDeleteCustomNotification = {
   };
 };
 
+type CustomNotificationsStatsResponse = { data: CustomNotificationsStats };
+
 
 export type {
   CustomNotificationNode,
   ApiGetCustomNotifications,
   ApiCreateCustomNotification,
   ApiUpdateCustomNotification,
-  ApiDeleteCustomNotification
+  ApiDeleteCustomNotification,
+  CustomNotificationsStatsResponse
 };

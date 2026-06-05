@@ -63,6 +63,12 @@ type PromotionCategory = {
   id: string;
   categoryDisplayName: localizedText;
 };
+type DiscountsStats = {
+  total: number;
+  active: number;
+  scheduled: number;
+  expired: number;
+};
 
 /* -------------------------------------------------------------------------- */
 /*                                   Api Types                                */
@@ -82,6 +88,8 @@ type ApiDeleteDiscount = {
   };
 };
 
+type DiscountsStatsResponse = { data: DiscountsStats };
+
 export type {
   ProductListNode,
   DiscountNode,
@@ -92,5 +100,6 @@ export type {
   ApiDeleteDiscount,
   ProductListResponse,
   DiscountEditPromo,
-  discountEntity
+  discountEntity,
+  DiscountsStatsResponse
 };

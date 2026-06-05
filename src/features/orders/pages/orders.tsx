@@ -14,6 +14,7 @@ import { PageHeader } from '@shared/components/ui/page-header';
 import { Loader } from '@shared/components/ui/loader';
 import { PAGE_SIZES } from '@shared/constants/page-sizes';
 import { useGetOrders } from '../api/get-orders';
+import { useGetOrdersStats } from '../api/get-orders-stats';
 import { OrderStatusDrawer } from '../components/order-status-drawer';
 import { OrderThresholdsModal } from '../components/order-thresholds-modal';
 import { useStore } from '@shared/store';
@@ -58,9 +59,11 @@ export function OrdersPage() {
       ...(filters.status && { status: filters.status as OrderStatus })
     }
   });
+  const { data: ordersStats } = useGetOrdersStats();
 
   const records = ordersData?.data.nodes ?? [];
   const totalRecords = ordersData?.data?.pageInfo?.totalCount ?? 0;
+  const globalTotal = ordersStats?.data?.total ?? 0;
 
   /******************************* HANDLERS ******************************* */
   const handleEdit = (id: string) => {
@@ -93,49 +96,43 @@ export function OrdersPage() {
           cards={[
             {
               label: i18n.t('kpi.total'),
-              value: totalRecords,
+              value: globalTotal,
               icon: ShoppingCart,
               color: 'primary'
             },
             {
               label: i18n.t('orders.pending'),
-              value: records.filter((r) => r.status === OrderStatus.PENDING)
-                .length,
+              value: ordersStats?.data?.pending ?? 0,
               icon: Clock,
               color: 'coral'
             },
             {
               label: i18n.t('orders.confirmed'),
-              value: records.filter((r) => r.status === OrderStatus.CONFIRMED)
-                .length,
+              value: ordersStats?.data?.confirmed ?? 0,
               icon: BadgeCheck,
               color: 'info'
             },
             {
               label: i18n.t('orders.shipped'),
-              value: records.filter((r) => r.status === OrderStatus.SHIPPED)
-                .length,
+              value: ordersStats?.data?.shipped ?? 0,
               icon: Truck,
               color: 'purple'
             },
             {
               label: i18n.t('orders.delivered'),
-              value: records.filter((r) => r.status === OrderStatus.DELIVERED)
-                .length,
+              value: ordersStats?.data?.delivered ?? 0,
               icon: CheckCircle2,
               color: 'success'
             },
             {
               label: i18n.t('orders.cancelled'),
-              value: records.filter((r) => r.status === OrderStatus.CANCELLED)
-                .length,
+              value: ordersStats?.data?.cancelled ?? 0,
               icon: XCircle,
               color: 'destructive'
             },
             {
               label: i18n.t('orders.refunded'),
-              value: records.filter((r) => r.status === OrderStatus.REFUNDED)
-                .length,
+              value: ordersStats?.data?.refunded ?? 0,
               icon: RotateCcw,
               color: 'muted'
             }

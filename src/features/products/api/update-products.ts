@@ -65,8 +65,9 @@ export const useUpdateProducts = ({
   return useMutation({
     mutationFn: updateProduct,
     onSuccess: async (...args) => {
-      await queryClient.invalidateQueries({
-        queryKey: [queryKeys.products.getProducts.key]
+      await queryClient.refetchQueries({
+        queryKey: [queryKeys.products.getProducts.key],
+        type: 'active',
       });
       onSuccess?.(...args);
     },

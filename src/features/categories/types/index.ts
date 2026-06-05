@@ -16,6 +16,12 @@ type CategoryNode = Categories & {
   description: localizedText;
   productsCount: number;
 };
+type CategoriesStats = {
+  total: number;
+  active: number;
+  popular: number;
+  withProducts: number;
+};
 
 /* -------------------------------------------------------------------------- */
 /*                                   Api Types                                */
@@ -42,10 +48,15 @@ type ApiDeleteCategory = {
   };
 };
 
+
+type CategoriesStatsResponse = { data: CategoriesStats };
+
+
 export type {
   ApiGetCategories,
   CategoryNode,
   ApiCreateCategory,
   ApiUpdateCategory,
-  ApiDeleteCategory
+  ApiDeleteCategory,
+  CategoriesStatsResponse
 };

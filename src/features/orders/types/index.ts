@@ -6,8 +6,6 @@ import { localizedText } from '@shared/types/translation';
 /*                                   Types                                    */
 /* -------------------------------------------------------------------------- */
 
-
-
 type OrderNode = Pick<
   Order,
   'id' | 'orderNumber' | 'status' | 'internalNote' | 'totalAmount' | 'createdAt'
@@ -25,9 +23,15 @@ type OrderDetail = Pick<
   customer: OrderCustomer;
 };
 
-/* -------------------------------------------------------------------------- */
-/*                               Detail Types                                 */
-/* -------------------------------------------------------------------------- */
+type OrdersStats = {
+  total: number;
+  pending: number;
+  confirmed: number;
+  shipped: number;
+  delivered: number;
+  cancelled: number;
+  refunded: number;
+};
 
 type OrderItemProduct = {
   id: string;
@@ -68,6 +72,7 @@ type ApiGetOrders = PaginateResponse<OrderNode>;
 type ApiGetOrderById = {
   data: OrderDetail;
 };
+type OrdersStatsResponse = { data: OrdersStats };
 
 export type {
   OrderNode,
@@ -77,5 +82,7 @@ export type {
   OrderSummary,
   OrderCustomer,
   OrderDetail,
-  ApiGetOrderById
+  ApiGetOrderById,
+  OrdersStatsResponse
+  
 };

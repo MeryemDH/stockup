@@ -13,7 +13,9 @@ import {
   Package,
   FileText,
   CalendarClock,
-  Send
+  Send,
+  Activity,
+  Bell
 } from 'lucide-react';
 import type { CalendarEvent } from '@shared/types/calandar';
 import { CustomNotificationStatus, DiscountStatus } from '@shared/types/enum';
@@ -22,7 +24,6 @@ import { EVENT_TYPE_COLORS } from '../constants/event-type';
 import { NOTIF_STATUS_CONFIG } from '../constants/filter-configs';
 import {
   DISCOUNT_STATUS_BADGE,
-  EVENT_STATUS_BADGE,
   LINK_STYLE,
   VAL_STYLE
 } from '../constants/event-card-styles';
@@ -48,7 +49,6 @@ export function DayEventCard({
     }
   );
 
-  const statusStyle = EVENT_STATUS_BADGE[event.status];
   const isDelivery =
     event.type === 'DELIVERY' && event.metadata?.orderStatus != null;
   const discountStatus =
@@ -86,74 +86,23 @@ export function DayEventCard({
         e.currentTarget.style.boxShadow = 'none';
       }}
     >
-      {/* Row 1 — Status badge + time */}
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 10
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          {isDelivery ? (
-            <OrderStatusBadge status={event.metadata!.orderStatus!} />
-          ) : discountStatus != null ? (
-            <span
-              style={{
-                fontFamily: 'var(--font)',
-                fontWeight: 700,
-                fontSize: 11,
-                padding: '3px 10px',
-                borderRadius: 9999,
-                background: DISCOUNT_STATUS_BADGE[discountStatus].bg,
-                color: DISCOUNT_STATUS_BADGE[discountStatus].color,
-                border: `1px solid ${DISCOUNT_STATUS_BADGE[discountStatus].border}`
-              }}
-            >
-              {i18n.t(`${discountStatus}`)}
-            </span>
-          ) : notifStatus != null ? (
-            <span
-              style={{
-                fontFamily: 'var(--font)',
-                fontWeight: 700,
-                fontSize: 11,
-                padding: '3px 10px',
-                borderRadius: 9999,
-                background: NOTIF_STATUS_CONFIG[notifStatus].bg,
-                color: NOTIF_STATUS_CONFIG[notifStatus].color,
-                border: `1px solid ${NOTIF_STATUS_CONFIG[notifStatus].border}`,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 4
-              }}
-            >
-              {notifStatus === CustomNotificationStatus.SCHEDULED ? (
-                <CalendarClock size={11} />
-              ) : (
-                <Send size={11} />
-              )}
-              {i18n.t(`customNotifications.status.${notifStatus}`)}
-            </span>
-          ) : (
-            <span
-              style={{
-                fontFamily: 'var(--font)',
-                fontWeight: 700,
-                fontSize: 11,
-                padding: '3px 10px',
-                borderRadius: 9999,
-                background: statusStyle.bg,
-                color: statusStyle.color,
-                border: `1px solid ${statusStyle.border}`
-              }}
-            >
-              {i18n.t(`calendar.statuses.${event.status}`)}
-            </span>
-          )}
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+      {/* Row 1 — Title + Time */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+        <h3
+          style={{
+            fontFamily: 'var(--font)',
+            fontWeight: 800,
+            fontSize: 15,
+            color: 'var(--foreground)',
+            margin: 0,
+            lineHeight: 1.3,
+            flex: 1,
+            minWidth: 0
+          }}
+        >
+          {event.title}
+        </h3>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 5, flexShrink: 0 }}>
           <Clock size={13} style={{ color: 'var(--muted-foreground)' }} />
           <span
             style={{
@@ -168,24 +117,18 @@ export function DayEventCard({
         </div>
       </div>
 
-      {/* Row 2 — Title */}
-      <h3
-        style={{
-          fontFamily: 'var(--font)',
-          fontWeight: 800,
-          fontSize: 15,
-          color: 'var(--foreground)',
-          margin: 0,
-          lineHeight: 1.3
-        }}
-      >
-        {event.title}
-      </h3>
-
       {/* Row 3 — Metadata */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         {event.type === 'DELIVERY' && (
           <>
+            {isDelivery && (
+              <DayRow
+                icon={<Activity size={13} />}
+                label={i18n.t('calendar.meta.orderStatus')}
+              >
+                <OrderStatusBadge status={event.metadata!.orderStatus!} />
+              </DayRow>
+            )}
             {event.metadata?.customerUsername && (
               <DayRow
                 icon={<User size={13} />}
@@ -223,6 +166,27 @@ export function DayEventCard({
 
         {event.type === 'PROMOTION' && (
           <>
+            {discountStatus != null && (
+              <DayRow
+                icon={<Activity size={13} />}
+                label={i18n.t('calendar.meta.promotionStatus')}
+              >
+                <span
+                  style={{
+                    fontFamily: 'var(--font)',
+                    fontWeight: 700,
+                    fontSize: 11,
+                    padding: '3px 10px',
+                    borderRadius: 9999,
+                    background: DISCOUNT_STATUS_BADGE[discountStatus].bg,
+                    color: DISCOUNT_STATUS_BADGE[discountStatus].color,
+                    border: `1px solid ${DISCOUNT_STATUS_BADGE[discountStatus].border}`
+                  }}
+                >
+                  {i18n.t(`${discountStatus}`)}
+                </span>
+              </DayRow>
+            )}
             {event.metadata?.promoName && (
               <DayRow
                 icon={<Tag size={13} />}
@@ -283,20 +247,51 @@ export function DayEventCard({
         )}
 
         {event.type === 'NOTIFICATION' && (
-          <DayRow
-            icon={<CalendarClock size={13} />}
-            label={i18n.t('calendar.meta.scheduledAt')}
-          >
-            <span style={VAL_STYLE}>
-              {new Date(event.startDate).toLocaleString('fr-FR', {
-                day: '2-digit',
-                month: 'short',
-                year: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit'
-              })}
-            </span>
-          </DayRow>
+          <>
+            {notifStatus != null && (
+              <DayRow
+                icon={<Bell size={13} />}
+                label={i18n.t('calendar.meta.notificationStatus')}
+              >
+                <span
+                  style={{
+                    fontFamily: 'var(--font)',
+                    fontWeight: 700,
+                    fontSize: 11,
+                    padding: '3px 10px',
+                    borderRadius: 9999,
+                    background: NOTIF_STATUS_CONFIG[notifStatus].bg,
+                    color: NOTIF_STATUS_CONFIG[notifStatus].color,
+                    border: `1px solid ${NOTIF_STATUS_CONFIG[notifStatus].border}`,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 4
+                  }}
+                >
+                  {notifStatus === CustomNotificationStatus.SCHEDULED ? (
+                    <CalendarClock size={11} />
+                  ) : (
+                    <Send size={11} />
+                  )}
+                  {i18n.t(`customNotifications.status.${notifStatus}`)}
+                </span>
+              </DayRow>
+            )}
+            <DayRow
+              icon={<CalendarClock size={13} />}
+              label={i18n.t('calendar.meta.scheduledAt')}
+            >
+              <span style={VAL_STYLE}>
+                {new Date(event.startDate).toLocaleString('fr-FR', {
+                  day: '2-digit',
+                  month: 'short',
+                  year: 'numeric',
+                  hour: '2-digit',
+                  minute: '2-digit'
+                })}
+              </span>
+            </DayRow>
+          </>
         )}
       </div>
 

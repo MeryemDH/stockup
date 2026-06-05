@@ -20,7 +20,7 @@ import {
 import applyTheme from '@shared/helpers/apply-theme.helper.ts';
 import { createModalSlice, TModalSlice } from './modal-slice.ts';
 import { TDrawerSlice, createDrawerSlice } from './drawer-slice.ts';
-import { TCalendarSlice, createCalendarSlice } from './calandar.ts';
+import { TCalendarSlice, createCalendarSlice } from './calandar-slice.ts';
 
 /* -------------------------------------------------------------------------- */
 /*                                   Store                                    */

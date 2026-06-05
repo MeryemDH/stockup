@@ -19,6 +19,7 @@ import { useStore } from '@shared/store';
 import { getLocalizedText } from '@shared/helpers/translate-to-local-language';
 import { showSuccessNotification } from '@shared/helpers/show-notification.helper';
 import { useGetCustomNotifications } from '../api/get-custom-notifications';
+import { useGetCustomNotificationsStats } from '../api/get-custom-notifications-stats';
 import { useDeleteCustomNotifications } from '../api/delete-custom-notifications';
 import { useCustomNotifFilterConfigs } from '../constants/filter-configs';
 import { CustomNotificationsTable } from '../components/custom-notifications-table';
@@ -62,20 +63,17 @@ export function CustomNotificationsPage() {
     }
   });
 
+  const { data: customNotificationsStats } = useGetCustomNotificationsStats();
+
   const records = data?.data.nodes ?? [];
   const totalRecords = data?.data.pageInfo?.totalCount ?? 0;
+  const globalTotal = customNotificationsStats?.data?.total ?? 0;
 
   /* ─── KPI counts ───────────────────────────────────────────────────────── */
 
-  const scheduled = records.filter(
-    (r) => r.status === CustomNotificationStatus.SCHEDULED
-  ).length;
-  const sent = records.filter(
-    (r) => r.status === CustomNotificationStatus.SENT
-  ).length;
-  const failed = records.filter(
-    (r) => r.status === CustomNotificationStatus.FAILED
-  ).length;
+  const scheduled = customNotificationsStats?.data?.scheduled ?? 0;
+  const sent = customNotificationsStats?.data?.sent ?? 0;
+  const failed = customNotificationsStats?.data?.failed ?? 0;
 
   /* ─── Delete mutation ──────────────────────────────────────────────────── */
 
@@ -164,7 +162,7 @@ export function CustomNotificationsPage() {
         cards={[
           {
             label: i18n.t('kpi.total'),
-            value: totalRecords,
+            value: globalTotal,
             icon: Bell,
             color: 'purple'
           },

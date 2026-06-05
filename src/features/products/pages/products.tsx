@@ -22,6 +22,7 @@ import { ProductsGrid } from '../components/product-grid';
 import { ViewToggle } from '../../../shared/components/ui/view-toggle';
 import { useFilters } from '@shared/hooks/use-filters';
 import { useGetProducts } from '../api/get-products';
+import { useGetProductsStats } from '../api/get-products-stats';
 import { useProductsFilterConfigs } from '../constants/filter-configs';
 import { INITIAL_PAGE, PAGE_SIZES } from '@shared/constants/page-sizes';
 import type { ProductNode } from '../types';
@@ -37,6 +38,7 @@ import {
   showSuccessNotification,
   showWarningNotification
 } from '@shared/helpers/show-notification.helper';
+import { handleApiError } from '@shared/helpers/error-message.helper';
 import { getLocalizedText } from '@shared/helpers/translate-to-local-language';
 import { exportAllProductsCsv } from '../../../shared/helpers/products-csv-export.helper';
 import { KpiGrid } from '@shared/components/ui/kpi-card';
@@ -90,8 +92,11 @@ export default function ProductsPage() {
     }
   });
 
+  const { data: productsStats } = useGetProductsStats();
+
   const records = products?.data.nodes ?? [];
   const totalRecords = products?.data.pageInfo?.totalCount ?? 0;
+  const globalTotal = productsStats?.data?.total ?? 0;
   const editingProduct = records.find((p) => p.id === editingProductId) ?? null;
 
   const handleExportCsv = async () => {
@@ -127,6 +132,10 @@ export default function ProductsPage() {
               })
             );
           }
+        },
+        onError: (error) => {
+          closeModal();
+          handleApiError(error);
         }
       }
     });
@@ -211,29 +220,25 @@ export default function ProductsPage() {
         cards={[
           {
             label: i18n.t('kpi.total'),
-            value: totalRecords,
+            value: globalTotal,
             icon: Package,
             color: 'purple'
           },
           {
             label: i18n.t('kpi.active'),
-            value: records.filter((r) => r.isActive).length,
+            value: productsStats?.data?.active ?? 0,
             icon: PackageCheck,
             color: 'success'
           },
           {
             label: i18n.t('kpi.lowStock'),
-            value: records.filter(
-              (r) => r.stockStatus === StockStatus.LOW_STOCK
-            ).length,
+            value: productsStats?.data?.lowStock ?? 0,
             icon: AlertTriangle,
             color: 'warning'
           },
           {
             label: i18n.t('kpi.outOfStock'),
-            value: records.filter(
-              (r) => r.stockStatus === StockStatus.OUT_OF_STOCK
-            ).length,
+            value: productsStats?.data?.outOfStock ?? 0,
             icon: PackageX,
             color: 'destructive'
           }
