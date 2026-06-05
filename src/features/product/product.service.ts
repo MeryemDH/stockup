@@ -4,7 +4,7 @@
 
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { Prisma } from '@prisma/client';
+import { OrderStatus, Prisma } from '@prisma/client';
 import { DatabaseService } from 'src/database/database.service';
 import { NOTIFICATION_EVENTS } from 'src/features/notifications/constants/notification-events.constant';
 import { CreateProductBodyDto } from './dto/requests/create-product.dto';
@@ -657,6 +657,24 @@ export class ProductService {
 
       if (products.length !== productIds.length) {
         throw new AppException(ERRORS.product.productIdsNotFound);
+      }
+
+      // ── Block deletion if any product has an order still in progress ────
+      const activeStatuses = [
+        OrderStatus.PENDING,
+        OrderStatus.CONFIRMED,
+        OrderStatus.SHIPPED,
+      ];
+      const blockedItems = await tx.orderItem.findMany({
+        where: {
+          productId: { in: productIds },
+          order: { status: { in: activeStatuses } },
+        },
+        select: { productId: true },
+        distinct: ['productId'],
+      });
+      if (blockedItems.length > 0) {
+        throw new AppException(ERRORS.product.productHasActiveOrders);
       }
 
       const toHardDelete = products.filter((p) => p._count.orderItems === 0);
