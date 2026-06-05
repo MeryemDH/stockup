@@ -35,6 +35,7 @@ import { CustomNotificationsModule } from 'src/features/custom-notifications/cus
 import { FavoritesModule } from 'src/features/favorites/favorites.module';
 import { SuggestedProductsModule } from 'src/features/suggested-products/suggested-products.module';
 import { CalendarModule } from 'src/features/calendar/calendar.module';
+import { AnalyticsModule } from 'src/features/analytics/analytics.module';
 
 /* -------------------------------------------------------------------------- */
 /*                                 App Module                                  */
@@ -85,6 +86,7 @@ import { CalendarModule } from 'src/features/calendar/calendar.module';
     FavoritesModule,
     SuggestedProductsModule,
     CalendarModule,
+    AnalyticsModule,
   ],
 
   /* ------------------------------------------------------------------------ */
