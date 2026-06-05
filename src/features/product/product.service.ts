@@ -799,10 +799,8 @@ export class ProductService {
         lang,
       )!,
       description:
-        this.i18nService.buildDisplayNameStrict(
-          product.descriptionKey,
-          lang ?? LanguageCode.FR,
-        ) ?? undefined,
+        this.i18nService.buildDisplayName(product.descriptionKey, lang) ??
+        undefined,
       images: product.images ?? [],
       discount: {
         originalPrice: product.price,

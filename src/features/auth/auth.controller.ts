@@ -233,7 +233,6 @@ export class AuthController {
   ): Promise<MobileSignInResponseDto> {
     return this.MobileAuthService.mobileRefreshTokens(JwtRefreshPayload);
   }
-
   /*************************************MobileSignOut***********************************/
   @Post(AUTH_ROUTE.SIGN_OUT.mobilePath)
   @ResponseMessage(AUTH_ROUTE.SIGN_OUT.responseMessage)
@@ -244,10 +243,7 @@ export class AuthController {
   async mobileSignOut(
     @Body() dto: MobileSignOutDto,
   ): Promise<SignOutResponseDto> {
-    return this.MobileAuthService.mobileSignOut(
-      dto.refreshToken,
-      dto.deviceToken,
-    );
+    return this.MobileAuthService.mobileSignOut(dto.refreshToken);
   }
 
   /*********************************MobileForgotPassword*********************************/
