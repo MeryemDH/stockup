@@ -15,5 +15,6 @@ import { SettingsModule } from 'src/features/settings/settings.module';
   imports: [DatabaseModule, SettingsModule],
   providers: [CartService, I18nService],
   controllers: [CartController],
+  exports: [CartService],
 })
 export class CartModule {}
