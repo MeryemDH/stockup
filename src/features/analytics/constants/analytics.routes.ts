@@ -9,7 +9,7 @@ import { SUCCESS_MESSAGES } from 'src/utils/constants/success-message.constant';
 /*                                Constants                                 */
 /* ************************************************************************ */
 export const ANALYTICS_ROUTE = {
-  BASE: 'admin/analytics',
+  BASE: 'analytics',
 
   /********************OVERVIEW*********************/
   OVERVIEW: {
