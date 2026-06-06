@@ -93,6 +93,38 @@ describe('InternalAiService', () => {
     expect(terms).not.toContain('9adech soum Lait 1L ?');
   });
 
+  it('search removes Tunisian filler tokens and keeps iphone only', async () => {
+    databaseService.product.findMany.mockResolvedValueOnce([]);
+
+    const response = await service.searchProducts({ q: 'b9adech el iphone' });
+
+    expect(response).toEqual({ products: [] });
+    expect(getSearchContainsTerms()).toEqual(['iphone']);
+  });
+
+  it('search removes Tunisian filler tokens and keeps lait', async () => {
+    databaseService.product.findMany.mockResolvedValueOnce([
+      product('p1', 'Lait 1L'),
+    ]);
+
+    await service.searchProducts({ q: 'b9adech el lait' });
+
+    expect(getSearchContainsTerms()).toEqual(['lait']);
+  });
+
+  it('search preserves useful normalized product and numeric tokens', async () => {
+    databaseService.product.findMany.mockResolvedValueOnce([
+      product('p1', 'Om\u00e9ga 3 Huile de Poisson 1000mg'),
+    ]);
+
+    await service.searchProducts({ q: 'Om\u00e9ga 3 Huile de Poisson 1000mg' });
+
+    expect(getSearchContainsTerms()).toEqual(
+      expect.arrayContaining(['omega', '3', 'huile', 'poisson', '1000mg']),
+    );
+    expect(getSearchContainsTerms()).not.toContain('de');
+  });
+
   it('price endpoint returns productId/price/currency', async () => {
     databaseService.product.findFirst.mockResolvedValueOnce({
       id: 'p1',
