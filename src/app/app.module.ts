@@ -35,6 +35,7 @@ import { CustomNotificationsModule } from 'src/features/custom-notifications/cus
 import { FavoritesModule } from 'src/features/favorites/favorites.module';
 import { SuggestedProductsModule } from 'src/features/suggested-products/suggested-products.module';
 import { InternalAiModule } from 'src/features/internal-ai/internal-ai.module';
+import { AiModule } from 'src/features/ai/ai.module';
 
 /* -------------------------------------------------------------------------- */
 /*                                 App Module                                  */
@@ -85,6 +86,7 @@ import { InternalAiModule } from 'src/features/internal-ai/internal-ai.module';
     FavoritesModule,
     SuggestedProductsModule,
     InternalAiModule,
+    AiModule,
   ],
 
   /* ------------------------------------------------------------------------ */
