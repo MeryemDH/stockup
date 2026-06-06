@@ -61,6 +61,7 @@ describe('InternalAiService', () => {
     expect(databaseService.product.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: expect.objectContaining({ isActive: true }),
+        take: 50,
       }),
     );
   });

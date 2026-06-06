@@ -36,6 +36,9 @@ type RecommendationNode = {
   };
 };
 
+const PRODUCT_SEARCH_CANDIDATE_LIMIT = 50;
+const PRODUCT_SEARCH_RESPONSE_LIMIT = 5;
+
 @Injectable()
 export class InternalAiService {
   constructor(
@@ -65,13 +68,14 @@ export class InternalAiService {
           },
         })),
       },
+      take: PRODUCT_SEARCH_CANDIDATE_LIMIT,
       select: this.productSummarySelect(),
     });
 
     return {
       products: this.toProductSummaries(
         this.rankProductsBySearchTokens(products, searchTokens),
-        5,
+        PRODUCT_SEARCH_RESPONSE_LIMIT,
       ),
     };
   }
