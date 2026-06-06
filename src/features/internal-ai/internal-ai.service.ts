@@ -232,35 +232,55 @@ export class InternalAiService {
 
   private extractSearchTokens(query: string): string[] {
     const stopWords = new Set([
+      '3andkom',
+      '9adech',
+      'andkom',
+      'b9adech',
+      'bel',
+      'ce',
+      'chnia',
+      'chnowa',
+      'combien',
+      'de',
+      'des',
+      'disponible',
+      'du',
+      'el',
+      'est',
+      'exactement',
+      'fama',
+      'fel',
+      'l',
+      'la',
+      'le',
+      'lel',
+      'les',
+      'mawjoud',
+      'mt3',
+      'mta3',
+      'prix',
+      'que',
       'quel',
       'quelle',
-      'est',
-      'ce',
-      'que',
-      'le',
-      'la',
-      'les',
-      'de',
-      'du',
-      'des',
-      'prix',
-      'disponible',
-      'stock',
-      'combien',
-      'exactement',
-      '9adech',
       'soum',
-      'mawjoud',
-      'fama',
-      '3andkom',
+      'stock',
+      'win',
     ]);
 
     const normalizedQuery = this.normalizeSearchText(query);
     const usefulTokens = normalizedQuery
       .split(/\s+/)
-      .filter((token) => token.length > 0 && !stopWords.has(token));
+      .filter((token) => this.isUsefulSearchToken(token, stopWords));
 
     return usefulTokens.length > 0 ? [...new Set(usefulTokens)] : [query];
+  }
+
+  private isUsefulSearchToken(token: string, stopWords: Set<string>): boolean {
+    if (token.length === 0 || stopWords.has(token)) {
+      return false;
+    }
+
+    return token.length >= 3 || /\d/.test(token);
   }
 
   private normalizeSearchText(value: string): string {
