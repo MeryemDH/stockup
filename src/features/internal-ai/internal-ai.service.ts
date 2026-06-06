@@ -36,6 +36,9 @@ type RecommendationNode = {
   };
 };
 
+const PRODUCT_SEARCH_CANDIDATE_LIMIT = 50;
+const PRODUCT_SEARCH_RESPONSE_LIMIT = 5;
+
 @Injectable()
 export class InternalAiService {
   constructor(
@@ -65,11 +68,16 @@ export class InternalAiService {
           },
         })),
       },
-      take: 5,
+      take: PRODUCT_SEARCH_CANDIDATE_LIMIT,
       select: this.productSummarySelect(),
     });
 
-    return { products: this.toProductSummaries(products, 5) };
+    return {
+      products: this.toProductSummaries(
+        this.rankProductsBySearchTokens(products, searchTokens),
+        PRODUCT_SEARCH_RESPONSE_LIMIT,
+      ),
+    };
   }
 
   async getProductPrice(
@@ -290,6 +298,48 @@ export class InternalAiService {
       .toLowerCase()
       .replace(/[^\p{L}\p{N}]+/gu, ' ')
       .trim();
+  }
+
+  private rankProductsBySearchTokens(
+    products: ProductWithDisplayName[],
+    tokens: string[],
+  ): ProductWithDisplayName[] {
+    const rankedProducts = products
+      .map((product, index) => {
+        const productName = this.resolveFrenchName(
+          product.displayNameKey.translations,
+        );
+        const normalizedName = this.normalizeSearchText(productName);
+        const matchedTokenCount = tokens.filter((token) =>
+          normalizedName.includes(token),
+        ).length;
+
+        return {
+          product,
+          index,
+          matchedTokenCount,
+          matchesAllTokens: matchedTokenCount === tokens.length,
+        };
+      })
+      .filter((rankedProduct) => rankedProduct.matchedTokenCount > 0);
+
+    if (tokens.length > 1) {
+      const fullMatches = rankedProducts.filter(
+        (rankedProduct) => rankedProduct.matchesAllTokens,
+      );
+
+      if (fullMatches.length > 0) {
+        return fullMatches.map((rankedProduct) => rankedProduct.product);
+      }
+    }
+
+    return rankedProducts
+      .sort(
+        (left, right) =>
+          right.matchedTokenCount - left.matchedTokenCount ||
+          left.index - right.index,
+      )
+      .map((rankedProduct) => rankedProduct.product);
   }
 
   private toProductSummaries(

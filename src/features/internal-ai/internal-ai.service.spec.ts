@@ -61,7 +61,7 @@ describe('InternalAiService', () => {
     expect(databaseService.product.findMany).toHaveBeenCalledWith(
       expect.objectContaining({
         where: expect.objectContaining({ isActive: true }),
-        take: 5,
+        take: 50,
       }),
     );
   });
@@ -91,6 +91,44 @@ describe('InternalAiService', () => {
     expect(terms).not.toContain('9adech');
     expect(terms).not.toContain('soum');
     expect(terms).not.toContain('9adech soum Lait 1L ?');
+  });
+
+  it('search ranks all-token product matches above partial matches', async () => {
+    databaseService.product.findMany.mockResolvedValueOnce([
+      product('p1', 'Huile de Coco Bio'),
+      product('p2', "Masque Capillaire Huile d'Argan"),
+      product('p3', 'Om\u00e9ga 3 Huile de Poisson 1000mg'),
+    ]);
+
+    const response = await service.searchProducts({
+      q: 'b9adech el huile de coco',
+    });
+
+    expect(getSearchContainsTerms()).toEqual(
+      expect.arrayContaining(['huile', 'coco']),
+    );
+    expect(getSearchContainsTerms()).not.toContain('b9adech');
+    expect(getSearchContainsTerms()).not.toContain('el');
+    expect(response.products).toEqual([
+      { id: 'p1', name: 'Huile de Coco Bio' },
+    ]);
+  });
+
+  it('search returns multiple products when a single useful token is ambiguous', async () => {
+    databaseService.product.findMany.mockResolvedValueOnce([
+      product('p1', 'Huile de Coco Bio'),
+      product('p2', "Masque Capillaire Huile d'Argan"),
+      product('p3', 'Om\u00e9ga 3 Huile de Poisson 1000mg'),
+    ]);
+
+    const response = await service.searchProducts({ q: 'b9adech el huile' });
+
+    expect(getSearchContainsTerms()).toEqual(['huile']);
+    expect(response.products).toEqual([
+      { id: 'p1', name: 'Huile de Coco Bio' },
+      { id: 'p2', name: "Masque Capillaire Huile d'Argan" },
+      { id: 'p3', name: 'Om\u00e9ga 3 Huile de Poisson 1000mg' },
+    ]);
   });
 
   it('search removes Tunisian filler tokens and keeps iphone only', async () => {
