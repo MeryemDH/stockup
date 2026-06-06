@@ -65,11 +65,15 @@ export class InternalAiService {
           },
         })),
       },
-      take: 5,
       select: this.productSummarySelect(),
     });
 
-    return { products: this.toProductSummaries(products, 5) };
+    return {
+      products: this.toProductSummaries(
+        this.rankProductsBySearchTokens(products, searchTokens),
+        5,
+      ),
+    };
   }
 
   async getProductPrice(
@@ -232,35 +236,55 @@ export class InternalAiService {
 
   private extractSearchTokens(query: string): string[] {
     const stopWords = new Set([
+      '3andkom',
+      '9adech',
+      'andkom',
+      'b9adech',
+      'bel',
+      'ce',
+      'chnia',
+      'chnowa',
+      'combien',
+      'de',
+      'des',
+      'disponible',
+      'du',
+      'el',
+      'est',
+      'exactement',
+      'fama',
+      'fel',
+      'l',
+      'la',
+      'le',
+      'lel',
+      'les',
+      'mawjoud',
+      'mt3',
+      'mta3',
+      'prix',
+      'que',
       'quel',
       'quelle',
-      'est',
-      'ce',
-      'que',
-      'le',
-      'la',
-      'les',
-      'de',
-      'du',
-      'des',
-      'prix',
-      'disponible',
-      'stock',
-      'combien',
-      'exactement',
-      '9adech',
       'soum',
-      'mawjoud',
-      'fama',
-      '3andkom',
+      'stock',
+      'win',
     ]);
 
     const normalizedQuery = this.normalizeSearchText(query);
     const usefulTokens = normalizedQuery
       .split(/\s+/)
-      .filter((token) => token.length > 0 && !stopWords.has(token));
+      .filter((token) => this.isUsefulSearchToken(token, stopWords));
 
     return usefulTokens.length > 0 ? [...new Set(usefulTokens)] : [query];
+  }
+
+  private isUsefulSearchToken(token: string, stopWords: Set<string>): boolean {
+    if (token.length === 0 || stopWords.has(token)) {
+      return false;
+    }
+
+    return token.length >= 3 || /\d/.test(token);
   }
 
   private normalizeSearchText(value: string): string {
@@ -270,6 +294,48 @@ export class InternalAiService {
       .toLowerCase()
       .replace(/[^\p{L}\p{N}]+/gu, ' ')
       .trim();
+  }
+
+  private rankProductsBySearchTokens(
+    products: ProductWithDisplayName[],
+    tokens: string[],
+  ): ProductWithDisplayName[] {
+    const rankedProducts = products
+      .map((product, index) => {
+        const productName = this.resolveFrenchName(
+          product.displayNameKey.translations,
+        );
+        const normalizedName = this.normalizeSearchText(productName);
+        const matchedTokenCount = tokens.filter((token) =>
+          normalizedName.includes(token),
+        ).length;
+
+        return {
+          product,
+          index,
+          matchedTokenCount,
+          matchesAllTokens: matchedTokenCount === tokens.length,
+        };
+      })
+      .filter((rankedProduct) => rankedProduct.matchedTokenCount > 0);
+
+    if (tokens.length > 1) {
+      const fullMatches = rankedProducts.filter(
+        (rankedProduct) => rankedProduct.matchesAllTokens,
+      );
+
+      if (fullMatches.length > 0) {
+        return fullMatches.map((rankedProduct) => rankedProduct.product);
+      }
+    }
+
+    return rankedProducts
+      .sort(
+        (left, right) =>
+          right.matchedTokenCount - left.matchedTokenCount ||
+          left.index - right.index,
+      )
+      .map((rankedProduct) => rankedProduct.product);
   }
 
   private toProductSummaries(
