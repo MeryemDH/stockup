@@ -36,7 +36,18 @@ type RecommendationNode = {
   };
 };
 
+type RankedProduct = {
+  product: ProductWithDisplayName;
+  index: number;
+  exactTokenMatches: number;
+  containsMatches: number;
+  fuzzyTokenMatches: number;
+  matchedTokenCount: number;
+  matchesAllTokens: boolean;
+};
+
 const PRODUCT_SEARCH_CANDIDATE_LIMIT = 50;
+const PRODUCT_SEARCH_FALLBACK_CANDIDATE_LIMIT = 100;
 const PRODUCT_SEARCH_RESPONSE_LIMIT = 5;
 
 @Injectable()
@@ -71,10 +82,31 @@ export class InternalAiService {
       take: PRODUCT_SEARCH_CANDIDATE_LIMIT,
       select: this.productSummarySelect(),
     });
+    const rankedProducts = this.rankProductsBySearchTokens(
+      products,
+      searchTokens,
+    );
+
+    if (this.hasStrongSearchMatch(rankedProducts, searchTokens)) {
+      return {
+        products: this.toProductSummaries(
+          rankedProducts,
+          PRODUCT_SEARCH_RESPONSE_LIMIT,
+        ),
+      };
+    }
+
+    const fallbackProducts = await this.databaseService.product.findMany({
+      where: {
+        isActive: true,
+      },
+      take: PRODUCT_SEARCH_FALLBACK_CANDIDATE_LIMIT,
+      select: this.productSummarySelect(),
+    });
 
     return {
       products: this.toProductSummaries(
-        this.rankProductsBySearchTokens(products, searchTokens),
+        this.rankProductsBySearchTokens(fallbackProducts, searchTokens),
         PRODUCT_SEARCH_RESPONSE_LIMIT,
       ),
     };
@@ -309,37 +341,158 @@ export class InternalAiService {
         const productName = this.resolveFrenchName(
           product.displayNameKey.translations,
         );
-        const normalizedName = this.normalizeSearchText(productName);
-        const matchedTokenCount = tokens.filter((token) =>
-          normalizedName.includes(token),
-        ).length;
+        const score = this.scoreProductSearchMatch(productName, tokens);
 
         return {
           product,
           index,
-          matchedTokenCount,
-          matchesAllTokens: matchedTokenCount === tokens.length,
+          ...score,
         };
       })
       .filter((rankedProduct) => rankedProduct.matchedTokenCount > 0);
 
-    if (tokens.length > 1) {
-      const fullMatches = rankedProducts.filter(
-        (rankedProduct) => rankedProduct.matchesAllTokens,
+    const fullMatches = rankedProducts.filter(
+      (rankedProduct) => rankedProduct.matchesAllTokens,
+    );
+
+    if (fullMatches.length > 0) {
+      return this.sortRankedProducts(fullMatches).map(
+        (rankedProduct) => rankedProduct.product,
+      );
+    }
+
+    return this.sortRankedProducts(rankedProducts).map(
+      (rankedProduct) => rankedProduct.product,
+    );
+  }
+
+  private hasStrongSearchMatch(
+    products: ProductWithDisplayName[],
+    tokens: string[],
+  ): boolean {
+    if (products.length === 0) {
+      return false;
+    }
+
+    if (tokens.length <= 1) {
+      return true;
+    }
+
+    return products.some((product) => {
+      const productName = this.resolveFrenchName(
+        product.displayNameKey.translations,
       );
 
-      if (fullMatches.length > 0) {
-        return fullMatches.map((rankedProduct) => rankedProduct.product);
+      return this.scoreProductSearchMatch(productName, tokens).matchesAllTokens;
+    });
+  }
+
+  private scoreProductSearchMatch(productName: string, tokens: string[]) {
+    const normalizedName = this.normalizeSearchText(productName);
+    const productTokens = normalizedName
+      .split(/\s+/)
+      .filter((token) => token.length > 0);
+
+    return tokens.reduce(
+      (score, token) => {
+        const exactMatch = productTokens.includes(token);
+        const containsMatch =
+          !exactMatch &&
+          (normalizedName.includes(token) ||
+            productTokens.some((productToken) => productToken.includes(token)));
+        const fuzzyMatch =
+          !exactMatch &&
+          !containsMatch &&
+          this.isFuzzySearchToken(token) &&
+          productTokens.some((productToken) =>
+            this.fuzzyTokensMatch(token, productToken),
+          );
+
+        if (exactMatch || containsMatch || fuzzyMatch) {
+          score.matchedTokenCount += 1;
+        }
+
+        if (exactMatch) {
+          score.exactTokenMatches += 1;
+        }
+
+        if (containsMatch) {
+          score.containsMatches += 1;
+        }
+
+        if (fuzzyMatch) {
+          score.fuzzyTokenMatches += 1;
+        }
+
+        score.matchesAllTokens = score.matchedTokenCount === tokens.length;
+
+        return score;
+      },
+      {
+        exactTokenMatches: 0,
+        containsMatches: 0,
+        fuzzyTokenMatches: 0,
+        matchedTokenCount: 0,
+        matchesAllTokens: false,
+      },
+    );
+  }
+
+  private sortRankedProducts(products: RankedProduct[]): RankedProduct[] {
+    return [...products].sort(
+      (left, right) =>
+        right.exactTokenMatches - left.exactTokenMatches ||
+        right.containsMatches - left.containsMatches ||
+        right.fuzzyTokenMatches - left.fuzzyTokenMatches ||
+        right.matchedTokenCount - left.matchedTokenCount ||
+        left.index - right.index,
+    );
+  }
+
+  private isFuzzySearchToken(token: string): boolean {
+    return /^[\p{L}]+$/u.test(token) && token.length >= 5;
+  }
+
+  private fuzzyTokensMatch(token: string, productToken: string): boolean {
+    if (!this.isFuzzySearchToken(productToken)) {
+      return false;
+    }
+
+    return (
+      this.levenshteinDistance(token, productToken) <=
+      this.maxFuzzyDistance(token)
+    );
+  }
+
+  private maxFuzzyDistance(token: string): number {
+    return token.length >= 7 ? 2 : 1;
+  }
+
+  private levenshteinDistance(left: string, right: string): number {
+    const distances = Array.from(
+      { length: right.length + 1 },
+      (_, index) => index,
+    );
+
+    for (let leftIndex = 1; leftIndex <= left.length; leftIndex += 1) {
+      let previousDiagonal = distances[0];
+      distances[0] = leftIndex;
+
+      for (let rightIndex = 1; rightIndex <= right.length; rightIndex += 1) {
+        const previousAbove = distances[rightIndex];
+        const substitutionCost =
+          left[leftIndex - 1] === right[rightIndex - 1] ? 0 : 1;
+
+        distances[rightIndex] = Math.min(
+          distances[rightIndex] + 1,
+          distances[rightIndex - 1] + 1,
+          previousDiagonal + substitutionCost,
+        );
+        previousDiagonal = previousAbove;
       }
     }
 
-    return rankedProducts
-      .sort(
-        (left, right) =>
-          right.matchedTokenCount - left.matchedTokenCount ||
-          left.index - right.index,
-      )
-      .map((rankedProduct) => rankedProduct.product);
+    return distances[right.length];
   }
 
   private toProductSummaries(
