@@ -13,7 +13,7 @@ import { RecommendationModule } from '../recommendation/recommendation.module';
 /* -------------------------------------------------------------------------- */
 
 @Module({
-  imports: [DatabaseModule,RecommendationModule],
+  imports: [DatabaseModule, RecommendationModule],
   controllers: [InteractionController],
   providers: [InteractionService],
   exports: [InteractionService],

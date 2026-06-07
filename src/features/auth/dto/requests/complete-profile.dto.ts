@@ -3,7 +3,7 @@
 /* ************************************************************************** */
 
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsString, Matches, IsUrl} from 'class-validator';
+import { IsNotEmpty, IsString, Matches, IsUrl } from 'class-validator';
 import { VALIDATION_MESSAGES, POSTAL_CODE_REGEX } from 'src/utils/constants';
 
 /* -------------------------------------------------------------------------- */
@@ -54,5 +54,4 @@ export class CompleteProfileBodyDto {
   @IsNotEmpty({ message: VALIDATION_MESSAGES.mapsUrl.required })
   @IsUrl({}, { message: VALIDATION_MESSAGES.mapsUrl.invalid })
   mapsUrl?: string;
-
 }

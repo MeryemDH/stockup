@@ -36,6 +36,9 @@ export class ProfileResponseDto {
   legalDocumentUrl?: string;
 
   @ApiPropertyOptional()
+  userImageUrl?: string;
+
+  @ApiPropertyOptional()
   legalVerificationStatus?: string;
 
   @ApiProperty()

@@ -4,6 +4,8 @@
 
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { EventEmitterModule } from '@nestjs/event-emitter';
+import { ScheduleModule } from '@nestjs/schedule';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from '../features/auth/auth.module';
@@ -28,6 +30,12 @@ import { SettingsModule } from 'src/features/settings/settings.module';
 import { DashboardModule } from 'src/features/dashboard/dashboard.module';
 import { InteractionModule } from 'src/features/interaction/interaction.module';
 import { RecommendationModule } from 'src/features/recommendation/recommendation.module';
+import { NotificationsModule } from 'src/features/notifications/notifications.module';
+import { CustomNotificationsModule } from 'src/features/custom-notifications/custom-notifications.module';
+import { FavoritesModule } from 'src/features/favorites/favorites.module';
+import { SuggestedProductsModule } from 'src/features/suggested-products/suggested-products.module';
+import { InternalAiModule } from 'src/features/internal-ai/internal-ai.module';
+import { AiModule } from 'src/features/ai/ai.module';
 
 /* -------------------------------------------------------------------------- */
 /*                                 App Module                                  */
@@ -54,6 +62,9 @@ import { RecommendationModule } from 'src/features/recommendation/recommendation
       envFilePath: `.env.${process.env.NODE_ENV || 'development'}`,
       load: [databaseConfig, authConfig, twilioConfig],
     }),
+
+    EventEmitterModule.forRoot({ wildcard: false, delimiter: '.' }),
+    ScheduleModule.forRoot(),
     DatabaseModule,
     AuthModule,
     ProductModule,
@@ -70,7 +81,12 @@ import { RecommendationModule } from 'src/features/recommendation/recommendation
     DashboardModule,
     InteractionModule,
     RecommendationModule,
-    
+    NotificationsModule,
+    CustomNotificationsModule,
+    FavoritesModule,
+    SuggestedProductsModule,
+    InternalAiModule,
+    AiModule,
   ],
 
   /* ------------------------------------------------------------------------ */

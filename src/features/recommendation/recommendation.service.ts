@@ -79,22 +79,25 @@ export class RecommendationService {
     // Merge all recommendation scores
     const allScores = [...userBasedScores, ...frequentlyReorderedScores];
 
-    // Delete old recommendations before saving new ones
-    await this.databaseService.recommendation.deleteMany({
-      where: {
-        userId,
-        reason: {
-          in: ['USER_BASED_CF', 'FREQUENTLY_REORDERED'],
-        },
-      },
-    });
+    const reasonsToRecompute = ['USER_BASED_CF', 'FREQUENTLY_REORDERED'];
 
-    // Stop if there are no recommendations
+    // If there are no scores, delete old recommendations and stop
     if (allScores.length === 0) {
+      await this.databaseService.recommendation.deleteMany({
+        where: {
+          userId,
+          reason: {
+            in: reasonsToRecompute,
+          },
+        },
+      });
+
       return;
     }
 
-    const candidateProductIds = allScores.map((item) => item.productId);
+    const candidateProductIds = [
+      ...new Set(allScores.map((item) => item.productId)),
+    ];
 
     // Keep only active products
     const activeProducts = await this.databaseService.product.findMany({
@@ -117,21 +120,46 @@ export class RecommendationService {
       activeProductIds.has(item.productId),
     );
 
-    // Save recommendations in database
-    await Promise.all(
-      activeScores.map((item) =>
-        this.databaseService.recommendation.create({
-          data: {
-            userId,
-            productId: item.productId,
-            score: item.score,
-            reason: item.reason,
-          },
-        }),
-      ),
-    );
-  }
+    // Deduplicate by productId + reason
+    const uniqueScoresMap = new Map<string, (typeof activeScores)[number]>();
 
+    for (const item of activeScores) {
+      const key = `${item.productId}:${item.reason}`;
+      const existing = uniqueScoresMap.get(key);
+
+      if (!existing || item.score > existing.score) {
+        uniqueScoresMap.set(key, item);
+      }
+    }
+
+    const uniqueScores = Array.from(uniqueScoresMap.values());
+
+    // Delete old recommendations and insert new ones safely
+    await this.databaseService.$transaction(async (tx) => {
+      await tx.recommendation.deleteMany({
+        where: {
+          userId,
+          reason: {
+            in: reasonsToRecompute,
+          },
+        },
+      });
+
+      if (uniqueScores.length === 0) {
+        return;
+      }
+
+      await tx.recommendation.createMany({
+        data: uniqueScores.map((item) => ({
+          userId,
+          productId: item.productId,
+          score: item.score,
+          reason: item.reason,
+        })),
+        skipDuplicates: true,
+      });
+    });
+  }
   /* ------------------------------------------------------------------------ */
   /*                         Find My Recommendations                           */
   /* ------------------------------------------------------------------------ */
@@ -193,8 +221,6 @@ export class RecommendationService {
     const page = query.page ?? 1;
     const limit = query.limit ?? 10;
     const skip = (page - 1) * limit;
-
-   
 
     const select = buildRecommendationSelect();
 
@@ -515,6 +541,7 @@ export class RecommendationService {
       stockStatus: product.stockStatus,
       price: product.price,
       stock: product.stock,
+      saleUnit: product.saleUnit,
       isActive: product.isActive,
       createdAt: product.createdAt,
       updatedAt: product.updatedAt,
@@ -629,5 +656,12 @@ export class RecommendationService {
       })),
       topN,
     );
+  }
+  /* -------------------------------------------------------------------------- */
+  /*                    Recalculate Recommendations For User                    */
+  /* -------------------------------------------------------------------------- */
+
+  async recalculateForUser(userId: string): Promise<void> {
+    await this.compute(userId);
   }
 }

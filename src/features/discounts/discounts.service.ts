@@ -1,7 +1,10 @@
 /* ************************************************************************ */
 /*                                Dependencies                              */
 /* ************************************************************************ */
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
+import { Cron, CronExpression } from '@nestjs/schedule';
+import { EventEmitter2 } from '@nestjs/event-emitter';
+import { NOTIFICATION_EVENTS } from '../notifications/constants/notification-events.constant';
 import { AppException } from 'src/common/exceptions/app.exception';
 import { DiscountType, LanguageCode, DiscountStatus } from 'src/utils/enums';
 import { DatabaseService } from 'src/database/database.service';
@@ -32,9 +35,12 @@ import { GetMobileQueryDto } from 'src/common/dto/requests/get-mobile-query.dto'
 /* -------------------------------------------------------------------------- */
 @Injectable()
 export class DiscountsService {
+  private readonly logger = new Logger(DiscountsService.name);
+
   constructor(
     private readonly databaseService: DatabaseService,
     private readonly i18nService: I18nService,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   /** **************************************create************************************** */
@@ -44,7 +50,10 @@ export class DiscountsService {
     userId: string,
   ): Promise<CreateDiscountResponseDto> {
     this.validateDiscount(dto.discountType, dto.discountValue);
-    this.validateDates(dto.startDate, dto.endDate);
+    this.validateDates(
+      this.toStartOfDay(dto.startDate),
+      this.toEndOfDay(dto.endDate),
+    );
     await this.validateProductIds(
       dto.productIds,
       undefined,
@@ -65,8 +74,8 @@ export class DiscountsService {
         name: dto.name,
         discountType: dto.discountType,
         discountValue: dto.discountValue,
-        startDate: new Date(dto.startDate),
-        endDate: new Date(dto.endDate),
+        startDate: this.toStartOfDay(dto.startDate),
+        endDate: this.toEndOfDay(dto.endDate),
         createdById: userId,
         createdAt: new Date(),
         products: {
@@ -104,34 +113,6 @@ export class DiscountsService {
         take: limit,
       }),
       this.databaseService.discount.count({ where }),
-      this.databaseService.category.findMany({
-        where: {
-          products: {
-            some: {
-              isActive: true,
-              Discounts: {
-                some: {
-                  discount: {
-                    startDate: { lte: now },
-                    endDate: { gte: now },
-                  },
-                },
-              },
-            },
-          },
-        },
-        select: {
-          id: true,
-          displayNameKey: {
-            select: {
-              id: true,
-              translations: {
-                select: { id: true, text: true, language: true },
-              },
-            },
-          },
-        },
-      }),
     ]);
 
     return {
@@ -213,8 +194,8 @@ export class DiscountsService {
     }
     if (dto.startDate || dto.endDate) {
       this.validateDates(
-        dto.startDate ? new Date(dto.startDate) : existing.startDate,
-        dto.endDate ? new Date(dto.endDate) : existing.endDate,
+        dto.startDate ? this.toStartOfDay(dto.startDate) : existing.startDate,
+        dto.endDate ? this.toEndOfDay(dto.endDate) : existing.endDate,
         !!dto.startDate,
       );
     }
@@ -260,8 +241,8 @@ export class DiscountsService {
           ...(dto.discountValue !== undefined && {
             discountValue: dto.discountValue,
           }),
-          ...(dto.startDate && { startDate: new Date(dto.startDate) }),
-          ...(dto.endDate && { endDate: new Date(dto.endDate) }),
+          ...(dto.startDate && { startDate: this.toStartOfDay(dto.startDate) }),
+          ...(dto.endDate && { endDate: this.toEndOfDay(dto.endDate) }),
           updatedById: userId,
           updatedAt: new Date(),
         },
@@ -448,6 +429,64 @@ export class DiscountsService {
     }
   }
 
+  /* ─── Cron: notify customers when a discount becomes active ─────────────── */
+  @Cron(CronExpression.EVERY_MINUTE)
+  async dispatchPromotionNotifications(): Promise<void> {
+    try {
+      const now = new Date();
+      const due = await this.databaseService.discount.findMany({
+        where: {
+          notificationSent: false,
+          startDate: { lte: now },
+          endDate: { gte: now },
+        },
+        select: {
+          id: true,
+          name: true,
+          discountValue: true,
+          discountType: true,
+        },
+      });
+
+      for (const discount of due) {
+        this.eventEmitter.emit(NOTIFICATION_EVENTS.PROMOTION, {
+          discountId: discount.id,
+          discountName: discount.name,
+          discountValue: discount.discountValue,
+          discountType: discount.discountType,
+        });
+
+        await this.databaseService.discount.update({
+          where: { id: discount.id },
+          data: { notificationSent: true },
+        });
+
+        this.logger.log(
+          `Promotion notification dispatched for discount "${discount.name}"`,
+        );
+      }
+    } catch (err) {
+      this.logger.warn(
+        'dispatchPromotionNotifications skipped — error',
+        err instanceof Error ? err.message : err,
+      );
+    }
+  }
+
+  /* ─── Date helpers ──────────────────────────────────────────────────────── */
+
+  private toStartOfDay(dateStr: string | Date): Date {
+    const iso = typeof dateStr === 'string' ? dateStr : dateStr.toISOString();
+    const [year, month, day] = iso.slice(0, 10).split('-').map(Number);
+    return new Date(Date.UTC(year, month - 1, day, 0, 0, 0, 0));
+  }
+
+  private toEndOfDay(dateStr: string | Date): Date {
+    const iso = typeof dateStr === 'string' ? dateStr : dateStr.toISOString();
+    const [year, month, day] = iso.slice(0, 10).split('-').map(Number);
+    return new Date(Date.UTC(year, month - 1, day, 23, 59, 59, 999));
+  }
+
   /* ----------------------------Format--------------------------------------- */
   private formatDiscount(
     promo: DiscountWithProducts,
@@ -479,6 +518,7 @@ export class DiscountsService {
             undefined,
           price: p.product.price,
           stockStatus: p.product.stockStatus,
+          saleUnit: p.product.saleUnit,
           stock: p.product.stock,
           maxQuantityPerOrder: p.product.maxQuantityPerOrder ?? null,
           images: p.product.images.map(({ cloudinaryId, url, order }) => ({
@@ -542,6 +582,7 @@ export class DiscountsService {
         )!,
         price: p.product.price,
         stockStatus: p.product.stockStatus,
+        saleUnit: p.product.saleUnit,
         stock: p.product.stock,
         maxQuantityPerOrder: p.product.maxQuantityPerOrder ?? null,
         images: p.product.images.map(({ cloudinaryId, url, order }) => ({

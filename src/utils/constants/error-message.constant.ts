@@ -299,6 +299,11 @@ export const ERRORS = {
       status: HttpStatus.FORBIDDEN,
       message: 'Cannot modify or delete an ADMIN user',
     },
+    cannotModifySelf: {
+      code: 6006,
+      status: HttpStatus.FORBIDDEN,
+      message: 'You cannot modify or delete your own account',
+    },
   },
   Discount: {
     invalidPercentage: {
@@ -423,7 +428,7 @@ export const ERRORS = {
   customNotification: {
     notFound: {
       code: 10000,
-      message: 'Custom notification not found',
+      message: 'one or more custom notification not found',
       status: HttpStatus.NOT_FOUND,
     },
     cannotEditSent: {
@@ -464,6 +469,28 @@ export const ERRORS = {
       code: 13000,
       message: 'No interactions found to compute recommendations',
       status: HttpStatus.BAD_REQUEST,
+    },
+  },
+  /* ── Favorite (15xxx) ───────────────────────────────────────── */
+  favorite: {
+    productNotFound: {
+      code: 15000,
+      message: 'Product not found',
+      status: HttpStatus.NOT_FOUND,
+    },
+    notFound: {
+      code: 15001,
+      message: 'Favorite not found',
+      status: HttpStatus.NOT_FOUND,
+    },
+  },
+
+  /* ── suggestedProduct (14xxx) ───────────────────────────────────── */
+  suggestedProduct: {
+    notFound: {
+      code: 14000,
+      message: 'Suggested product not found',
+      status: HttpStatus.NOT_FOUND,
     },
   },
 } as const satisfies Record<string, Record<string, Error>>;

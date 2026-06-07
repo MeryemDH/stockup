@@ -18,6 +18,8 @@ export class CartItemProductResponseDto {
   @ApiProperty() images!: ProductImageDto[];
   @ApiProperty() originalPrice!: number;
   @ApiProperty() stock!: number;
+  @ApiProperty({ nullable: true })
+  saleUnit!: string | null;
   @ApiProperty({ nullable: true, type: Number }) maxQuantityPerOrder!:
     | number
     | null;

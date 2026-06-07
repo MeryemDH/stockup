@@ -26,6 +26,7 @@ export const buildRecommendationSelect = () =>
         price: true,
         stock: true,
         stockStatus: true,
+        saleUnit: true,
         isActive: true,
         createdAt: true,
         updatedAt: true,

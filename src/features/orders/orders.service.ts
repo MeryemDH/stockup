@@ -2,6 +2,7 @@
 /*                                Dependencies                                */
 /* ************************************************************************** */
 import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { DatabaseService } from 'src/database/database.service';
 import { I18nService } from 'src/common/modules/i18n/i18n.service';
 import { AppException } from 'src/common/exceptions/app.exception';
@@ -50,7 +51,9 @@ import {
   buildCursorPageInfo,
   buildPageInfo,
 } from 'src/utils/helpers/build-page-info.helper';
-
+import { RECOMMENDATION_EVENTS } from '../recommendation/events/recommendation.events';
+import { NOTIFICATION_EVENTS } from '../notifications/constants/notification-events.constant';
+import { OrderStatus } from '@prisma/client';
 /* -------------------------------------------------------------------------- */
 /*                              Orders Service                                */
 /* -------------------------------------------------------------------------- */
@@ -60,6 +63,7 @@ export class OrdersService {
     private readonly databaseService: DatabaseService,
     private readonly i18nService: I18nService,
     private readonly settingsService: SettingsService,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
   /*******************************createOrder*********************************** */
   async createOrder(
@@ -151,6 +155,32 @@ export class OrdersService {
       return created;
     });
 
+    this.eventEmitter.emit(NOTIFICATION_EVENTS.ORDER_PLACED, {
+      userId,
+      orderNumber: order.orderNumber,
+      totalAmount: order.totalAmount,
+    });
+    this.eventEmitter.emit(NOTIFICATION_EVENTS.NEW_ORDER, {
+      customerId: userId,
+      orderNumber: order.orderNumber,
+      totalAmount: order.totalAmount,
+    });
+
+    // Emit stock alerts for products whose level dropped after this order
+    for (const l of lineItems) {
+      const newStock = l.currentStock - l.quantity;
+      if (newStock <= 0) {
+        this.eventEmitter.emit(NOTIFICATION_EVENTS.OUT_OF_STOCK, {
+          productId: l.productId,
+        });
+      } else if (newStock <= l.lowStockThreshold) {
+        this.eventEmitter.emit(NOTIFICATION_EVENTS.LOW_STOCK, {
+          productId: l.productId,
+          stock: newStock,
+        });
+      }
+    }
+
     return this.formatOrder(order, lang);
   }
 
@@ -158,10 +188,11 @@ export class OrdersService {
   async updateOrderStatus(
     orderId: string,
     dto: UpdateOrderStatusDto,
+    callerId: string,
   ): Promise<UpdateOrderStatusResponseDto> {
     const existing = await this.databaseService.order.findUnique({
       where: { id: orderId },
-      select: { id: true },
+      select: { id: true, userId: true, orderNumber: true },
     });
 
     if (!existing) throw new AppException(ERRORS.order.notFound);
@@ -173,11 +204,22 @@ export class OrdersService {
         select: { id: true, orderNumber: true, status: true, updatedAt: true },
       });
       await tx.orderStatusHistory.create({
-        data: { orderId, status: dto.status },
+        data: { orderId, status: dto.status, changedById: callerId },
       });
       return order;
     });
 
+    this.eventEmitter.emit(NOTIFICATION_EVENTS.ORDER_STATUS_CHANGED, {
+      userId: existing.userId,
+      orderNumber: existing.orderNumber,
+      newStatus: dto.status,
+    });
+    if (dto.status === OrderStatus.CONFIRMED) {
+      await this.eventEmitter.emitAsync(RECOMMENDATION_EVENTS.ORDER_CONFIRMED, {
+        userId: existing.userId,
+        orderId: existing.id,
+      });
+    }
     return updated;
   }
 
@@ -393,6 +435,7 @@ export class OrdersService {
       username: order.user.username,
       isVerified: order.user.isVerified,
       phoneNumber: order.user.profile?.phoneNumber ?? '',
+      userImageUrl: order.user.profile?.userImageUrl ?? '',
       shopName: order.user.profile?.shopName ?? null,
       address: order.user.profile?.address ?? null,
       mapsUrl: order.user.profile?.mapsUrl ?? null,
@@ -421,15 +464,20 @@ export class OrdersService {
     tx: Parameters<Parameters<DatabaseService['$transaction']>[0]>[0],
   ): Promise<string> {
     const year = new Date().getFullYear();
-    const count = await tx.order.count({
-      where: {
-        createdAt: {
-          gte: new Date(`${year}-01-01`),
-          lt: new Date(`${year + 1}-01-01`),
-        },
-      },
+    const prefix = `#ORD-${year}-`;
+
+    // Use MAX over existing sequence numbers so deletions never cause collisions.
+    const orders = await tx.order.findMany({
+      where: { orderNumber: { startsWith: prefix } },
+      select: { orderNumber: true },
     });
-    return `#ORD-${year}-${String(count + 1).padStart(3, '0')}`;
+
+    const maxSeq = orders.reduce((max, { orderNumber }) => {
+      const n = parseInt(orderNumber.slice(prefix.length), 10);
+      return Number.isFinite(n) ? Math.max(max, n) : max;
+    }, 0);
+
+    return `${prefix}${String(maxSeq + 1).padStart(3, '0')}`;
   }
 
   private async buildLineItems(cartItems: CartItemWithProduct[]) {

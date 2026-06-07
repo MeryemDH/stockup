@@ -3,6 +3,9 @@
 /node_modules
 /build
 
+# Auto-generated
+swagger.json
+
 # Logs
 logs
 *.log
