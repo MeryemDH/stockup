@@ -131,8 +131,86 @@ describe('InternalAiService', () => {
     ]);
   });
 
+  it('search fuzzy matches Tropico when query has tropici typo', async () => {
+    databaseService.product.findMany
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([
+        product('p1', 'Tropico 1L'),
+        product('p2', 'Jus Kids'),
+        product('p3', 'Rand 25p'),
+      ]);
+
+    const response = await service.searchProducts({
+      q: 'b9adech tropici 1l',
+    });
+
+    expect(getSearchContainsTerms()).toEqual(
+      expect.arrayContaining(['tropici', '1l']),
+    );
+    expect(databaseService.product.findMany).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        where: { isActive: true },
+        take: 100,
+      }),
+    );
+    expect(response.products).toEqual([{ id: 'p1', name: 'Tropico 1L' }]);
+  });
+
+  it('search fuzzy matches Tropico when query has tropco typo', async () => {
+    databaseService.product.findMany
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([
+        product('p1', 'Tropico 1L'),
+        product('p2', 'Jus Kids'),
+        product('p3', 'Rand 25p'),
+      ]);
+
+    const response = await service.searchProducts({
+      q: 'b9adech tropco 1l',
+    });
+
+    expect(response.products).toEqual([{ id: 'p1', name: 'Tropico 1L' }]);
+  });
+
+  it('search exact Tropico query still resolves Tropico 1L', async () => {
+    databaseService.product.findMany.mockResolvedValueOnce([
+      product('p1', 'Tropico 1L'),
+      product('p2', 'Tropico Canette'),
+      product('p3', 'Jus Kids'),
+    ]);
+
+    const response = await service.searchProducts({
+      q: 'Quel est le prix de Tropico 1L ?',
+    });
+
+    expect(getSearchContainsTerms()).toEqual(
+      expect.arrayContaining(['tropico', '1l']),
+    );
+    expect(response.products).toEqual([{ id: 'p1', name: 'Tropico 1L' }]);
+    expect(databaseService.product.findMany).toHaveBeenCalledTimes(1);
+  });
+
+  it('short tokens are not fuzzy matched against unrelated products', async () => {
+    databaseService.product.findMany
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([
+        product('p1', 'Coq 500g'),
+        product('p2', 'Jus Kids'),
+        product('p3', 'Rand 25p'),
+      ]);
+
+    const response = await service.searchProducts({ q: 'coc' });
+
+    expect(response).toEqual({ products: [] });
+  });
+
   it('search removes Tunisian filler tokens and keeps iphone only', async () => {
-    databaseService.product.findMany.mockResolvedValueOnce([]);
+    databaseService.product.findMany
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([
+        product('p1', 'Gel Lavant Intime pH \u00c9quilibr\u00e9'),
+        product('p2', "D\u00e9odorant Pierre d'Alun Naturel"),
+      ]);
 
     const response = await service.searchProducts({ q: 'b9adech el iphone' });
 
@@ -297,7 +375,10 @@ describe('InternalAiService', () => {
   });
 
   function getSearchContainsTerms(): string[] {
-    const call = databaseService.product.findMany.mock.calls.at(-1)?.[0];
+    const call = databaseService.product.findMany.mock.calls
+      .map(([args]) => args)
+      .reverse()
+      .find((args) => args.where?.OR);
 
     return call.where.OR.map(
       (condition: {
