@@ -107,14 +107,26 @@ export function MonthView({
             <div
               key={key}
               onClick={() => onDateClick(day)}
-              className={`min-h-25 border-b border-r border-border/20 p-1.5 cursor-pointer transition-colors hover:bg-muted/20 overflow-hidden${!inMonth ? ' opacity-30' : ''}`}
+              className={`min-h-25 border-b border-r border-border/20 p-1.5 cursor-pointer transition-colors hover:bg-(--muted)/20 overflow-hidden${!inMonth ? ' opacity-30' : ''}`}
             >
-              <div className="flex items-center justify-between mb-1">
-                <span
-                  className={`text-xs font-medium w-6 h-6 flex items-center justify-center rounded-full${today ? ' bg-primary text-primary-foreground' : ''}`}
-                >
-                  {format(day, 'd')}
-                </span>
+              <div className="flex items-start justify-between mb-1">
+                <div className="flex flex-col items-center gap-0.5">
+                  <span
+                    className={`text-xs font-medium w-6 h-6 flex items-center justify-center rounded-full${today ? ' bg-(--primary) text-(--primary-foreground)' : ''}`}
+                  >
+                    {format(day, 'd')}
+                  </span>
+                  {today && (
+                    <span className="text-[9px] font-semibold text-(--primary) leading-none">
+                      {i18n.t('calendar.today')}
+                    </span>
+                  )}
+                </div>
+                {dayEvents.length > 0 && (
+                  <span className="text-[9px] font-semibold bg-(--primary)/15 text-(--primary) rounded-full px-1.5 py-0.5 leading-none">
+                    {dayEvents.length}
+                  </span>
+                )}
               </div>
               <div className="space-y-0.5">
                 {dayEvents.slice(0, maxShow).map((evt) => {
@@ -146,7 +158,7 @@ export function MonthView({
                       e.stopPropagation();
                       onMoreClick(day);
                     }}
-                    className="text-[10px] text-muted-foreground pl-1 hover:text-foreground transition-colors"
+                    className="text-[10px] text-(--muted-foreground) pl-1 hover:text-(--foreground) transition-colors"
                   >
                     +{dayEvents.length - maxShow} {i18n.t('calendar.more')}
                   </button>

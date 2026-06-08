@@ -735,3 +735,16 @@ button {
 .fc .fc-popover-close {
   color: var(--muted-foreground);
 }
+
+/* ── Analytics responsive grid ─────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .analytics-row-grid {
+    grid-template-columns: 1fr 1fr !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .analytics-row-grid {
+    grid-template-columns: 1fr !important;
+  }
+}

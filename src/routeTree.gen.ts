@@ -18,6 +18,7 @@ import { Route as PrivateImport } from './routes/_private'
 import { Route as IndexImport } from './routes/index'
 import { Route as PublicUnauthorizedIndexImport } from './routes/_public/unauthorized/index'
 import { Route as PublicNotFoundIndexImport } from './routes/_public/not-found/index'
+import { Route as PrivateTrackingAnalyticsIndexImport } from './routes/_private/tracking-analytics/index'
 import { Route as PrivateSuggestedProductsIndexImport } from './routes/_private/suggested-products/index'
 import { Route as PrivateProfileIndexImport } from './routes/_private/profile/index'
 import { Route as PrivateProductsIndexImport } from './routes/_private/products/index'
@@ -72,6 +73,17 @@ const PublicNotFoundIndexRoute = PublicNotFoundIndexImport.update({
   path: '/not-found/',
   getParentRoute: () => PublicRoute,
 } as any)
+
+const PrivateTrackingAnalyticsIndexRoute =
+  PrivateTrackingAnalyticsIndexImport.update({
+    id: '/tracking-analytics/',
+    path: '/tracking-analytics/',
+    getParentRoute: () => PrivateRoute,
+  } as any).lazy(() =>
+    import('./routes/_private/tracking-analytics/index.lazy').then(
+      (d) => d.Route,
+    ),
+  )
 
 const PrivateSuggestedProductsIndexRoute =
   PrivateSuggestedProductsIndexImport.update({
@@ -351,6 +363,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PrivateSuggestedProductsIndexImport
       parentRoute: typeof PrivateImport
     }
+    '/_private/tracking-analytics/': {
+      id: '/_private/tracking-analytics/'
+      path: '/tracking-analytics'
+      fullPath: '/tracking-analytics'
+      preLoaderRoute: typeof PrivateTrackingAnalyticsIndexImport
+      parentRoute: typeof PrivateImport
+    }
     '/_public/not-found/': {
       id: '/_public/not-found/'
       path: '/not-found'
@@ -438,6 +457,7 @@ interface PrivateRouteChildren {
   PrivateProductsIndexRoute: typeof PrivateProductsIndexRoute
   PrivateProfileIndexRoute: typeof PrivateProfileIndexRoute
   PrivateSuggestedProductsIndexRoute: typeof PrivateSuggestedProductsIndexRoute
+  PrivateTrackingAnalyticsIndexRoute: typeof PrivateTrackingAnalyticsIndexRoute
   PrivateCustomersCustomerIdIndexRoute: typeof PrivateCustomersCustomerIdIndexRoute
   PrivateDashboardActivityIndexRoute: typeof PrivateDashboardActivityIndexRoute
   PrivateInternalUsersUserIdIndexRoute: typeof PrivateInternalUsersUserIdIndexRoute
@@ -457,6 +477,7 @@ const PrivateRouteChildren: PrivateRouteChildren = {
   PrivateProductsIndexRoute: PrivateProductsIndexRoute,
   PrivateProfileIndexRoute: PrivateProfileIndexRoute,
   PrivateSuggestedProductsIndexRoute: PrivateSuggestedProductsIndexRoute,
+  PrivateTrackingAnalyticsIndexRoute: PrivateTrackingAnalyticsIndexRoute,
   PrivateCustomersCustomerIdIndexRoute: PrivateCustomersCustomerIdIndexRoute,
   PrivateDashboardActivityIndexRoute: PrivateDashboardActivityIndexRoute,
   PrivateInternalUsersUserIdIndexRoute: PrivateInternalUsersUserIdIndexRoute,
@@ -502,6 +523,7 @@ export interface FileRoutesByFullPath {
   '/products': typeof PrivateProductsIndexRoute
   '/profile': typeof PrivateProfileIndexRoute
   '/suggested-products': typeof PrivateSuggestedProductsIndexRoute
+  '/tracking-analytics': typeof PrivateTrackingAnalyticsIndexRoute
   '/not-found': typeof PublicNotFoundIndexRoute
   '/unauthorized': typeof PublicUnauthorizedIndexRoute
   '/customers/$customerId': typeof PrivateCustomersCustomerIdIndexRoute
@@ -528,6 +550,7 @@ export interface FileRoutesByTo {
   '/products': typeof PrivateProductsIndexRoute
   '/profile': typeof PrivateProfileIndexRoute
   '/suggested-products': typeof PrivateSuggestedProductsIndexRoute
+  '/tracking-analytics': typeof PrivateTrackingAnalyticsIndexRoute
   '/not-found': typeof PublicNotFoundIndexRoute
   '/unauthorized': typeof PublicUnauthorizedIndexRoute
   '/customers/$customerId': typeof PrivateCustomersCustomerIdIndexRoute
@@ -556,6 +579,7 @@ export interface FileRoutesById {
   '/_private/products/': typeof PrivateProductsIndexRoute
   '/_private/profile/': typeof PrivateProfileIndexRoute
   '/_private/suggested-products/': typeof PrivateSuggestedProductsIndexRoute
+  '/_private/tracking-analytics/': typeof PrivateTrackingAnalyticsIndexRoute
   '/_public/not-found/': typeof PublicNotFoundIndexRoute
   '/_public/unauthorized/': typeof PublicUnauthorizedIndexRoute
   '/_private/customers/$customerId/': typeof PrivateCustomersCustomerIdIndexRoute
@@ -584,6 +608,7 @@ export interface FileRouteTypes {
     | '/products'
     | '/profile'
     | '/suggested-products'
+    | '/tracking-analytics'
     | '/not-found'
     | '/unauthorized'
     | '/customers/$customerId'
@@ -609,6 +634,7 @@ export interface FileRouteTypes {
     | '/products'
     | '/profile'
     | '/suggested-products'
+    | '/tracking-analytics'
     | '/not-found'
     | '/unauthorized'
     | '/customers/$customerId'
@@ -635,6 +661,7 @@ export interface FileRouteTypes {
     | '/_private/products/'
     | '/_private/profile/'
     | '/_private/suggested-products/'
+    | '/_private/tracking-analytics/'
     | '/_public/not-found/'
     | '/_public/unauthorized/'
     | '/_private/customers/$customerId/'
@@ -692,6 +719,7 @@ export const routeTree = rootRoute
         "/_private/products/",
         "/_private/profile/",
         "/_private/suggested-products/",
+        "/_private/tracking-analytics/",
         "/_private/customers/$customerId/",
         "/_private/dashboard/activity/",
         "/_private/internal-users/$userId/",
@@ -751,6 +779,10 @@ export const routeTree = rootRoute
     },
     "/_private/suggested-products/": {
       "filePath": "_private/suggested-products/index.tsx",
+      "parent": "/_private"
+    },
+    "/_private/tracking-analytics/": {
+      "filePath": "_private/tracking-analytics/index.tsx",
       "parent": "/_private"
     },
     "/_public/not-found/": {

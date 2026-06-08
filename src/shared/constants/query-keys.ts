@@ -98,5 +98,23 @@ export const queryKeys = {
     getCalendarEvents: {
       key: 'calendar-events'
     }
+  },
+  analytics: {
+    summary: { key: 'analytics-summary' },
+    rushHours: { key: 'analytics-rush-hours' },
+    conversionFunnel: { key: 'analytics-conversion-funnel' },
+    deviceBreakdown: { key: 'analytics-device-breakdown' },
+    topViewedProducts: { key: 'analytics-top-viewed-products' },
+    topAddedToCartProducts: { key: 'analytics-top-added-to-cart-products' },
+    topPurchasedProducts: { key: 'analytics-top-purchased-products' },
+    viewedNotPurchasedProducts: {
+      key: 'analytics-viewed-not-purchased-products'
+    },
+    topSearchTerms: { key: 'analytics-top-search-terms' },
+    zeroResultSearches: { key: 'analytics-zero-result-searches' },
+    activeUsersSessions: { key: 'analytics-active-users-sessions' },
+    overview: { key: 'analytics-overview' },
+    topCategories: { key: 'analytics-top-categories' },
+    availableDates: { key: 'analytics-available-dates' }
   }
 } as const;

@@ -3,6 +3,7 @@
 /* -------------------------------------------------------------------------- */
 
 import { useTranslation } from 'react-i18next';
+import { isToday } from 'date-fns';
 import { Calendar as CalendarIcon } from 'lucide-react';
 import { useStore } from '@shared/store';
 import type { CalendarEvent } from '@shared/types/calandar';
@@ -78,6 +79,21 @@ export function DayView({ events, onEventClick }: CalendarEventProps) {
           >
             {dayLabelFmt}
           </span>
+          {isToday(selectedDate) && (
+            <span
+              style={{
+                fontFamily: 'var(--font)',
+                fontWeight: 600,
+                fontSize: 11,
+                color: 'var(--primary-foreground)',
+                background: 'var(--primary)',
+                borderRadius: 999,
+                padding: '2px 8px'
+              }}
+            >
+              {i18n.t('calendar.today')}
+            </span>
+          )}
         </div>
         <span
           style={{

@@ -4,6 +4,7 @@
 import { useMemo } from 'react';
 import { startOfWeek, addDays, format, isSameDay, isToday } from 'date-fns';
 import { fr, enUS } from 'date-fns/locale';
+import { useTranslation } from 'react-i18next';
 import { useStore } from '@shared/store';
 import { EVENT_TYPE_CONFIG } from '../constants/event-type';
 import type { CalendarEvent } from '@shared/types/calandar';
@@ -29,6 +30,7 @@ type WeekViewProps = {
 /*                                  Component                                  */
 /* -------------------------------------------------------------------------- */
 export function WeekView({ events, onEventClick, onSlotClick, onMoreClick }: WeekViewProps) {
+  const { i18n } = useTranslation();
   const { language } = useStore();
   const locale = language === 'fr' ? fr : enUS;
   const selectedDate = useStore((s) => s.selectedDate);
@@ -37,6 +39,15 @@ export function WeekView({ events, onEventClick, onSlotClick, onMoreClick }: Wee
     const ws = startOfWeek(selectedDate, { weekStartsOn: 1 });
     return Array.from({ length: 7 }, (_, i) => addDays(ws, i));
   }, [selectedDate]);
+
+  const eventCountByDay = useMemo(() => {
+    const map = new Map<string, number>();
+    events.forEach((e) => {
+      const key = format(new Date(e.startDate), 'yyyy-MM-dd');
+      map.set(key, (map.get(key) ?? 0) + 1);
+    });
+    return map;
+  }, [events]);
 
   const getSlotEvents = (day: Date, hour: number) =>
     events.filter((e) => {
@@ -63,14 +74,27 @@ export function WeekView({ events, onEventClick, onSlotClick, onMoreClick }: Wee
           {weekDays.map((day) => (
             <div
               key={day.toISOString()}
-              className={`text-center py-2 border-l border-border/20${isToday(day) ? ' bg-primary/10' : ''}`}
+              className={`text-center py-2 border-l border-border/20${isToday(day) ? ' bg-(--primary)/10' : ''}`}
             >
               <div className="text-xs text-muted-foreground uppercase">
                 {format(day, 'EEE', { locale })}
               </div>
-              <div className={`text-sm font-semibold mt-0.5 w-7 h-7 mx-auto flex items-center justify-center rounded-full${isToday(day) ? ' bg-primary text-primary-foreground' : ''}`}>
+              <div className={`text-sm font-semibold mt-0.5 w-7 h-7 mx-auto flex items-center justify-center rounded-full${isToday(day) ? ' bg-(--primary) text-(--primary-foreground)' : ''}`}>
                 {format(day, 'd')}
               </div>
+              {isToday(day) && (
+                <div className="text-[10px] font-semibold text-(--primary) mt-0.5">
+                  {i18n.t('calendar.today')}
+                </div>
+              )}
+              {(() => {
+                const count = eventCountByDay.get(format(day, 'yyyy-MM-dd')) ?? 0;
+                return count > 0 ? (
+                  <div className="text-[9px] font-semibold bg-(--primary)/15 text-(--primary) rounded-full px-1.5 py-0.5 leading-none inline-block mt-0.5">
+                    {count}
+                  </div>
+                ) : null;
+              })()}
             </div>
           ))}
         </div>
@@ -80,8 +104,8 @@ export function WeekView({ events, onEventClick, onSlotClick, onMoreClick }: Wee
         {HOURS.map((hour) => (
           <div key={hour} className="contents">
             {/* Hour label */}
-            <div className={`h-60 border-b border-border/10 flex items-start justify-end pr-2 pt-0.5${isToday(new Date()) && hour === currentHour ? ' text-primary' : ''}`}>
-              <span className={`text-[10px] ${hour === currentHour ? 'text-primary font-semibold' : 'text-muted-foreground'}`}>
+            <div className={`h-60 border-b border-border/10 flex items-start justify-end pr-2 pt-0.5${isToday(new Date()) && hour === currentHour ? ' text-(--primary)' : ''}`}>
+              <span className={`text-[10px] ${hour === currentHour ? 'text-(--primary) font-semibold' : 'text-(--muted-foreground)'}`}>
                 {String(hour).padStart(2, '0')}:00
               </span>
             </div>
@@ -99,7 +123,7 @@ export function WeekView({ events, onEventClick, onSlotClick, onMoreClick }: Wee
                 <div
                   key={`${day.toISOString()}-${hour}`}
                   onClick={() => onSlotClick(slotDate)}
-                  className={`h-60 border-b border-l border-border/10 cursor-pointer hover:bg-muted/10 overflow-hidden${isCurrentSlot ? ' bg-primary/5 border-t border-t-primary/40' : ''}`}
+                  className={`h-60 border-b border-l border-border/10 cursor-pointer hover:bg-muted/10 overflow-hidden${isCurrentSlot ? ' bg-(--primary)/5 border-t border-t-(--primary)/40' : ''}`}
                 >
                   {slotEvents.length > 0 && (
                     <div className="flex flex-col gap-0.5 p-0.5 h-full">
@@ -124,7 +148,7 @@ export function WeekView({ events, onEventClick, onSlotClick, onMoreClick }: Wee
                       {hiddenCount > 0 && (
                         <button
                           onClick={(e) => { e.stopPropagation(); onMoreClick(slotDate); }}
-                          className="text-[10px] text-muted-foreground pl-1 leading-none hover:text-foreground transition-colors"
+                          className="text-[10px] text-(--muted-foreground) pl-1 leading-none hover:text-(--foreground) transition-colors"
                         >
                           +{hiddenCount} more
                         </button>

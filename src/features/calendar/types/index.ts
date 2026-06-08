@@ -1,5 +1,15 @@
-import { CustomNotificationStatus, DiscountStatus, OrderStatus } from '@shared/types/enum';
+/* -------------------------------------------------------------------------- */
+/*                                 Dependencies                              */
+/* -------------------------------------------------------------------------- */
+import {
+  CustomNotificationStatus,
+  DiscountStatus,
+  OrderStatus
+} from '@shared/types/enum';
 
+/* -------------------------------------------------------------------------- */
+/*                                   Types                                   */
+/* -------------------------------------------------------------------------- */
 export type CalendarDiscount = {
   id: string;
   name: string;
@@ -35,6 +45,9 @@ export type CalendarEventsData = {
   customNotifications: CalendarNotification[];
 };
 
+/* -------------------------------------------------------------------------- */
+/*                                   API Types                               */
+/* -------------------------------------------------------------------------- */
 export type ApiGetCalendarEvents = {
   data: CalendarEventsData;
 };

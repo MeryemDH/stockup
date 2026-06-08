@@ -92,7 +92,8 @@ export const TRANSLATIONS_FR = {
       productAlreadyExists: 'Un produit avec ce nom existe déjà',
       productNotFound: 'Produit non trouvé',
       productIdsNotFound: "Certains identifiants de produits n'existent pas",
-      productHasActiveOrders: "Impossible de supprimer un produit lié à des commandes en attente, confirmées ou expédiées"
+      productHasActiveOrders:
+        'Impossible de supprimer un produit lié à des commandes en attente, confirmées ou expédiées'
     },
 
     category: {
@@ -215,6 +216,7 @@ export const TRANSLATIONS_FR = {
     internalUsers: 'Utilisateurs internes',
     analytics: 'Analytique',
     reports: 'Rapports',
+    tracking: 'Tracking Analytics',
     logout: 'Déconnexion',
     promos: 'Promotions',
     marketing: 'Marketing',
@@ -865,6 +867,61 @@ export const TRANSLATIONS_FR = {
       orderStatus: 'Statut commande',
       promotionStatus: 'Statut promo',
       notificationStatus: 'Statut notif.'
+    }
+  },
+  tracking: {
+    title: 'Tracking mobile',
+    activeUsers: 'Utilisateurs actifs',
+    online: 'en ligne',
+    overview: 'Aperçu global',
+    noActiveUsers: 'Aucun utilisateur connecté',
+    realtimeFeed: 'Activité en temps réel',
+    last50Actions: '50 dernières actions',
+    noActions: 'Aucune activité récente',
+    deviceBreakdown: 'Répartition des appareils',
+    orders: 'Commandes',
+    kpi: {
+      onlineNow: 'En ligne maintenant',
+      sessionsToday: "Sessions aujourd'hui",
+      ordersToday: "Commandes aujourd'hui",
+      avgSession: 'Durée moy. session'
+    },
+    analytics: {
+      title: 'Analytiques',
+      totalSessions: 'Sessions totales',
+      totalUsers: 'Utilisateurs totaux',
+      avgDuration: 'Durée moy. session',
+      newUsers: 'Nouveaux utilisateurs',
+      returningUsers: 'Utilisateurs récurrents',
+      rushHours: 'Heures de pointe',
+      sessions: 'Sessions',
+      conversionFunnel: 'Entonnoir de conversion',
+      funnelViewed: 'Produits vus',
+      funnelCart: 'Ajout au panier',
+      funnelCheckout: 'Checkout',
+      funnelPurchased: 'Achetés',
+      topCategories: 'Top catégories',
+      categories: 'catégories',
+      clicks: 'clics',
+      topViewed: 'Plus vus',
+      topCart: 'Ajoutés au panier',
+      topPurchased: 'Les plus achetés',
+      viewedNotPurchased: 'Vus mais pas achetés',
+      views: 'vues',
+      addedToCart: 'au panier',
+      popularSearches: 'Termes populaires',
+      zeroResults: 'Sans résultat',
+      results: 'résultat(s)',
+      zeroResultBadge: '0 résultat',
+      eventsOverview: 'Aperçu des événements',
+      events: 'événements',
+      users: 'utilisateurs',
+      activeUsersSessions: 'Utilisateurs actifs & sessions',
+      days: 'jours',
+      products: 'produits',
+      date: 'Date',
+      noData: 'Aucune donnée disponible',
+      noDataDesc: 'Aucun événement enregistré pour cette période',
     }
   }
 };

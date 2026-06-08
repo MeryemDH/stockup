@@ -13,8 +13,8 @@ import { buildSideBarItems, canAccess } from '../constants/side-bar-items';
 import { ChevronLeft } from 'lucide-react';
 import { useGetOrders } from '@features/orders/api/get-orders';
 import { OrderStatus } from '@shared/types/enum';
-import stockUpLogo from '@assets/images/logoprincipal2.png';
-import stockUpLogoIcon from '@assets/images/logo-icon-principal.png';
+import stockUpLogo from '@assets/images/logo-white.png';
+import stockUpLogoIcon from '@assets/images/logo-icon-white.png';
 
 /* -------------------------------------------------------------------------- */
 /*                                 Component                                  */
@@ -50,12 +50,12 @@ export function Sidebar() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="flex-1 flex items-center justify-center"
+              className="flex-1 flex items-center justify-start"
             >
               <img
                 src={stockUpLogo}
                 alt="Stock Up"
-                className="h-20 w-35 object-contain ml-4"
+                className="h-18 w-35 object-contain"
               />
             </motion.div>
           )}

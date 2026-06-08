@@ -10,7 +10,8 @@ import {
   Tag,
   BellRing,
   Lightbulb,
-  CalendarDays
+  CalendarDays,
+  Activity
 } from 'lucide-react';
 import { UserRole } from '@shared/types/enum';
 import { FileText, Shield, Users } from 'lucide-react';
@@ -48,7 +49,15 @@ const buildSideBarItems = (
 ): NavGroup[] => [
   {
     title: t('nav.overview'),
-    items: [{ label: t('nav.dashboard'), path: '/dashboard', icon: BarChart2 }]
+    items: [
+      { label: t('nav.dashboard'), path: '/dashboard', icon: BarChart2 },
+      {
+        label: t('nav.tracking'),
+        path: '/tracking-analytics',
+        icon: Activity,
+        roles: [UserRole.ADMIN]
+      }
+    ]
   },
   {
     title: t('nav.commerce'),
