@@ -135,5 +135,6 @@ export const SUCCESS_MESSAGES = {
     zeroResultSearches: 'Zero-result searches retrieved successfully',
     summary: 'Analytics summary retrieved successfully',
     deviceBreakdown: 'Device breakdown retrieved successfully',
+    availableDates: 'Available analytics dates retrieved successfully',
   },
 };

@@ -47,21 +47,20 @@ export class RushHourAnalyticsDto {
   @ApiProperty({ example: 2, description: '1 = Sunday, 2 = Monday, ...' })
   day_of_week!: number;
 
+  @ApiProperty({ example: 'Monday' })
+  day_name!: string;
+
   @ApiProperty({ example: 10 })
   hour!: number;
 
+  @ApiProperty({ example: '10:00 - 10:59' })
+  hour_label!: string;
+
   @ApiProperty({ example: 250 })
-  total_events!: number;
-}
-export class ActiveUsersSessionsAnalyticsDto {
-  @ApiProperty({ example: '20260604' })
-  event_date!: string;
-
-  @ApiProperty({ example: 120 })
-  active_users!: number;
-
-  @ApiProperty({ example: 45 })
   sessions!: number;
+
+  @ApiProperty({ example: 18 })
+  commandes!: number;
 }
 
 export class TopAddedToCartProductAnalyticsDto {

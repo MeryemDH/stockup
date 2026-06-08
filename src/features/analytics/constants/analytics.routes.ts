@@ -75,19 +75,6 @@ export const ANALYTICS_ROUTE = {
       ERRORS.auth.accessDenied,
     ],
   },
-  /********************ACTIVE_USERS_SESSIONS*********************/
-  ACTIVE_USERS_SESSIONS: {
-    path: 'active-users-sessions',
-    status: HttpStatus.OK,
-    responseMessage: SUCCESS_MESSAGES.analytics.activeUsersSessions,
-    description: SUCCESS_MESSAGES.analytics.activeUsersSessions,
-    errors: [
-      ERRORS.nest.validation,
-      ERRORS.auth.authRequired,
-      ERRORS.auth.accessDenied,
-    ],
-  },
-
   /********************TOP_ADDED_TO_CART_PRODUCTS*********************/
   TOP_ADDED_TO_CART_PRODUCTS: {
     path: 'top-added-to-cart-products',
@@ -171,6 +158,19 @@ export const ANALYTICS_ROUTE = {
     status: HttpStatus.OK,
     responseMessage: SUCCESS_MESSAGES.analytics.deviceBreakdown,
     description: SUCCESS_MESSAGES.analytics.deviceBreakdown,
+    errors: [
+      ERRORS.nest.validation,
+      ERRORS.auth.authRequired,
+      ERRORS.auth.accessDenied,
+    ],
+  },
+
+  /********************AVAILABLE_DATES*********************/
+  AVAILABLE_DATES: {
+    path: 'available-dates',
+    status: HttpStatus.OK,
+    responseMessage: SUCCESS_MESSAGES.analytics.availableDates,
+    description: SUCCESS_MESSAGES.analytics.availableDates,
     errors: [
       ERRORS.nest.validation,
       ERRORS.auth.authRequired,

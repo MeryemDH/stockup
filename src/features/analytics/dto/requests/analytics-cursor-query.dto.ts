@@ -1,25 +1,23 @@
 /* ************************************************************************** */
 /*                                Dependencies                                */
 /* ************************************************************************** */
-import { ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
-import { IsInt, IsOptional, IsString, Max, Min } from 'class-validator';
+import { ApiPropertyOptional, PickType } from '@nestjs/swagger';
+import { IsOptional, IsString, Matches } from 'class-validator';
+import { GetMobileQueryDto } from 'src/common/dto/requests/get-mobile-querry.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                         Analytics Cursor Query DTO                         */
 /* -------------------------------------------------------------------------- */
-
-export class AnalyticsCursorQueryDto {
-  @ApiPropertyOptional({ example: '10' })
+export class AnalyticsCursorQueryDto extends PickType(GetMobileQueryDto, [
+  'cursor',
+  'limit',
+]) {
+  @ApiPropertyOptional({
+    description: 'Date filter in YYYYMMDD format',
+    example: '20260607',
+  })
   @IsOptional()
   @IsString()
-  cursor?: string;
-
-  @ApiPropertyOptional({ example: 10, default: 10 })
-  @IsOptional()
-  @Type(() => Number)
-  @IsInt()
-  @Min(1)
-  @Max(50)
-  limit = 10;
+  @Matches(/^\d{8}$/, { message: 'date must be in YYYYMMDD format' })
+  date?: string;
 }

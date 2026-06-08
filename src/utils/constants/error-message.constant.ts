@@ -499,4 +499,17 @@ export const ERRORS = {
       status: HttpStatus.NOT_FOUND,
     },
   },
+  /* ── analytics (16xxx) ─────────────────────────────────────────── */
+  analytics: {
+    queryFailed: {
+      code: 16000,
+      message: 'Failed to fetch analytics data',
+      status: HttpStatus.INTERNAL_SERVER_ERROR,
+    },
+    noData: {
+      code: 16001,
+      message: 'No analytics data available',
+      status: HttpStatus.NOT_FOUND,
+    },
+  },
 } as const satisfies Record<string, Record<string, Error>>;

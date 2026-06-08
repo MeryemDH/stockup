@@ -9,7 +9,6 @@ import { ResponseMessage } from 'src/common/decorators/response-message.decorato
 import { SwaggerResponse } from 'src/common/decorators/swagger-response.decorator';
 import { ANALYTICS_ROUTE } from './constants/analytics.routes';
 import {
-  ActiveUsersSessionsAnalyticsDto,
   AnalyticsOverviewItemDto,
   AnalyticsSummaryDto,
   ConversionFunnelAnalyticsDto,
@@ -24,6 +23,7 @@ import {
   ZeroResultSearchAnalyticsDto,
 } from './dto/responses/analytics-response.dto';
 import { AnalyticsCursorQueryDto } from './dto/requests/analytics-cursor-query.dto';
+import { AnalyticsDateQueryDto } from './dto/requests/analytics-date-query.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                            Analytics Controller                            */
@@ -31,6 +31,19 @@ import { AnalyticsCursorQueryDto } from './dto/requests/analytics-cursor-query.d
 @Controller(ANALYTICS_ROUTE.BASE)
 export class AnalyticsController {
   constructor(private readonly analyticsService: AnalyticsService) {}
+
+  /*****************************availableDates********************************* */
+  @Get(ANALYTICS_ROUTE.AVAILABLE_DATES.path)
+  @Roles(Role.ADMIN)
+  @ResponseMessage(ANALYTICS_ROUTE.AVAILABLE_DATES.responseMessage)
+  @SwaggerResponse({
+    ...ANALYTICS_ROUTE.AVAILABLE_DATES,
+    type: String,
+    isArray: true,
+  })
+  getAvailableDates() {
+    return this.analyticsService.getAvailableDates();
+  }
 
   /*********************************overview*********************************** */
   @Get(ANALYTICS_ROUTE.OVERVIEW.path)
@@ -76,8 +89,8 @@ export class AnalyticsController {
     ...ANALYTICS_ROUTE.CONVERSION_FUNNEL,
     type: ConversionFunnelAnalyticsDto,
   })
-  getConversionFunnel() {
-    return this.analyticsService.getConversionFunnel();
+  getConversionFunnel(@Query() query: AnalyticsDateQueryDto) {
+    return this.analyticsService.getConversionFunnel(query);
   }
 
   /********************************rushHours*********************************** */
@@ -88,20 +101,8 @@ export class AnalyticsController {
     ...ANALYTICS_ROUTE.RUSH_HOURS,
     type: RushHourAnalyticsDto,
   })
-  getRushHours(@Query() query: AnalyticsCursorQueryDto) {
+  getRushHours(@Query() query: AnalyticsDateQueryDto) {
     return this.analyticsService.getRushHours(query);
-  }
-
-  /***************************activeUsersSessions***************************** */
-  @Get(ANALYTICS_ROUTE.ACTIVE_USERS_SESSIONS.path)
-  @Roles(Role.ADMIN)
-  @ResponseMessage(ANALYTICS_ROUTE.ACTIVE_USERS_SESSIONS.responseMessage)
-  @SwaggerResponse({
-    ...ANALYTICS_ROUTE.ACTIVE_USERS_SESSIONS,
-    type: ActiveUsersSessionsAnalyticsDto,
-  })
-  getActiveUsersSessions(@Query() query: AnalyticsCursorQueryDto) {
-    return this.analyticsService.getActiveUsersSessions(query);
   }
 
   /************************topAddedToCartProducts***************************** */
@@ -170,12 +171,9 @@ export class AnalyticsController {
   @Get(ANALYTICS_ROUTE.SUMMARY.path)
   @Roles(Role.ADMIN)
   @ResponseMessage(ANALYTICS_ROUTE.SUMMARY.responseMessage)
-  @SwaggerResponse({
-    ...ANALYTICS_ROUTE.SUMMARY,
-    type: AnalyticsSummaryDto,
-  })
-  getAnalyticsSummary() {
-    return this.analyticsService.getAnalyticsSummary();
+  @SwaggerResponse({ ...ANALYTICS_ROUTE.SUMMARY, type: AnalyticsSummaryDto })
+  getAnalyticsSummary(@Query() query: AnalyticsDateQueryDto) {
+    return this.analyticsService.getAnalyticsSummary(query);
   }
 
   /******************************deviceBreakdown****************************** */
@@ -186,7 +184,7 @@ export class AnalyticsController {
     ...ANALYTICS_ROUTE.DEVICE_BREAKDOWN,
     type: DeviceBreakdownAnalyticsDto,
   })
-  getDeviceBreakdown() {
-    return this.analyticsService.getDeviceBreakdown();
+  getDeviceBreakdown(@Query() query: AnalyticsDateQueryDto) {
+    return this.analyticsService.getDeviceBreakdown(query);
   }
 }
