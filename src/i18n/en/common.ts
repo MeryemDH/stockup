@@ -81,7 +81,8 @@ export const TRANSLATIONS_EN = {
       productAlreadyExists: 'A product with this name already exists',
       productNotFound: 'Product not found',
       productIdsNotFound: 'Some product IDs do not exist',
-      productHasActiveOrders: 'Cannot delete a product linked to pending, confirmed or shipped orders'
+      productHasActiveOrders:
+        'Cannot delete a product linked to pending, confirmed or shipped orders'
     },
 
     category: {
@@ -668,13 +669,37 @@ export const TRANSLATIONS_EN = {
   },
   dashboard: {
     title: 'Dashboard',
+    subtitle: 'Welcome, here is your activity overview',
+    totalRevenue: 'Total Revenue',
+    totalOrders: 'Total Orders',
+    activeCustomers: 'Active Customers',
+    lowStock: 'Low Stock Alert',
+    revenueChart: 'Revenue Overview',
+    ordersByStatus: 'Orders by Status',
+    topProducts: 'Top Products',
+    recentOrders: 'Recent Orders',
     recentActivity: 'Recent Activity',
     noActivity: 'No recent activity',
     noActivityDesc: 'Actions will appear here as they happen',
+    upcomingEvents: 'Upcoming Events',
+    categorySales: 'Sales by Category',
+    viewAll: 'View all',
+    viewDetails: 'View all',
+    revenue: 'Revenue',
+    orders: 'Orders',
+    sales: 'sales',
+    periodDay: 'By day',
+    periodWeek: 'By week',
+    periodMonth: 'By month',
+    vsLastMonth: 'vs last month',
+    activePromos: 'Active promotions',
+    expiringsSoon: 'expiring within 7 days',
+    customerMap: 'Customer locations',
+    customersWithLocation: 'geolocated customer(s)',
+    noCustomerLocations: 'No customers with a location yet',
     customerActivity: 'Customer',
     staffActivity: 'Support',
     adminActivity: 'Admin',
-    viewDetails: 'View all',
     newOrder: 'placed a new order',
     newCustomer: 'joined as a new customer',
     orderStatusChanged: 'Order status updated to',
@@ -683,7 +708,17 @@ export const TRANSLATIONS_EN = {
     createdCategory: 'Created category',
     updatedCategory: 'Updated category',
     createdDiscount: 'Created discount',
-    updatedDiscount: 'Updated discount'
+    updatedDiscount: 'Updated discount',
+    kpi: {
+      revenue: 'Total revenue',
+      orders: 'Orders',
+      customers: 'Active customers',
+      productsSold: 'Products sold',
+      conversion: 'Conversion rate',
+      lowStock: 'Low stock alert',
+      activePromos: 'Active promotions',
+      vsLastMonth: 'vs last month'
+    }
   },
   notifications: {
     title: 'Notifications',
@@ -778,7 +813,12 @@ export const TRANSLATIONS_EN = {
     newEvent: 'New Event',
     today: 'Today',
     views: { month: 'Month', week: 'Week', day: 'Day', agenda: 'Agenda' },
-    types: { DELIVERY: 'Delivery', PROMOTION: 'Promotion', RESTOCK: 'Restock', NOTIFICATION: 'Notifications' },
+    types: {
+      DELIVERY: 'Delivery',
+      PROMOTION: 'Promotion',
+      RESTOCK: 'Restock',
+      NOTIFICATION: 'Notifications'
+    },
     statuses: {
       PLANNED: 'Planned',
       IN_PROGRESS: 'In Progress',
@@ -844,7 +884,7 @@ export const TRANSLATIONS_EN = {
       onlineNow: 'Online now',
       sessionsToday: 'Sessions today',
       ordersToday: 'Orders today',
-      avgSession: 'Avg session',
+      avgSession: 'Avg session'
     },
     analytics: {
       title: 'Analytics',
@@ -881,7 +921,7 @@ export const TRANSLATIONS_EN = {
       products: 'products',
       date: 'Date',
       noData: 'No data available',
-      noDataDesc: 'No events recorded for this period',
-    },
+      noDataDesc: 'No events recorded for this period'
+    }
   },
 };
