@@ -4,7 +4,6 @@
 
 import { ProductNode } from '../types';
 import { CustomColumn } from '@shared/components/ui/datatable/index';
-import { getLocalizedText } from '@shared/helpers/translate-to-local-language';
 import { formatCurrency } from '@shared/helpers/convert-price-to-currency-fomat';
 import { DiscountType, SaleUnit } from '@shared/types/enum';
 import i18n from '@i18n/index';
@@ -24,11 +23,11 @@ export const productColumns: CustomColumn<ProductNode>[] = [
   {
     key: 'name',
     title: i18n.t('products.name'),
-    render: (row) =>
-      getLocalizedText({
-        text: row?.productDisplayName,
-        language: i18n.language
-      }),
+    render: (row) => (
+      <div className="flex flex-col gap-0.5">
+        <span className="font-semibold">{row?.productDisplayName.originalText}</span>
+      </div>
+    ),
     className: 'w-[250px]'
   },
   {

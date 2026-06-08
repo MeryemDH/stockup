@@ -14,7 +14,6 @@ import {
 import { formatDate } from '@shared/helpers/format-date-helper';
 import { Button } from '@shared/components/ui';
 import { CategoryNode } from '../types';
-import { getLocalizedText } from '@shared/helpers/translate-to-local-language';
 import fallback from '@assets/fallback.svg';
 
 /* -------------------------------------------------------------------------- */
@@ -71,10 +70,7 @@ export function CategoryCard({
               onError={(e) => {
                 (e.currentTarget as HTMLImageElement).src = fallback;
               }}
-              alt={getLocalizedText({
-                text: category?.categoryDisplayName,
-                language: i18n.language
-              })}
+              alt={category?.categoryDisplayName.originalText}
               className="w-9 h-9 rounded-lg text-(--primary) object-cover"
             />
           </div>
@@ -101,10 +97,7 @@ export function CategoryCard({
         <div className="flex-1 min-h-0">
           <div className="flex items-center gap-2">
             <h3 className="text-sm font-bold text-(--foreground) truncate">
-              {getLocalizedText({
-                text: category?.categoryDisplayName,
-                language: i18n.language
-              })}
+              {category?.categoryDisplayName?.originalText}
             </h3>
             <Star
               className={`h-3 w-3 shrink-0 ${
@@ -122,13 +115,8 @@ export function CategoryCard({
             />
           </div>
           <p className="text-xs text-(--muted-foreground) mt-1 line-clamp-2">
-            {getLocalizedText({
-              text: category?.description,
-              language: i18n.language
-            }) ?? (
-              <span className="italic">
-                {i18n.t('categories.noDescription')}
-              </span>
+            {category?.description?.originalText ?? (
+              <span className="italic">{i18n.t('categories.noDescription')}</span>
             )}
           </p>
         </div>
