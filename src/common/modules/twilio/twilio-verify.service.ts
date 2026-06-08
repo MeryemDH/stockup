@@ -74,6 +74,8 @@ export class TwilioVerifyService {
       const client = this.getClient();
       const serviceSid = this.getVerifyServiceSid();
 
+      this.logger.log(`Twilio Verify start requested: channel=${channel}`);
+
       await client.verify.v2.services(serviceSid).verifications.create({
         to,
         channel,

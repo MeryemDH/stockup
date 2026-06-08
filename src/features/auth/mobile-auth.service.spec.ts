@@ -127,6 +127,50 @@ describe('MobileAuthService Twilio Verify OTP flow', () => {
     });
   });
 
+  it('sign-up respects WHATSAPP notification channel', async () => {
+    const { service, databaseService, twilioVerifyService } = createService();
+    databaseService.profile.findUnique.mockResolvedValueOnce(null);
+    databaseService.profile.findFirst.mockResolvedValueOnce(null);
+    twilioVerifyService.getVerificationChannel.mockReturnValueOnce('whatsapp');
+    databaseService.user.create.mockResolvedValueOnce({
+      id: 'user-1',
+      username: 'stockup-user',
+      isVerified: false,
+      profile: {
+        phoneNumber,
+        shopName: 'StockUp Shop',
+        notificationChannel: NotificationChannel.WHATSAPP,
+      },
+    });
+
+    await service.signUp({
+      username: 'stockup-user',
+      shopName: 'StockUp Shop',
+      phoneNumber,
+      password: 'P@ssw0rd!',
+      notificationChannel: NotificationChannel.WHATSAPP,
+    });
+
+    expect(twilioVerifyService.getVerificationChannel).toHaveBeenCalledWith(
+      NotificationChannel.WHATSAPP,
+    );
+    expect(twilioVerifyService.startVerification).toHaveBeenCalledWith(
+      phoneNumber,
+      'whatsapp',
+    );
+    expect(databaseService.user.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          profile: {
+            create: expect.objectContaining({
+              notificationChannel: NotificationChannel.WHATSAPP,
+            }),
+          },
+        }),
+      }),
+    );
+  });
+
   it('verify-pin approves only Twilio-approved codes', async () => {
     const { service, databaseService, twilioVerifyService, jwtHelper } =
       createService();
