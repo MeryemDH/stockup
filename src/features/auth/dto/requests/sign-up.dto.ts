@@ -10,6 +10,7 @@ import {
   MaxLength,
   MinLength,
   IsEnum,
+  IsOptional,
 } from 'class-validator';
 import {
   PASSWORD_REGEX,
@@ -68,6 +69,6 @@ export class SignUpBodyDto {
   @IsEnum(NotificationChannel, {
     message: 'Notification channel must be either SMS or WHATSAPP',
   })
-  @IsNotEmpty({ message: 'Notification channel is required' })
-  notificationChannel!: NotificationChannel;
+  @IsOptional()
+  notificationChannel?: NotificationChannel;
 }
