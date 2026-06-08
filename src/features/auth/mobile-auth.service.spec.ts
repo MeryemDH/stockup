@@ -140,13 +140,13 @@ describe('MobileAuthService Twilio Verify OTP flow', () => {
     await expect(
       service.verifyPin({
         verificationToken: 'verification-token',
-        pin: '123456',
+        pin: '1234',
       }),
     ).resolves.toEqual({ pinCodeIsValid: true });
 
     expect(twilioVerifyService.checkVerification).toHaveBeenCalledWith(
       phoneNumber,
-      '123456',
+      '1234',
     );
     expect(databaseService.user.update).toHaveBeenCalledWith({
       where: { id: 'user-1' },
@@ -167,7 +167,7 @@ describe('MobileAuthService Twilio Verify OTP flow', () => {
     await expect(
       service.verifyPin({
         verificationToken: 'verification-token',
-        pin: '000000',
+        pin: '0000',
       }),
     ).rejects.toBeInstanceOf(AppException);
   });
@@ -242,13 +242,13 @@ describe('MobileAuthService Twilio Verify OTP flow', () => {
 
     const result = await service.mobileVerifyResetPin({
       verificationToken: 'verification-token',
-      pin: '123456',
+      pin: '1234',
     });
 
     expect(result.resetToken).toEqual(expect.any(String));
     expect(twilioVerifyService.checkVerification).toHaveBeenCalledWith(
       phoneNumber,
-      '123456',
+      '1234',
     );
     expect(databaseService.resetToken.create).toHaveBeenCalledWith({
       data: expect.objectContaining({

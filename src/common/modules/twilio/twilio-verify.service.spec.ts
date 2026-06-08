@@ -94,10 +94,10 @@ describe('TwilioVerifyService', () => {
     mockCreateVerificationCheck.mockResolvedValueOnce({ status: 'pending' });
 
     await expect(
-      service.checkVerification('+21612345678', '123456'),
+      service.checkVerification('+21612345678', '1234'),
     ).resolves.toBe(true);
     await expect(
-      service.checkVerification('+21612345678', '999999'),
+      service.checkVerification('+21612345678', '9999'),
     ).resolves.toBe(false);
   });
 
@@ -111,7 +111,7 @@ describe('TwilioVerifyService', () => {
     mockCreateVerificationCheck.mockRejectedValueOnce({ status: 503 });
 
     await expect(
-      service.checkVerification('+21612345678', '123456'),
+      service.checkVerification('+21612345678', '1234'),
     ).resolves.toBe(false);
   });
 
