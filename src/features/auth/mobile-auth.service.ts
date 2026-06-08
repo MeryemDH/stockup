@@ -2,22 +2,16 @@
 /*                                Dependencies                                */
 /* ************************************************************************** */
 
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { DatabaseService } from 'src/database/database.service';
 import { SignUpBodyDto } from './dto/requests/sign-up.dto';
-import * as bcrypt from 'bcryptjs';
 import { AppException } from 'src/common/exceptions/app.exception';
 import { ERRORS } from 'src/utils/constants/error-message.constant';
 import { SignUpResponseDto } from './dto/responses/sign-up.dto';
 
 import { JwtHelper } from 'src/utils/helpers/token.helper';
-import { OtpService } from 'src/common/modules/twilio/otp/otp.service';
-import {
-  generatePin,
-  generateRandomHex,
-  hashToken,
-} from 'src/utils/helpers/crypto.helper';
-import { getPinExpiry } from 'src/utils/helpers/auth.helper';
+import { TwilioVerifyService } from 'src/common/modules/twilio/twilio-verify.service';
+import { generateRandomHex, hashToken } from 'src/utils/helpers/crypto.helper';
 import { VerifyPinBodyDto } from './dto/requests/verify-pin.dto';
 import { VerifyPinResponseDto } from './dto/responses/verify-pin.dto';
 import { ResendPinBodyDto } from './dto/requests/resend-pin.dto';
@@ -35,6 +29,7 @@ import { MobileForgotPasswordResponseDto } from './dto/responses/forgot-password
 import { MobileResetPasswordDto } from './dto/requests/reset-password-mobile.dto';
 import { ResetPasswordResponseDto } from './dto/responses/reset-password';
 import { CompleteProfileBodyDto } from './dto/requests/complete-profile.dto';
+import { NotificationChannel } from 'src/utils/enums';
 
 /* -------------------------------------------------------------------------- */
 /*                             Mobile Auth Service                            */
@@ -42,10 +37,9 @@ import { CompleteProfileBodyDto } from './dto/requests/complete-profile.dto';
 
 @Injectable()
 export class MobileAuthService {
-  private readonly logger = new Logger(MobileAuthService.name);
   constructor(
     private readonly databaseService: DatabaseService,
-    private readonly otpService: OtpService,
+    private readonly twilioVerifyService: TwilioVerifyService,
     private readonly jwtHelper: JwtHelper,
     private readonly hashValueHelper: HashValueHelper,
   ) {}
@@ -71,22 +65,29 @@ export class MobileAuthService {
 
     await this.checkShopAndUsernameUniqueness(shopName, username);
 
+    const verificationChannel =
+      this.twilioVerifyService.getVerificationChannel(notificationChannel);
+    await this.twilioVerifyService.startVerification(
+      phoneNumber,
+      verificationChannel,
+    );
+
+    const profileNotificationChannel =
+      verificationChannel === 'whatsapp'
+        ? NotificationChannel.WHATSAPP
+        : NotificationChannel.SMS;
     const hashedPassword = await this.hashValueHelper.hashValue(password);
-    const pin = generatePin();
-    const hashedPin = await this.hashValueHelper.hashValue(pin);
 
     const user = await this.databaseService.user.create({
       data: {
         username,
         password: hashedPassword,
         isVerified: false,
-        pinCode: hashedPin,
-        pinExpiresAt: getPinExpiry(),
         profile: {
           create: {
             shopName,
             phoneNumber,
-            notificationChannel,
+            notificationChannel: profileNotificationChannel,
           },
         },
       },
@@ -96,12 +97,6 @@ export class MobileAuthService {
     const verificationToken = this.jwtHelper.generateVerificationToken({
       phoneNumber,
     });
-
-    await this.otpService.sendOtp(
-      phoneNumber,
-      pin,
-      user.profile?.notificationChannel || 'SMS',
-    );
 
     return {
       verificationToken,
@@ -211,11 +206,14 @@ export class MobileAuthService {
       throw new AppException(ERRORS.auth.userAlreadyVerified);
     }
 
-    await this.validatePin(profile, verifyPinBodyDto.pin);
+    await this.validateTwilioPin(
+      tokenResult.payload.phoneNumber,
+      verifyPinBodyDto.pin,
+    );
 
     await this.databaseService.user.update({
       where: { id: profile.user.id },
-      data: { isVerified: true },
+      data: { isVerified: true, pinCode: null, pinExpiresAt: null },
     });
 
     return { pinCodeIsValid: true };
@@ -225,7 +223,7 @@ export class MobileAuthService {
   async resendPin(
     resendPinBodyDto: ResendPinBodyDto,
   ): Promise<ResendPinResponseDto> {
-    const { verificationToken, flow } = resendPinBodyDto;
+    const { verificationToken, flow, notificationChannel } = resendPinBodyDto;
 
     const tokenResult =
       this.jwtHelper.verifyVerificationTokenDetailed(verificationToken);
@@ -255,22 +253,15 @@ export class MobileAuthService {
       throw new AppException(ERRORS.auth.accountNotVerified);
     }
 
-    const pin = generatePin();
-    const hashedPin = await this.hashValueHelper.hashValue(pin);
-
-    await this.databaseService.user.update({
-      where: { id: profile.user.id },
-      data: { pinCode: hashedPin, pinExpiresAt: getPinExpiry() },
-    });
-
     const newVerificationToken = this.jwtHelper.generateVerificationToken({
       phoneNumber,
     });
 
-    await this.otpService.sendOtp(
+    await this.twilioVerifyService.startVerification(
       phoneNumber,
-      pin,
-      profile.notificationChannel,
+      this.twilioVerifyService.getVerificationChannel(
+        notificationChannel ?? profile.notificationChannel,
+      ),
     );
 
     return { pinCodeIsSent: true, verificationToken: newVerificationToken };
@@ -379,25 +370,16 @@ export class MobileAuthService {
       throw new AppException(ERRORS.auth.accountNotVerified);
     }
 
-    const pin = generatePin();
-    const hashedPin = await this.hashValueHelper.hashValue(pin);
-
-    await this.databaseService.user.update({
-      where: { id: profile.user.id },
-      data: {
-        pinCode: hashedPin,
-        pinExpiresAt: getPinExpiry(),
-      },
-    });
-
     const verificationToken = this.jwtHelper.generateVerificationToken({
       phoneNumber: mobileForgotPasswordDto.phoneNumber,
     });
 
-    await this.otpService.sendOtp(
+    await this.twilioVerifyService.startVerification(
       mobileForgotPasswordDto.phoneNumber,
-      pin,
-      mobileForgotPasswordDto.notificationChannel,
+      this.twilioVerifyService.getVerificationChannel(
+        mobileForgotPasswordDto.notificationChannel ??
+          profile.notificationChannel,
+      ),
     );
 
     return { pinCodeIsSent: true, verificationToken };
@@ -425,7 +407,10 @@ export class MobileAuthService {
       throw new AppException(ERRORS.user.userNotFound);
     }
 
-    await this.validatePin(profile, mobileVerifyResetPinDto.pin);
+    await this.validateTwilioPin(
+      tokenResult.payload.phoneNumber,
+      mobileVerifyResetPinDto.pin,
+    );
 
     const resetToken = generateRandomHex();
     const tokenHash = hashToken(resetToken);
@@ -493,30 +478,19 @@ export class MobileAuthService {
   /*                              Private methods                                */
   /*=============================================================================*/
 
-  /*********************************validatePin***********************************/
-  private async validatePin(
-    profile: {
-      user: { id: string; pinCode: string | null; pinExpiresAt: Date | null };
-    },
+  /*******************************validateTwilioPin*******************************/
+  private async validateTwilioPin(
+    phoneNumber: string,
     pin: string,
   ): Promise<void> {
-    if (!profile.user.pinCode || !profile.user.pinExpiresAt) {
-      throw new AppException(ERRORS.auth.noPinFound);
-    }
+    const isPinValid = await this.twilioVerifyService.checkVerification(
+      phoneNumber,
+      pin,
+    );
 
-    if (new Date() > profile.user.pinExpiresAt) {
-      throw new AppException(ERRORS.auth.pinExpired);
-    }
-
-    const isPinValid = await bcrypt.compare(pin, profile.user.pinCode);
     if (!isPinValid) {
       throw new AppException(ERRORS.auth.invalidPin);
     }
-
-    await this.databaseService.user.update({
-      where: { id: profile.user.id },
-      data: { pinCode: null, pinExpiresAt: null },
-    });
   }
   /*****************************ckeckShopAndUsernameUniqueness***********************/
 

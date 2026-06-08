@@ -3,7 +3,13 @@
 /* ************************************************************************** */
 
 import { ApiProperty } from '@nestjs/swagger';
-import { IsEnum, IsNotEmpty, IsString, Matches } from 'class-validator';
+import {
+  IsEnum,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Matches,
+} from 'class-validator';
 import { PHONE_NUMBER_REGEX, VALIDATION_MESSAGES } from 'src/utils/constants';
 import { NotificationChannel } from 'src/utils/enums';
 
@@ -22,6 +28,6 @@ export class MobileForgotPasswordDto {
     enum: NotificationChannel,
   })
   @IsEnum(NotificationChannel)
-  @IsNotEmpty()
-  notificationChannel!: NotificationChannel;
+  @IsOptional()
+  notificationChannel?: NotificationChannel;
 }
