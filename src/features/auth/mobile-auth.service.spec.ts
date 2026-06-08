@@ -115,6 +115,9 @@ describe('MobileAuthService Twilio Verify OTP flow', () => {
       phoneNumber,
       'sms',
     );
+    expect(
+      twilioVerifyService.startVerification.mock.invocationCallOrder[0],
+    ).toBeLessThan(databaseService.user.create.mock.invocationCallOrder[0]);
     expect(result).toMatchObject({
       verificationToken: 'verification-token',
       user: {
@@ -260,16 +263,6 @@ describe('MobileAuthService Twilio Verify OTP flow', () => {
     const { service, databaseService, twilioVerifyService } = createService();
     databaseService.profile.findUnique.mockResolvedValueOnce(null);
     databaseService.profile.findFirst.mockResolvedValueOnce(null);
-    databaseService.user.create.mockResolvedValueOnce({
-      id: 'user-1',
-      username: 'stockup-user',
-      isVerified: false,
-      profile: {
-        phoneNumber,
-        shopName: 'StockUp Shop',
-        notificationChannel: NotificationChannel.SMS,
-      },
-    });
     twilioVerifyService.startVerification.mockRejectedValueOnce(
       new ServiceUnavailableException(
         'OTP delivery is temporarily unavailable',
@@ -285,5 +278,6 @@ describe('MobileAuthService Twilio Verify OTP flow', () => {
         notificationChannel: NotificationChannel.SMS,
       }),
     ).rejects.toBeInstanceOf(ServiceUnavailableException);
+    expect(databaseService.user.create).not.toHaveBeenCalled();
   });
 });

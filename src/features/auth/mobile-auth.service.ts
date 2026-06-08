@@ -29,6 +29,7 @@ import { MobileForgotPasswordResponseDto } from './dto/responses/forgot-password
 import { MobileResetPasswordDto } from './dto/requests/reset-password-mobile.dto';
 import { ResetPasswordResponseDto } from './dto/responses/reset-password';
 import { CompleteProfileBodyDto } from './dto/requests/complete-profile.dto';
+import { NotificationChannel } from 'src/utils/enums';
 
 /* -------------------------------------------------------------------------- */
 /*                             Mobile Auth Service                            */
@@ -64,11 +65,18 @@ export class MobileAuthService {
 
     await this.checkShopAndUsernameUniqueness(shopName, username);
 
-    const hashedPassword = await this.hashValueHelper.hashValue(password);
+    const verificationChannel =
+      this.twilioVerifyService.getVerificationChannel(notificationChannel);
+    await this.twilioVerifyService.startVerification(
+      phoneNumber,
+      verificationChannel,
+    );
+
     const profileNotificationChannel =
-      this.twilioVerifyService.getProfileNotificationChannel(
-        notificationChannel,
-      );
+      verificationChannel === 'whatsapp'
+        ? NotificationChannel.WHATSAPP
+        : NotificationChannel.SMS;
+    const hashedPassword = await this.hashValueHelper.hashValue(password);
 
     const user = await this.databaseService.user.create({
       data: {
@@ -89,13 +97,6 @@ export class MobileAuthService {
     const verificationToken = this.jwtHelper.generateVerificationToken({
       phoneNumber,
     });
-
-    await this.twilioVerifyService.startVerification(
-      phoneNumber,
-      this.twilioVerifyService.getVerificationChannel(
-        user.profile?.notificationChannel,
-      ),
-    );
 
     return {
       verificationToken,
