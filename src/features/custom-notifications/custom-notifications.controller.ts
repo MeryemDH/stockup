@@ -27,6 +27,7 @@ import { GetCustomNotificationsResponseDto } from './dto/responses/get-custom-no
 import { DeleteResponseDto } from 'src/common/dto/responses/delete.dto';
 import { DeleteNotificationsDto } from '../notifications/dto/requests/delete-notifications.dto';
 import { UpdateCustomNotificationResponseDto } from './dto/responses/update-custom-notification.dto';
+import { CustomNotificationsStatsResponseDto } from './dto/responses/get-custom-notifications-stats.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                       Custom Notifications Controller                      */
@@ -88,5 +89,17 @@ export class CustomNotificationsController {
   })
   delete(@Body() dto: DeleteNotificationsDto): Promise<DeleteResponseDto> {
     return this.service.delete(dto);
+  }
+
+  /************************getStats***************************/
+  @Get(CUSTOM_NOTIFICATIONS_ROUTE.STATS.path)
+  @Roles(Role.ADMIN, Role.SUPPORT)
+  @ResponseMessage(CUSTOM_NOTIFICATIONS_ROUTE.STATS.responseMessage)
+  @SwaggerResponse({
+    ...CUSTOM_NOTIFICATIONS_ROUTE.STATS,
+    type: CustomNotificationsStatsResponseDto,
+  })
+  getStats(): Promise<CustomNotificationsStatsResponseDto> {
+    return this.service.getStats();
   }
 }

@@ -101,4 +101,13 @@ export const PRODUCT_ROUTE = {
     description: SUCCESS_MESSAGES.product.found,
     errors: [ERRORS.product.productNotFound, ERRORS.auth.authRequired],
   },
+
+  /********************STATS*********************/
+  STATS: {
+    dashboardPath: 'dashboard/stats',
+    status: HttpStatus.OK,
+    responseMessage: SUCCESS_MESSAGES.product.stats,
+    description: SUCCESS_MESSAGES.product.stats,
+    errors: [ERRORS.auth.authRequired, ERRORS.auth.accessDenied],
+  },
 };

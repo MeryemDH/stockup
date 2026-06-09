@@ -46,6 +46,7 @@ import {
   OrderItemsPageDto,
   OrderStatusResponseDto,
 } from './dto/responses/get-orders.dto';
+import { OrdersStatsResponseDto } from './dto/responses/get-orders-stats.dto';
 import { buildCursorResult } from 'src/utils/helpers/build-cursor-result.helper';
 import {
   buildCursorPageInfo,
@@ -579,6 +580,29 @@ export class OrdersService {
       subtotalOriginal: item.subtotalOriginal,
       subtotalAfterDiscount: item.subtotalAfterDiscount,
       product,
+    };
+  }
+
+  /* ======================== getStats ======================== */
+  async getStats(): Promise<OrdersStatsResponseDto> {
+    const [total, pending, confirmed, shipped, delivered, cancelled, refunded] =
+      await this.databaseService.$transaction([
+        this.databaseService.order.count(),
+        this.databaseService.order.count({ where: { status: 'PENDING' } }),
+        this.databaseService.order.count({ where: { status: 'CONFIRMED' } }),
+        this.databaseService.order.count({ where: { status: 'SHIPPED' } }),
+        this.databaseService.order.count({ where: { status: 'DELIVERED' } }),
+        this.databaseService.order.count({ where: { status: 'CANCELLED' } }),
+        this.databaseService.order.count({ where: { status: 'REFUNDED' } }),
+      ]);
+    return {
+      total,
+      pending,
+      confirmed,
+      shipped,
+      delivered,
+      cancelled,
+      refunded,
     };
   }
 }

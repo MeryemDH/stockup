@@ -97,4 +97,13 @@ export const ORDER_ROUTE = {
       ERRORS.order.notFound,
     ],
   },
+
+  /********************STATS*********************/
+  STATS: {
+    path: 'dashboard/stats',
+    status: HttpStatus.OK,
+    responseMessage: SUCCESS_MESSAGES.order.stats,
+    description: SUCCESS_MESSAGES.order.stats,
+    errors: [ERRORS.auth.authRequired, ERRORS.auth.accessDenied],
+  },
 };

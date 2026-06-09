@@ -21,6 +21,7 @@ export const SUCCESS_MESSAGES = {
     deleted: 'Products deleted successfully',
     found: 'Product retrieved successfully',
     foundAll: 'Products retrieved successfully',
+    stats: 'Products stats retrieved successfully',
   },
 
   category: {
@@ -29,6 +30,7 @@ export const SUCCESS_MESSAGES = {
     retrievedAll: 'Categories retrieved successfully',
     updated: 'Category updated successfully',
     deleted: 'Category deleted successfully',
+    stats: 'Categories stats retrieved successfully',
   },
 
   internalUsers: {
@@ -38,6 +40,7 @@ export const SUCCESS_MESSAGES = {
     foundAll: 'Internal users retrieved successfully',
     found: 'Internal user retrieved successfully',
     credentialsUpdated: 'Internal user credentials updated successfully',
+    stats: 'Internal users stats retrieved successfully',
   },
   customers: {
     foundAll: 'Customers retrieved successfully',
@@ -46,12 +49,14 @@ export const SUCCESS_MESSAGES = {
     updated: 'Customer updated successfully',
     verificationStatusUpdated:
       'Customer verification status updated successfully',
+    stats: 'Customers stats retrieved successfully',
   },
   Discount: {
     created: 'Discount created successfully',
     findAll: 'Discounts retrieved successfully',
     updated: 'Discount updated successfully',
     deleted: 'Discount(s) deleted successfully',
+    stats: 'Discounts stats retrieved successfully',
   },
   cart: {
     created: 'Item added to cart successfully',
@@ -65,6 +70,7 @@ export const SUCCESS_MESSAGES = {
     found: 'Order retrieved successfully',
     foundAll: 'Orders retrieved successfully',
     statusFound: 'Order status retrieved successfully',
+    stats: 'Orders stats retrieved successfully',
   },
   settings: {
     updated: 'Settings updated successfully',
@@ -90,6 +96,7 @@ export const SUCCESS_MESSAGES = {
     foundAll: 'Custom notifications retrieved successfully',
     updated: 'Custom notification updated successfully',
     deleted: 'Custom notification(s) deleted successfully',
+    stats: 'Custom notifications stats retrieved successfully',
   },
   interaction: {
     created: 'Interaction tracked successfully',
@@ -109,5 +116,25 @@ export const SUCCESS_MESSAGES = {
   suggestedProduct: {
     created: 'Product suggestion submitted successfully',
     foundAll: 'Suggested products retrieved successfully',
+  },
+  calendar: {
+    foundAll: 'Calendar events retrieved successfully',
+  },
+  analytics: {
+    overview: 'Analytics overview retrieved successfully',
+    topViewedProducts: 'Top viewed products retrieved successfully',
+    topCategories: 'Top categories retrieved successfully',
+    conversionFunnel: 'Conversion funnel retrieved successfully',
+    rushHours: 'Rush hours retrieved successfully',
+    activeUsersSessions: 'Active users and sessions retrieved successfully',
+    topAddedToCartProducts: 'Top added-to-cart products retrieved successfully',
+    topPurchasedProducts: 'Top purchased products retrieved successfully',
+    viewedNotPurchasedProducts:
+      'Viewed not purchased products retrieved successfully',
+    topSearchTerms: 'Top search terms retrieved successfully',
+    zeroResultSearches: 'Zero-result searches retrieved successfully',
+    summary: 'Analytics summary retrieved successfully',
+    deviceBreakdown: 'Device breakdown retrieved successfully',
+    availableDates: 'Available analytics dates retrieved successfully',
   },
 };
