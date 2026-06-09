@@ -7,16 +7,16 @@ import {
   Package,
   Tag,
   LayoutGrid,
-  ActivityIcon,
+  ActivityIcon
 } from 'lucide-react';
 import {
-  useRecentActivity,
-  useUserActivity,
-  ActivityItem,
-  ActivityType,
   UserActivityItem,
   UserActivityType,
-} from '@features/dashboard/api/get-recent-activity';
+  ActivityType,
+  ActivityItem
+} from '@features/dashboard/types';
+import { useUserActivity } from '@features/dashboard/api/get-user-activity';
+import { useRecentActivity } from '@features/dashboard/api/get-recent-activity';
 
 /* -------------------------------------------------------------------------- */
 /*                                  Helpers                                   */
@@ -57,9 +57,21 @@ const generalIconConfig: Record<
   ActivityType,
   { icon: React.ElementType; bg: string; color: string }
 > = {
-  NEW_ORDER: { icon: ShoppingCart, bg: 'bg-purple-500/10', color: 'text-purple-500' },
-  NEW_CUSTOMER: { icon: UserPlus, bg: 'bg-green-500/10', color: 'text-green-500' },
-  ORDER_STATUS_CHANGED: { icon: RefreshCw, bg: 'bg-yellow-500/10', color: 'text-yellow-500' },
+  NEW_ORDER: {
+    icon: ShoppingCart,
+    bg: 'bg-purple-500/10',
+    color: 'text-purple-500'
+  },
+  NEW_CUSTOMER: {
+    icon: UserPlus,
+    bg: 'bg-green-500/10',
+    color: 'text-green-500'
+  },
+  ORDER_STATUS_CHANGED: {
+    icon: RefreshCw,
+    bg: 'bg-yellow-500/10',
+    color: 'text-yellow-500'
+  }
 };
 
 function GeneralActivityRow({ item }: { item: ActivityItem }) {
@@ -76,27 +88,35 @@ function GeneralActivityRow({ item }: { item: ActivityItem }) {
   const description = {
     NEW_ORDER: `${i18n.t('dashboard.newOrder')} ${item.orderNumber ?? ''}`,
     NEW_CUSTOMER: i18n.t('dashboard.newCustomer'),
-    ORDER_STATUS_CHANGED: `${i18n.t('dashboard.orderStatusChanged')} ${item.orderStatus ?? ''}`,
+    ORDER_STATUS_CHANGED: `${i18n.t('dashboard.orderStatusChanged')} ${item.orderStatus ?? ''}`
   }[item.type];
 
   return (
     <div className="flex items-start gap-3 py-2.5 border-b border-(--border) last:border-0">
-      <div className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${bg}`}>
+      <div
+        className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${bg}`}
+      >
         <Icon className={`h-3.5 w-3.5 ${color}`} />
       </div>
       <div className="min-w-0 flex-1">
         <p className="text-sm leading-snug">
-          <span className="font-semibold text-(--foreground)">@{item.username}</span>{' '}
-          <span className="text-(--muted-foreground) text-xs">{description}</span>
+          <span className="font-semibold text-(--foreground)">
+            @{item.username}
+          </span>{' '}
+          <span className="text-(--muted-foreground) text-xs">
+            {description}
+          </span>
         </p>
         <div className="mt-1 flex items-center gap-2">
-          <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-full ${
-            item.actorType === 'CUSTOMER'
-              ? 'bg-purple-500/10 text-purple-500'
-              : item.actorType === 'ADMIN'
-                ? 'bg-blue-500/10 text-blue-500'
-                : 'bg-orange-500/10 text-orange-500'
-          }`}>
+          <span
+            className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-full ${
+              item.actorType === 'CUSTOMER'
+                ? 'bg-purple-500/10 text-purple-500'
+                : item.actorType === 'ADMIN'
+                  ? 'bg-blue-500/10 text-blue-500'
+                  : 'bg-orange-500/10 text-orange-500'
+            }`}
+          >
             {item.actorType === 'CUSTOMER'
               ? i18n.t('dashboard.customerActivity')
               : item.actorType === 'ADMIN'
@@ -119,12 +139,42 @@ const userIconConfig: Record<
   UserActivityType,
   { icon: React.ElementType; bg: string; color: string; label: string }
 > = {
-  CREATED_PRODUCT:  { icon: Package,    bg: 'bg-green-500/10',  color: 'text-green-500',  label: 'dashboard.createdProduct'  },
-  UPDATED_PRODUCT:  { icon: Package,    bg: 'bg-blue-500/10',   color: 'text-blue-500',   label: 'dashboard.updatedProduct'  },
-  CREATED_CATEGORY: { icon: LayoutGrid, bg: 'bg-green-500/10',  color: 'text-green-500',  label: 'dashboard.createdCategory' },
-  UPDATED_CATEGORY: { icon: LayoutGrid, bg: 'bg-blue-500/10',   color: 'text-blue-500',   label: 'dashboard.updatedCategory' },
-  CREATED_DISCOUNT: { icon: Tag,        bg: 'bg-green-500/10',  color: 'text-green-500',  label: 'dashboard.createdDiscount' },
-  UPDATED_DISCOUNT: { icon: Tag,        bg: 'bg-blue-500/10',   color: 'text-blue-500',   label: 'dashboard.updatedDiscount' },
+  CREATED_PRODUCT: {
+    icon: Package,
+    bg: 'bg-green-500/10',
+    color: 'text-green-500',
+    label: 'dashboard.createdProduct'
+  },
+  UPDATED_PRODUCT: {
+    icon: Package,
+    bg: 'bg-blue-500/10',
+    color: 'text-blue-500',
+    label: 'dashboard.updatedProduct'
+  },
+  CREATED_CATEGORY: {
+    icon: LayoutGrid,
+    bg: 'bg-green-500/10',
+    color: 'text-green-500',
+    label: 'dashboard.createdCategory'
+  },
+  UPDATED_CATEGORY: {
+    icon: LayoutGrid,
+    bg: 'bg-blue-500/10',
+    color: 'text-blue-500',
+    label: 'dashboard.updatedCategory'
+  },
+  CREATED_DISCOUNT: {
+    icon: Tag,
+    bg: 'bg-green-500/10',
+    color: 'text-green-500',
+    label: 'dashboard.createdDiscount'
+  },
+  UPDATED_DISCOUNT: {
+    icon: Tag,
+    bg: 'bg-blue-500/10',
+    color: 'text-blue-500',
+    label: 'dashboard.updatedDiscount'
+  }
 };
 
 function UserActivityRow({ item }: { item: UserActivityItem }) {
@@ -133,13 +183,17 @@ function UserActivityRow({ item }: { item: UserActivityItem }) {
 
   return (
     <div className="flex items-start gap-3 py-2.5 border-b border-(--border) last:border-0">
-      <div className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${bg}`}>
+      <div
+        className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${bg}`}
+      >
         <Icon className={`h-3.5 w-3.5 ${color}`} />
       </div>
       <div className="min-w-0 flex-1">
         <p className="text-sm leading-snug text-(--foreground)">
           <span className="font-medium">{i18n.t(label)}</span>{' '}
-          <span className="text-(--muted-foreground) text-xs">— {item.entityName}</span>
+          <span className="text-(--muted-foreground) text-xs">
+            — {item.entityName}
+          </span>
         </p>
         <span className="text-[11px] text-(--muted-foreground)">
           {formatRelativeTime(item.createdAt)}
@@ -175,7 +229,7 @@ function EmptyState() {
 function GeneralActivityFeed({
   limit,
   className,
-  infiniteScroll,
+  infiniteScroll
 }: {
   limit?: number;
   className?: string;
@@ -191,8 +245,10 @@ function GeneralActivityFeed({
     const el = sentinelRef.current;
     if (!el) return;
     const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting && hasNextPage) fetchNextPage(); },
-      { threshold: 0.1 },
+      ([entry]) => {
+        if (entry.isIntersecting && hasNextPage) fetchNextPage();
+      },
+      { threshold: 0.1 }
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -205,7 +261,10 @@ function GeneralActivityFeed({
     <div className={className ?? 'overflow-y-auto scrollbar-discrete max-h-80'}>
       <div className="pr-1">
         {items.map((item, idx) => (
-          <GeneralActivityRow key={`${item.type}-${item.userId}-${idx}`} item={item} />
+          <GeneralActivityRow
+            key={`${item.type}-${item.userId}-${idx}`}
+            item={item}
+          />
         ))}
         {infiniteScroll && (
           <div ref={sentinelRef} className="py-1">
@@ -224,7 +283,7 @@ function UserSpecificActivityFeed({
   userId,
   limit,
   className,
-  infiniteScroll,
+  infiniteScroll
 }: {
   userId: string;
   limit?: number;
@@ -241,8 +300,10 @@ function UserSpecificActivityFeed({
     const el = sentinelRef.current;
     if (!el) return;
     const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting && hasNextPage) fetchNextPage(); },
-      { threshold: 0.1 },
+      ([entry]) => {
+        if (entry.isIntersecting && hasNextPage) fetchNextPage();
+      },
+      { threshold: 0.1 }
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -255,7 +316,10 @@ function UserSpecificActivityFeed({
     <div className={className ?? 'overflow-y-auto scrollbar-discrete max-h-80'}>
       <div className="pr-1">
         {items.map((item, idx) => (
-          <UserActivityRow key={`${item.type}-${item.entityId}-${idx}`} item={item} />
+          <UserActivityRow
+            key={`${item.type}-${item.entityId}-${idx}`}
+            item={item}
+          />
         ))}
         {infiniteScroll && (
           <div ref={sentinelRef} className="py-1">
@@ -274,7 +338,7 @@ export function RecentActivityCard({
   userId,
   className,
   limit,
-  infiniteScroll,
+  infiniteScroll
 }: {
   userId?: string;
   className?: string;
@@ -283,10 +347,20 @@ export function RecentActivityCard({
 }) {
   return (
     <div className="flex flex-col flex-1 min-h-0">
-      {userId
-        ? <UserSpecificActivityFeed userId={userId} limit={limit} className={className} infiniteScroll={infiniteScroll} />
-        : <GeneralActivityFeed limit={limit} className={className} infiniteScroll={infiniteScroll} />
-      }
+      {userId ? (
+        <UserSpecificActivityFeed
+          userId={userId}
+          limit={limit}
+          className={className}
+          infiniteScroll={infiniteScroll}
+        />
+      ) : (
+        <GeneralActivityFeed
+          limit={limit}
+          className={className}
+          infiniteScroll={infiniteScroll}
+        />
+      )}
     </div>
   );
 }

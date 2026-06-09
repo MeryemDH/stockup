@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { ShoppingCart, UserPlus, RefreshCw, Activity } from 'lucide-react';
-import { useRecentActivity, ActivityItem, ActivityType } from '../api/get-recent-activity';
+import { useRecentActivity } from '../api/get-recent-activity';
+import { ActivityType ,ActivityItem} from '../types';
 
 /* -------------------------------------------------------------------------- */
 /*                                   Helpers                                  */
@@ -16,10 +17,25 @@ function formatRelativeTime(dateStr: string): string {
   return `${days}d ago`;
 }
 
-const iconConfig: Record<ActivityType, { icon: React.ElementType; bg: string; color: string }> = {
-  NEW_ORDER: { icon: ShoppingCart, bg: 'bg-blue-500/10', color: 'text-blue-500' },
-  NEW_CUSTOMER: { icon: UserPlus, bg: 'bg-green-500/10', color: 'text-green-500' },
-  ORDER_STATUS_CHANGED: { icon: RefreshCw, bg: 'bg-yellow-500/10', color: 'text-yellow-500' },
+const iconConfig: Record<
+  ActivityType,
+  { icon: React.ElementType; bg: string; color: string }
+> = {
+  NEW_ORDER: {
+    icon: ShoppingCart,
+    bg: 'bg-blue-500/10',
+    color: 'text-blue-500'
+  },
+  NEW_CUSTOMER: {
+    icon: UserPlus,
+    bg: 'bg-green-500/10',
+    color: 'text-green-500'
+  },
+  ORDER_STATUS_CHANGED: {
+    icon: RefreshCw,
+    bg: 'bg-yellow-500/10',
+    color: 'text-yellow-500'
+  }
 };
 
 /* -------------------------------------------------------------------------- */
@@ -32,8 +48,7 @@ function ActivityRow({ item }: { item: ActivityItem }) {
   const description = (() => {
     if (item.type === 'NEW_ORDER')
       return `${i18n.t('dashboard.newOrder')} ${item.orderNumber ?? ''}`;
-    if (item.type === 'NEW_CUSTOMER')
-      return i18n.t('dashboard.newCustomer');
+    if (item.type === 'NEW_CUSTOMER') return i18n.t('dashboard.newCustomer');
     return `${i18n.t('dashboard.orderStatusChanged')} ${item.orderStatus ?? ''}`;
   })();
 
@@ -44,7 +59,9 @@ function ActivityRow({ item }: { item: ActivityItem }) {
 
   return (
     <div className="flex items-start gap-3 py-3 border-b border-(--border) last:border-0">
-      <div className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${bg}`}>
+      <div
+        className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${bg}`}
+      >
         <Icon className={`h-4 w-4 ${color}`} />
       </div>
       <div className="min-w-0 flex-1">
@@ -53,11 +70,13 @@ function ActivityRow({ item }: { item: ActivityItem }) {
           <span className="text-(--muted-foreground)">{description}</span>
         </p>
         <div className="mt-0.5 flex items-center gap-2">
-          <span className={`text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full ${
-            item.actorType === 'CUSTOMER'
-              ? 'bg-blue-500/10 text-blue-500'
-              : 'bg-orange-500/10 text-orange-500'
-          }`}>
+          <span
+            className={`text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full ${
+              item.actorType === 'CUSTOMER'
+                ? 'bg-blue-500/10 text-blue-500'
+                : 'bg-orange-500/10 text-orange-500'
+            }`}
+          >
             {tag}
           </span>
           <span className="text-[11px] text-(--muted-foreground)">
@@ -105,7 +124,10 @@ export function RecentActivity() {
       ) : (
         <div>
           {items.map((item, idx) => (
-            <ActivityRow key={`${item.type}-${item.userId}-${idx}`} item={item} />
+            <ActivityRow
+              key={`${item.type}-${item.userId}-${idx}`}
+              item={item}
+            />
           ))}
         </div>
       )}

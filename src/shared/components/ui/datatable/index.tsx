@@ -300,7 +300,7 @@ export function DataTable<T extends { id: string | number }>({
       containerClassName={containerClassName}
       containerStyle={{ ...computedContainerStyle, ...containerStyle }}
     >
-      <TableHeader>
+      <TableHeader>  
         <TableRow>
           {isSelectable && (
             <TableHead className="w-10">
