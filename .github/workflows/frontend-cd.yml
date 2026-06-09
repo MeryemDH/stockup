@@ -52,6 +52,7 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
             VITE_ENV=${{ secrets.VITE_ENV }}
+            VITE_NODE_ENV=staging
             VITE_STOCKUP_API_BASE_URL=https://api.staging.stockup.tn/api/v1
             VITE_CRYPTO_JS_SECRET=${{ secrets.VITE_CRYPTO_JS_SECRET }}
             VITE_CLOUDINARY_CLOUD_NAME=${{ secrets.VITE_CLOUDINARY_CLOUD_NAME }}
