@@ -1,6 +1,12 @@
+/* ************************************************************************** */
+/*                                Dependencies                                */
+/* ************************************************************************** */
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsOptional, IsString, Matches } from 'class-validator';
 
+/* -------------------------------------------------------------------------- */
+/*                         Analytics Date Query DTO                         */
+/* -------------------------------------------------------------------------- */
 export class AnalyticsDateQueryDto {
   @ApiPropertyOptional({
     description: 'Date filter in YYYYMMDD format',
