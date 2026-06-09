@@ -36,6 +36,8 @@ import { FavoritesModule } from 'src/features/favorites/favorites.module';
 import { SuggestedProductsModule } from 'src/features/suggested-products/suggested-products.module';
 import { CalendarModule } from 'src/features/calendar/calendar.module';
 import { AnalyticsModule } from 'src/features/analytics/analytics.module';
+import { InternalAiModule } from 'src/features/internal-ai/internal-ai.module';
+import { AiModule } from 'src/features/ai/ai.module';
 
 /* -------------------------------------------------------------------------- */
 /*                                 App Module                                  */
@@ -87,6 +89,8 @@ import { AnalyticsModule } from 'src/features/analytics/analytics.module';
     SuggestedProductsModule,
     CalendarModule,
     AnalyticsModule,
+    InternalAiModule,
+    AiModule,
   ],
 
   /* ------------------------------------------------------------------------ */
