@@ -42,7 +42,7 @@ export class CalendarService {
         startDate: { lte: monthEnd },
         endDate: { gte: monthStart },
       },
-      select: { id: true, name: true, startDate: true, endDate: true },
+      select: { id: true, name: true, startDate: true, endDate: true, discountType: true, discountValue: true },
     });
 
     const today = new Date();
@@ -52,6 +52,8 @@ export class CalendarService {
       startDate: d.startDate,
       endDate: d.endDate,
       status: this.computeDiscountStatus(d.startDate, d.endDate, today),
+      discountType: d.discountType,
+      discountValue: d.discountValue,
     }));
   }
 

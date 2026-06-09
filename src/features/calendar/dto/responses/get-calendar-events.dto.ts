@@ -2,6 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   CustomNotificationStatus,
   DiscountStatus,
+  DiscountType,
   OrderStatus,
 } from 'src/utils/enums';
 
@@ -11,6 +12,8 @@ export class CalendarDiscountDto {
   @ApiProperty() startDate!: Date;
   @ApiProperty() endDate!: Date;
   @ApiProperty({ enum: DiscountStatus }) status!: DiscountStatus;
+  @ApiProperty({ enum: DiscountType }) discountType!: DiscountType;
+  @ApiProperty({ type: Number }) discountValue!: number;
 }
 
 export class CalendarOrderDto {
