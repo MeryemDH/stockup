@@ -2,6 +2,7 @@
 /*                                Dependencies                              */
 /* ************************************************************************ */
 import { Injectable, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { BigQuery } from '@google-cloud/bigquery';
 import { AnalyticsCursorQueryDto } from './dto/requests/analytics-cursor-query.dto';
 import { AnalyticsDateQueryDto } from './dto/requests/analytics-date-query.dto';
@@ -16,10 +17,16 @@ import { ERRORS } from 'src/utils/constants/error-message.constant';
 export class AnalyticsService {
   private readonly logger = new Logger(AnalyticsService.name);
   private readonly bigQuery: BigQuery;
-  private readonly projectId = process.env.GOOGLE_CLOUD_PROJECT_ID!;
-  private readonly datasetId = process.env.BIGQUERY_DATASET_ID!;
+  private readonly projectId: string;
+  private readonly datasetId: string;
 
-  constructor() {
+  constructor(private readonly configService: ConfigService) {
+    this.projectId = this.configService.getOrThrow<string>(
+      'GOOGLE_CLOUD_PROJECT_ID',
+    );
+    this.datasetId = this.configService.getOrThrow<string>(
+      'BIGQUERY_DATASET_ID',
+    );
     this.bigQuery = new BigQuery({ projectId: this.projectId });
   }
 
