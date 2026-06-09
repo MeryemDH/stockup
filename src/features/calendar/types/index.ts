@@ -4,6 +4,7 @@
 import {
   CustomNotificationStatus,
   DiscountStatus,
+  DiscountType,
   OrderStatus
 } from '@shared/types/enum';
 
@@ -16,6 +17,8 @@ export type CalendarDiscount = {
   startDate: string;
   endDate: string;
   status: DiscountStatus;
+  discountType: DiscountType;
+  discountValue: number;
 };
 
 export type CalendarOrder = {

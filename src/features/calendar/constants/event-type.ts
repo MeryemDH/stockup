@@ -15,8 +15,8 @@ const EVENT_TYPE_CONFIG: Record<
     icon: string;
   }
 > = {
-  DELIVERY: {
-    labelKey: 'calendar.types.DELIVERY',
+  ORDER: {
+    labelKey: 'calendar.types.ORDER',
     color: '#6366F1',
     bgClass: 'bg-indigo-500/20',
     textClass: 'text-indigo-300',
@@ -72,9 +72,8 @@ const EVENT_STATUS_CONFIG: Record<
 };
 
 const EVENT_TYPE_COLORS: Record<string, string> = {
-  DELIVERY: 'hsl(217 91% 60%)',
+  ORDER: 'hsl(217 91% 60%)',
   PROMOTION: 'var(--primary)',
-  RESTOCK: 'hsl(142 71% 45%)',
   NOTIFICATION: 'hsl(189 94% 43%)'
 };
 export { EVENT_TYPE_CONFIG, EVENT_STATUS_CONFIG, EVENT_TYPE_COLORS };

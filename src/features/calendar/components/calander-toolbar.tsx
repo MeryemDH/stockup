@@ -6,12 +6,13 @@ import { useTranslation } from 'react-i18next';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@shared/components/ui';
 import { useStore } from '@shared/store';
-import { CustomNotificationStatus } from '@shared/types/enum';
+import { CustomNotificationStatus, DiscountStatus } from '@shared/types/enum';
 import {
   FILTER_OPTIONS,
   NOTIF_STATUS_CONFIG,
   ORDER_STATUS_CONFIG,
   ORDER_STATUS_OPTIONS,
+  PROMO_STATUS_CONFIG,
   VIEW_OPTIONS,
 } from '../constants/filter-configs';
 import { useCalendarNavigation } from '../../../shared/hooks/useCalendarNavigation';
@@ -26,14 +27,18 @@ export function CalendarToolbar() {
     currentView,
     activeFilters,
     activeOrderStatusFilters,
+    activePromotionStatusFilters,
     activeNotificationStatusFilters,
     setView,
     setSelectedDate,
     toggleFilter,
     toggleOrderStatusFilter,
+    togglePromotionStatusFilter,
     toggleNotificationStatusFilter,
   } = useStore();
 
+  const orderActive = activeFilters.includes('ORDER');
+  const promotionActive = activeFilters.includes('PROMOTION');
   const notificationActive = activeFilters.includes('NOTIFICATION');
 /*********************************RENDERING******************************* */
   return (
@@ -84,24 +89,50 @@ export function CalendarToolbar() {
           );
         })}
 
-        <span className="text-(--muted-foreground) text-xs mx-1">|</span>
+        {orderActive && (
+          <>
+            <span className="text-(--muted-foreground) text-xs mx-1">|</span>
 
-        {/* Order status sub-filters */}
-        {ORDER_STATUS_OPTIONS.map((status) => {
-          const active = activeOrderStatusFilters.includes(status);
-          const cfg = ORDER_STATUS_CONFIG[status];
-          return (
-            <button
-              key={status}
-              onClick={() => toggleOrderStatusFilter(status)}
-              style={active ? { background: cfg.bg, color: cfg.color, borderColor: cfg.border } : {}}
-              className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium border transition-all ${active ? 'opacity-100' : 'bg-(--muted)/30 text-(--muted-foreground) border-transparent opacity-50'}`}
-            >
-              <cfg.Icon className="h-3 w-3" />
-              {i18n.t(`orders.${status.toLowerCase()}`)}
-            </button>
-          );
-        })}
+            {/* Order status sub-filters */}
+            {ORDER_STATUS_OPTIONS.map((status) => {
+              const active = activeOrderStatusFilters.includes(status);
+              const cfg = ORDER_STATUS_CONFIG[status];
+              return (
+                <button
+                  key={status}
+                  onClick={() => toggleOrderStatusFilter(status)}
+                  style={active ? { background: cfg.bg, color: cfg.color, borderColor: cfg.border } : {}}
+                  className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium border transition-all ${active ? 'opacity-100' : 'bg-(--muted)/30 text-(--muted-foreground) border-transparent opacity-50'}`}
+                >
+                  <cfg.Icon className="h-3 w-3" />
+                  {i18n.t(`orders.${status.toLowerCase()}`)}
+                </button>
+              );
+            })}
+          </>
+        )}
+
+        {/* Promotion status sub-filters */}
+        {promotionActive && (
+          <>
+            <span className="text-(--muted-foreground) text-xs mx-1">|</span>
+            {([DiscountStatus.SCHEDULED, DiscountStatus.ACTIVE] as const).map((status) => {
+              const active = activePromotionStatusFilters.includes(status);
+              const cfg = PROMO_STATUS_CONFIG[status];
+              return (
+                <button
+                  key={status}
+                  onClick={() => togglePromotionStatusFilter(status)}
+                  style={active ? { background: cfg.bg, color: cfg.color, borderColor: cfg.border } : {}}
+                  className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium border transition-all ${active ? 'opacity-100' : 'bg-(--muted)/30 text-(--muted-foreground) border-transparent opacity-50'}`}
+                >
+                  <cfg.Icon className="h-3 w-3" />
+                  {i18n.t(`${status}`)}
+                </button>
+              );
+            })}
+          </>
+        )}
 
         {/* Notification status sub-filters */}
         {notificationActive && (

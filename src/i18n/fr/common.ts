@@ -816,9 +816,8 @@ export const TRANSLATIONS_FR = {
     today: "Aujourd'hui",
     views: { month: 'Mois', week: 'Semaine', day: 'Jour', agenda: 'Agenda' },
     types: {
-      DELIVERY: 'Livraison',
+      ORDER: 'Commande',
       PROMOTION: 'Promotion',
-      RESTOCK: 'Réapprovisionnement',
       NOTIFICATION: 'Notifications'
     },
     statuses: {

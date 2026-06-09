@@ -48,8 +48,8 @@ export function DayEventCard({
     }
   );
 
-  const isDelivery =
-    event.type === 'DELIVERY' && event.metadata?.orderStatus != null;
+  const isOrder =
+    event.type === 'ORDER' && event.metadata?.orderStatus != null;
   const discountStatus =
     event.type === 'PROMOTION'
       ? (event.metadata?.discountStatus as DiscountStatus | undefined)
@@ -118,9 +118,9 @@ export function DayEventCard({
 
       {/* Row 3 — Metadata */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-        {event.type === 'DELIVERY' && (
+        {event.type === 'ORDER' && (
           <>
-            {isDelivery && (
+            {isOrder && (
               <DayRow
                 icon={<Activity size={13} />}
                 label={i18n.t('calendar.meta.orderStatus')}
@@ -204,7 +204,7 @@ export function DayEventCard({
                 >
                   -
                   {event.metadata.discountValue !== undefined
-                    ? `${event.metadata.discountValue}€`
+                    ? `${event.metadata.discountValue} TND`
                     : `${event.metadata.discountPercent}%`}
                 </span>
               </DayRow>
@@ -227,10 +227,13 @@ export function DayEventCard({
                 label={i18n.t('calendar.meta.until')}
               >
                 <span style={VAL_STYLE}>
-                  {new Date(event.metadata.promoEndDate).toLocaleDateString(
-                    'fr-FR',
-                    { day: '2-digit', month: 'short', year: 'numeric' }
-                  )}
+                  {new Date(
+                    event.metadata.promoEndDate.slice(0, 10) + 'T00:00:00'
+                  ).toLocaleDateString('fr-FR', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric'
+                  })}
                 </span>
               </DayRow>
             )}

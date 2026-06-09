@@ -2,7 +2,7 @@
 /*                                   Dependencies                             */
 /* -------------------------------------------------------------------------- */
 import type { EventType } from '@shared/types/calandar';
-import { CustomNotificationStatus, OrderStatus } from '@shared/types/enum';
+import { CustomNotificationStatus, DiscountStatus, OrderStatus } from '@shared/types/enum';
 import {
   Tag,
   Truck,
@@ -29,6 +29,13 @@ const FILTER_OPTIONS: {
   textClass: string;
   borderClass: string;
 }[] = [
+  {
+    type: 'ORDER',
+    icon: Truck,
+    bgClass: 'bg-indigo-500/20',
+    textClass: 'text-indigo-700 dark:text-indigo-400',
+    borderClass: 'border-indigo-600/50 dark:border-indigo-500/40'
+  },
   {
     type: 'PROMOTION',
     icon: Tag,
@@ -97,6 +104,25 @@ const ORDER_STATUS_OPTIONS = [
   OrderStatus.REFUNDED
 ];
 
+/* ── Promotion status config ─────────────────────────────────────────────── */
+const PROMO_STATUS_CONFIG: Record<
+  DiscountStatus.SCHEDULED | DiscountStatus.ACTIVE,
+  { bg: string; color: string; border: string; Icon: React.ElementType }
+> = {
+  [DiscountStatus.SCHEDULED]: {
+    bg: 'rgba(99,102,241,0.15)',
+    color: '#6366F1',
+    border: 'rgba(99,102,241,0.40)',
+    Icon: CalendarClock
+  },
+  [DiscountStatus.ACTIVE]: {
+    bg: 'rgba(249,115,22,0.15)',
+    color: '#ea580c',
+    border: 'rgba(249,115,22,0.40)',
+    Icon: Tag
+  }
+};
+
 /* ── Notification status config ───────────────────────────────────────────── */
 const NOTIF_STATUS_CONFIG: Record<
   CustomNotificationStatus.SCHEDULED | CustomNotificationStatus.SENT,
@@ -131,6 +157,7 @@ export {
   FILTER_OPTIONS,
   ORDER_STATUS_CONFIG,
   ORDER_STATUS_OPTIONS,
+  PROMO_STATUS_CONFIG,
   NOTIF_STATUS_CONFIG,
   VIEW_OPTIONS
 };

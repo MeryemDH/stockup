@@ -1,6 +1,6 @@
 import type { CustomNotificationStatus, DiscountStatus, OrderStatus } from './enum';
 
-export type EventType = 'DELIVERY' | 'PROMOTION' | 'NOTIFICATION';
+export type EventType = 'ORDER' | 'PROMOTION' | 'NOTIFICATION';
 export type EventStatus = 'PLANNED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
 export type CalendarViewType = 'month' | 'week' | 'day';
 

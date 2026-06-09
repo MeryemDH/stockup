@@ -1,7 +1,7 @@
 import { StateCreator } from 'zustand';
 import { TStore } from '.';
 import type { CalendarViewType, EventType } from '@shared/types/calandar';
-import { CustomNotificationStatus, OrderStatus } from '@shared/types/enum';
+import { CustomNotificationStatus, DiscountStatus, OrderStatus } from '@shared/types/enum';
 
 /* -------------------------------------------------------------------------- */
 /*                                   Types                                    */
@@ -12,11 +12,13 @@ export type TCalendarSlice = {
   selectedDate: Date;
   activeFilters: EventType[];
   activeOrderStatusFilters: OrderStatus[];
+  activePromotionStatusFilters: (DiscountStatus.SCHEDULED | DiscountStatus.ACTIVE)[];
   activeNotificationStatusFilters: CustomNotificationStatus[];
   setView: (view: CalendarViewType) => void;
   setSelectedDate: (date: Date) => void;
   toggleFilter: (type: EventType) => void;
   toggleOrderStatusFilter: (status: OrderStatus) => void;
+  togglePromotionStatusFilter: (status: DiscountStatus.SCHEDULED | DiscountStatus.ACTIVE) => void;
   toggleNotificationStatusFilter: (status: CustomNotificationStatus) => void;
 };
 
@@ -29,7 +31,7 @@ export const createCalendarSlice: StateCreator<TStore, [], [], TCalendarSlice> =
 ) => ({
   currentView: 'month',
   selectedDate: new Date(),
-  activeFilters: ['DELIVERY', 'PROMOTION', 'NOTIFICATION'],
+  activeFilters: ['ORDER', 'PROMOTION', 'NOTIFICATION'],
   activeOrderStatusFilters: [
     OrderStatus.PENDING,
     OrderStatus.CONFIRMED,
@@ -37,6 +39,10 @@ export const createCalendarSlice: StateCreator<TStore, [], [], TCalendarSlice> =
     OrderStatus.DELIVERED,
     OrderStatus.CANCELLED,
     OrderStatus.REFUNDED,
+  ],
+  activePromotionStatusFilters: [
+    DiscountStatus.SCHEDULED,
+    DiscountStatus.ACTIVE,
   ],
   activeNotificationStatusFilters: [
     CustomNotificationStatus.SCHEDULED,
@@ -56,6 +62,12 @@ export const createCalendarSlice: StateCreator<TStore, [], [], TCalendarSlice> =
       activeOrderStatusFilters: s.activeOrderStatusFilters.includes(status)
         ? s.activeOrderStatusFilters.filter((f) => f !== status)
         : [...s.activeOrderStatusFilters, status],
+    })),
+  togglePromotionStatusFilter: (status) =>
+    set((s) => ({
+      activePromotionStatusFilters: s.activePromotionStatusFilters.includes(status)
+        ? s.activePromotionStatusFilters.filter((f) => f !== status)
+        : [...s.activePromotionStatusFilters, status],
     })),
   toggleNotificationStatusFilter: (status) =>
     set((s) => ({

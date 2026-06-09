@@ -24,7 +24,7 @@ import type { CalendarEvent, EventType } from '@shared/types/calandar';
 /*                                  Constants                                   */
 /* -------------------------------------------------------------------------- */
 const ICONS: Record<EventType, React.ElementType> = {
-  DELIVERY: Truck,
+  ORDER: Truck,
   PROMOTION: Tag,
   NOTIFICATION: Bell
 };

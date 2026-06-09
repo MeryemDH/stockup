@@ -13,6 +13,7 @@ import { useStore } from '@shared/store';
 import { router } from '@shared/provider/RouterProvider';
 import { useGetCalendarEvents } from '../api/get-calendar-events';
 import type { CalendarEvent } from '@shared/types/calandar';
+import { DiscountStatus, DiscountType } from '@shared/types/enum';
 import {
   DISCOUNT_STATUS_MAP,
   NOTIFICATION_COLOR,
@@ -31,6 +32,7 @@ export default function CalendarPage() {
     selectedDate,
     activeFilters,
     activeOrderStatusFilters,
+    activePromotionStatusFilters,
     activeNotificationStatusFilters,
     setView,
     setSelectedDate
@@ -47,7 +49,7 @@ export default function CalendarPage() {
     if (!data) return [];
     const result: CalendarEvent[] = [];
 
-    if (activeFilters.includes('DELIVERY')) {
+    if (activeFilters.includes('ORDER')) {
       for (const o of data.data.orders) {
         if (
           activeOrderStatusFilters.length > 0 &&
@@ -58,7 +60,7 @@ export default function CalendarPage() {
         result.push({
           id: o.id,
           title: `${o.orderNumber} – ${o.customerName}`,
-          type: 'DELIVERY',
+          type: 'ORDER',
           status: ORDER_STATUS_MAP[o.status],
           startDate: o.createdAt,
           allDay: true,
@@ -75,6 +77,7 @@ export default function CalendarPage() {
 
     if (activeFilters.includes('PROMOTION')) {
       for (const d of data.data.discounts) {
+        if (!activePromotionStatusFilters.includes(d.status as DiscountStatus.SCHEDULED | DiscountStatus.ACTIVE)) continue;
         result.push({
           id: d.id,
           title: d.name,
@@ -87,7 +90,10 @@ export default function CalendarPage() {
           metadata: {
             discountStatus: d.status,
             promoName: d.name,
-            promoEndDate: d.endDate
+            promoEndDate: d.endDate,
+            ...(d.discountType === DiscountType.PERCENTAGE
+              ? { discountPercent: d.discountValue }
+              : { discountValue: d.discountValue })
           }
         });
       }
@@ -115,6 +121,7 @@ export default function CalendarPage() {
     data,
     activeFilters,
     activeOrderStatusFilters,
+    activePromotionStatusFilters,
     activeNotificationStatusFilters
   ]);
 
@@ -131,7 +138,7 @@ export default function CalendarPage() {
 
   const handleEventClick = (event: CalendarEvent) => {
     switch (event.type) {
-      case 'DELIVERY':
+      case 'ORDER':
         router.navigate({
           to: '/orders/$orderId',
           params: { orderId: event.metadata!.orderId! }

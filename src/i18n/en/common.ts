@@ -81,7 +81,8 @@ export const TRANSLATIONS_EN = {
       productAlreadyExists: 'A product with this name already exists',
       productNotFound: 'Product not found',
       productIdsNotFound: 'Some product IDs do not exist',
-      productHasActiveOrders: 'Cannot delete a product linked to pending, confirmed or shipped orders'
+      productHasActiveOrders:
+        'Cannot delete a product linked to pending, confirmed or shipped orders'
     },
 
     category: {
@@ -739,7 +740,8 @@ export const TRANSLATIONS_EN = {
     updated: 'Notification updated',
     deleted: 'Notification deleted',
     deleteDescription: 'The notification {name} will be permanently deleted.',
-    deleteSelectedDescription: 'Selected notifications will be permanently deleted.',
+    deleteSelectedDescription:
+      'Selected notifications will be permanently deleted.',
     sent: 'Notification sent!',
     sentDesc: 'The notification was sent successfully.',
     sendError: 'Send failed',
@@ -780,7 +782,11 @@ export const TRANSLATIONS_EN = {
     newEvent: 'New Event',
     today: 'Today',
     views: { month: 'Month', week: 'Week', day: 'Day', agenda: 'Agenda' },
-    types: { DELIVERY: 'Delivery', PROMOTION: 'Promotion', RESTOCK: 'Restock', NOTIFICATION: 'Notifications' },
+    types: {
+      ORDER: 'Order',
+      PROMOTION: 'Promotion',
+      NOTIFICATION: 'Notifications'
+    },
     statuses: {
       PLANNED: 'Planned',
       IN_PROGRESS: 'In Progress',
@@ -846,7 +852,7 @@ export const TRANSLATIONS_EN = {
       onlineNow: 'Online now',
       sessionsToday: 'Sessions today',
       ordersToday: 'Orders today',
-      avgSession: 'Avg session',
+      avgSession: 'Avg session'
     },
     analytics: {
       title: 'Analytics',
@@ -883,7 +889,7 @@ export const TRANSLATIONS_EN = {
       products: 'products',
       date: 'Date',
       noData: 'No data available',
-      noDataDesc: 'No events recorded for this period',
-    },
-  },
+      noDataDesc: 'No events recorded for this period'
+    }
+  }
 };
