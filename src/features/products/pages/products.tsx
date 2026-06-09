@@ -197,7 +197,7 @@ export default function ProductsPage() {
             <Button
               variant="outline"
               size="lg"
-              className="gradient-primary text-white rounded-full shadow-amber transition-all hover:brightness-110"
+              className=" rounded-full  transition-all hover:brightness-110"
               onClick={handleExportCsv}
               disabled={isExporting}
             >
