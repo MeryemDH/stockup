@@ -768,6 +768,7 @@ export const TRANSLATIONS_FR = {
     updated: 'Notification modifiée',
     deleted: 'Notification supprimée',
     deleteDescription: 'La notification {name} sera définitivement supprimée.',
+    deleteSelectedDescription: 'Les notifications sélectionnées seront définitivement supprimées.',
     sent: 'Notification envoyée !',
     sentDesc: 'La notification a été envoyée avec succès.',
     sendError: "Échec de l'envoi",

@@ -245,11 +245,11 @@ export function CustomNotificationsPage() {
         onConfirm={handleConfirmDelete}
         isDeleting={isPendingDelete}
         title={i18n.t('forms.deleteConfirmTitle')}
-        description={i18n.t('customNotifications.deleteDescription', {
-          name: deletingNotif
-            ? getLocalizedText({ text: deletingNotif.titleI18n, language: i18n.language })
-            : ''
-        })}
+        description={
+          deletingNotif
+            ? i18n.t('customNotifications.deleteDescription')
+            : i18n.t('customNotifications.deleteSelectedDescription')
+        }
         itemName={
           deletingNotif
             ? getLocalizedText({
