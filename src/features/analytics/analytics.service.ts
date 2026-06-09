@@ -59,8 +59,8 @@ export class AnalyticsService {
       ORDER BY event_date DESC
       LIMIT 90
     `;
-    const rows = await this.runQuery<{ event_date: string }>(query);
-    return rows.map((r) => r.event_date);
+    const rows = await this.runQuery<{ event_date: string | null }>(query);
+    return rows.map((r) => r.event_date).filter((d): d is string => d != null);
   }
 
   /* ****************************GetOverview**************************** */
