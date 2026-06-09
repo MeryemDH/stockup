@@ -767,6 +767,7 @@ export const TRANSLATIONS_FR = {
     createdDesc: 'La notification est planifiée.',
     updated: 'Notification modifiée',
     deleted: 'Notification supprimée',
+    deleteDescription: 'La notification {name} sera définitivement supprimée.',
     sent: 'Notification envoyée !',
     sentDesc: 'La notification a été envoyée avec succès.',
     sendError: "Échec de l'envoi",

@@ -31,18 +31,7 @@ export const createCustomNotification = async ({
 }: {
   body: CreateCustomNotificationBody;
 }): Promise<ApiCreateCustomNotification> => {
-  console.log('Request body:', body);
-
-  try {
-    const response = await apiClient.post('/custom-notifications', body);
-
-    console.log('Response:', response);
-
-    return response;
-  } catch (error) {
-    console.error('Create notification error:', error);
-    throw error;
-  }
+  return apiClient.post('/custom-notifications', body);
 };
 /* -------------------------------------------------------------------------- */
 /*                                    Hook                                    */

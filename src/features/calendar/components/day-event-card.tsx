@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 import {
   Calendar as CalendarIcon,
   Clock,
-  User,
   Store,
   MapPin,
   Tag,
@@ -127,14 +126,6 @@ export function DayEventCard({
                 label={i18n.t('calendar.meta.orderStatus')}
               >
                 <OrderStatusBadge status={event.metadata!.orderStatus!} />
-              </DayRow>
-            )}
-            {event.metadata?.customerUsername && (
-              <DayRow
-                icon={<User size={13} />}
-                label={i18n.t('calendar.meta.customer')}
-              >
-                <span style={VAL_STYLE}>{event.metadata.customerUsername}</span>
               </DayRow>
             )}
             {event.metadata?.shopName && (

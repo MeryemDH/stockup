@@ -38,7 +38,7 @@ type ApiCreateCustomNotification = {
     id: string;
     titleKeyId: string;
     bodyKeyId: string;
-    imageUrl: string;
+    imageUrl: string | null;
     status: CustomNotificationStatus;
     createdById: string;
     createdAt: string;

@@ -738,6 +738,7 @@ export const TRANSLATIONS_EN = {
     createdDesc: 'The notification is scheduled.',
     updated: 'Notification updated',
     deleted: 'Notification deleted',
+    deleteDescription: 'The notification {name} will be permanently deleted.',
     sent: 'Notification sent!',
     sentDesc: 'The notification was sent successfully.',
     sendError: 'Send failed',
