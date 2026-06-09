@@ -50,7 +50,7 @@ export class AnalyticsService {
   /* ======================================================================= */
 
   /* ****************************GetAvailableDates**************************** */
-  async getAvailableDates() {
+  async getAvailableDates(): Promise<string[]> {
     const query = `
       SELECT
         REGEXP_EXTRACT(table_id, r'^events_(\\d{8})$') AS event_date
@@ -59,7 +59,8 @@ export class AnalyticsService {
       ORDER BY event_date DESC
       LIMIT 90
     `;
-    return this.runQuery<{ event_date: string }>(query);
+    const rows = await this.runQuery<{ event_date: string }>(query);
+    return rows.map((r) => r.event_date);
   }
 
   /* ****************************GetOverview**************************** */

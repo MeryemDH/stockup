@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { DiscountStatus } from 'src/utils/enums';
+import { DiscountStatus, LanguageCode } from 'src/utils/enums';
 import { DatabaseService } from 'src/database/database.service';
+import { I18nService } from 'src/common/modules/i18n/i18n.service';
 import { GetCalendarEventsDto } from './dto/requests/get-calendar-events.dto';
 import type {
   CalendarDiscountDto,
@@ -11,16 +12,22 @@ import type {
 
 @Injectable()
 export class CalendarService {
-  constructor(private readonly db: DatabaseService) {}
+  constructor(
+    private readonly db: DatabaseService,
+    private readonly i18nService: I18nService,
+  ) {}
 
-  async getEvents(dto: GetCalendarEventsDto): Promise<CalendarEventsDataDto> {
+  async getEvents(
+    dto: GetCalendarEventsDto,
+    lang: LanguageCode,
+  ): Promise<CalendarEventsDataDto> {
     const monthStart = new Date(dto.year, dto.month - 1, 1);
     const monthEnd = new Date(dto.year, dto.month, 0, 23, 59, 59, 999);
 
     const [discounts, orders, notifications] = await Promise.all([
       this.getDiscounts(monthStart, monthEnd),
       this.getOrders(monthStart, monthEnd),
-      this.getCustomNotifications(monthStart, monthEnd),
+      this.getCustomNotifications(monthStart, monthEnd, lang),
     ]);
 
     return { discounts, orders, customNotifications: notifications };
@@ -96,6 +103,7 @@ export class CalendarService {
   private async getCustomNotifications(
     monthStart: Date,
     monthEnd: Date,
+    lang: LanguageCode,
   ): Promise<CalendarNotificationDto[]> {
     const rows = await this.db.customNotification.findMany({
       where: { scheduledAt: { gte: monthStart, lte: monthEnd } },
@@ -103,19 +111,23 @@ export class CalendarService {
         id: true,
         scheduledAt: true,
         status: true,
-        titleKey: { include: { translations: true } },
+        titleKey: {
+          select: {
+            id: true,
+            translations: {
+              select: { id: true, text: true, language: true },
+            },
+          },
+        },
       },
     });
 
-    return rows.map((n) => {
-      const translation = n.titleKey.translations[0];
-      return {
-        id: n.id,
-        title: translation?.text ?? '—',
-        scheduledAt: n.scheduledAt,
-        status: n.status,
-      };
-    });
+    return rows.map((n) => ({
+      id: n.id,
+      title: this.i18nService.resolveText(n.titleKey, lang),
+      scheduledAt: n.scheduledAt,
+      status: n.status,
+    }));
   }
 
   private computeDiscountStatus(

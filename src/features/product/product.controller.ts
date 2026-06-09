@@ -190,9 +190,11 @@ export class ProductController {
   @ResponseMessage(PRODUCT_ROUTE.DELETE.responseMessage)
   @SwaggerResponse({ ...PRODUCT_ROUTE.DELETE, type: DeleteProductsResponseDto })
   /**
-   * Hard-deletes one or more products.
+   * Deletes or archives one or more products.
+   * Products with no order history are hard-deleted; those linked to past orders
+   * are soft-deleted (archived) to preserve order integrity.
    * @param deleteProductsBodyDto - Body containing productIds array.
-   * @returns The count of deleted products.
+   * @returns deletedCount (hard-deleted) and archivedCount (soft-deleted).
    */
   delete(
     @Body() deleteProductsBodyDto: DeleteProductsBodyDto,
