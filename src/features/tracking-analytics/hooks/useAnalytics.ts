@@ -34,7 +34,7 @@ import { EVENT_NAME_TO_STEP, FUNNEL_EVENT_ORDER } from '../constants/tracking-an
 
 export const useAvailableDates = () => {
   const query = useGetAvailableDates();
-  const dates: string[] = query.data?.data.map((d) => d.event_date) ?? [];
+  const dates: string[] = query.data?.data ?? [];
   return { ...query, dates };
 };
 

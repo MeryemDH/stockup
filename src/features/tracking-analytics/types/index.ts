@@ -175,7 +175,7 @@ export type RawTopCategoryNode = {
 /* -------------------------------------------------------------------------- */
 
 export type ApiGetAnalyticsSummary = { data: RawSummary };
-export type ApiGetAvailableDates = { data: { event_date: string }[] };
+export type ApiGetAvailableDates = { data: string[] };
 export type ApiGetRushHours = { data: RawRushHourNode[] };
 export type ApiGetConversionFunnel = { data: RawConversionFunnelNode[] };
 export type ApiGetDeviceBreakdown = { data: RawDeviceBreakdownNode[] };
