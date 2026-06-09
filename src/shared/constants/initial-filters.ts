@@ -1,4 +1,4 @@
-const INITIAL_CATEGORY_FILTERS = { search: '', isActive: '', isPopular: '' };
+const INITIAL_CATEGORY_FILTERS = { search: '', isActive: '', isPopular: '', isNew: '' };
 const INITIAL_CUSTOMER_FILTERS = {
   search: '',
   accountStatus: '',
@@ -17,6 +17,8 @@ const INITIAL_PRODUCT_FILTERS = {
   category: ''
 };
 const INITIAL_ORDERS_FILTERS = { search: '', status: '' };
+const INITIAL_CUSTOM_NOTIF_FILTERS = { search: '', status: '' };
+const INITIAL_SUGGESTED_PRODUCTS_FILTERS = { search: '' };
 
 export {
   INITIAL_CATEGORY_FILTERS,
@@ -24,5 +26,7 @@ export {
   INITIAL_DISCOUNT_FILTERS,
   INITIAL_INTERNAL_USERS_FILTERS,
   INITIAL_PRODUCT_FILTERS,
-  INITIAL_ORDERS_FILTERS
+  INITIAL_ORDERS_FILTERS,
+  INITIAL_CUSTOM_NOTIF_FILTERS,
+  INITIAL_SUGGESTED_PRODUCTS_FILTERS
 };

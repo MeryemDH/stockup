@@ -31,13 +31,18 @@ export type DiscountModalKey =
   | `deleteDiscount-${string}`
   | 'deleteDiscounts';
 
+export type CustomNotifModalKey =
+  | `deleteCustomNotif-${string}`
+  | 'deleteCustomNotifs';
+
 export type ModalKey =
   | `deleteCategory-${string}`
   | 'signOut'
   | 'orderThresholds'
   | ProductModalKey
   | UserModalKey
-  | DiscountModalKey;
+  | DiscountModalKey
+  | CustomNotifModalKey;
 export type TModalSlice = {
   modal: ModalKey | null;
   openModal: (key: ModalKey) => void;

@@ -63,7 +63,7 @@ export function FilterBar({
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-(--muted-foreground)" />
               <Input
                 placeholder={f.placeholder || i18n.t('filters.search')}
-                className="pl-9 pr-8 h-9 bg-(--background) text-sm"
+                className="pl-9 pr-8 h-9 bg-(--background) text-sm border-(--border)"
                 value={val}
                 onChange={(e) => onChange(f.key, e.target.value)}
               />
@@ -88,7 +88,7 @@ export function FilterBar({
                 onChange(f.key, v === 'all' ? '' : v)
               }
             >
-              <SelectTrigger className="w-40 h-9 text-sm ">
+              <SelectTrigger className="w-40 h-9 text-sm border-(--border) ">
                 <SelectValue placeholder={f.label} />
               </SelectTrigger>
               <SelectContent className="bg-(--card) border-(--border)">

@@ -4,9 +4,9 @@
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Button } from '@shared/components/ui/button';
-import { useParams } from '@tanstack/react-router';
+import { useParams, Link } from '@tanstack/react-router';
 import { useStore } from '@shared/store';
 import { DeleteModal } from '@shared/components/ui/delete-model';
 import { UserDrawer } from '../components/internal-users-drawer';
@@ -142,9 +142,18 @@ export default function InternalUserInfoPage() {
 
       {/* Recent activity — fills remaining height with adaptive scroll */}
       <div className="glass-card p-6 flex-1 min-h-0 flex flex-col overflow-hidden">
-        <h2 className="text-base font-heading font-bold mb-4 shrink-0">
-          {i18n.t('users.profile.recentActivity')}
-        </h2>
+        <div className="flex items-center justify-between mb-4 shrink-0">
+          <h2 className="text-base font-heading font-bold">
+            {i18n.t('users.profile.recentActivity')}
+          </h2>
+          <Link
+            to="/internal-users/$userId/activity"
+            params={{ userId }}
+            className="flex items-center gap-1 text-xs font-medium text-(--muted-foreground) hover:text-(--foreground) transition-colors"
+          >
+            {i18n.t('dashboard.viewDetails')} <ArrowRight className="h-3 w-3" />
+          </Link>
+        </div>
         <div className="flex-1 min-h-0">
           <RecentActivityCard userId={userId} className="h-full" />
         </div>

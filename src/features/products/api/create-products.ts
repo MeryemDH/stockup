@@ -8,17 +8,15 @@ import { z } from 'zod';
 import { queryKeys } from '@shared/constants/query-keys';
 import type { ApiCreateProduct } from '../types';
 import { UploadedImageSchema } from '@shared/schemas/product-images.schema';
-import { StockStatus } from '@shared/types/enum';
+import { SaleUnit, StockStatus } from '@shared/types/enum';
 
 /* -------------------------------------------------------------------------- */
 /*                                   Schemas                                  */
 /* -------------------------------------------------------------------------- */
 export const CreateProductBodyInputSchema = z.object({
   displayNameInFr: z.string().nonempty(),
-  displayNameInEn: z.string().nonempty(),
   displayNameInAr: z.string().nonempty(),
   descriptionInFr: z.string().optional(),
-  descriptionInEn: z.string().optional(),
   descriptionInAr: z.string().optional(),
   price: z.number().finite().min(0),
   stock: z.number().int().finite().min(0),
@@ -31,7 +29,8 @@ export const CreateProductBodyInputSchema = z.object({
     StockStatus.IN_STOCK,
     StockStatus.OUT_OF_STOCK,
     StockStatus.LOW_STOCK
-  ])
+  ]),
+  saleUnit: z.nativeEnum(SaleUnit).optional().default(SaleUnit.PIECE)
 });
 
 /* -------------------------------------------------------------------------- */

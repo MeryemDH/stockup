@@ -17,18 +17,18 @@ import { localizedText } from '@shared/types/translation';
  * @returns { fr: string, en: string, ar: string }
  */
 export const toMultiLang = (text?: localizedText | null) => {
-  const result = { fr: '', en: '', ar: '' };
+  const result = { fr: '', ar: '' };
   if (!text) return result;
 
   const originalCode = text.originalLanguage?.code?.toLowerCase();
-  if (originalCode === 'fr' || originalCode === 'en' || originalCode === 'ar') {
-    result[originalCode] = text.originalText ?? '';
+  if (originalCode === 'fr' || originalCode === 'ar') {
+    result[originalCode as 'fr' | 'ar'] = text.originalText ?? '';
   }
 
   for (const translation of text.translations ?? []) {
     const code = translation.language?.code?.toLowerCase();
-    if ((code === 'fr' || code === 'en' || code === 'ar') && translation.text) {
-      result[code] = translation.text;
+    if ((code === 'fr' || code === 'ar') && translation.text) {
+      result[code as 'fr' | 'ar'] = translation.text;
     }
   }
 

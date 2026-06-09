@@ -4,19 +4,18 @@
 import type { ProductNode } from '@features/products/types';
 import type { UploadedImage } from '@lib/cloudinary';
 import { toMultiLang } from '@shared/helpers/convert-to-multiLang.helper';
+import type { localizedText } from '@shared/types/translation';
 import type { ProductFormValues } from '@shared/schemas/product-form-values.schema';
-import { cleanOptional } from './clean-optional.helper';
-import { StockStatus } from '@shared/types/enum';
+import { stripHtmlAll } from './strip-html-helper';
+import { SaleUnit, StockStatus } from '@shared/types/enum';
 
 /*-------------------------------------------------------------------------- */
 /*                                Types                                       */
 /*-------------------------------------------------------------------------- */
 export type ProductBasePayload = {
   displayNameInFr: string;
-  displayNameInEn: string;
   displayNameInAr: string;
   descriptionInFr?: string;
-  descriptionInEn?: string;
   descriptionInAr?: string;
   price: number;
   stock: number;
@@ -25,6 +24,7 @@ export type ProductBasePayload = {
   categoryIds: string[];
   lowStockThreshold: number;
   stockStatus: StockStatus;
+  saleUnit: SaleUnit;
 };
 
 /* -------------------------------------------------------------------------- */
@@ -32,8 +32,8 @@ export type ProductBasePayload = {
 /* -------------------------------------------------------------------------- */
 
 export const PRODUCT_EMPTY_DEFAULTS: ProductFormValues = {
-  names: { fr: '', en: '', ar: '' },
-  descriptions: { fr: '', en: '', ar: '' },
+  names: { fr: '', ar: '' },
+  descriptions: { fr: '', ar: '' },
   price: NaN,
   stock: NaN,
   maxQuantityPerOrder: undefined,
@@ -41,6 +41,7 @@ export const PRODUCT_EMPTY_DEFAULTS: ProductFormValues = {
   isActive: true,
   categoryIds: [],
   stockStatus: StockStatus.IN_STOCK,
+  saleUnit: SaleUnit.PIECE,
   lowStockThreshold: NaN
 };
 
@@ -64,17 +65,28 @@ export const PRODUCT_EMPTY_DEFAULTS: ProductFormValues = {
  * @param product - the ProductNode object to build the defaults from
  * @returns a ProductFormValues object
  */
+function translationsToMultiLang(text: localizedText | null | undefined) {
+  const result = { fr: '', ar: '' };
+  if (!text) return result;
+  for (const t of text.translations ?? []) {
+    const code = t.language?.code?.toLowerCase();
+    if (code === 'fr' || code === 'ar') {
+      result[code as 'fr' | 'ar'] = t.text;
+    }
+  }
+  return result;
+}
+
 export function buildProductEditDefaults(
   product: ProductNode
 ): ProductFormValues {
   const names = toMultiLang(product.productDisplayName);
-  const descriptions = toMultiLang(product.description);
+  const descriptions = translationsToMultiLang(product.description);
 
   return {
-    names: { fr: names.fr ?? '', en: names.en ?? '', ar: names.ar ?? '' },
+    names: { fr: names.fr ?? '', ar: names.ar ?? '' },
     descriptions: {
       fr: descriptions.fr ?? '',
-      en: descriptions.en ?? '',
       ar: descriptions.ar ?? ''
     },
     price: product.price,
@@ -86,6 +98,7 @@ export function buildProductEditDefaults(
     isActive: product.isActive,
     categoryIds: product.categories.map((c) => c.id),
     stockStatus: product.stockStatus ?? StockStatus.IN_STOCK,
+    saleUnit: product.saleUnit ?? SaleUnit.PIECE,
     lowStockThreshold: product.lowStockThreshold ?? 1
   };
 }
@@ -114,11 +127,9 @@ export function buildProductBasePayload(
 ): ProductBasePayload {
   return {
     displayNameInFr: values.names.fr,
-    displayNameInEn: values.names.en,
     displayNameInAr: values.names.ar,
-    descriptionInFr: cleanOptional(values.descriptions.fr),
-    descriptionInEn: cleanOptional(values.descriptions.en),
-    descriptionInAr: cleanOptional(values.descriptions.ar),
+    descriptionInFr: stripHtmlAll(values.descriptions.fr ?? '').trim(),
+    descriptionInAr: stripHtmlAll(values.descriptions.ar ?? '').trim(),
     price: values.price,
     stock: values.stock,
     maxQuantityPerOrder: Number.isFinite(values.maxQuantityPerOrder)
@@ -127,7 +138,8 @@ export function buildProductBasePayload(
     isActive: values.isActive,
     categoryIds: values.categoryIds,
     lowStockThreshold: values.lowStockThreshold as number,
-    stockStatus: values.stockStatus
+    stockStatus: values.stockStatus,
+    saleUnit: values.saleUnit
   };
 }
 

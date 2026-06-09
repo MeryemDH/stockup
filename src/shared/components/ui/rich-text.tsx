@@ -31,6 +31,7 @@ type RichTextEditorProps ={
   dir?: 'ltr' | 'rtl';
   maxLength?: number;
   error?: string;
+  readOnly?: boolean;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -43,7 +44,8 @@ export function RichTextEditor({
   placeholder,
   dir,
   maxLength,
-  error
+  error,
+  readOnly
 }: RichTextEditorProps) {
   const { i18n } = useTranslation();
   const [characterCount, setCharacterCount] = useState(0);
@@ -54,6 +56,7 @@ export function RichTextEditor({
   }, [placeholder]);
 
   const editor = useEditor({
+    editable: !readOnly,
     extensions: [
       StarterKit,
       Placeholder.configure({
@@ -165,33 +168,35 @@ export function RichTextEditor({
       className="rounded-xl border border-border bg-(--background) overflow-hidden transition-colors focus-within:border-amber-500"
       style={{ borderColor: error ? 'var(--destructive)' : undefined }}
     >
-      <div className="flex items-center flex-wrap gap-0.5 px-2.5 py-2 border-b border-border bg-(--card)">
-        {tools.map((tool, i) => {
-          if (!tool)
-            return <span key={i} className="w-px h-5 bg-border mx-1" />;
-          const Icon = tool.icon;
-          return (
-            <Button
-              key={i}
-              type="button"
-              onClick={tool.action}
-              title={tool.label}
-              className="rounded-md px-2 py-1 text-[13px] transition-all"
-              style={{
-                background: tool.active
-                  ? 'var(--badge-active-bg)'
-                  : 'transparent',
-                color: tool.active
-                  ? 'var(--primary)'
-                  : 'var(--muted-foreground)',
-                fontWeight: tool.active ? 700 : 400
-              }}
-            >
-              <Icon className="h-4 w-4" />
-            </Button>
-          );
-        })}
-      </div>
+      {!readOnly && (
+        <div className="flex items-center flex-wrap gap-0.5 px-2.5 py-2 border-b border-border bg-(--card)">
+          {tools.map((tool, i) => {
+            if (!tool)
+              return <span key={i} className="w-px h-5 bg-border mx-1" />;
+            const Icon = tool.icon;
+            return (
+              <Button
+                key={i}
+                type="button"
+                onClick={tool.action}
+                title={tool.label}
+                className="rounded-md px-2 py-1 text-[13px] transition-all"
+                style={{
+                  background: tool.active
+                    ? 'var(--badge-active-bg)'
+                    : 'transparent',
+                  color: tool.active
+                    ? 'var(--primary)'
+                    : 'var(--muted-foreground)',
+                  fontWeight: tool.active ? 700 : 400
+                }}
+              >
+                <Icon className="h-4 w-4" />
+              </Button>
+            );
+          })}
+        </div>
+      )}
 
       <EditorContent
         editor={editor}

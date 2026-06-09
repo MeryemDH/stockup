@@ -11,6 +11,14 @@ import { User } from '@shared/types/user';
 /* -------------------------------------------------------------------------- */
 
 type AdminUserNode = User;
+type InternalUsersStats = {
+  total: number;
+  active: number;
+  admins: number;
+  support: number;
+};
+
+
 
 /* -------------------------------------------------------------------------- */
 /*                                   Api Types                                */
@@ -30,11 +38,14 @@ type ApiDeleteInternalUser = {
   };
 };
 
+type InternalUsersStatsResponse = { data: InternalUsersStats };
+
 export type {
   AdminUserNode,
   ApiGetInternalUsers,
   ApiGetInternalUserById,
   ApiCreateInternalUser,
   ApiUpdateInternalUser,
-  ApiDeleteInternalUser
+  ApiDeleteInternalUser,
+  InternalUsersStatsResponse
 };

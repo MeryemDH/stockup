@@ -1,4 +1,4 @@
-import { DiscountType, StockStatus } from "./enum";
+import { DiscountType, SaleUnit, StockStatus } from "./enum";
 
 export type Product = {
   id: string;
@@ -9,6 +9,7 @@ export type Product = {
   createdAt: Date;
   updatedAt: Date;
   stockStatus: StockStatus;
+  saleUnit: SaleUnit;
   descriptionId?: string | null;
   displayNameId: string;
   images: ProductImage[];

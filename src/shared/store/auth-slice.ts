@@ -18,6 +18,8 @@ type TSignInArgs = {
 };
 
 export type TAuthSlice = {
+  _isHydrated: boolean;
+  _setHydrated: () => void;
   authenticatedUser: string | null;
   signIn: (args: TSignInArgs) => Promise<void>;
   getAuthAccessToken: () => Promise<string | null>;
@@ -38,6 +40,9 @@ export const createAuthSlice: StateCreator<
   [],
   TAuthSlice
 > = (set, get): TAuthSlice => ({
+  _isHydrated: false,
+  _setHydrated: () => set({ _isHydrated: true }),
+
   authenticatedUser: null,
 
   signIn: async ({ accessToken, data }) => {

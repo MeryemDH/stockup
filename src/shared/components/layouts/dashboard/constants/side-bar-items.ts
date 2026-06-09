@@ -2,7 +2,17 @@
 /*                                   Dependencies                             */
 /* -------------------------------------------------------------------------- */
 
-import { BarChart2, Package, Percent, ShoppingCart, Tag } from 'lucide-react';
+import {
+  BarChart2,
+  Package,
+  Percent,
+  ShoppingCart,
+  Tag,
+  BellRing,
+  Lightbulb,
+  CalendarDays,
+  Activity
+} from 'lucide-react';
 import { UserRole } from '@shared/types/enum';
 import { FileText, Shield, Users } from 'lucide-react';
 import React from 'react';
@@ -39,7 +49,15 @@ const buildSideBarItems = (
 ): NavGroup[] => [
   {
     title: t('nav.overview'),
-    items: [{ label: t('nav.dashboard'), path: '/dashboard', icon: BarChart2 }]
+    items: [
+      { label: t('nav.dashboard'), path: '/dashboard', icon: BarChart2 },
+      {
+        label: t('nav.tracking'),
+        path: '/tracking-analytics',
+        icon: Activity,
+        roles: [UserRole.ADMIN]
+      }
+    ]
   },
   {
     title: t('nav.commerce'),
@@ -58,7 +76,14 @@ const buildSideBarItems = (
         path: '/orders',
         icon: ShoppingCart,
         badge: pendingOrders > 0 ? pendingOrders : undefined
-      }
+      },
+      {
+        label: t('nav.suggestedProducts'),
+        path: '/suggested-products',
+        icon: Lightbulb,
+        roles: [UserRole.ADMIN, UserRole.SUPPORT]
+      },
+      { label: t('nav.calendar'), path: '/calendar', icon: CalendarDays }
     ]
   },
   {
@@ -69,6 +94,17 @@ const buildSideBarItems = (
         label: t('nav.internalUsers'),
         path: '/internal-users',
         icon: Shield,
+        roles: [UserRole.ADMIN]
+      }
+    ]
+  },
+  {
+    title: t('nav.marketing'),
+    items: [
+      {
+        label: t('nav.customNotifications'),
+        path: '/custom-notifications',
+        icon: BellRing,
         roles: [UserRole.ADMIN]
       }
     ]

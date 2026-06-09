@@ -42,6 +42,7 @@ export const updateProduct = ({
   params: UpdateProductsParamsInput;
   body: UpdateProductBodyInput;
 }): Promise<ApiUpdateProduct> => {
+  console.log('[updateProduct] body sent:', JSON.stringify(body, null, 2));
   return apiClient.patch(`/products/${params.productId}`, body);
 };
 
@@ -64,8 +65,9 @@ export const useUpdateProducts = ({
   return useMutation({
     mutationFn: updateProduct,
     onSuccess: async (...args) => {
-      await queryClient.invalidateQueries({
-        queryKey: [queryKeys.products.getProducts.key]
+      await queryClient.refetchQueries({
+        queryKey: [queryKeys.products.getProducts.key],
+        type: 'active',
       });
       onSuccess?.(...args);
     },

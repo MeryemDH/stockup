@@ -21,6 +21,7 @@ import { UserAccountStatus, UserRole } from '@shared/types/enum';
 import { KpiGrid } from '@shared/components/ui/kpi-card';
 import { Users, UserCheck, Shield, Headphones } from 'lucide-react';
 import { useGetInternalUsers } from '../api/get-internal-users';
+import { useGetInternalUsersStats } from '../api/get-internal-users-stats';
 import { useDeleteInternalUsersMutation } from '../api/delete-internal-users';
 import { Loader } from '@shared/components/ui/loader';
 import { EmptyState } from '@shared/components/ui/empty-state';
@@ -69,8 +70,11 @@ export function InternalUsersPage() {
     }
   });
 
+  const { data: internalUsersStats } = useGetInternalUsersStats();
+
   const records = internalUsers?.data.nodes ?? [];
   const totalRecords = internalUsers?.data.pageInfo?.totalCount ?? 0;
+  const globalTotal = internalUsersStats?.data?.total ?? 0;
 
   /* ----------------------------- Mutations --------------------------------- */
   const { mutate: deleteUsers, isPending: isDeleting } =
@@ -149,27 +153,25 @@ export function InternalUsersPage() {
         cards={[
           {
             label: i18n.t('kpi.total'),
-            value: totalRecords,
+            value: globalTotal,
             icon: Users,
             color: 'purple'
           },
           {
             label: i18n.t('kpi.active'),
-            value: records.filter(
-              (r) => r.accountStatus === UserAccountStatus.ACTIVE
-            ).length,
+            value: internalUsersStats?.data?.active ?? 0,
             icon: UserCheck,
             color: 'success'
           },
           {
             label: i18n.t('kpi.admins'),
-            value: records.filter((r) => r.role === UserRole.ADMIN).length,
+            value: internalUsersStats?.data?.admins ?? 0,
             icon: Shield,
             color: 'info'
           },
           {
             label: i18n.t('kpi.support'),
-            value: records.filter((r) => r.role === UserRole.SUPPORT).length,
+            value: internalUsersStats?.data?.support ?? 0,
             icon: Headphones,
             color: 'warning'
           }

@@ -14,6 +14,7 @@ export const TRANSLATIONS_FR = {
   errors: {
     errorTitle: 'Erreur',
     successTitle: 'Succès',
+    warningTitle: 'Attention',
     genericError: 'Une erreur s’est produite',
     backHome: 'Retour au tableau de bord',
     somethingWentWrong:
@@ -90,7 +91,9 @@ export const TRANSLATIONS_FR = {
     product: {
       productAlreadyExists: 'Un produit avec ce nom existe déjà',
       productNotFound: 'Produit non trouvé',
-      productIdsNotFound: "Certains identifiants de produits n'existent pas"
+      productIdsNotFound: "Certains identifiants de produits n'existent pas",
+      productHasActiveOrders:
+        'Impossible de supprimer un produit lié à des commandes en attente, confirmées ou expédiées'
     },
 
     category: {
@@ -154,6 +157,11 @@ export const TRANSLATIONS_FR = {
         signin: 'Se connecter',
         signing: 'Connexion en cours…',
         forgotPassword: 'Mot de passe oublié ?'
+      },
+      feature: {
+        orders: 'Gérez vos commandes en temps réel',
+        products: 'Suivez votre catalogue produits',
+        analytics: 'Analysez vos performances'
       }
     },
     forgotPassword: {
@@ -208,12 +216,18 @@ export const TRANSLATIONS_FR = {
     internalUsers: 'Utilisateurs internes',
     analytics: 'Analytique',
     reports: 'Rapports',
+    tracking: 'Tracking Analytics',
     logout: 'Déconnexion',
-    promos: 'Promotions'
+    promos: 'Promotions',
+    marketing: 'Marketing',
+    customNotifications: 'Notifications custom',
+    suggestedProducts: 'Suggestions produits',
+    calendar: 'Calendrier'
   },
   common: {
     search: 'Rechercher…',
     create: 'Créer',
+    view: 'Voir les détails',
     edit: 'Modifier',
     delete: 'Supprimer',
     cancel: 'Annuler',
@@ -278,8 +292,12 @@ export const TRANSLATIONS_FR = {
     clickToActivate: 'Cliquer pour activer',
     clickToDeactivate: 'Cliquer pour désactiver',
     deleteDescription: 'La catégorie {name} sera définitivement supprimée.',
+    icon: 'Icône de la catégorie',
     popular: 'Catégorie populaire',
-    popularHint: 'Mettez en évidence cette catégorie sur la page d’accueil'
+    popularHint: 'Mettez en évidence cette catégorie sur la page d’accueil',
+    new: 'Nouvelle catégorie',
+    newHint:
+      'Afficher les produits de cette catégorie dans la section "Nouveautés"'
   },
   pagination: {
     show: 'Afficher',
@@ -296,6 +314,9 @@ export const TRANSLATIONS_FR = {
     allCategories: 'Toutes les catégories',
     popular: 'Populaire',
     notPopular: 'Non populaire',
+    new: 'Nouveautés',
+    isNew: 'Nouvelle',
+    notNew: 'Non nouvelle',
     stockStatus: {
       all: 'Tous les stocks',
       inStock: 'En stock',
@@ -361,11 +382,17 @@ export const TRANSLATIONS_FR = {
     deleteDescription: 'Le produit {name} sera définitivement supprimé.',
     deleteSelectedDescription:
       'Les produits sélectionnés seront définitivement supprimés.',
+    archivedNotice:
+      "{{count}} produit(s) ont été archivés au lieu d'être supprimés car ils sont liés à des commandes existantes.",
     stockWarning: 'Attention : ce produit a encore {{count}} en stock.',
     inStock: 'En stock',
     lowStock: 'Stock bas',
     outOfStock: 'Rupture de stock',
     stockStatusHint: 'Définit manuellement le statut affiché aux clients.',
+    saleUnit: 'Vendu par',
+    saleUnitPiece: 'Par pièce',
+    saleUnitBox: 'Par carton',
+    saleUnitHint: "Indique si ce produit est vendu à l'unité ou par carton.",
     details: 'Détails du produit',
     active: 'Produit actif',
     inactive: 'Produit inactif',
@@ -651,6 +678,7 @@ export const TRANSLATIONS_FR = {
     searchPlaceholder: 'Nom de promo...',
     allStatuses: 'Tous les statuts',
     allTypes: 'Tous les types',
+    createdAt: 'Créé le',
     noPromos: 'Aucune promotion',
     noPromosDesc: 'Créez votre première promotion',
     noResults: 'Aucun résultat',
@@ -671,8 +699,11 @@ export const TRANSLATIONS_FR = {
     title: 'Tableau de bord',
     recentActivity: 'Activité récente',
     noActivity: 'Aucune activité récente',
+    noActivityDesc: "Les actions apparaîtront ici dès qu'elles se produisent",
     customerActivity: 'Client',
     staffActivity: 'Support',
+    adminActivity: 'Admin',
+    viewDetails: 'Voir tout',
     newOrder: 'a passé une nouvelle commande',
     newCustomer: 'a rejoint en tant que nouveau client',
     orderStatusChanged: 'Statut de commande mis à jour :',
@@ -682,5 +713,216 @@ export const TRANSLATIONS_FR = {
     updatedCategory: 'Catégorie modifiée',
     createdDiscount: 'Promotion créée',
     updatedDiscount: 'Promotion modifiée'
+  },
+  notifications: {
+    title: 'Notifications',
+    markAllRead: 'Tout marquer lu',
+    unread: 'Non lues',
+    all: 'Toutes',
+    empty: 'Aucune notification',
+    loadMore: 'Charger plus',
+    select: 'Sélectionner',
+    cancel: 'Annuler',
+    deleteSelected: 'Supprimer ({{count}})',
+    deleteOne: 'Supprimer'
+  },
+  customNotifications: {
+    pageTitle: 'Notifications personnalisées',
+    title: 'Titre',
+    body: 'Message',
+    scheduledAt: 'Planifiée le',
+    sentAt: 'Envoyée le',
+    recipients: 'Destinataires',
+    searchPlaceholder: 'Rechercher une notification...',
+    allStatuses: 'Tous les statuts',
+    status: {
+      SCHEDULED: 'Planifiée',
+      SENT: 'Envoyée',
+      FAILED: 'Échouée'
+    },
+    new: 'Nouvelle notification',
+    create: 'Créer la notification',
+    edit: 'Modifier la notification',
+    view: 'Voir la notification',
+    notification: 'Notification',
+    titleField: 'Titre',
+    descriptionField: 'Description',
+    description: 'Description',
+    image: 'Image',
+    dropImageHere: 'Glissez votre image ici',
+    dropImageHint: 'PNG, JPG, WEBP · 1 image maximum',
+    chooseImage: 'Choisir une image',
+    changeImage: 'Changer',
+    removeImage: 'Supprimer',
+    reach: 'Destinataires',
+    notSentYet: 'Pas encore envoyée',
+    sendNow: 'Envoyer',
+    sendPreview: 'Envoi prévu',
+    preview: 'Aperçu',
+    previewNote: "L'apparence peut varier selon l'appareil.",
+    now: 'maintenant',
+    titlePlaceholder: 'Titre de la notification',
+    descriptionPlaceholder: 'Description de la notification',
+    created: 'Notification créée',
+    createdDesc: 'La notification est planifiée.',
+    updated: 'Notification modifiée',
+    deleted: 'Notification supprimée',
+    deleteDescription: 'La notification {name} sera définitivement supprimée.',
+    deleteSelectedDescription: 'Les notifications sélectionnées seront définitivement supprimées.',
+    sent: 'Notification envoyée !',
+    sentDesc: 'La notification a été envoyée avec succès.',
+    sendError: "Échec de l'envoi",
+    deleteSentWarning:
+      'Cette notification a déjà été envoyée et sera supprimée des archives.',
+    confirmSend: 'Envoyer la notification maintenant ?',
+    confirmSendBody:
+      'La notification sera envoyée immédiatement à tous les utilisateurs actifs.',
+    cannotUndo: 'Cette action ne peut pas être annulée.',
+    statuses: {
+      DRAFT: 'Brouillon',
+      SCHEDULED: 'Planifiée',
+      SENT: 'Envoyée',
+      FAILED: 'Échouée'
+    },
+    kpi: {
+      total: 'Total',
+      drafts: 'Brouillons',
+      scheduled: 'Planifiées',
+      sent: 'Envoyées',
+      failed: 'Échouées',
+      totalReach: 'Destinataires total'
+    }
+  },
+  suggestedProducts: {
+    title: 'Suggestions de produits',
+    suggestions: 'suggestion(s)',
+    searchPlaceholder: 'Rechercher par marque, description ou client…',
+    noSuggestions: 'Aucune suggestion pour le moment',
+    noSuggestionsDesc: 'Les suggestions des clients apparaîtront ici'
+  },
+  datePicker: {
+    date: 'Date',
+    time: 'Heure',
+    today: "Aujourd'hui",
+    clear: 'Effacer',
+    noDate: 'Aucune date sélectionnée',
+    at: 'à',
+    hour: 'Heure',
+    minutes: 'Minutes'
+  },
+  calendar: {
+    title: 'Calendrier',
+    newEvent: 'Nouvel événement',
+    today: "Aujourd'hui",
+    views: { month: 'Mois', week: 'Semaine', day: 'Jour', agenda: 'Agenda' },
+    types: {
+      ORDER: 'Commande',
+      PROMOTION: 'Promotion',
+      NOTIFICATION: 'Notifications'
+    },
+    statuses: {
+      PLANNED: 'Planifié',
+      IN_PROGRESS: 'En cours',
+      COMPLETED: 'Terminé',
+      CANCELLED: 'Annulé'
+    },
+    form: {
+      title: 'Titre',
+      type: 'Type',
+      description: 'Description',
+      startDate: 'Date de début',
+      endDate: 'Date de fin',
+      allDay: 'Toute la journée',
+      linkedOrder: 'Commande liée',
+      promoCode: 'Code promo',
+      discount: 'Remise %',
+      linkedProduct: 'Produit concerné',
+      targetStock: 'Stock cible'
+    },
+    eventCreated: 'Événement créé avec succès',
+    eventUpdated: 'Événement mis à jour',
+    eventDeleted: 'Événement supprimé',
+    confirmDelete: 'Supprimer cet événement ?',
+    noEvents: 'Aucun événement à venir',
+    upcomingEvents: 'Événements à venir',
+    event: 'événement',
+    events: 'événements',
+    more: 'de plus',
+    meta: {
+      order: 'Commande',
+      customer: 'Client',
+      shop: 'Boutique',
+      location: 'Localisation',
+      promo: 'Promotion',
+      discount: 'Réduction',
+      products: 'Produits',
+      allProducts: 'Tous les produits',
+      productsCount: 'produit(s)',
+      until: "Jusqu'au",
+      product: 'Produit',
+      targetStock: 'Stock cible',
+      currentStock: 'Stock actuel',
+      units: 'unité(s)',
+      category: 'Catégorie',
+      scheduledAt: 'Planifiée le',
+      orderStatus: 'Statut commande',
+      promotionStatus: 'Statut promo',
+      notificationStatus: 'Statut notif.'
+    }
+  },
+  tracking: {
+    title: 'Tracking mobile',
+    activeUsers: 'Utilisateurs actifs',
+    online: 'en ligne',
+    overview: 'Aperçu global',
+    noActiveUsers: 'Aucun utilisateur connecté',
+    realtimeFeed: 'Activité en temps réel',
+    last50Actions: '50 dernières actions',
+    noActions: 'Aucune activité récente',
+    deviceBreakdown: 'Répartition des appareils',
+    orders: 'Commandes',
+    kpi: {
+      onlineNow: 'En ligne maintenant',
+      sessionsToday: "Sessions aujourd'hui",
+      ordersToday: "Commandes aujourd'hui",
+      avgSession: 'Durée moy. session'
+    },
+    analytics: {
+      title: 'Analytiques',
+      totalSessions: 'Sessions totales',
+      totalUsers: 'Utilisateurs totaux',
+      avgDuration: 'Durée moy. session',
+      newUsers: 'Nouveaux utilisateurs',
+      returningUsers: 'Utilisateurs récurrents',
+      rushHours: 'Heures de pointe',
+      sessions: 'Sessions',
+      conversionFunnel: 'Entonnoir de conversion',
+      funnelViewed: 'Produits vus',
+      funnelCart: 'Ajout au panier',
+      funnelCheckout: 'Checkout',
+      funnelPurchased: 'Achetés',
+      topCategories: 'Top catégories',
+      categories: 'catégories',
+      clicks: 'clics',
+      topViewed: 'Plus vus',
+      topCart: 'Ajoutés au panier',
+      topPurchased: 'Les plus achetés',
+      viewedNotPurchased: 'Vus mais pas achetés',
+      views: 'vues',
+      addedToCart: 'au panier',
+      popularSearches: 'Termes populaires',
+      zeroResults: 'Sans résultat',
+      results: 'résultat(s)',
+      zeroResultBadge: '0 résultat',
+      eventsOverview: 'Aperçu des événements',
+      events: 'événements',
+      users: 'utilisateurs',
+      activeUsersSessions: 'Utilisateurs actifs & sessions',
+      days: 'jours',
+      products: 'produits',
+      date: 'Date',
+      noData: 'Aucune donnée disponible',
+      noDataDesc: 'Aucun événement enregistré pour cette période',
+    }
   }
 };

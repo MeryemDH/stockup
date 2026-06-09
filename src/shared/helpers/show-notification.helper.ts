@@ -33,3 +33,11 @@ export function showErrorNotification(message: string): void {
     message
   });
 }
+
+export function showWarningNotification(message: string): void {
+  getAdd()({
+    type: 'warning',
+    title: i18n.t('errors.warningTitle'),
+    message
+  });
+}

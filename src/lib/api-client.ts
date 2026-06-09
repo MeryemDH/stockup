@@ -46,6 +46,23 @@ const isRefreshRoute = (url?: string) => url?.includes(REFRESH_ROUTE);
 // ─── Request interceptor ──────────────────────────────────────────────────────
 apiClient.interceptors.request.use(
   async (config) => {
+    // Block until Zustand persist has rehydrated from localStorage.
+    // Without this, queries that fire on mount send requests before the stored
+    // access token is available, producing spurious 401s.
+    if (!useStore.getState()._isHydrated) {
+      await Promise.race([
+        new Promise<void>((resolve) => {
+          const unsubscribe = useStore.subscribe((state) => {
+            if (state._isHydrated) {
+              unsubscribe();
+              resolve();
+            }
+          });
+        }),
+        new Promise<void>((resolve) => setTimeout(resolve, 1000))
+      ]);
+    }
+
     const accessToken = await useStore.getState().getAuthAccessToken();
 
     // Keep refresh strictly cookie-based (web). Some backends accept a refresh token
@@ -79,7 +96,10 @@ apiClient.interceptors.response.use(
 
     if (isAuthRoute(originalRequest?.url)) {
       const data = error.response?.data;
-      if (data?.error) {
+      // Don't show error toasts for background refresh failures — the user will
+      // be redirected silently. Only surface errors for explicit user actions
+      // (sign-in, sign-out).
+      if (data?.error && !isRefreshRoute(originalRequest?.url)) {
         handleApiError(data);
       }
       return Promise.reject(error.response?.data ?? error);
@@ -105,23 +125,17 @@ apiClient.interceptors.response.use(
           '/auth/refresh-tokens',
           {}
         )) as RefreshTokensResponse;
+        const { accessToken, user } = refreshed.data;
 
-        //console.log('[REFRESH] response:', refreshed);
-        //console.log('[REFRESH] accessToken:', refreshed?.data?.accessToken);
-        const { accessToken } = refreshed.data;
-
-        // update store
-        const currentUser = await useStore.getState().getUser();
-        if (currentUser) {
-          await useStore.getState().signIn({ accessToken, data: currentUser });
-        } else {
-          await useStore.getState().setAuthAccessToken(accessToken);
-        }
+        // Always re-hydrate the store from the refresh response so the new
+        // access token is saved even if the existing encrypted payload can't
+        // be decrypted (e.g. after a key rotation or corrupted localStorage).
+        await useStore.getState().signIn({ accessToken, data: user });
 
         originalRequest.headers['Authorization'] = `Bearer ${accessToken}`;
         processQueue(null, accessToken);
 
-        return apiClient(originalRequest);
+        return await apiClient(originalRequest);
       } catch (refreshError) {
         processQueue(refreshError, null);
         await useStore.getState().signOut();

@@ -16,16 +16,17 @@ export const createCategorySchema = () => {
   return z.object({
     names: z.object({
       fr: z.string().min(1, requiredMsg).max(100, max100Msg),
-      en: z.string().min(1, requiredMsg).max(100, max100Msg),
       ar: z.string().min(1, requiredMsg).max(100, max100Msg)
     }),
     descriptions: z.object({
       fr: z.string().max(255, max255Msg).optional(),
-      en: z.string().max(255, max255Msg).optional(),
       ar: z.string().max(255, max255Msg).optional()
     }),
     isActive: z.boolean(),
-    isPopular: z.boolean().optional()
+    isPopular: z.boolean().optional(),
+    isNew: z.boolean().optional(),
+    iconUrl: z.string().optional(),
+    iconCloudinaryId: z.string().optional()
   });
 };
 

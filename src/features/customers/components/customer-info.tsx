@@ -16,7 +16,7 @@ import {
   FileText,
   LocateFixed
 } from 'lucide-react';
-import { Avatar, AvatarFallback } from '@shared/components/ui/avatar';
+import { Avatar, AvatarImage, AvatarFallback } from '@shared/components/ui/avatar';
 import { useGetCustomerById } from '../api/get-customer';
 import { UserAccountStatus } from '@shared/types/enum';
 import { Badge, StatusBadge } from '@shared/components/ui';
@@ -48,11 +48,11 @@ export default function CustomerInfo() {
   return (
     <>
       <div className="glass-card h-full max-lg:h-auto flex flex-col overflow-hidden">
-        {/* ── Partie scrollable fixe (avatar, badges, tabs, infos) ── */}
         <div className="p-5 flex flex-col items-center text-center gap-3.5">
           {/* AVATAR */}
           <div className="relative w-full flex justify-center">
             <Avatar className="h-16 w-16">
+              <AvatarImage src={customer?.profile?.userImageUrl} alt={customer?.username} />
               <AvatarFallback className="gradient-primary text-xl font-bold">
                 {initials}
               </AvatarFallback>
@@ -111,7 +111,7 @@ export default function CustomerInfo() {
         </div>
 
         {/* ══════════════════════════════════════════
-          TAB 1 — INFOS & MAP  (flex-1 = prend tout l'espace restant)
+          TAB 1 — INFOS & MAP 
       ══════════════════════════════════════════ */}
         {activeTab === 'infos' && (
           <div className="flex flex-col flex-1 min-h-0 px-5 pb-5 gap-2.5">

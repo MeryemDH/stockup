@@ -14,6 +14,7 @@ import { PaginationBar } from '@shared/components/ui/pagination-bar';
 import { useFilters } from '@shared/hooks/use-filters';
 import { CategoryCardGrid } from '../components/categories-grid';
 import { useGetCategories } from '../api/get-categories';
+import { useGetCategoriesStats } from '../api/get-categories-stats';
 import { INITIAL_PAGE, PAGE_SIZES } from '@shared/constants/page-sizes';
 import { useCategoryFilterConfigs } from '../constants/filter-configs';
 import { CategoryDrawer } from '../components/categories-drawer';
@@ -67,7 +68,8 @@ export default function CategoriesPage() {
         limit: pageSize,
         search: filters.search,
         isActive: parseIsActive(filters.isActive),
-        isPopular: parseIsActive(filters.isPopular)
+        isPopular: parseIsActive(filters.isPopular),
+        isNew: parseIsActive(filters.isNew)
       }
     }
   );
@@ -83,8 +85,11 @@ export default function CategoriesPage() {
       }
     });
 
+  const { data: categoriesStats } = useGetCategoriesStats();
+
   const records = categories?.data.nodes ?? [];
   const totalRecords = categories?.data.pageInfo?.totalCount ?? 0;
+  const globalTotal = categoriesStats?.data?.total ?? 0;
 
   /***************************************Handlers************************************** */
   const handleFilterChange = (
@@ -150,25 +155,25 @@ export default function CategoriesPage() {
         cards={[
           {
             label: i18n.t('kpi.total'),
-            value: totalRecords,
+            value: globalTotal,
             icon: Layers,
             color: 'purple'
           },
           {
             label: i18n.t('kpi.active'),
-            value: records.filter((r) => r.isActive).length,
+            value: categoriesStats?.data?.active ?? 0,
             icon: CheckCircle2,
             color: 'success'
           },
           {
             label: i18n.t('kpi.popular'),
-            value: records.filter((r) => r.isPopular).length,
+            value: categoriesStats?.data?.popular ?? 0,
             icon: Star,
             color: 'warning'
           },
           {
             label: i18n.t('kpi.withProducts'),
-            value: records.filter((r) => r.productsCount > 0).length,
+            value: categoriesStats?.data?.withProducts ?? 0,
             icon: Package,
             color: 'info'
           }

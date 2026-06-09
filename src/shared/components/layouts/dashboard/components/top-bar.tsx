@@ -11,6 +11,7 @@ import { useStore } from '@shared/store';
 import { LanguageDropdown } from '@shared/components/ui/language-dropdown';
 import { ThemeToggle } from '@shared/components/ui/theme-toggle';
 import { router } from '@shared/provider/RouterProvider';
+import { NotificationBell } from '@features/notification/components/notfications-bell';
 
 /* -------------------------------------------------------------------------- */
 /*                                 Component                                  */
@@ -47,6 +48,7 @@ export function TopBar() {
       <div className="flex items-center gap-1 ml-auto">
         <ThemeToggle />
         <LanguageDropdown />
+        <NotificationBell/>
         <Separator orientation="vertical" className="h-6 mx-1 border" />
 
         {user && (

@@ -19,6 +19,7 @@ type MultiLangInputProps = {
   placeholder?: Partial<Record<LangCode, string>>;
   required?: boolean;
   error?: string | Partial<Record<LangCode, string | undefined>>;
+  readOnly?: boolean;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -30,7 +31,8 @@ export function MultiLangInput({
   onChange,
   placeholder,
   required,
-  error
+  error,
+  readOnly
 }: MultiLangInputProps) {
   const { i18n } = useTranslation();
   const [activeLang, setActiveLang] = useState<LangCode>('fr');
@@ -109,6 +111,7 @@ const activeError =
         onChange={(e) => onChange({ ...value, [activeLang]: e.target.value })}
         dir={LANGUAGES.find((l) => l.code === activeLang)?.dir}
         placeholder={placeholder?.[activeLang] ?? ''}
+        readOnly={readOnly}
         aria-invalid={hasError}
         className={cn(
           'h-10 text-sm border-(--border) border rounded-xl bg-(--background) placeholder:text-(--muted-foreground)',

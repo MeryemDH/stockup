@@ -73,7 +73,9 @@ async function uploadSingleImage(
   folder: string
 ): Promise<UploadedImage> {
   const fileHash = await computeFileHash(file);
-  const publicId = `${folder.replace(/\/$/, '')}/${fileHash}`;
+  // Cloudinary prepends `folder` to `public_id` automatically, so public_id
+  // must be the filename only — not `folder/filename` (causes path duplication).
+  const publicId = fileHash;
 
   const { signature, timestamp, upload_preset } = await getSignature(
     folder,
@@ -87,7 +89,7 @@ async function uploadSingleImage(
   formData.append('api_key', import.meta.env.VITE_CLOUDINARY_API_KEY);
   formData.append('upload_preset', upload_preset);
   formData.append('folder', folder);
-  formData.append('public_id', publicId); // ← nouveau
+  formData.append('public_id', publicId);
 
   try {
     const { data } = await axios.post(CLOUDINARY_UPLOAD_URL, formData);
@@ -108,6 +110,22 @@ async function uploadSingleImage(
 /* -------------------------------------------------------------------------- */
 /*                          Upload Multi Images                               */
 /* -------------------------------------------------------------------------- */
+
+export async function uploadNotificationImage(
+  file: File,
+  folder = 'notifications-assets'
+): Promise<string> {
+  const result = await uploadSingleImage(file, 0, folder);
+  return result.url;
+}
+
+export async function uploadCategoryIcon(
+  file: File,
+  folder = 'categories'
+): Promise<{ url: string; cloudinaryId: string }> {
+  const result = await uploadSingleImage(file, 0, folder);
+  return { url: result.url, cloudinaryId: result.cloudinaryId };
+}
 
 export async function uploadProductImages(
   files: File[],

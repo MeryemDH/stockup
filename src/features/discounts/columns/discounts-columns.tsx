@@ -6,6 +6,7 @@ import { DiscountNode } from '../types';
 import { CustomColumn } from '@shared/components/ui/datatable/index';
 import i18n from '@i18n/index';
 import { DiscountType } from '@shared/types/enum';
+import { formatDate } from '@shared/helpers/format-date-helper';
 
 /* -------------------------------------------------------------------------- */
 /*                                  Columns                                  */
@@ -50,6 +51,16 @@ export const discountColumns: CustomColumn<DiscountNode>[] = [
     title: i18n.t('common.status'),
     type: 'DiscountStatusBadge',
     className: 'w-[200px]'
+  },
+  {
+    key: 'createdAt',
+    title: i18n.t('promos.createdAt'),
+    className: 'w-[140px]',
+    render: (row) => (
+      <span className="text-sm text-muted-foreground whitespace-nowrap">
+        {formatDate(row.createdAt)}
+      </span>
+    )
   },
   {
     key: 'actions',

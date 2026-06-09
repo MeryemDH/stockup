@@ -6,8 +6,6 @@
 import Products from '@features/products/pages/products';
 import { createLazyFileRoute } from '@tanstack/react-router';
 
-// Page
-
 /* -------------------------------------------------------------------------- */
 /*                                 Lazy Route                                 */
 /* -------------------------------------------------------------------------- */
