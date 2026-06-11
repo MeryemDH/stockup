@@ -134,6 +134,7 @@ export class DashboardService {
       updatedCategories,
       createdDiscounts,
       updatedDiscounts,
+      statusChanges,
     ] = await Promise.all([
       this.databaseService.product.findMany({
         where: { createdById: userId },
@@ -189,6 +190,16 @@ export class DashboardService {
         orderBy: { updatedAt: 'desc' },
         select: { id: true, name: true, createdAt: true, updatedAt: true },
       }),
+      this.databaseService.orderStatusHistory.findMany({
+        where: { changedById: userId },
+        take: fetchCount,
+        orderBy: { createdAt: 'desc' },
+        select: {
+          createdAt: true,
+          status: true,
+          order: { select: { id: true, orderNumber: true } },
+        },
+      }),
     ]);
 
     const getDisplayName = (
@@ -242,6 +253,12 @@ export class DashboardService {
           entityName: d.name,
           createdAt: d.updatedAt,
         })),
+      ...statusChanges.map((h) => ({
+        type: 'CHANGED_ORDER_STATUS' as const,
+        entityId: h.order.id,
+        entityName: `#${h.order.orderNumber} → ${h.status}`,
+        createdAt: h.createdAt,
+      })),
     ];
 
     const sorted = items.sort(

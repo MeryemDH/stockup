@@ -2,13 +2,15 @@
 /*                                Dependencies                                */
 /* ************************************************************************** */
 import { Injectable } from '@nestjs/common';
-import { Observable, Subject } from 'rxjs';
+import { Observable, Subject, interval } from 'rxjs';
 import { MessageEvent } from '@nestjs/common';
 import { randomUUID } from 'crypto';
 
 /* -------------------------------------------------------------------------- */
 /*                              SSE Provider                                  */
 /* -------------------------------------------------------------------------- */
+
+const HEARTBEAT_INTERVAL_MS = 30_000;
 
 @Injectable()
 export class SseProvider {
@@ -36,7 +38,14 @@ export class SseProvider {
     return new Observable((subscriber) => {
       const sub = subject.subscribe(subscriber);
 
+      // Periodic ping keeps the HTTP connection alive through proxies and
+      // prevents the browser from treating an idle stream as disconnected.
+      const heartbeat = interval(HEARTBEAT_INTERVAL_MS).subscribe(() => {
+        subscriber.next({ type: 'ping', data: '' } as MessageEvent);
+      });
+
       return () => {
+        heartbeat.unsubscribe();
         sub.unsubscribe();
         subject.complete();
         this.connections.get(userId)?.delete(connectionId);

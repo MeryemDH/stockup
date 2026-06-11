@@ -25,45 +25,31 @@ export class DatabaseService
   extends PrismaClient
   implements OnModuleInit, OnModuleDestroy
 {
-  /* ------------------------------------------------------------------------ */
-  /*                               Constructor                                */
-  /* ------------------------------------------------------------------------ */
+  private readonly pool: Pool;
 
-  /**
-   * Initializes the PostgreSQL pool
-   * and passes the Prisma adapter to the base PrismaClient.
-   */
   constructor() {
-    // Create PostgreSQL connection pool using DATABASE_URL
     const pool = new Pool({
       connectionString: process.env.DATABASE_URL,
+      max: 10,
+      idleTimeoutMillis: 30_000,
+      connectionTimeoutMillis: 5_000,
     });
 
-    // Attach Prisma to the pg pool via adapter
     const adapter = new PrismaPg(pool);
-
-    // Initialize PrismaClient with the adapter
     super({ adapter });
+
+    this.pool = pool;
   }
 
-  /* ------------------------------------------------------------------------ */
-  /*                            Lifecycle Hook                                */
-  /* ------------------------------------------------------------------------ */
-
-  /**
-   * Automatically connects Prisma when the NestJS module initializes.
-   */
   async onModuleInit() {
     await this.$connect();
     console.log('✅ Prisma connected');
   }
 
-  /**
-   * Called automatically during application shutdown.
-   * Ensures Prisma disconnects cleanly from the database.
-   */
   async onModuleDestroy() {
     await this.$disconnect();
+    // $disconnect() does not close the pg pool — it must be ended explicitly
+    await this.pool.end();
     console.log('❌ Prisma disconnected');
   }
 }

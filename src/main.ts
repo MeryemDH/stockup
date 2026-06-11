@@ -57,12 +57,12 @@ async function bootstrap() {
    * Allows frontend applications to access the API
    */
   app.enableCors({
-    origin:true,
+    origin: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization'],
     credentials: true,
     maxAge: 600,
- });
+  });
   /* ------------------------------------------------------------------------ */
   /*                            Validation                             */
   /* ------------------------------------------------------------------------ */
@@ -130,7 +130,7 @@ async function bootstrap() {
   );
   console.log(`📚 Swagger running at : http://localhost:3000/docs`);
 }
-  
+
 /* -------------------------------------------------------------------------- */
 /*                                 Run App                                    */
 /* -------------------------------------------------------------------------- */

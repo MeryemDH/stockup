@@ -12,6 +12,7 @@ type UserActivityType =
   | 'CREATED_CATEGORY'
   | 'UPDATED_CATEGORY'
   | 'CREATED_DISCOUNT'
-  | 'UPDATED_DISCOUNT';
+  | 'UPDATED_DISCOUNT'
+  | 'CHANGED_ORDER_STATUS';
 
 export type { ActivityType, ActorType, UserActivityType };

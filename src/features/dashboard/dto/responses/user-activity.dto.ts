@@ -17,6 +17,7 @@ export class UserActivityItemDto {
       'UPDATED_CATEGORY',
       'CREATED_DISCOUNT',
       'UPDATED_DISCOUNT',
+      'CHANGED_ORDER_STATUS',
     ],
   })
   type!: UserActivityType;
