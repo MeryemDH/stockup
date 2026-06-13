@@ -59,8 +59,7 @@ export class MobileAuthService {
    * @throws AppException if the phone number is already used.
    */
   async signUp(signUpBodyDto: SignUpBodyDto): Promise<SignUpResponseDto> {
-    const { password, username, phoneNumber, shopName, notificationChannel } =
-      signUpBodyDto;
+    const { password, username, phoneNumber, shopName } = signUpBodyDto;
 
     const existingUser = await this.databaseService.profile.findUnique({
       where: { phoneNumber },
@@ -113,17 +112,13 @@ export class MobileAuthService {
       };
     }
 
-    const verificationChannel =
-      this.twilioVerifyService.getVerificationChannel(notificationChannel);
+    const verificationChannel = this.twilioVerifyService.getVerificationChannel(
+      NotificationChannel.SMS,
+    );
     await this.twilioVerifyService.startVerification(
       phoneNumber,
       verificationChannel,
     );
-
-    const profileNotificationChannel =
-      verificationChannel === 'whatsapp'
-        ? NotificationChannel.WHATSAPP
-        : NotificationChannel.SMS;
 
     const user = await this.databaseService.user.create({
       data: {
@@ -134,7 +129,7 @@ export class MobileAuthService {
           create: {
             shopName,
             phoneNumber,
-            notificationChannel: profileNotificationChannel,
+            notificationChannel: NotificationChannel.SMS,
           },
         },
       },
@@ -274,7 +269,7 @@ export class MobileAuthService {
   async resendPin(
     resendPinBodyDto: ResendPinBodyDto,
   ): Promise<ResendPinResponseDto> {
-    const { verificationToken, flow, notificationChannel } = resendPinBodyDto;
+    const { verificationToken, flow } = resendPinBodyDto;
 
     const tokenResult =
       this.jwtHelper.verifyVerificationTokenDetailed(verificationToken);
@@ -325,7 +320,7 @@ export class MobileAuthService {
       await this.twilioVerifyService.startVerification(
         phoneNumber,
         this.twilioVerifyService.getVerificationChannel(
-          notificationChannel ?? profile.notificationChannel,
+          NotificationChannel.SMS,
         ),
       );
     }
@@ -475,8 +470,7 @@ export class MobileAuthService {
       await this.twilioVerifyService.startVerification(
         mobileForgotPasswordDto.phoneNumber,
         this.twilioVerifyService.getVerificationChannel(
-          mobileForgotPasswordDto.notificationChannel ??
-            profile.notificationChannel,
+          NotificationChannel.SMS,
         ),
       );
     }
