@@ -40,6 +40,7 @@ import { CalendarModule } from 'src/features/calendar/calendar.module';
 import { AnalyticsModule } from 'src/features/analytics/analytics.module';
 import { InternalAiModule } from 'src/features/internal-ai/internal-ai.module';
 import { AiModule } from 'src/features/ai/ai.module';
+import { PrometheusModule } from '@willsoto/nestjs-prometheus';
 
 /* -------------------------------------------------------------------------- */
 /*                                 App Module                                  */
@@ -59,7 +60,6 @@ import { AiModule } from 'src/features/ai/ai.module';
     ConfigModule.forRoot({
       cache: true,
       isGlobal: true,
-      // In production & staging (K8s), variables are injected via Secrets — no .env file exists.
       ignoreEnvFile: ['production', 'staging'].includes(
         process.env.NODE_ENV || '',
       ),
@@ -75,6 +75,7 @@ import { AiModule } from 'src/features/ai/ai.module';
 
     EventEmitterModule.forRoot({ wildcard: false, delimiter: '.' }),
     ScheduleModule.forRoot(),
+    PrometheusModule.register(),
     DatabaseModule,
     AuthModule,
     ProductModule,
