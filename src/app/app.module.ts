@@ -20,6 +20,8 @@ import { DatabaseModule } from 'src/database/database.module';
 import { HealthModule } from 'src/health/health.module';
 import { TwilioModule } from 'src/common/modules/twilio/twilio.module';
 import { twilioConfig } from 'src/config/twilio.config';
+import { otpConfig } from 'src/config/otp.config';
+import { tunismsConfig } from 'src/config/tunisms.config';
 import { UploadModule } from 'src/common/modules/upload/upload.module';
 import { InternalUsersModule } from 'src/features/internal-users/internal-users.module';
 import { CustomersModule } from 'src/features/customers/customers.module';
@@ -62,7 +64,13 @@ import { AiModule } from 'src/features/ai/ai.module';
         process.env.NODE_ENV || '',
       ),
       envFilePath: `.env.${process.env.NODE_ENV || 'development'}`,
-      load: [databaseConfig, authConfig, twilioConfig],
+      load: [
+        databaseConfig,
+        authConfig,
+        twilioConfig,
+        otpConfig,
+        tunismsConfig,
+      ],
     }),
 
     EventEmitterModule.forRoot({ wildcard: false, delimiter: '.' }),
