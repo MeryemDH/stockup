@@ -34,27 +34,15 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
    * @returns A boolean indicating whether the request is allowed to proceed.
    */
   canActivate(context: ExecutionContext) {
-    const request = context.switchToHttp().getRequest();
-
-  if (
-    request.path === '/metrics' ||
-    request.path === '/api/v1/metrics'
-  ) {
-    return true;
-  }
-
-  const isPublic = this.reflector.getAllAndOverride<boolean>(
-    IS_PUBLIC_KEY,
-    [
+    const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
       context.getHandler(),
       context.getClass(),
-    ],
-  );
+    ]);
 
-  if (isPublic) return true;
+    if (isPublic) return true;
 
-  return super.canActivate(context);
-}
+    return super.canActivate(context);
+  }
 
   /**
    * Handles the result of the canActivate method.

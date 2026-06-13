@@ -18,6 +18,7 @@ import { CategoryModule } from 'src/features/category/category.module';
 import databaseConfig from 'src/config/database.config';
 import { DatabaseModule } from 'src/database/database.module';
 import { HealthModule } from 'src/health/health.module';
+import { MetricsController } from 'src/metrics/metrics.controller';
 import { TwilioModule } from 'src/common/modules/twilio/twilio.module';
 import { twilioConfig } from 'src/config/twilio.config';
 import { otpConfig } from 'src/config/otp.config';
@@ -75,7 +76,9 @@ import { PrometheusModule } from '@willsoto/nestjs-prometheus';
 
     EventEmitterModule.forRoot({ wildcard: false, delimiter: '.' }),
     ScheduleModule.forRoot(),
-    PrometheusModule.register(),
+    PrometheusModule.register({
+      controller: MetricsController,
+    }),
     DatabaseModule,
     AuthModule,
     ProductModule,
