@@ -32,7 +32,8 @@ import { GetMobileProductsResponseDto } from './dto/responses/get-products-mobil
 import { GetMobileQueryWithCategoryDto } from 'src/common/dto/requests/get-mobile-query.dto';
 import { GetProductsByCategoriesQueryDto } from './dto/requests/get-products-by-categories.dto';
 import { GetProductsByCategoriesResponseDto } from './dto/responses/get-products-by-categories.dto';
-import { DeleteResponseDto } from 'src/common/dto/responses/delete.dto';
+import { DeleteProductsResponseDto } from './dto/responses/delete-products.dto';
+import { ProductsStatsResponseDto } from './dto/responses/get-products-stats.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                             Product Controller                             */
@@ -187,15 +188,26 @@ export class ProductController {
   @Delete(PRODUCT_ROUTE.DELETE.path)
   @Roles(Role.ADMIN, Role.SUPPORT)
   @ResponseMessage(PRODUCT_ROUTE.DELETE.responseMessage)
-  @SwaggerResponse({ ...PRODUCT_ROUTE.DELETE, type: DeleteResponseDto })
+  @SwaggerResponse({ ...PRODUCT_ROUTE.DELETE, type: DeleteProductsResponseDto })
   /**
-   * Hard-deletes one or more products.
+   * Deletes or archives one or more products.
+   * Products with no order history are hard-deleted; those linked to past orders
+   * are soft-deleted (archived) to preserve order integrity.
    * @param deleteProductsBodyDto - Body containing productIds array.
-   * @returns The count of deleted products.
+   * @returns deletedCount (hard-deleted) and archivedCount (soft-deleted).
    */
   delete(
     @Body() deleteProductsBodyDto: DeleteProductsBodyDto,
-  ): Promise<DeleteResponseDto> {
+  ): Promise<DeleteProductsResponseDto> {
     return this.productService.delete(deleteProductsBodyDto);
+  }
+
+  /*************************************getStats (dashboard)***********************************/
+  @Get(PRODUCT_ROUTE.STATS.dashboardPath)
+  @Roles(Role.ADMIN, Role.SUPPORT)
+  @ResponseMessage(PRODUCT_ROUTE.STATS.responseMessage)
+  @SwaggerResponse({ ...PRODUCT_ROUTE.STATS, type: ProductsStatsResponseDto })
+  getStats(): Promise<ProductsStatsResponseDto> {
+    return this.productService.getStats();
   }
 }

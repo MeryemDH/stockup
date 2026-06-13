@@ -12,7 +12,7 @@ import {
   Query,
 } from '@nestjs/common';
 import { GetInternalUsersQueryDto } from './dto/requests/get-internal-users';
-import { GetInternalUsersResponseDto } from './dto/response/get-internal-users';
+import { GetInternalUsersResponseDto } from './dto/responses/get-internal-users';
 import { ResponseMessage } from 'src/common/decorators/response-message.decorator';
 import { SwaggerResponse } from 'src/common/decorators/swagger-response.decorator';
 import { Roles } from 'src/common/decorators/roles.decorator';
@@ -21,12 +21,13 @@ import { InternalUsersService } from './internal-users.service';
 import { CreateInternalUserDto } from './dto/requests/create-internal-users';
 import { UpdateInternalUserBodyDto } from './dto/requests/update-internal-user';
 import { DeleteInternalUsersBodyDto } from './dto/requests/delete-internal-users';
-import { CreateInternalUserResponseDto } from './dto/response/create-internal-uses';
+import { CreateInternalUserResponseDto } from './dto/responses/create-internal-uses';
 import { UpdateInternalUserCredentialsDto } from './dto/requests/update-internal-user-credentials';
 import { CurrentUser } from 'src/common/decorators/current-user.decorator';
 import type { SafeUser } from '../auth/types';
 import { DeleteResponseDto } from 'src/common/dto/responses/delete.dto';
 import { INTERNAL_USERS_ROUTE } from './constants/internal-users.routes';
+import { InternalUsersStatsResponseDto } from './dto/responses/get-internal-users-stats.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                             InternalUsers Controller                       */
@@ -52,6 +53,18 @@ export class InternalUsersController {
     @Query() query: GetInternalUsersQueryDto,
   ): Promise<GetInternalUsersResponseDto> {
     return this.internalUsersService.findAll(query);
+  }
+
+  /***************************************getStats********************************** */
+  @Get(INTERNAL_USERS_ROUTE.STATS.path)
+  @Roles(Role.ADMIN, Role.SUPPORT)
+  @ResponseMessage(INTERNAL_USERS_ROUTE.STATS.responseMessage)
+  @SwaggerResponse({
+    ...INTERNAL_USERS_ROUTE.STATS,
+    type: InternalUsersStatsResponseDto,
+  })
+  getStats(): Promise<InternalUsersStatsResponseDto> {
+    return this.internalUsersService.getStats();
   }
 
   /***************************************findOne********************************** */
@@ -135,4 +148,5 @@ export class InternalUsersController {
       caller.id,
     );
   }
+
 }

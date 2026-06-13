@@ -85,4 +85,13 @@ export const CUSTOMERS_ROUTE = {
     description: SUCCESS_MESSAGES.auth.getMe,
     errors: [ERRORS.auth.authRequired],
   },
+
+  /********************STATS*********************/
+  STATS: {
+    path: 'stats',
+    status: HttpStatus.OK,
+    responseMessage: SUCCESS_MESSAGES.customers.stats,
+    description: SUCCESS_MESSAGES.customers.stats,
+    errors: [ERRORS.auth.authRequired, ERRORS.auth.accessDenied],
+  },
 };

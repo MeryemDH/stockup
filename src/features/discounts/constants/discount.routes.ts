@@ -73,4 +73,13 @@ export const Discount_ROUTE = {
       ERRORS.auth.accessDenied,
     ],
   },
+
+  /********************STATS*********************/
+  STATS: {
+    path: 'stats',
+    status: HttpStatus.OK,
+    responseMessage: SUCCESS_MESSAGES.Discount.stats,
+    description: SUCCESS_MESSAGES.Discount.stats,
+    errors: [ERRORS.auth.authRequired, ERRORS.auth.accessDenied],
+  },
 };

@@ -17,6 +17,7 @@ import {
 import { CUSTOMER_DETAILS_SELECT } from './constants/customers.selects';
 import { UpdateMeBodyDto } from './dto/requests/update-me';
 import { UpdateVerificationStatusDto } from './dto/requests/update-customer';
+import { CustomersStatsResponseDto } from './dto/responses/get-customers-stats.dto';
 import { MobileUser } from '../auth/types';
 
 /*-------------------------------------------------------------------------- */
@@ -249,5 +250,20 @@ export class CustomersService {
       createdAt: customer.createdAt,
       updatedAt: customer.updatedAt,
     };
+  }
+
+  /* ======================== getStats ======================== */
+  async getStats(): Promise<CustomersStatsResponseDto> {
+    const baseWhere = { role: 'CUSTOMER' as any, deletedAt: null };
+    const [total, active, verified, pendingLegal] =
+      await this.databaseService.$transaction([
+        this.databaseService.user.count({ where: baseWhere }),
+        this.databaseService.user.count({ where: { ...baseWhere, accountStatus: 'ACTIVE' } }),
+        this.databaseService.user.count({ where: { ...baseWhere, isVerified: true } }),
+        this.databaseService.user.count({
+          where: { ...baseWhere, profile: { legalVerificationStatus: 'PENDING' } },
+        }),
+      ]);
+    return { total, active, verified, pendingLegal };
   }
 }

@@ -1,8 +1,9 @@
 /* ************************************************************************** */
 /*                                Dependencies                                */
 /* ************************************************************************** */
-import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsString } from 'class-validator';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { IsEnum, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { NotificationChannel } from 'src/utils/enums';
 
 /* -------------------------------------------------------------------------- */
 /*                            Resend Pin Body DTO                            */
@@ -24,4 +25,13 @@ export class ResendPinBodyDto {
   @IsString()
   @IsNotEmpty({ message: 'Flow is required' })
   flow!: 'signup' | 'forgot-password';
+
+  @ApiPropertyOptional({
+    example: 'SMS',
+    description: 'Optional notification channel override',
+    enum: NotificationChannel,
+  })
+  @IsEnum(NotificationChannel)
+  @IsOptional()
+  notificationChannel?: NotificationChannel;
 }

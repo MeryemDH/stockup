@@ -28,5 +28,7 @@ const twilioConfig = registerAs('twilio', () => ({
   messagingServiceSid: process.env.TWILIO_MESSAGING_SERVICE_SID,
   phoneNumber: process.env.TWILIO_PHONE_NUMBER,
   whatsappNumber: process.env.TWILIO_WHATSAPP_NUMBER,
+  verifyServiceSid: process.env.TWILIO_VERIFY_SERVICE_SID,
+  verifyDefaultChannel: process.env.TWILIO_VERIFY_DEFAULT_CHANNEL,
 }));
 export { twilioConfig };

@@ -30,6 +30,7 @@ import { GetMobileQueryWithCategoryDto } from 'src/common/dto/requests/get-mobil
 import { DeleteResponseDto } from 'src/common/dto/responses/delete.dto';
 import { CurrentLang } from 'src/common/decorators/i18n.decorator';
 import { GetMobileCategoriesResponseDto } from './dto/responses/get-categories-mobile.dto';
+import { CategoriesStatsResponseDto } from './dto/responses/get-categories-stats.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                             Category Controller                            */
@@ -181,5 +182,17 @@ export class CategoryController {
     @Body() deleteCategoriesBodyDto: DeleteCategoriesBodyDto,
   ): Promise<DeleteResponseDto> {
     return this.categoryService.delete(deleteCategoriesBodyDto);
+  }
+
+  /****************************getStats (dashboard)****************************/
+  @Get(CATEGORY_ROUTE.STATS.dashboardPath)
+  @Roles(Role.ADMIN, Role.SUPPORT)
+  @ResponseMessage(CATEGORY_ROUTE.STATS.responseMessage)
+  @SwaggerResponse({
+    ...CATEGORY_ROUTE.STATS,
+    type: CategoriesStatsResponseDto,
+  })
+  getStats(): Promise<CategoriesStatsResponseDto> {
+    return this.categoryService.getStats();
   }
 }
