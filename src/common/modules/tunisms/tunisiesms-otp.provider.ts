@@ -4,10 +4,7 @@
 
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import {
-  OtpDeliveryContext,
-  OtpDeliveryProvider,
-} from 'src/common/modules/otp/otp-delivery-provider.interface';
+import { OtpDeliveryProvider } from 'src/common/modules/otp/otp-delivery-provider.interface';
 import { TunisiesmsService } from './tunisms.service';
 
 /* -------------------------------------------------------------------------- */
@@ -21,11 +18,7 @@ export class TunisiesmsOtpProvider implements OtpDeliveryProvider {
     private readonly configService: ConfigService,
   ) {}
 
-  async sendOtp(
-    phoneNumber: string,
-    code: string,
-    _context?: OtpDeliveryContext,
-  ): Promise<void> {
+  async sendOtp(phoneNumber: string, code: string): Promise<void> {
     await this.tunisiesmsService.sendSms(
       phoneNumber,
       this.formatOtpMessage(code),

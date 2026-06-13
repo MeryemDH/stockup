@@ -386,7 +386,6 @@ describe('MobileAuthService OTP flows', () => {
     expect(tunisiesmsOtpProvider.sendOtp).toHaveBeenCalledWith(
       phoneNumber,
       sentCode,
-      { channel: NotificationChannel.SMS },
     );
     expect(
       tunisiesmsOtpProvider.sendOtp.mock.invocationCallOrder[0],
@@ -543,7 +542,6 @@ describe('MobileAuthService OTP flows', () => {
     expect(tunisiesmsOtpProvider.sendOtp).toHaveBeenCalledWith(
       phoneNumber,
       sentCode,
-      { channel: NotificationChannel.SMS },
     );
     expect(databaseService.user.update).toHaveBeenCalledWith({
       where: { id: 'user-1' },
@@ -577,7 +575,6 @@ describe('MobileAuthService OTP flows', () => {
     expect(tunisiesmsOtpProvider.sendOtp).toHaveBeenCalledWith(
       phoneNumber,
       sentCode,
-      { channel: NotificationChannel.SMS },
     );
     expect(databaseService.user.update).toHaveBeenCalledWith({
       where: { id: 'user-1' },

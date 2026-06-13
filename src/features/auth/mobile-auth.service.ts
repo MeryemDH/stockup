@@ -75,9 +75,7 @@ export class MobileAuthService {
 
     if (this.usesTunisiesmsOtpProvider()) {
       const localOtp = await this.prepareLocalOtp();
-      await this.tunisiesmsOtpProvider.sendOtp(phoneNumber, localOtp.code, {
-        channel: NotificationChannel.SMS,
-      });
+      await this.tunisiesmsOtpProvider.sendOtp(phoneNumber, localOtp.code);
 
       const user = await this.databaseService.user.create({
         data: {
@@ -322,9 +320,7 @@ export class MobileAuthService {
           pinExpiresAt: localOtp.expiresAt,
         },
       });
-      await this.tunisiesmsOtpProvider.sendOtp(phoneNumber, localOtp.code, {
-        channel: NotificationChannel.SMS,
-      });
+      await this.tunisiesmsOtpProvider.sendOtp(phoneNumber, localOtp.code);
     } else {
       await this.twilioVerifyService.startVerification(
         phoneNumber,
@@ -474,7 +470,6 @@ export class MobileAuthService {
       await this.tunisiesmsOtpProvider.sendOtp(
         mobileForgotPasswordDto.phoneNumber,
         localOtp.code,
-        { channel: NotificationChannel.SMS },
       );
     } else {
       await this.twilioVerifyService.startVerification(
