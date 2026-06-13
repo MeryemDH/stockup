@@ -3,6 +3,7 @@
 /* ************************************************************************** */
 
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { DatabaseService } from 'src/database/database.service';
 import { SignUpBodyDto } from './dto/requests/sign-up.dto';
 import { AppException } from 'src/common/exceptions/app.exception';
@@ -12,6 +13,8 @@ import { SignUpResponseDto } from './dto/responses/sign-up.dto';
 import { JwtHelper } from 'src/utils/helpers/token.helper';
 import { TwilioVerifyService } from 'src/common/modules/twilio/twilio-verify.service';
 import { generateRandomHex, hashToken } from 'src/utils/helpers/crypto.helper';
+import { randomInt } from 'crypto';
+import * as bcrypt from 'bcryptjs';
 import { VerifyPinBodyDto } from './dto/requests/verify-pin.dto';
 import { VerifyPinResponseDto } from './dto/responses/verify-pin.dto';
 import { ResendPinBodyDto } from './dto/requests/resend-pin.dto';
@@ -30,6 +33,7 @@ import { MobileResetPasswordDto } from './dto/requests/reset-password-mobile.dto
 import { ResetPasswordResponseDto } from './dto/responses/reset-password';
 import { CompleteProfileBodyDto } from './dto/requests/complete-profile.dto';
 import { NotificationChannel } from 'src/utils/enums';
+import { TunisiesmsOtpProvider } from 'src/common/modules/tunisms/tunisiesms-otp.provider';
 
 /* -------------------------------------------------------------------------- */
 /*                             Mobile Auth Service                            */
@@ -42,6 +46,8 @@ export class MobileAuthService {
     private readonly twilioVerifyService: TwilioVerifyService,
     private readonly jwtHelper: JwtHelper,
     private readonly hashValueHelper: HashValueHelper,
+    private readonly configService: ConfigService,
+    private readonly tunisiesmsOtpProvider: TunisiesmsOtpProvider,
   ) {}
 
   /*************************************signUp***********************************/
@@ -65,6 +71,50 @@ export class MobileAuthService {
 
     await this.checkShopAndUsernameUniqueness(shopName, username);
 
+    const hashedPassword = await this.hashValueHelper.hashValue(password);
+
+    if (this.usesTunisiesmsOtpProvider()) {
+      const localOtp = await this.prepareLocalOtp();
+      await this.tunisiesmsOtpProvider.sendOtp(phoneNumber, localOtp.code, {
+        channel: NotificationChannel.SMS,
+      });
+
+      const user = await this.databaseService.user.create({
+        data: {
+          username,
+          password: hashedPassword,
+          isVerified: false,
+          pinCode: localOtp.hash,
+          pinExpiresAt: localOtp.expiresAt,
+          profile: {
+            create: {
+              shopName,
+              phoneNumber,
+              notificationChannel: NotificationChannel.SMS,
+            },
+          },
+        },
+        include: { profile: true },
+      });
+
+      const verificationToken = this.jwtHelper.generateVerificationToken({
+        phoneNumber,
+      });
+
+      return {
+        verificationToken,
+        user: {
+          id: user.id,
+          username: user.username,
+          isVerified: user.isVerified,
+          profile: {
+            phoneNumber: user.profile?.phoneNumber || '',
+            shopName: user.profile?.shopName || '',
+          },
+        },
+      };
+    }
+
     const verificationChannel =
       this.twilioVerifyService.getVerificationChannel(notificationChannel);
     await this.twilioVerifyService.startVerification(
@@ -76,7 +126,6 @@ export class MobileAuthService {
       verificationChannel === 'whatsapp'
         ? NotificationChannel.WHATSAPP
         : NotificationChannel.SMS;
-    const hashedPassword = await this.hashValueHelper.hashValue(password);
 
     const user = await this.databaseService.user.create({
       data: {
@@ -206,10 +255,14 @@ export class MobileAuthService {
       throw new AppException(ERRORS.auth.userAlreadyVerified);
     }
 
-    await this.validateTwilioPin(
-      tokenResult.payload.phoneNumber,
-      verifyPinBodyDto.pin,
-    );
+    if (this.usesTunisiesmsOtpProvider()) {
+      await this.validateLocalPin(profile.user, verifyPinBodyDto.pin);
+    } else {
+      await this.validateTwilioPin(
+        tokenResult.payload.phoneNumber,
+        verifyPinBodyDto.pin,
+      );
+    }
 
     await this.databaseService.user.update({
       where: { id: profile.user.id },
@@ -228,14 +281,21 @@ export class MobileAuthService {
     const tokenResult =
       this.jwtHelper.verifyVerificationTokenDetailed(verificationToken);
 
+    let phoneNumber: string;
     if (tokenResult.success) {
-      throw new AppException(ERRORS.auth.pinResendTooSoon);
-    }
-    if (!tokenResult.isExpired) {
-      throw new AppException(ERRORS.auth.invalidVerificationToken);
-    }
+      if (
+        !this.usesTunisiesmsOtpProvider() ||
+        !this.canResendVerificationToken(tokenResult.payload)
+      ) {
+        throw new AppException(ERRORS.auth.pinResendTooSoon);
+      }
 
-    const { phoneNumber } = tokenResult;
+      phoneNumber = tokenResult.payload.phoneNumber;
+    } else if (!tokenResult.isExpired) {
+      throw new AppException(ERRORS.auth.invalidVerificationToken);
+    } else {
+      phoneNumber = tokenResult.phoneNumber;
+    }
 
     const profile = await this.databaseService.profile.findUnique({
       where: { phoneNumber },
@@ -253,16 +313,30 @@ export class MobileAuthService {
       throw new AppException(ERRORS.auth.accountNotVerified);
     }
 
+    if (this.usesTunisiesmsOtpProvider()) {
+      const localOtp = await this.prepareLocalOtp();
+      await this.databaseService.user.update({
+        where: { id: profile.user.id },
+        data: {
+          pinCode: localOtp.hash,
+          pinExpiresAt: localOtp.expiresAt,
+        },
+      });
+      await this.tunisiesmsOtpProvider.sendOtp(phoneNumber, localOtp.code, {
+        channel: NotificationChannel.SMS,
+      });
+    } else {
+      await this.twilioVerifyService.startVerification(
+        phoneNumber,
+        this.twilioVerifyService.getVerificationChannel(
+          notificationChannel ?? profile.notificationChannel,
+        ),
+      );
+    }
+
     const newVerificationToken = this.jwtHelper.generateVerificationToken({
       phoneNumber,
     });
-
-    await this.twilioVerifyService.startVerification(
-      phoneNumber,
-      this.twilioVerifyService.getVerificationChannel(
-        notificationChannel ?? profile.notificationChannel,
-      ),
-    );
 
     return { pinCodeIsSent: true, verificationToken: newVerificationToken };
   }
@@ -388,13 +462,29 @@ export class MobileAuthService {
       phoneNumber: mobileForgotPasswordDto.phoneNumber,
     });
 
-    await this.twilioVerifyService.startVerification(
-      mobileForgotPasswordDto.phoneNumber,
-      this.twilioVerifyService.getVerificationChannel(
-        mobileForgotPasswordDto.notificationChannel ??
-          profile.notificationChannel,
-      ),
-    );
+    if (this.usesTunisiesmsOtpProvider()) {
+      const localOtp = await this.prepareLocalOtp();
+      await this.databaseService.user.update({
+        where: { id: profile.user.id },
+        data: {
+          pinCode: localOtp.hash,
+          pinExpiresAt: localOtp.expiresAt,
+        },
+      });
+      await this.tunisiesmsOtpProvider.sendOtp(
+        mobileForgotPasswordDto.phoneNumber,
+        localOtp.code,
+        { channel: NotificationChannel.SMS },
+      );
+    } else {
+      await this.twilioVerifyService.startVerification(
+        mobileForgotPasswordDto.phoneNumber,
+        this.twilioVerifyService.getVerificationChannel(
+          mobileForgotPasswordDto.notificationChannel ??
+            profile.notificationChannel,
+        ),
+      );
+    }
 
     return { pinCodeIsSent: true, verificationToken };
   }
@@ -421,10 +511,14 @@ export class MobileAuthService {
       throw new AppException(ERRORS.user.userNotFound);
     }
 
-    await this.validateTwilioPin(
-      tokenResult.payload.phoneNumber,
-      mobileVerifyResetPinDto.pin,
-    );
+    if (this.usesTunisiesmsOtpProvider()) {
+      await this.validateLocalPin(profile.user, mobileVerifyResetPinDto.pin);
+    } else {
+      await this.validateTwilioPin(
+        tokenResult.payload.phoneNumber,
+        mobileVerifyResetPinDto.pin,
+      );
+    }
 
     const resetToken = generateRandomHex();
     const tokenHash = hashToken(resetToken);
@@ -436,6 +530,13 @@ export class MobileAuthService {
         expiresAt: new Date(Date.now() + RESET_TOKEN_TTL_MS),
       },
     });
+
+    if (this.usesTunisiesmsOtpProvider()) {
+      await this.databaseService.user.update({
+        where: { id: profile.user.id },
+        data: { pinCode: null, pinExpiresAt: null },
+      });
+    }
 
     return { resetToken };
   }
@@ -505,6 +606,76 @@ export class MobileAuthService {
     if (!isPinValid) {
       throw new AppException(ERRORS.auth.invalidPin);
     }
+  }
+
+  /*******************************validateLocalPin*******************************/
+  private async validateLocalPin(
+    user: { pinCode?: string | null; pinExpiresAt?: Date | null },
+    pin: string,
+  ): Promise<void> {
+    if (!user.pinCode || !user.pinExpiresAt) {
+      throw new AppException(ERRORS.auth.noPinFound);
+    }
+
+    if (user.pinExpiresAt < new Date()) {
+      throw new AppException(ERRORS.auth.pinExpired);
+    }
+
+    const isPinValid = await bcrypt.compare(pin, user.pinCode);
+    if (!isPinValid) {
+      throw new AppException(ERRORS.auth.invalidPin);
+    }
+  }
+
+  /********************************prepareLocalOtp*******************************/
+  private async prepareLocalOtp(): Promise<{
+    code: string;
+    hash: string;
+    expiresAt: Date;
+  }> {
+    const code = this.generateOtpCode();
+    return {
+      code,
+      hash: await this.hashValueHelper.hashValue(code),
+      expiresAt: new Date(Date.now() + this.getOtpTtlMs()),
+    };
+  }
+
+  /********************************generateOtpCode******************************/
+  private generateOtpCode(): string {
+    const length = this.configService.get<number>('otp.length') ?? 4;
+    const safeLength = Math.min(Math.max(length, 4), 10);
+    const max = 10 ** safeLength;
+
+    return randomInt(0, max).toString().padStart(safeLength, '0');
+  }
+
+  /***********************************getOtpTtlMs*******************************/
+  private getOtpTtlMs(): number {
+    const ttlMinutes = this.configService.get<number>('otp.ttlMinutes') ?? 5;
+    return ttlMinutes * 60 * 1000;
+  }
+
+  /*****************************usesTunisiesmsOtpProvider***********************/
+  private usesTunisiesmsOtpProvider(): boolean {
+    const provider = this.configService.get<string>('otp.provider');
+    const normalized = provider?.trim().toLowerCase();
+    return normalized === 'tunisiesms' || normalized === 'tunisms';
+  }
+
+  /***************************canResendVerificationToken***********************/
+  private canResendVerificationToken(payload: {
+    phoneNumber: string;
+    iat?: number;
+  }): boolean {
+    if (!payload.iat) {
+      return false;
+    }
+
+    const cooldownSeconds =
+      this.configService.get<number>('otp.resendCooldownSeconds') ?? 60;
+    const issuedAtMs = payload.iat * 1000;
+    return Date.now() - issuedAtMs >= cooldownSeconds * 1000;
   }
   /*****************************ckeckShopAndUsernameUniqueness***********************/
 

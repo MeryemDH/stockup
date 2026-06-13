@@ -1,13 +1,17 @@
 jest.mock('uuid', () => ({
   v4: jest.fn(() => 'test-uuid'),
 }));
+jest.mock('bcryptjs', () => ({
+  compare: jest.fn(),
+}));
 
 import { ServiceUnavailableException } from '@nestjs/common';
+import * as bcrypt from 'bcryptjs';
 import { MobileAuthService } from './mobile-auth.service';
 import { AppException } from 'src/common/exceptions/app.exception';
 import { AccountStatus, NotificationChannel } from 'src/utils/enums';
 
-describe('MobileAuthService Twilio Verify OTP flow', () => {
+describe('MobileAuthService OTP flows', () => {
   const phoneNumber = '+21612345678';
   const profile = {
     id: 'profile-1',
@@ -22,7 +26,7 @@ describe('MobileAuthService Twilio Verify OTP flow', () => {
     },
   };
 
-  const createService = () => {
+  const createService = (options?: { otpProvider?: string }) => {
     const databaseService = {
       profile: {
         findUnique: jest.fn(),
@@ -61,15 +65,38 @@ describe('MobileAuthService Twilio Verify OTP flow', () => {
     const hashValueHelper = {
       hashValue: jest.fn(async (value: string) => `hashed-${value}`),
     };
+    const configService = {
+      get: jest.fn((key: string) => {
+        const values: Record<string, string | number> = {
+          'otp.provider': options?.otpProvider ?? 'twilio-verify',
+          'otp.length': 4,
+          'otp.ttlMinutes': 5,
+        };
+        return values[key];
+      }),
+    };
+    const tunisiesmsOtpProvider = {
+      sendOtp: jest.fn(),
+    };
 
     const service = new MobileAuthService(
       databaseService as never,
       twilioVerifyService as never,
       jwtHelper as never,
       hashValueHelper as never,
+      configService as never,
+      tunisiesmsOtpProvider as never,
     );
 
-    return { service, databaseService, twilioVerifyService, jwtHelper };
+    return {
+      service,
+      databaseService,
+      twilioVerifyService,
+      jwtHelper,
+      hashValueHelper,
+      tunisiesmsOtpProvider,
+      configService,
+    };
   };
 
   beforeEach(() => {
@@ -323,5 +350,281 @@ describe('MobileAuthService Twilio Verify OTP flow', () => {
       }),
     ).rejects.toBeInstanceOf(ServiceUnavailableException);
     expect(databaseService.user.create).not.toHaveBeenCalled();
+  });
+
+  it('sign-up with TuniSMS stores a hashed local OTP and sends SMS', async () => {
+    const { service, databaseService, tunisiesmsOtpProvider, jwtHelper } =
+      createService({ otpProvider: 'tunisiesms' });
+    databaseService.profile.findUnique.mockResolvedValueOnce(null);
+    databaseService.profile.findFirst.mockResolvedValueOnce(null);
+    databaseService.user.create.mockResolvedValueOnce({
+      id: 'user-1',
+      username: 'stockup-user',
+      isVerified: false,
+      profile: {
+        phoneNumber,
+        shopName: 'StockUp Shop',
+        notificationChannel: NotificationChannel.SMS,
+      },
+    });
+
+    await expect(
+      service.signUp({
+        username: 'stockup-user',
+        shopName: 'StockUp Shop',
+        phoneNumber,
+        password: 'P@ssw0rd!',
+        notificationChannel: NotificationChannel.WHATSAPP,
+      }),
+    ).resolves.toMatchObject({
+      verificationToken: 'verification-token',
+      user: { id: 'user-1', isVerified: false },
+    });
+
+    const sentCode = tunisiesmsOtpProvider.sendOtp.mock.calls[0][1];
+    expect(sentCode).toMatch(/^\d{4}$/);
+    expect(tunisiesmsOtpProvider.sendOtp).toHaveBeenCalledWith(
+      phoneNumber,
+      sentCode,
+      { channel: NotificationChannel.SMS },
+    );
+    expect(
+      tunisiesmsOtpProvider.sendOtp.mock.invocationCallOrder[0],
+    ).toBeLessThan(databaseService.user.create.mock.invocationCallOrder[0]);
+    expect(databaseService.user.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          pinCode: `hashed-${sentCode}`,
+          pinExpiresAt: expect.any(Date),
+          profile: {
+            create: expect.objectContaining({
+              notificationChannel: NotificationChannel.SMS,
+            }),
+          },
+        }),
+      }),
+    );
+    expect(jwtHelper.generateVerificationToken).toHaveBeenCalledWith({
+      phoneNumber,
+    });
+  });
+
+  it('sign-up with TuniSMS does not create an unverified user if SMS delivery fails', async () => {
+    const { service, databaseService, tunisiesmsOtpProvider } = createService({
+      otpProvider: 'tunisiesms',
+    });
+    databaseService.profile.findUnique.mockResolvedValueOnce(null);
+    databaseService.profile.findFirst.mockResolvedValueOnce(null);
+    tunisiesmsOtpProvider.sendOtp.mockRejectedValueOnce(
+      new ServiceUnavailableException(
+        'OTP delivery is temporarily unavailable',
+      ),
+    );
+
+    await expect(
+      service.signUp({
+        username: 'stockup-user',
+        shopName: 'StockUp Shop',
+        phoneNumber,
+        password: 'P@ssw0rd!',
+        notificationChannel: NotificationChannel.SMS,
+      }),
+    ).rejects.toBeInstanceOf(ServiceUnavailableException);
+    expect(databaseService.user.create).not.toHaveBeenCalled();
+  });
+
+  it('verify-pin with TuniSMS validates the hashed local OTP and clears it', async () => {
+    const { service, databaseService, jwtHelper } = createService({
+      otpProvider: 'tunisiesms',
+    });
+    jwtHelper.verifyVerificationTokenDetailed.mockReturnValueOnce({
+      success: true,
+      payload: { phoneNumber },
+    });
+    databaseService.profile.findUnique.mockResolvedValueOnce({
+      ...profile,
+      user: {
+        ...profile.user,
+        pinCode: 'hashed-1234',
+        pinExpiresAt: new Date(Date.now() + 60_000),
+      },
+    });
+    (bcrypt.compare as jest.Mock).mockResolvedValueOnce(true);
+
+    await expect(
+      service.verifyPin({
+        verificationToken: 'verification-token',
+        pin: '1234',
+      }),
+    ).resolves.toEqual({ pinCodeIsValid: true });
+
+    expect(bcrypt.compare).toHaveBeenCalledWith('1234', 'hashed-1234');
+    expect(databaseService.user.update).toHaveBeenCalledWith({
+      where: { id: 'user-1' },
+      data: { isVerified: true, pinCode: null, pinExpiresAt: null },
+    });
+  });
+
+  it('verify-pin with TuniSMS rejects an expired PIN', async () => {
+    const { service, databaseService, jwtHelper } = createService({
+      otpProvider: 'tunisiesms',
+    });
+    jwtHelper.verifyVerificationTokenDetailed.mockReturnValueOnce({
+      success: true,
+      payload: { phoneNumber },
+    });
+    databaseService.profile.findUnique.mockResolvedValueOnce({
+      ...profile,
+      user: {
+        ...profile.user,
+        pinCode: 'hashed-1234',
+        pinExpiresAt: new Date(Date.now() - 60_000),
+      },
+    });
+
+    await expect(
+      service.verifyPin({
+        verificationToken: 'verification-token',
+        pin: '1234',
+      }),
+    ).rejects.toBeInstanceOf(AppException);
+    expect(bcrypt.compare).not.toHaveBeenCalled();
+  });
+
+  it('verify-pin with TuniSMS rejects a wrong PIN', async () => {
+    const { service, databaseService, jwtHelper } = createService({
+      otpProvider: 'tunisiesms',
+    });
+    jwtHelper.verifyVerificationTokenDetailed.mockReturnValueOnce({
+      success: true,
+      payload: { phoneNumber },
+    });
+    databaseService.profile.findUnique.mockResolvedValueOnce({
+      ...profile,
+      user: {
+        ...profile.user,
+        pinCode: 'hashed-1234',
+        pinExpiresAt: new Date(Date.now() + 60_000),
+      },
+    });
+    (bcrypt.compare as jest.Mock).mockResolvedValueOnce(false);
+
+    await expect(
+      service.verifyPin({
+        verificationToken: 'verification-token',
+        pin: '0000',
+      }),
+    ).rejects.toBeInstanceOf(AppException);
+  });
+
+  it('resend-pin with TuniSMS generates, sends, and stores a new OTP', async () => {
+    const { service, databaseService, jwtHelper, tunisiesmsOtpProvider } =
+      createService({ otpProvider: 'tunisiesms' });
+    jwtHelper.verifyVerificationTokenDetailed.mockReturnValueOnce({
+      success: false,
+      isExpired: true,
+      phoneNumber,
+    });
+    databaseService.profile.findUnique.mockResolvedValueOnce(profile);
+
+    await expect(
+      service.resendPin({
+        verificationToken: 'expired-token',
+        flow: 'signup',
+        notificationChannel: NotificationChannel.WHATSAPP,
+      }),
+    ).resolves.toEqual({
+      pinCodeIsSent: true,
+      verificationToken: 'verification-token',
+    });
+
+    const sentCode = tunisiesmsOtpProvider.sendOtp.mock.calls[0][1];
+    expect(sentCode).toMatch(/^\d{4}$/);
+    expect(tunisiesmsOtpProvider.sendOtp).toHaveBeenCalledWith(
+      phoneNumber,
+      sentCode,
+      { channel: NotificationChannel.SMS },
+    );
+    expect(databaseService.user.update).toHaveBeenCalledWith({
+      where: { id: 'user-1' },
+      data: {
+        pinCode: `hashed-${sentCode}`,
+        pinExpiresAt: expect.any(Date),
+      },
+    });
+  });
+
+  it('forgot-password with TuniSMS sends and stores a local OTP', async () => {
+    const { service, databaseService, tunisiesmsOtpProvider } = createService({
+      otpProvider: 'tunisiesms',
+    });
+    databaseService.profile.findUnique.mockResolvedValueOnce({
+      ...profile,
+      user: { ...profile.user, isVerified: true },
+    });
+
+    await expect(
+      service.mobileForgotPassword({
+        phoneNumber,
+        notificationChannel: NotificationChannel.SMS,
+      }),
+    ).resolves.toEqual({
+      pinCodeIsSent: true,
+      verificationToken: 'verification-token',
+    });
+
+    const sentCode = tunisiesmsOtpProvider.sendOtp.mock.calls[0][1];
+    expect(tunisiesmsOtpProvider.sendOtp).toHaveBeenCalledWith(
+      phoneNumber,
+      sentCode,
+      { channel: NotificationChannel.SMS },
+    );
+    expect(databaseService.user.update).toHaveBeenCalledWith({
+      where: { id: 'user-1' },
+      data: {
+        pinCode: `hashed-${sentCode}`,
+        pinExpiresAt: expect.any(Date),
+      },
+    });
+  });
+
+  it('verify-reset-pin with TuniSMS validates local OTP, clears it, and creates a reset token', async () => {
+    const { service, databaseService, jwtHelper } = createService({
+      otpProvider: 'tunisiesms',
+    });
+    jwtHelper.verifyVerificationTokenDetailed.mockReturnValueOnce({
+      success: true,
+      payload: { phoneNumber },
+    });
+    databaseService.profile.findUnique.mockResolvedValueOnce({
+      ...profile,
+      user: {
+        ...profile.user,
+        isVerified: true,
+        pinCode: 'hashed-1234',
+        pinExpiresAt: new Date(Date.now() + 60_000),
+      },
+    });
+    databaseService.resetToken.create.mockResolvedValueOnce({});
+    (bcrypt.compare as jest.Mock).mockResolvedValueOnce(true);
+
+    await expect(
+      service.mobileVerifyResetPin({
+        verificationToken: 'verification-token',
+        pin: '1234',
+      }),
+    ).resolves.toEqual({ resetToken: expect.any(String) });
+
+    expect(databaseService.resetToken.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        userId: 'user-1',
+        tokenHash: expect.any(String),
+        expiresAt: expect.any(Date),
+      }),
+    });
+    expect(databaseService.user.update).toHaveBeenCalledWith({
+      where: { id: 'user-1' },
+      data: { pinCode: null, pinExpiresAt: null },
+    });
   });
 });
