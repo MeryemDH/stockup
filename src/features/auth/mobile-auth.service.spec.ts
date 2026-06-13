@@ -154,11 +154,10 @@ describe('MobileAuthService OTP flows', () => {
     });
   });
 
-  it('sign-up respects WHATSAPP notification channel', async () => {
+  it('sign-up ignores WHATSAPP notification channel and uses SMS OTP', async () => {
     const { service, databaseService, twilioVerifyService } = createService();
     databaseService.profile.findUnique.mockResolvedValueOnce(null);
     databaseService.profile.findFirst.mockResolvedValueOnce(null);
-    twilioVerifyService.getVerificationChannel.mockReturnValueOnce('whatsapp');
     databaseService.user.create.mockResolvedValueOnce({
       id: 'user-1',
       username: 'stockup-user',
@@ -166,7 +165,7 @@ describe('MobileAuthService OTP flows', () => {
       profile: {
         phoneNumber,
         shopName: 'StockUp Shop',
-        notificationChannel: NotificationChannel.WHATSAPP,
+        notificationChannel: NotificationChannel.SMS,
       },
     });
 
@@ -179,18 +178,18 @@ describe('MobileAuthService OTP flows', () => {
     });
 
     expect(twilioVerifyService.getVerificationChannel).toHaveBeenCalledWith(
-      NotificationChannel.WHATSAPP,
+      NotificationChannel.SMS,
     );
     expect(twilioVerifyService.startVerification).toHaveBeenCalledWith(
       phoneNumber,
-      'whatsapp',
+      'sms',
     );
     expect(databaseService.user.create).toHaveBeenCalledWith(
       expect.objectContaining({
         data: expect.objectContaining({
           profile: {
             create: expect.objectContaining({
-              notificationChannel: NotificationChannel.WHATSAPP,
+              notificationChannel: NotificationChannel.SMS,
             }),
           },
         }),
@@ -243,7 +242,7 @@ describe('MobileAuthService OTP flows', () => {
     ).rejects.toBeInstanceOf(AppException);
   });
 
-  it('resend-pin starts a new Twilio Verify challenge using the requested channel', async () => {
+  it('resend-pin starts a new SMS Twilio Verify challenge even when WHATSAPP is requested', async () => {
     const { service, databaseService, twilioVerifyService, jwtHelper } =
       createService();
     jwtHelper.verifyVerificationTokenDetailed.mockReturnValueOnce({
@@ -252,7 +251,6 @@ describe('MobileAuthService OTP flows', () => {
       phoneNumber,
     });
     databaseService.profile.findUnique.mockResolvedValueOnce(profile);
-    twilioVerifyService.getVerificationChannel.mockReturnValueOnce('whatsapp');
 
     await expect(
       service.resendPin({
@@ -266,11 +264,11 @@ describe('MobileAuthService OTP flows', () => {
     });
 
     expect(twilioVerifyService.getVerificationChannel).toHaveBeenCalledWith(
-      NotificationChannel.WHATSAPP,
+      NotificationChannel.SMS,
     );
     expect(twilioVerifyService.startVerification).toHaveBeenCalledWith(
       phoneNumber,
-      'whatsapp',
+      'sms',
     );
     expect(databaseService.user.update).not.toHaveBeenCalled();
   });
@@ -286,7 +284,7 @@ describe('MobileAuthService OTP flows', () => {
     await expect(
       service.mobileForgotPassword({
         phoneNumber,
-        notificationChannel: NotificationChannel.SMS,
+        notificationChannel: NotificationChannel.WHATSAPP,
       }),
     ).resolves.toEqual({
       pinCodeIsSent: true,
@@ -353,8 +351,13 @@ describe('MobileAuthService OTP flows', () => {
   });
 
   it('sign-up with TuniSMS stores a hashed local OTP and sends SMS', async () => {
-    const { service, databaseService, tunisiesmsOtpProvider, jwtHelper } =
-      createService({ otpProvider: 'tunisiesms' });
+    const {
+      service,
+      databaseService,
+      tunisiesmsOtpProvider,
+      jwtHelper,
+      twilioVerifyService,
+    } = createService({ otpProvider: 'tunisiesms' });
     databaseService.profile.findUnique.mockResolvedValueOnce(null);
     databaseService.profile.findFirst.mockResolvedValueOnce(null);
     databaseService.user.create.mockResolvedValueOnce({
@@ -406,7 +409,60 @@ describe('MobileAuthService OTP flows', () => {
     expect(jwtHelper.generateVerificationToken).toHaveBeenCalledWith({
       phoneNumber,
     });
+    expect(twilioVerifyService.getVerificationChannel).not.toHaveBeenCalled();
+    expect(twilioVerifyService.startVerification).not.toHaveBeenCalled();
   });
+
+  it.each([
+    ['missing notificationChannel', undefined],
+    ['notificationChannel=SMS', NotificationChannel.SMS],
+    ['notificationChannel=WHATSAPP', NotificationChannel.WHATSAPP],
+  ])(
+    'sign-up with TuniSMS sends SMS and stores profile SMS when %s',
+    async (_caseName, notificationChannel) => {
+      const { service, databaseService, tunisiesmsOtpProvider } = createService(
+        {
+          otpProvider: 'tunisiesms',
+        },
+      );
+      databaseService.profile.findUnique.mockResolvedValueOnce(null);
+      databaseService.profile.findFirst.mockResolvedValueOnce(null);
+      databaseService.user.create.mockResolvedValueOnce({
+        id: 'user-1',
+        username: 'stockup-user',
+        isVerified: false,
+        profile: {
+          phoneNumber,
+          shopName: 'StockUp Shop',
+          notificationChannel: NotificationChannel.SMS,
+        },
+      });
+
+      await service.signUp({
+        username: 'stockup-user',
+        shopName: 'StockUp Shop',
+        phoneNumber,
+        password: 'P@ssw0rd!',
+        notificationChannel,
+      });
+
+      expect(tunisiesmsOtpProvider.sendOtp).toHaveBeenCalledWith(
+        phoneNumber,
+        expect.stringMatching(/^\d{4}$/),
+      );
+      expect(databaseService.user.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            profile: {
+              create: expect.objectContaining({
+                notificationChannel: NotificationChannel.SMS,
+              }),
+            },
+          }),
+        }),
+      );
+    },
+  );
 
   it('sign-up with TuniSMS does not create an unverified user if SMS delivery fails', async () => {
     const { service, databaseService, tunisiesmsOtpProvider } = createService({
