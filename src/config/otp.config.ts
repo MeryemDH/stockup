@@ -16,6 +16,7 @@ const otpConfig = registerAs('otp', () => ({
     process.env.OTP_RESEND_COOLDOWN_SECONDS || '60',
     10,
   ),
+  // TODO: Enforce OTP_MAX_ATTEMPTS with persisted attempt counters in a follow-up security PR.
   maxAttempts: parseInt(process.env.OTP_MAX_ATTEMPTS || '5', 10),
 }));
 

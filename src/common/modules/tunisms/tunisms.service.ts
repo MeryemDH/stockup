@@ -20,6 +20,8 @@ type TunisiesmsResponse = {
   messageId?: string;
 };
 
+const TUNISIESMS_REQUEST_TIMEOUT_MS = 10_000;
+
 @Injectable()
 export class TunisiesmsService {
   private readonly logger = new Logger(TunisiesmsService.name);
@@ -29,9 +31,14 @@ export class TunisiesmsService {
   async sendSms(to: string, message: string): Promise<{ messageId?: string }> {
     const mobile = this.toTunisiesmsMobile(to);
     const url = this.buildUrl(mobile, message);
+    const abortController = new AbortController();
+    const timeout = setTimeout(
+      () => abortController.abort(),
+      TUNISIESMS_REQUEST_TIMEOUT_MS,
+    );
 
     try {
-      const response = await fetch(url);
+      const response = await fetch(url, { signal: abortController.signal });
       const body = await response.text();
       const parsed = this.parseResponse(body);
 
@@ -55,10 +62,14 @@ export class TunisiesmsService {
         throw error;
       }
 
-      this.logger.warn('TuniSMS request failed: provider=tunisms');
+      this.logger.warn(
+        `TuniSMS request failed: provider=tunisms reason=${this.getFailureReason(error)}`,
+      );
       throw new ServiceUnavailableException(
         'OTP delivery is temporarily unavailable',
       );
+    } finally {
+      clearTimeout(timeout);
     }
   }
 
@@ -116,5 +127,18 @@ export class TunisiesmsService {
       'i',
     );
     return pattern.exec(xml)?.[1]?.trim();
+  }
+
+  private getFailureReason(error: unknown): 'timeout' | 'request' {
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'name' in error &&
+      error.name === 'AbortError'
+    ) {
+      return 'timeout';
+    }
+
+    return 'request';
   }
 }

@@ -3,6 +3,7 @@
 /* ************************************************************************** */
 
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import {
   OtpDeliveryContext,
   OtpDeliveryProvider,
@@ -15,7 +16,10 @@ import { TunisiesmsService } from './tunisms.service';
 
 @Injectable()
 export class TunisiesmsOtpProvider implements OtpDeliveryProvider {
-  constructor(private readonly tunisiesmsService: TunisiesmsService) {}
+  constructor(
+    private readonly tunisiesmsService: TunisiesmsService,
+    private readonly configService: ConfigService,
+  ) {}
 
   async sendOtp(
     phoneNumber: string,
@@ -29,6 +33,7 @@ export class TunisiesmsOtpProvider implements OtpDeliveryProvider {
   }
 
   private formatOtpMessage(code: string): string {
-    return `Your StockUp verification code is: ${code}`;
+    const ttlMinutes = this.configService.get<number>('otp.ttlMinutes') ?? 5;
+    return `Votre code StockUp est ${code}. Il expire dans ${ttlMinutes} minutes.`;
   }
 }

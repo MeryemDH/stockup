@@ -24,6 +24,10 @@ describe('TunisiesmsService', () => {
     jest.restoreAllMocks();
   });
 
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
   it('builds an encoded URL with safe query params', () => {
     const service = createService();
 
@@ -88,4 +92,61 @@ describe('TunisiesmsService', () => {
       ).rejects.toBeInstanceOf(ServiceUnavailableException);
     },
   );
+
+  it('aborts the TuniSMS request after 10 seconds', async () => {
+    jest.useFakeTimers();
+    const service = createService();
+    let requestSignal: AbortSignal | undefined;
+    jest.spyOn(global, 'fetch').mockImplementationOnce((_url, init) => {
+      requestSignal = init?.signal as AbortSignal;
+      return new Promise((_resolve, reject) => {
+        requestSignal?.addEventListener('abort', () => {
+          const error = new Error('The operation was aborted');
+          error.name = 'AbortError';
+          reject(error);
+        });
+      }) as never;
+    });
+
+    const sendPromise = service.sendSms('+21652437592', 'Code 1234');
+    jest.advanceTimersByTime(10_000);
+
+    await expect(sendPromise).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
+    expect(requestSignal?.aborted).toBe(true);
+  });
+
+  it('logs a safe timeout reason when the request times out', async () => {
+    jest.useFakeTimers();
+    const service = createService();
+    const warnSpy = jest
+      .spyOn(
+        (service as never as { logger: { warn: jest.Mock } }).logger,
+        'warn',
+      )
+      .mockImplementation();
+    jest.spyOn(global, 'fetch').mockImplementationOnce((_url, init) => {
+      const signal = init?.signal as AbortSignal;
+      return new Promise((_resolve, reject) => {
+        signal.addEventListener('abort', () => {
+          const error = new Error('The operation was aborted');
+          error.name = 'AbortError';
+          reject(error);
+        });
+      }) as never;
+    });
+
+    const sendPromise = service.sendSms('+21652437592', 'Code 1234');
+    jest.advanceTimersByTime(10_000);
+
+    await expect(sendPromise).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
+    expect(warnSpy).toHaveBeenCalledWith(
+      'TuniSMS request failed: provider=tunisms reason=timeout',
+    );
+    expect(warnSpy.mock.calls[0][0]).not.toContain('api.aspx?');
+    expect(warnSpy.mock.calls[0][0]).not.toContain('fake/key');
+  });
 });
