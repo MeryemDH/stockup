@@ -9,10 +9,10 @@ import { HttpStatus } from '@nestjs/common';
 /* -------------------------------------------------------------------------- */
 
 export const ANALYTICS_REPORT_ROUTE = {
-  BASE: 'analytics-reports',
+  BASE: 'reports',
 
   GENERATE: {
-    path: 'generate',
+    path: '',
     status: HttpStatus.CREATED,
     responseMessage: 'Analytics report generated successfully',
     description: 'Generate a monthly analytics report with AI recommendations',
@@ -23,7 +23,23 @@ export const ANALYTICS_REPORT_ROUTE = {
     path: '',
     status: HttpStatus.OK,
     responseMessage: 'Analytics reports retrieved successfully',
-    description: 'List all generated analytics reports',
+    description: 'List generated analytics reports (paginated)',
+    errors: [],
+  },
+
+  DELETE: {
+    path: ':id',
+    status: HttpStatus.OK,
+    responseMessage: 'Analytics report deleted successfully',
+    description: 'Delete a generated analytics report',
+    errors: [],
+  },
+
+  GENERATING: {
+    path: 'generating',
+    status: HttpStatus.OK,
+    responseMessage: 'Generating reports retrieved successfully',
+    description: 'Returns the list of reports currently being generated',
     errors: [],
   },
 };

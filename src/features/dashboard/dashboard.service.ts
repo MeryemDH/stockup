@@ -1312,7 +1312,8 @@ export class DashboardService {
     for (const order of orders) {
       const city = order.user?.profile?.city;
       if (!city) continue;
-      map.set(city, (map.get(city) ?? 0) + 1);
+      const normalized = city.trim().toUpperCase();
+      map.set(normalized, (map.get(normalized) ?? 0) + 1);
     }
 
     const items: OrdersByRegionItemDto[] = Array.from(map.entries())

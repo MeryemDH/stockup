@@ -592,16 +592,18 @@ model Favorite {
 /* ************************************************************************ */
 
 model AnalyticsReport {
-  id              String   @id @default(cuid())
+  id              String    @id @default(cuid())
   month           Int
   year            Int
   pdfUrl          String
   cloudinaryId    String
-  markdownSummary String   @db.Text
-  generatedAt     DateTime @default(now())
+  markdownSummary String    @db.Text
+  generatedAt     DateTime  @default(now())
+  deletedAt       DateTime?
 
   @@unique([month, year])
   @@index([year, month])
+  @@index([deletedAt])
 }
 
 model SuggestedProduct {

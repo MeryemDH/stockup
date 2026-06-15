@@ -3,6 +3,7 @@
 /* ************************************************************************** */
 
 import { Injectable, Logger } from '@nestjs/common';
+import { Cron } from '@nestjs/schedule';
 import { ConfigService } from '@nestjs/config';
 import Groq from 'groq-sdk';
 import { v2 as cloudinary } from 'cloudinary';
@@ -10,9 +11,14 @@ import { Readable } from 'stream';
 import { DatabaseService } from 'src/database/database.service';
 import { DashboardService } from 'src/features/dashboard/dashboard.service';
 import { MailService } from 'src/common/modules/mail/mail.service';
+import { AppException } from 'src/common/exceptions/app.exception';
+import { ERRORS } from 'src/utils/constants/error-message.constant';
+import { buildPageInfo } from 'src/utils/helpers/build-page-info.helper';
 import { buildAnalyticsPrompt } from './analytics-report.prompt';
 import { generatePdf } from './analytics-report.pdf';
 import { Role } from 'src/utils/enums';
+import { AnalyticsReportListDto } from './dto/responses/analytics-report.dto';
+import { DeleteResponseDto } from 'src/common/dto/responses/delete.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                               Service                                      */
@@ -22,6 +28,7 @@ import { Role } from 'src/utils/enums';
 export class AnalyticsReportService {
   private readonly logger = new Logger(AnalyticsReportService.name);
   private readonly groq: Groq;
+  private readonly generating = new Set<string>();
 
   constructor(
     private readonly databaseService: DatabaseService,
@@ -41,57 +48,87 @@ export class AnalyticsReportService {
   }
 
   /* ======================================================================= */
+  /*                       Scheduled Monthly Generation                      */
+  /* ======================================================================= */
+
+  // TEST: 15 Jun 2026 at 19:40 Tunisia time — revert to '45 23 L * *' after test
+  @Cron('45 23 L * *', { timeZone: 'Africa/Tunis' })
+  async generateScheduled() {
+    const now = new Date();
+    const month = now.getMonth() + 1;
+    const year = now.getFullYear();
+    this.logger.log(`[CRON] Auto-generating report for ${month}/${year}`);
+    try {
+      await this.generate(month, year);
+    } catch (err) {
+      this.logger.error(`[CRON] Report generation failed: ${String(err)}`);
+    }
+  }
+
+  /* ======================================================================= */
   /*                            Main Entry Point                              */
   /* ======================================================================= */
 
+  getGenerating(): { month: number; year: number }[] {
+    return [...this.generating].map((key) => {
+      const [y, m] = key.split('-').map(Number);
+      return { year: y, month: m };
+    });
+  }
+
   async generate(month: number, year: number) {
+    const key = `${year}-${month}`;
+    this.generating.add(key);
     this.logger.log(`Generating analytics report for ${month}/${year}...`);
 
-    const data = await this.collectData(month, year);
-    this.logger.log('Data collected.');
+    try {
+      const data = await this.collectData(month, year);
+      this.logger.log('Data collected.');
 
-    const markdown = await this.callGroq(data, month, year);
-    this.logger.log('AI report generated.');
+      const markdown = await this.callGroq(data, month, year);
+      this.logger.log('AI report generated.');
 
-    const pdfBuffer = await generatePdf(markdown, month, year);
-    this.logger.log('PDF generated.');
+      const pdfBuffer = await generatePdf(markdown, month, year);
+      this.logger.log('PDF generated.');
 
-    const { url, publicId } = await this.uploadToCloudinary(
-      pdfBuffer,
-      month,
-      year,
-    );
-    this.logger.log(`PDF uploaded: ${url}`);
-
-    const report = await this.databaseService.analyticsReport.upsert({
-      where: { month_year: { month, year } },
-      create: {
+      const { url, publicId } = await this.uploadToCloudinary(
+        pdfBuffer,
         month,
         year,
-        pdfUrl: url,
-        cloudinaryId: publicId,
-        markdownSummary: markdown,
-      },
-      update: {
-        pdfUrl: url,
-        cloudinaryId: publicId,
-        markdownSummary: markdown,
-        generatedAt: new Date(),
-      },
-    });
-    this.logger.log('Report saved to DB.');
+      );
+      this.logger.log(`PDF uploaded: ${url}`);
 
-    await this.notifyAdmins(url, month, year);
-    this.logger.log('Admins notified.');
+      const report = await this.databaseService.analyticsReport.upsert({
+        where: { month_year: { month, year } },
+        create: {
+          month,
+          year,
+          pdfUrl: url,
+          cloudinaryId: publicId,
+          markdownSummary: markdown,
+        },
+        update: {
+          pdfUrl: url,
+          cloudinaryId: publicId,
+          markdownSummary: markdown,
+          generatedAt: new Date(),
+        },
+      });
+      this.logger.log('Report saved to DB.');
 
-    return {
-      id: report.id,
-      month: report.month,
-      year: report.year,
-      pdfUrl: report.pdfUrl,
-      markdownSummary: report.markdownSummary,
-      generatedAt: report.generatedAt.toISOString(),
-    };
+      await this.notifyAdmins(url, month, year);
+      this.logger.log('Admins notified.');
+
+      return {
+        id: report.id,
+        month: report.month,
+        year: report.year,
+        pdfUrl: report.pdfUrl,
+        generatedAt: report.generatedAt.toISOString(),
+      };
+    } finally {
+      this.generating.delete(key);
+    }
   }
 
   /* ======================================================================= */
@@ -171,25 +208,36 @@ export class AnalyticsReportService {
   }
 
   /* ======================================================================= */
-  /*                        Step 2 — Call Gemini                             */
+  /*                        Step 2 — Call Groq                             */
   /* ======================================================================= */
 
   private trimDataForLLM(
     data: Record<string, unknown>,
   ): Record<string, unknown> {
-    const trim = <T>(arr: T[] | undefined, n: number): T[] =>
-      Array.isArray(arr) ? arr.slice(0, n) : [];
+    // Handles both direct arrays and { items: [...] } wrapper objects
+    const trim = (val: unknown, n: number): unknown => {
+      if (Array.isArray(val)) return val.slice(0, n);
+      if (
+        val &&
+        typeof val === 'object' &&
+        Array.isArray((val as Record<string, unknown>).items)
+      ) {
+        const wrapped = val as Record<string, unknown>;
+        return { ...wrapped, items: (wrapped.items as unknown[]).slice(0, n) };
+      }
+      return val;
+    };
 
     return {
       ...data,
-      topProducts: trim(data.topProducts as unknown[], 10),
-      inactiveCustomers: trim(data.inactiveCustomers as unknown[], 10),
-      topCustomers: trim(data.topCustomers as unknown[], 8),
-      deadStockList: trim(data.deadStockList as unknown[], 10),
-      ordersTrend: trim(data.ordersTrend as unknown[], 12),
-      customerTrend: trim(data.customerTrend as unknown[], 12),
-      revenueChart: trim(data.revenueChart as unknown[], 12),
-      ordersRushHours: trim(data.ordersRushHours as unknown[], 12),
+      topProducts: trim(data.topProducts, 10),
+      inactiveCustomers: trim(data.inactiveCustomers, 10),
+      topCustomers: trim(data.topCustomers, 8),
+      deadStockList: trim(data.deadStockList, 10),
+      ordersTrend: trim(data.ordersTrend, 12),
+      customerTrend: trim(data.customerTrend, 12),
+      revenueChart: trim(data.revenueChart, 12),
+      ordersRushHours: trim(data.ordersRushHours, 12),
     };
   }
 
@@ -199,16 +247,42 @@ export class AnalyticsReportService {
     year: number,
   ): Promise<string> {
     const trimmed = this.trimDataForLLM(data);
+    this.logger.log(
+      '=== DATA SENT TO LLM ===\n' + JSON.stringify(trimmed, null, 2),
+    );
     const prompt = buildAnalyticsPrompt(trimmed, month, year);
 
-    const completion = await this.groq.chat.completions.create({
-      model: 'llama-3.3-70b-versatile',
-      messages: [{ role: 'user', content: prompt }],
-      temperature: 0.3,
-      max_tokens: 7000,
-    });
+    const models = [
+      'llama-3.3-70b-versatile',
+      'llama-3.1-8b-instant',
+      'meta-llama/llama-4-scout-17b-16e-instruct',
+    ];
 
-    return completion.choices[0]?.message?.content ?? '';
+    for (const model of models) {
+      try {
+        this.logger.log(`Trying model: ${model}`);
+        const completion = await this.groq.chat.completions.create({
+          model,
+          messages: [{ role: 'user', content: prompt }],
+          temperature: 0.3,
+          max_tokens: 7000,
+        });
+        return completion.choices[0]?.message?.content ?? '';
+      } catch (err: unknown) {
+        const groqErr = err as { status?: number; error?: { code?: string } };
+        const shouldSkip =
+          groqErr.status === 429 ||
+          groqErr.status === 413 ||
+          groqErr.error?.code === 'model_decommissioned';
+        if (shouldSkip) {
+          this.logger.warn(`Model ${model} unavailable, trying next...`);
+          continue;
+        }
+        throw err;
+      }
+    }
+
+    throw new Error('All Groq models are unavailable. Please retry later.');
   }
 
   /* ======================================================================= */
@@ -221,10 +295,10 @@ export class AnalyticsReportService {
     year: number,
   ): Promise<{ url: string; publicId: string }> {
     return new Promise((resolve, reject) => {
-      const publicId = `analytics-reports/report-${year}-${String(month).padStart(2, '0')}.pdf`;
+      const publicId = `analytics-reports/report-${year}-${String(month).padStart(2, '0')}`;
 
       const uploadStream = cloudinary.uploader.upload_stream(
-        { resource_type: 'auto', public_id: publicId, overwrite: true },
+        { resource_type: 'image', public_id: publicId, overwrite: true },
         (error, result) => {
           if (error || !result)
             return reject(error ?? new Error('Cloudinary upload failed'));
@@ -266,27 +340,70 @@ export class AnalyticsReportService {
   }
 
   /* ======================================================================= */
-  /*                         List Reports                                    */
+  /*                         List Reports (paginated)                       */
   /* ======================================================================= */
 
-  async listReports() {
-    const reports = await this.databaseService.analyticsReport.findMany({
-      orderBy: [{ year: 'desc' }, { month: 'desc' }],
-      select: {
-        id: true,
-        month: true,
-        year: true,
-        pdfUrl: true,
-        markdownSummary: true,
-        generatedAt: true,
-      },
-    });
+  async listReports(
+    page: number,
+    limit: number,
+    year?: number,
+    month?: number,
+    archived?: boolean,
+  ): Promise<AnalyticsReportListDto> {
+    const skip = (page - 1) * limit;
+
+    const where = {
+      ...(year !== undefined && { year }),
+      ...(month !== undefined && { month }),
+      deletedAt: archived ? { not: null } : null,
+    };
+
+    const [reports, total] = await Promise.all([
+      this.databaseService.analyticsReport.findMany({
+        where,
+        orderBy: [{ year: 'desc' }, { month: 'desc' }],
+        skip,
+        take: limit,
+        select: {
+          id: true,
+          month: true,
+          year: true,
+          pdfUrl: true,
+          generatedAt: true,
+        },
+      }),
+      this.databaseService.analyticsReport.count({ where }),
+    ]);
 
     return {
-      items: reports.map((r) => ({
-        ...r,
+      pageInfo: buildPageInfo(page, limit, total),
+      nodes: reports.map((r) => ({
+        id: r.id,
+        month: r.month,
+        year: r.year,
+        pdfUrl: r.pdfUrl,
         generatedAt: r.generatedAt.toISOString(),
       })),
     };
+  }
+
+  /* ======================================================================= */
+  /*                           Delete Report                                 */
+  /* ======================================================================= */
+
+  async deleteReport(id: string): Promise<DeleteResponseDto> {
+    const report = await this.databaseService.analyticsReport.findUnique({
+      where: { id },
+      select: { id: true },
+    });
+
+    if (!report) throw new AppException(ERRORS.report.notFound);
+
+    await this.databaseService.analyticsReport.update({
+      where: { id },
+      data: { deletedAt: new Date() },
+    });
+
+    return { deletedCount: 1 };
   }
 }

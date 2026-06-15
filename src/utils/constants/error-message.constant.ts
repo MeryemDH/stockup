@@ -512,4 +512,13 @@ export const ERRORS = {
       status: HttpStatus.NOT_FOUND,
     },
   },
+
+  /* ── report (17xxx) ────────────────────────────────────────────── */
+  report: {
+    notFound: {
+      code: 17000,
+      message: 'Report not found',
+      status: HttpStatus.NOT_FOUND,
+    },
+  },
 } as const satisfies Record<string, Record<string, Error>>;

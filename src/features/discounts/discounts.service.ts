@@ -63,13 +63,6 @@ export class DiscountsService {
       new Date(dto.startDate),
     );
 
-    const existing = await this.databaseService.discount.findFirst({
-      where: { name: dto.name },
-    });
-    if (existing) {
-      throw new AppException(ERRORS.Discount.alreadyExists);
-    }
-
     const discount = await this.databaseService.discount.create({
       data: {
         name: dto.name,
