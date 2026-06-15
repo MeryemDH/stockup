@@ -3,13 +3,25 @@ import { apiClient } from '@lib/api-client';
 import { queryKeys } from '@shared/constants/query-keys';
 import { RecentActivityResponse } from '../types';
 
-export const getRecentActivity = (limit: number, page: number): Promise<RecentActivityResponse> =>
-  apiClient.get('/dashboard/recent-activity', { params: { limit, page } });
+export const getRecentActivity = (
+  limit: number,
+  page: number,
+  month?: number,
+  year?: number,
+): Promise<RecentActivityResponse> =>
+  apiClient.get('/dashboard/recent-activity', {
+    params: { limit, page, ...(month ? { month, year } : {}) },
+  });
 
-export const useRecentActivity = (limit = 15) =>
+export const useRecentActivity = (
+  limit = 15,
+  month?: number,
+  year?: number,
+) =>
   useInfiniteQuery({
-    queryKey: [queryKeys.dashboard.recentActivity.key, limit],
-    queryFn: ({ pageParam = 1 }) => getRecentActivity(limit, pageParam as number),
+    queryKey: [queryKeys.dashboard.recentActivity.key, limit, month, year],
+    queryFn: ({ pageParam = 1 }) =>
+      getRecentActivity(limit, pageParam as number, month, year),
     initialPageParam: 1,
     getNextPageParam: (last, _, lastPageParam) =>
       last.data.hasNextPage ? (lastPageParam as number) + 1 : undefined,

@@ -1,0 +1,16 @@
+/*------------------------------------------------------------------------------ */
+/*                               Download PDF helper                             */
+/*------------------------------------------------------------------------------ */
+// fetch → blob avoids the browser ignoring the `download` attr on cross-origin URLs (e.g. Cloudinary)
+export const downloadPdf = async (url: string, filename: string): Promise<void> => {
+  const res = await fetch(url);
+  const blob = await res.blob();
+  const objectUrl = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = objectUrl;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(objectUrl);
+};

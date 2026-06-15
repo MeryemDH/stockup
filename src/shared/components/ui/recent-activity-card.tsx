@@ -7,7 +7,8 @@ import {
   Package,
   Tag,
   LayoutGrid,
-  ActivityIcon
+  ActivityIcon,
+  ArrowLeftRight
 } from 'lucide-react';
 import {
   UserActivityItem,
@@ -174,6 +175,12 @@ const userIconConfig: Record<
     bg: 'bg-blue-500/10',
     color: 'text-blue-500',
     label: 'dashboard.updatedDiscount'
+  },
+  CHANGED_ORDER_STATUS: {
+    icon: ArrowLeftRight,
+    bg: 'bg-yellow-500/10',
+    color: 'text-yellow-500',
+    label: 'dashboard.changedOrderStatus'
   }
 };
 
@@ -229,14 +236,18 @@ function EmptyState() {
 function GeneralActivityFeed({
   limit,
   className,
-  infiniteScroll
+  infiniteScroll,
+  month,
+  year,
 }: {
   limit?: number;
   className?: string;
   infiniteScroll?: boolean;
+  month?: number;
+  year?: number;
 }) {
   const { data, isLoading, isFetchingNextPage, hasNextPage, fetchNextPage } =
-    useRecentActivity(limit ?? 15);
+    useRecentActivity(limit ?? 15, month, year);
   const items = data?.pages.flatMap((p) => p.data.items) ?? [];
   const sentinelRef = useRef<HTMLDivElement>(null);
 
@@ -338,12 +349,16 @@ export function RecentActivityCard({
   userId,
   className,
   limit,
-  infiniteScroll
+  infiniteScroll,
+  month,
+  year,
 }: {
   userId?: string;
   className?: string;
   limit?: number;
   infiniteScroll?: boolean;
+  month?: number;
+  year?: number;
 }) {
   return (
     <div className="flex flex-col flex-1 min-h-0">
@@ -359,6 +374,8 @@ export function RecentActivityCard({
           limit={limit}
           className={className}
           infiniteScroll={infiniteScroll}
+          month={month}
+          year={year}
         />
       )}
     </div>
