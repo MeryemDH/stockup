@@ -462,14 +462,6 @@ export class ProductService {
     updateProductBodyDto: UpdateProductBodyDto,
     userId: string,
   ): Promise<UpdateProductsResponseDto> {
-    console.log(
-      '[update] descriptionInFr:',
-      JSON.stringify(updateProductBodyDto.descriptionInFr),
-    );
-    console.log(
-      '[update] descriptionInAr:',
-      JSON.stringify(updateProductBodyDto.descriptionInAr),
-    );
     const {
       categoryIds,
       images,
@@ -522,15 +514,6 @@ export class ProductService {
       const hasDesc = Object.values(descInput).some(
         (v) => v !== undefined && v.trim().length > 0,
       );
-
-      console.log('[desc] descInput:', JSON.stringify(descInput));
-      console.log('[desc] clearedLangs:', clearedLangs);
-      console.log('[desc] hasDesc:', hasDesc);
-      console.log(
-        '[desc] existingDescriptionId:',
-        existingProduct.descriptionId,
-      );
-
       if (existingProduct.descriptionId) {
         if (hasDesc) {
           // Upsert non-empty translations

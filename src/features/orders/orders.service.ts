@@ -167,21 +167,6 @@ export class OrdersService {
       totalAmount: order.totalAmount,
     });
 
-    // Emit stock alerts for products whose level dropped after this order
-    for (const l of lineItems) {
-      const newStock = l.currentStock - l.quantity;
-      if (newStock <= 0) {
-        this.eventEmitter.emit(NOTIFICATION_EVENTS.OUT_OF_STOCK, {
-          productId: l.productId,
-        });
-      } else if (newStock <= l.lowStockThreshold) {
-        this.eventEmitter.emit(NOTIFICATION_EVENTS.LOW_STOCK, {
-          productId: l.productId,
-          stock: newStock,
-        });
-      }
-    }
-
     return this.formatOrder(order, lang);
   }
 
@@ -220,6 +205,26 @@ export class OrdersService {
         userId: existing.userId,
         orderId: existing.id,
       });
+    }
+    if (dto.status === OrderStatus.DELIVERED) {
+      const items = await this.databaseService.orderItem.findMany({
+        where: { orderId },
+        select: {
+          product: { select: { id: true, stock: true, stockStatus: true } },
+        },
+      });
+      for (const { product: p } of items) {
+        if (p.stockStatus === StockStatus.OUT_OF_STOCK) {
+          this.eventEmitter.emit(NOTIFICATION_EVENTS.OUT_OF_STOCK, {
+            productId: p.id,
+          });
+        } else if (p.stockStatus === StockStatus.LOW_STOCK) {
+          this.eventEmitter.emit(NOTIFICATION_EVENTS.LOW_STOCK, {
+            productId: p.id,
+            stock: p.stock,
+          });
+        }
+      }
     }
     return updated;
   }

@@ -587,6 +587,23 @@ model Favorite {
 /*                        SuggestedProduct Model                            */
 /* ************************************************************************ */
 
+/* ************************************************************************ */
+/*                         AnalyticsReport Model                            */
+/* ************************************************************************ */
+
+model AnalyticsReport {
+  id              String   @id @default(cuid())
+  month           Int
+  year            Int
+  pdfUrl          String
+  cloudinaryId    String
+  markdownSummary String   @db.Text
+  generatedAt     DateTime @default(now())
+
+  @@unique([month, year])
+  @@index([year, month])
+}
+
 model SuggestedProduct {
   id          String                 @id @default(cuid())
   userId      String

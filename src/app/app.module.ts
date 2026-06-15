@@ -38,6 +38,7 @@ import { CalendarModule } from 'src/features/calendar/calendar.module';
 import { AnalyticsModule } from 'src/features/analytics/analytics.module';
 import { InternalAiModule } from 'src/features/internal-ai/internal-ai.module';
 import { AiModule } from 'src/features/ai/ai.module';
+import { AnalyticsReportModule } from 'src/features/analytics-report/analytics-report.module';
 
 /* -------------------------------------------------------------------------- */
 /*                                 App Module                                  */
@@ -91,6 +92,7 @@ import { AiModule } from 'src/features/ai/ai.module';
     AnalyticsModule,
     InternalAiModule,
     AiModule,
+    AnalyticsReportModule,
   ],
 
   /* ------------------------------------------------------------------------ */
