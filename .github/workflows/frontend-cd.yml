@@ -79,6 +79,7 @@ jobs:
           DIGEST="${{ needs.build-and-push.outputs.digest }}"
 
           sed -i "s|ghcr.io/stockup-tn-2026/stockup-frontend@sha256:[a-zA-Z0-9]*|ghcr.io/stockup-tn-2026/stockup-frontend@${DIGEST}|g" kubernetes/staging/frontend.yaml
+
       - name: Commit updated digest
         run: |
           cd infra
@@ -110,31 +111,31 @@ jobs:
     needs: [build-and-push, deploy-staging]
     if: github.event_name == 'workflow_dispatch' && inputs.deploy_to_production == true && github.ref == 'refs/heads/main'
     environment: production
- 
+
     permissions:
       contents: write
       pull-requests: write
- 
+
     steps:
       - name: Verify branch is main
         if: github.ref != 'refs/heads/main'
         run: |
-          echo " Production deployments are only allowed from main branch"
+          echo "❌ Production deployments are only allowed from main branch"
           exit 1
- 
+
       - name: Checkout infra repository
         uses: actions/checkout@v4
         with:
           repository: StockUp-tn-2026/stockup-infrastructure
           token: ${{ secrets.INFRA_REPO_TOKEN }}
           path: infra
- 
+
       - name: Update frontend image digest in production
         run: |
           cd infra
           DIGEST="${{ needs.build-and-push.outputs.digest }}"
           sed -i "s|ghcr.io/stockup-tn-2026/stockup-frontend@sha256:[a-zA-Z0-9]*|ghcr.io/stockup-tn-2026/stockup-frontend@${DIGEST}|g" kubernetes/production/frontend.yaml
- 
+
       - name: Create Pull Request
         uses: peter-evans/create-pull-request@v6
         with:
@@ -146,13 +147,13 @@ jobs:
           title: "chore: update production frontend image digest"
           body: |
             ## Production Frontend Deployment
- 
+
             Promotes frontend image from staging to production.
- 
+
             **Digest:** `${{ needs.build-and-push.outputs.digest }}`
             **Triggered by:** @${{ github.actor }}
             **Branch:** `${{ github.ref_name }}`
- 
+
             ### Checklist before merge
             - [ ] Staging validated and healthy
             - [ ] Fares approval
