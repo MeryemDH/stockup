@@ -63,7 +63,8 @@ export class SignUpBodyDto {
 
   @ApiProperty({
     example: 'SMS',
-    description: 'Notification channel: SMS or WHATSAPP',
+    description:
+      'Optional legacy field. Mobile OTP is always delivered by SMS.',
     enum: ['SMS', 'WHATSAPP'],
   })
   @IsEnum(NotificationChannel, {

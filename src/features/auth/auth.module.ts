@@ -19,6 +19,7 @@ import { BackOfficeAuthService } from './backoffice-auth.service';
 import { HashValueHelper } from 'src/utils/helpers/hash-value.helper';
 import { TwilioModule } from 'src/common/modules/twilio/twilio.module';
 import { MobileLocalStrategy } from './strategies/mobile-local.strategy';
+import { TunisiesmsModule } from 'src/common/modules/tunisms/tunisms.module';
 
 /* ------------------------------------------------------------------------ */
 /*                                 Auth Module                              */
@@ -30,6 +31,7 @@ import { MobileLocalStrategy } from './strategies/mobile-local.strategy';
     PassportModule,
     MailModule,
     TwilioModule,
+    TunisiesmsModule,
     JwtModule.registerAsync({
       imports: [ConfigModule],
       inject: [ConfigService],

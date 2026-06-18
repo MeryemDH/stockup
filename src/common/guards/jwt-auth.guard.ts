@@ -34,7 +34,6 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
    * @returns A boolean indicating whether the request is allowed to proceed.
    */
   canActivate(context: ExecutionContext) {
-    // Allow certain routes to be marked as public via @Public() decorator
     const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
       context.getHandler(),
       context.getClass(),
