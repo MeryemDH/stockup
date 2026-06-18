@@ -18,6 +18,7 @@ import { CategoryModule } from 'src/features/category/category.module';
 import databaseConfig from 'src/config/database.config';
 import { DatabaseModule } from 'src/database/database.module';
 import { HealthModule } from 'src/health/health.module';
+import { MetricsController } from 'src/metrics/metrics.controller';
 import { TwilioModule } from 'src/common/modules/twilio/twilio.module';
 import { twilioConfig } from 'src/config/twilio.config';
 import { otpConfig } from 'src/config/otp.config';
@@ -40,6 +41,7 @@ import { CalendarModule } from 'src/features/calendar/calendar.module';
 import { AnalyticsModule } from 'src/features/analytics/analytics.module';
 import { InternalAiModule } from 'src/features/internal-ai/internal-ai.module';
 import { AiModule } from 'src/features/ai/ai.module';
+import { PrometheusModule } from '@willsoto/nestjs-prometheus';
 
 /* -------------------------------------------------------------------------- */
 /*                                 App Module                                  */
@@ -59,7 +61,6 @@ import { AiModule } from 'src/features/ai/ai.module';
     ConfigModule.forRoot({
       cache: true,
       isGlobal: true,
-      // In production & staging (K8s), variables are injected via Secrets — no .env file exists.
       ignoreEnvFile: ['production', 'staging'].includes(
         process.env.NODE_ENV || '',
       ),
@@ -75,6 +76,9 @@ import { AiModule } from 'src/features/ai/ai.module';
 
     EventEmitterModule.forRoot({ wildcard: false, delimiter: '.' }),
     ScheduleModule.forRoot(),
+    PrometheusModule.register({
+      controller: MetricsController,
+    }),
     DatabaseModule,
     AuthModule,
     ProductModule,
