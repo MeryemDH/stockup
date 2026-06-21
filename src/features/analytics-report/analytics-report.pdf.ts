@@ -307,7 +307,7 @@ export async function generatePdf(
         top: '25mm',
         // bottom must be ≥ footer height (~35 px ≈ 9 mm) + breathing room
         bottom: '16mm',
-        left: '15mm',   // 57 px — matches header/footer inner padding
+        left: '15mm', // 57 px — matches header/footer inner padding
         right: '15mm',
       },
     });

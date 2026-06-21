@@ -51,10 +51,13 @@ export class AnalyticsReportService {
   /*                       Scheduled Monthly Generation                      */
   /* ======================================================================= */
 
-  // TEST: 15 Jun 2026 at 19:40 Tunisia time — revert to '45 23 L * *' after test
-  @Cron('45 23 L * *', { timeZone: 'Africa/Tunis' })
+  // Runs 23:45 on days 28-31; guard ensures it only fires on the actual last day of the month
+  @Cron('45 23 28-31 * *', { timeZone: 'Africa/Tunis' })
   async generateScheduled() {
     const now = new Date();
+    const tomorrow = new Date(now);
+    tomorrow.setDate(now.getDate() + 1);
+    if (tomorrow.getDate() !== 1) return; // not the last day of the month
     const month = now.getMonth() + 1;
     const year = now.getFullYear();
     this.logger.log(`[CRON] Auto-generating report for ${month}/${year}`);
