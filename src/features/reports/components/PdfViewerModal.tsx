@@ -1,15 +1,24 @@
-﻿import { useEffect, useState } from 'react';
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
+import { useEffect, useState } from 'react';
 import { Download, X, FileX, FileText, Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Report } from '@shared/types/reports';
 import { downloadPdf } from '@shared/helpers/download-pdf.helper';
 
+/* -------------------------------------------------------------------------- */
+/*                                   Types                                    */
+/* -------------------------------------------------------------------------- */
 type PdfViewerModalProps = {
   open: boolean;
   report: Report | null;
   onClose: () => void;
 };
 
+/* -------------------------------------------------------------------------- */
+/*                                 Component                                  */
+/* -------------------------------------------------------------------------- */
 export function PdfViewerModal({ open, report, onClose }: PdfViewerModalProps) {
   const { i18n } = useTranslation();
   const [isDownloading, setIsDownloading] = useState(false);

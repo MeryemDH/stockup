@@ -1,4 +1,7 @@
-﻿import { useState } from 'react';
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FileText, X, Loader2, Sparkles } from 'lucide-react';
 import {
@@ -10,11 +13,17 @@ import {
 } from '@shared/components/ui/select';
 import { useGenerateReportMutation } from '../api/generate-report';
 
+/* -------------------------------------------------------------------------- */
+/*                                   Types                                    */
+/* -------------------------------------------------------------------------- */
 type GenerateReportModalProps = {
   open: boolean;
   onClose: () => void;
 };
 
+/* -------------------------------------------------------------------------- */
+/*                                 Component                                  */
+/* -------------------------------------------------------------------------- */
 export function GenerateReportModal({ open, onClose }: GenerateReportModalProps) {
   const { i18n } = useTranslation();
 

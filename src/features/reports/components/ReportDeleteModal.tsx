@@ -1,8 +1,14 @@
-﻿import { useTranslation } from 'react-i18next';
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
+import { useTranslation } from 'react-i18next';
 import { FileText } from 'lucide-react';
 import { DeleteModal } from '@shared/components/ui/delete-model';
 import type { Report } from '@shared/types/reports';
 
+/* -------------------------------------------------------------------------- */
+/*                                   Types                                    */
+/* -------------------------------------------------------------------------- */
 type ReportDeleteModalProps = {
   open: boolean;
   report: Report | null;
@@ -11,6 +17,9 @@ type ReportDeleteModalProps = {
   isDeleting?: boolean;
 };
 
+/* -------------------------------------------------------------------------- */
+/*                                 Component                                  */
+/* -------------------------------------------------------------------------- */
 export function ReportDeleteModal({ open, report, onClose, onConfirm, isDeleting }: ReportDeleteModalProps) {
   const { t, i18n } = useTranslation();
   if (!report) return null;

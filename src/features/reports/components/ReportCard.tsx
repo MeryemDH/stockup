@@ -1,16 +1,25 @@
-﻿import { useState } from 'react';
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Eye, Download, Trash2, Calendar, FileText, Loader2, BadgeCheck } from 'lucide-react';
 import type { Report } from '@shared/types/reports';
 import { formatDate } from '@shared/helpers/format-date-helper';
 import { downloadPdf } from '@shared/helpers/download-pdf.helper';
 
+/* -------------------------------------------------------------------------- */
+/*                                   Types                                    */
+/* -------------------------------------------------------------------------- */
 type ReportCardProps = {
   report: Report;
   onView: (r: Report) => void;
   onDelete: (r: Report) => void;
 };
 
+/* -------------------------------------------------------------------------- */
+/*                                 Component                                  */
+/* -------------------------------------------------------------------------- */
 export function ReportCard({ report, onView, onDelete }: ReportCardProps) {
   const { i18n } = useTranslation();
   const [isDownloading, setIsDownloading] = useState(false);

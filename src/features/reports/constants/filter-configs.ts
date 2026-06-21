@@ -1,10 +1,19 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { FilterConfig } from '@shared/components/ui/filter-bar';
 
+/* -------------------------------------------------------------------------- */
+/*                                  Constants                                 */
+/* -------------------------------------------------------------------------- */
 const CURRENT_YEAR = new Date().getFullYear();
 const YEAR_OPTIONS = Array.from({ length: CURRENT_YEAR - 2019 }, (_, i) => CURRENT_YEAR - i);
 
+/* -------------------------------------------------------------------------- */
+/*                               Filter Configs                               */
+/* -------------------------------------------------------------------------- */
 export const useReportsFilterConfigs = (): FilterConfig[] => {
   const { i18n } = useTranslation();
 

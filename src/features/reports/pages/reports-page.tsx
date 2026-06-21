@@ -1,4 +1,7 @@
-﻿import { useState } from 'react';
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { FileText, Sparkles } from 'lucide-react';
@@ -21,8 +24,14 @@ import { ReportDeleteModal } from '../components/ReportDeleteModal';
 import { PdfViewerModal } from '../components/PdfViewerModal';
 import type { Report } from '@shared/types/reports';
 
+/* -------------------------------------------------------------------------- */
+/*                                  Constants                                 */
+/* -------------------------------------------------------------------------- */
 const INITIAL_FILTERS = { year: '', month: '', archived: '' };
 
+/* -------------------------------------------------------------------------- */
+/*                                    Page                                    */
+/* -------------------------------------------------------------------------- */
 export default function ReportsPage() {
   const { i18n } = useTranslation();
   const [generateOpen, setGenerateOpen] = useState(false);
@@ -222,7 +231,7 @@ export default function ReportsPage() {
         isDeleting={deleteMutation.isPending}
         onConfirm={() => {
           if (!selected) return;
-          deleteMutation.mutate(selected.id, {
+          deleteMutation.mutate({ id: selected.id }, {
             onSuccess: () => {
               setDeleteOpen(false);
               setSelected(null);
