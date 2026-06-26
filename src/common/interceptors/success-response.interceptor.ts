@@ -36,7 +36,13 @@ export class SuccessResponseInterceptor<T> implements NestInterceptor<
     next: CallHandler,
   ): Observable<ApiSuccessResponse<T>> {
     const ctx = context.switchToHttp();
+    const request = ctx.getRequest();
     const response = ctx.getResponse();
+
+    // Don't wrap Prometheus metrics
+    if (request.path.endsWith('/metrics')) {
+      return next.handle();
+    }
 
     const customMessage = this.reflector.getAllAndOverride<string>(
       RESPONSE_MESSAGE_KEY,
