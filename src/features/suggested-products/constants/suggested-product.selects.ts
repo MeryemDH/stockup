@@ -39,7 +39,5 @@ export const SUGGESTED_PRODUCT_MOBILE_SELECT = {
   id: true,
   brand: true,
   description: true,
-  isRead: true,
-  isDone: true,
   createdAt: true,
 } satisfies Prisma.SuggestedProductSelect;

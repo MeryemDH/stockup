@@ -95,22 +95,29 @@ export class SuggestedProductsService {
 
     const existing = await this.databaseService.suggestedProduct.findUnique({
       where: { id: suggestionId },
-      select: { id: true },
+      select: {
+        id: true,
+        isRead: true,
+        readAt: true,
+        isDone: true,
+        doneAt: true,
+      },
     });
 
     if (!existing) throw new AppException(ERRORS.suggestedProduct.notFound);
 
     const now = new Date();
+    const nextIsDone = dto.isDone ?? existing.isDone;
+    const nextIsRead = nextIsDone ? true : (dto.isRead ?? existing.isRead);
+
     return this.databaseService.suggestedProduct.update({
       where: { id: suggestionId },
       data: {
-        ...(dto.isRead !== undefined && {
-          isRead: dto.isRead,
-          readAt: dto.isRead ? now : null,
-        }),
+        isRead: nextIsRead,
+        readAt: nextIsRead ? (existing.readAt ?? now) : null,
         ...(dto.isDone !== undefined && {
-          isDone: dto.isDone,
-          doneAt: dto.isDone ? now : null,
+          isDone: nextIsDone,
+          doneAt: nextIsDone ? (existing.doneAt ?? now) : null,
         }),
       },
       select: {
