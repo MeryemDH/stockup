@@ -9,6 +9,7 @@ type Props = {
   onSelectedRecordsChange: (records: CustomNotificationNode[]) => void;
   onView?: (id: string) => void;
   onEdit?: (id: string) => void;
+  onRepeat?: (id: string) => void;
   onDelete?: (id: string) => void;
 };
 
@@ -18,6 +19,7 @@ export function CustomNotificationsTable({
   onSelectedRecordsChange,
   onView,
   onEdit,
+  onRepeat,
   onDelete
 }: Props) {
   const { i18n } = useTranslation();
@@ -33,6 +35,7 @@ export function CustomNotificationsTable({
       viewportHeightOffset={300}
       onView={onView}
       onEdit={onEdit}
+      onRepeat={onRepeat}
       onDelete={onDelete}
     />
   );

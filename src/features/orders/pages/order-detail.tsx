@@ -11,6 +11,7 @@ import {
   MapPin,
   Pencil,
   Phone,
+  Printer,
   ShieldAlert,
   ShieldCheck,
   Store,
@@ -67,6 +68,7 @@ export function OrderDetailPage() {
     openDrawer(`orderStatusDrawer-${order.id}`);
   const handleViewCustomer = () =>
     router.navigate({ to: `/customers/${customer.id}` });
+  const handlePrint = () => window.print();
 
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
@@ -93,6 +95,14 @@ export function OrderDetailPage() {
             })}
           </p>
         </div>
+        <Button
+          variant="outline"
+          className="rounded-full gap-1.5"
+          onClick={handlePrint}
+        >
+          <Printer className="h-3.5 w-3.5" />
+          {i18n.t('orders.print')}
+        </Button>
         <Button
           className="gradient-primary text-white rounded-full shadow-amber gap-1.5"
           onClick={handleOpenStatusDrawer}
@@ -357,6 +367,92 @@ export function OrderDetailPage() {
         onClose={closeDrawer}
         order={orderNode}
       />
+
+      <section className="order-print-sheet print-only">
+        <header className="order-print-header">
+          <div>
+            <p className="order-print-brand">StockUp</p>
+            <h1>{order.orderNumber}</h1>
+          </div>
+          <div className="order-print-meta">
+            <p>
+              {i18n.t('orders.status')}: {order.status}
+            </p>
+            <p>
+              {i18n.t('orders.date')}:{' '}
+              {new Date(order.createdAt).toLocaleString(i18n.language)}
+            </p>
+          </div>
+        </header>
+
+        <div className="order-print-grid">
+          <section>
+            <h2>{i18n.t('orders.customerInfo')}</h2>
+            <p>@{customer.username}</p>
+            {customer.shopName && <p>{customer.shopName}</p>}
+            <p>{customer.phoneNumber}</p>
+            {customer.address && <p>{customer.address}</p>}
+            {[customer.city, customer.postalCode].filter(Boolean).length > 0 && (
+              <p>
+                {[customer.city, customer.postalCode].filter(Boolean).join(' ')}
+              </p>
+            )}
+          </section>
+          <section>
+            <h2>{i18n.t('orders.dates')}</h2>
+            <p>
+              {i18n.t('orders.createdAt')}:{' '}
+              {new Date(order.createdAt).toLocaleString(i18n.language)}
+            </p>
+            <p>
+              {i18n.t('orders.updatedAt')}:{' '}
+              {new Date(order.updatedAt).toLocaleString(i18n.language)}
+            </p>
+          </section>
+        </div>
+
+        <table className="order-print-table">
+          <thead>
+            <tr>
+              <th>{i18n.t('products.name')}</th>
+              <th>{i18n.t('orders.qty')}</th>
+              <th>{i18n.t('orders.unitPrice')}</th>
+              <th>{i18n.t('orders.total')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {items.map((item) => {
+              const productName = getLocalizedText({
+                text: item.product.displayProductName,
+                language: i18n.language
+              });
+              return (
+                <tr key={item.id}>
+                  <td>{productName}</td>
+                  <td>{item.quantity}</td>
+                  <td>{formatCurrency(item.unitPriceAfterDiscount)}</td>
+                  <td>{formatCurrency(item.subtotalAfterDiscount)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+
+        <footer className="order-print-summary">
+          <p>
+            <span>{i18n.t('orders.subtotal')}</span>
+            <strong>{formatCurrency(summary.totalOriginal)}</strong>
+          </p>
+          <p>
+            <span>{i18n.t('orders.discount')}</span>
+            <strong>-{formatCurrency(summary.totalDiscount)}</strong>
+          </p>
+          <p className="order-print-total">
+            <span>{i18n.t('orders.total')}</span>
+            <strong>{formatCurrency(summary.totalAmount)}</strong>
+          </p>
+        </footer>
+      </section>
     </motion.div>
   );
 }

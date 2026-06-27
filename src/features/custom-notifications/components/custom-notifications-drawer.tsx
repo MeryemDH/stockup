@@ -35,16 +35,18 @@ import type { CustomNotificationNode } from '../types';
 type customNotificationDrawerProps = {
   notification?: CustomNotificationNode | null;
   viewMode?: boolean;
+  repeatMode?: boolean;
 };
 
 export function CustomNotificationDrawer({
   notification = null,
-  viewMode = false
+  viewMode = false,
+  repeatMode = false
 }: customNotificationDrawerProps) {
   const { i18n } = useTranslation();
   const { drawer, closeDrawer } = useStore();
   const open = drawer?.startsWith('customNotifDrawer-') ?? false;
-  const isEdit = !!notification && !viewMode;
+  const isEdit = !!notification && !viewMode && !repeatMode;
 
   const [imageFile, setImageFile] = useState<File | null>(null);
 
@@ -69,7 +71,7 @@ export function CustomNotificationDrawer({
     }
     reset(
       notification
-        ? buildNotifEditDefaults(notification)
+        ? buildNotifEditDefaults(notification, { clearSchedule: repeatMode })
         : CUSTOM_NOTIF_DEFAULTS
     );
     setImageFile(null);
@@ -145,6 +147,8 @@ export function CustomNotificationDrawer({
       title={
         viewMode
           ? i18n.t('customNotifications.view')
+          : repeatMode
+            ? i18n.t('customNotifications.repeat')
           : isEdit
             ? i18n.t('customNotifications.edit')
             : i18n.t('customNotifications.create')
@@ -154,7 +158,11 @@ export function CustomNotificationDrawer({
       isDirty={isEdit ? isDirty : undefined}
       onSubmit={handleSubmit(onSubmit)}
       submitLabel={
-        isEdit ? i18n.t('common.save') : i18n.t('customNotifications.new')
+        isEdit
+          ? i18n.t('common.save')
+          : repeatMode
+            ? i18n.t('customNotifications.scheduleRepeat')
+            : i18n.t('customNotifications.new')
       }
       hideFooter={viewMode}
     >

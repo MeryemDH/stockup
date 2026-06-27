@@ -567,6 +567,8 @@ export const TRANSLATIONS_EN = {
     shippingInfo: 'Shipping',
     noAddress: 'No address provided',
     noMapsUrl: 'No location available',
+    print: 'Print',
+    unitPrice: 'Unit price',
     thresholds: {
       setting: 'Set Thresholds',
       title: 'Global Min price per order threshold',
@@ -715,6 +717,8 @@ export const TRANSLATIONS_EN = {
     new: 'New notification',
     create: 'Create notification',
     edit: 'Edit notification',
+    repeat: 'Repeat notification',
+    scheduleRepeat: 'Schedule repeat',
     view: 'View notification',
     notification: 'Notification',
     titleField: 'Title',
@@ -765,7 +769,11 @@ export const TRANSLATIONS_EN = {
     suggestions: 'suggestion(s)',
     searchPlaceholder: 'Search by brand, description or customer…',
     noSuggestions: 'No suggestions yet',
-    noSuggestionsDesc: 'Customer suggestions will appear here'
+    noSuggestionsDesc: 'Customer suggestions will appear here',
+    read: 'Read',
+    unread: 'Unread',
+    done: 'Done',
+    open: 'Open'
   },
   datePicker: {
     date: 'Date',
