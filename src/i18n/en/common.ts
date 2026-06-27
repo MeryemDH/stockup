@@ -568,6 +568,8 @@ export const TRANSLATIONS_EN = {
     noAddress: 'No address provided',
     noMapsUrl: 'No location available',
     print: 'Print',
+    printA4: 'Print A4',
+    printThermal: 'Print thermal',
     unitPrice: 'Unit price',
     thresholds: {
       setting: 'Set Thresholds',
@@ -773,7 +775,9 @@ export const TRANSLATIONS_EN = {
     read: 'Read',
     unread: 'Unread',
     done: 'Done',
-    open: 'Open'
+    open: 'Open',
+    statusUpdated: 'Suggestion status updated',
+    statusUpdateFailed: 'Unable to update suggestion status'
   },
   datePicker: {
     date: 'Date',

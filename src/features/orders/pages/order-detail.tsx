@@ -17,7 +17,8 @@ import {
   Store,
   Truck,
   User,
-  LocateFixed
+  LocateFixed,
+  ReceiptText
 } from 'lucide-react';
 import { Button } from '@shared/components/ui/button';
 import { Avatar, AvatarImage, AvatarFallback } from '@shared/components/ui/avatar';
@@ -68,7 +69,22 @@ export function OrderDetailPage() {
     openDrawer(`orderStatusDrawer-${order.id}`);
   const handleViewCustomer = () =>
     router.navigate({ to: `/customers/${customer.id}` });
-  const handlePrint = () => window.print();
+  const handlePrint = (mode: 'a4' | 'thermal') => {
+    const styleId = 'stockup-print-page-size';
+    const existing = document.getElementById(styleId);
+    existing?.remove();
+
+    const style = document.createElement('style');
+    style.id = styleId;
+    style.textContent =
+      mode === 'thermal'
+        ? '@media print { @page { size: 80mm auto; margin: 4mm; } }'
+        : '@media print { @page { size: A4; margin: 14mm; } }';
+    document.head.appendChild(style);
+    document.documentElement.dataset.printMode = mode;
+
+    window.setTimeout(() => window.print(), 0);
+  };
 
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
@@ -98,10 +114,18 @@ export function OrderDetailPage() {
         <Button
           variant="outline"
           className="rounded-full gap-1.5"
-          onClick={handlePrint}
+          onClick={() => handlePrint('a4')}
         >
           <Printer className="h-3.5 w-3.5" />
-          {i18n.t('orders.print')}
+          {i18n.t('orders.printA4')}
+        </Button>
+        <Button
+          variant="outline"
+          className="rounded-full gap-1.5"
+          onClick={() => handlePrint('thermal')}
+        >
+          <ReceiptText className="h-3.5 w-3.5" />
+          {i18n.t('orders.printThermal')}
         </Button>
         <Button
           className="gradient-primary text-white rounded-full shadow-amber gap-1.5"
@@ -439,6 +463,67 @@ export function OrderDetailPage() {
         </table>
 
         <footer className="order-print-summary">
+          <p>
+            <span>{i18n.t('orders.subtotal')}</span>
+            <strong>{formatCurrency(summary.totalOriginal)}</strong>
+          </p>
+          <p>
+            <span>{i18n.t('orders.discount')}</span>
+            <strong>-{formatCurrency(summary.totalDiscount)}</strong>
+          </p>
+          <p className="order-print-total">
+            <span>{i18n.t('orders.total')}</span>
+            <strong>{formatCurrency(summary.totalAmount)}</strong>
+          </p>
+        </footer>
+      </section>
+
+      <section className="order-thermal-print-sheet print-only">
+        <header className="order-thermal-header">
+          <p className="order-print-brand">StockUp</p>
+          <h1>{order.orderNumber}</h1>
+          <p>{new Date(order.createdAt).toLocaleString(i18n.language)}</p>
+          <p>
+            {i18n.t('orders.status')}: {order.status}
+          </p>
+        </header>
+
+        <section className="order-thermal-section">
+          <p>@{customer.username}</p>
+          {customer.shopName && <p>{customer.shopName}</p>}
+          <p>{customer.phoneNumber}</p>
+          {customer.address && <p>{customer.address}</p>}
+        </section>
+
+        <table className="order-thermal-table">
+          <thead>
+            <tr>
+              <th>{i18n.t('products.name')}</th>
+              <th>{i18n.t('orders.qty')}</th>
+              <th>{i18n.t('orders.total')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {items.map((item) => {
+              const productName = getLocalizedText({
+                text: item.product.displayProductName,
+                language: i18n.language
+              });
+              return (
+                <tr key={item.id}>
+                  <td>
+                    <span>{productName}</span>
+                    <small>{formatCurrency(item.unitPriceAfterDiscount)}</small>
+                  </td>
+                  <td>{item.quantity}</td>
+                  <td>{formatCurrency(item.subtotalAfterDiscount)}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+
+        <footer className="order-thermal-summary">
           <p>
             <span>{i18n.t('orders.subtotal')}</span>
             <strong>{formatCurrency(summary.totalOriginal)}</strong>

@@ -796,18 +796,42 @@ button {
   }
 
   .order-print-sheet,
-  .order-print-sheet * {
+  .order-print-sheet *,
+  .order-thermal-print-sheet,
+  .order-thermal-print-sheet * {
     visibility: visible;
   }
 
   .order-print-sheet {
-    display: block !important;
+    display: block;
     position: absolute;
     inset: 0 auto auto 0;
     width: 100%;
     color: #111;
     font-family: Arial, sans-serif;
     font-size: 12px;
+  }
+
+  .order-thermal-print-sheet {
+    display: none;
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 72mm;
+    color: #111;
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+  }
+
+  html[data-print-mode='thermal'] .order-print-sheet {
+    display: none !important;
+  }
+
+  html[data-print-mode='thermal'] .order-thermal-print-sheet {
+    display: block !important;
+  }
+
+  html[data-print-mode='a4'] .order-print-sheet {
+    display: block !important;
   }
 
   .order-print-header {
@@ -885,5 +909,62 @@ button {
   .order-print-total {
     border-top: 1px solid #111;
     font-size: 15px;
+  }
+
+  .order-thermal-header {
+    text-align: center;
+    border-bottom: 1px dashed #111;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+  }
+
+  .order-thermal-header h1 {
+    margin: 4px 0;
+    font-size: 15px;
+  }
+
+  .order-thermal-header p,
+  .order-thermal-section p {
+    margin: 0 0 3px;
+  }
+
+  .order-thermal-section {
+    border-bottom: 1px dashed #111;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+  }
+
+  .order-thermal-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 8px;
+  }
+
+  .order-thermal-table th,
+  .order-thermal-table td {
+    border-bottom: 1px dashed #bbb;
+    padding: 5px 0;
+    vertical-align: top;
+  }
+
+  .order-thermal-table th:nth-child(n + 2),
+  .order-thermal-table td:nth-child(n + 2) {
+    text-align: right;
+  }
+
+  .order-thermal-table td:first-child {
+    max-width: 38mm;
+  }
+
+  .order-thermal-table small {
+    display: block;
+    font-size: 9px;
+  }
+
+  .order-thermal-summary p {
+    display: flex;
+    justify-content: space-between;
+    margin: 0;
+    padding: 4px 0;
   }
 }

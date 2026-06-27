@@ -595,6 +595,8 @@ export const TRANSLATIONS_FR = {
     noAddress: 'Aucune adresse renseignée',
     noMapsUrl: 'Aucune localisation disponible',
     print: 'Imprimer',
+    printA4: 'Imprimer A4',
+    printThermal: 'Imprimer ticket',
     unitPrice: 'Prix unitaire',
     thresholds: {
       setting: 'Définir les seuils',
@@ -806,7 +808,9 @@ export const TRANSLATIONS_FR = {
     read: 'Lu',
     unread: 'Non lu',
     done: 'Terminé',
-    open: 'Ouvert'
+    open: 'Ouvert',
+    statusUpdated: 'Statut de la suggestion mis à jour',
+    statusUpdateFailed: 'Impossible de modifier le statut'
   },
   datePicker: {
     date: 'Date',

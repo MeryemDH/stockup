@@ -3,6 +3,10 @@ import { Building2, CheckCircle2, Eye } from 'lucide-react';
 import { formatDate } from '@shared/helpers/format-date-helper';
 import { Badge } from '@shared/components/ui/badge';
 import { Switch } from '@shared/components/ui/switch';
+import {
+  showErrorNotification,
+  showSuccessNotification
+} from '@shared/helpers/show-notification.helper';
 import type { SuggestedProductNode } from '../types';
 import { useUpdateSuggestedProductStatus } from '../api/update-suggested-product-status';
 
@@ -12,7 +16,14 @@ type SuggestionCardProps = {
 
 export function SuggestionCard({ suggestion }: SuggestionCardProps) {
   const { i18n } = useTranslation();
-  const { mutate: updateStatus, isPending } = useUpdateSuggestedProductStatus();
+  const { mutate: updateStatus, isPending } = useUpdateSuggestedProductStatus({
+    mutationConfig: {
+      onSuccess: () =>
+        showSuccessNotification(i18n.t('suggestedProducts.statusUpdated')),
+      onError: () =>
+        showErrorNotification(i18n.t('suggestedProducts.statusUpdateFailed'))
+    }
+  });
 
   const handleReadChange = (isRead: boolean) => {
     updateStatus({ suggestionId: suggestion.id, body: { isRead } });
