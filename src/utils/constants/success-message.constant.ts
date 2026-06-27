@@ -116,6 +116,7 @@ export const SUCCESS_MESSAGES = {
   suggestedProduct: {
     created: 'Product suggestion submitted successfully',
     foundAll: 'Suggested products retrieved successfully',
+    statusUpdated: 'Suggested product status updated successfully',
   },
   calendar: {
     foundAll: 'Calendar events retrieved successfully',
