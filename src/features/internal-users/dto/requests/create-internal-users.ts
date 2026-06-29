@@ -6,12 +6,13 @@ import {
   IsEmail,
   IsEnum,
   IsString,
+  Matches,
   MaxLength,
   MinLength,
 } from 'class-validator';
 import { Role } from '@prisma/client';
 import { ApiProperty } from '@nestjs/swagger';
-import { VALIDATION_MESSAGES } from 'src/utils/constants';
+import { PASSWORD_REGEX, VALIDATION_MESSAGES } from 'src/utils/constants';
 
 /* -------------------------------------------------------------------------- */
 /*                         Create Internal User DTO                         */
@@ -30,6 +31,7 @@ export class CreateInternalUserDto {
   @IsString()
   @MinLength(6, { message: VALIDATION_MESSAGES.password.minLength })
   @MaxLength(50, { message: VALIDATION_MESSAGES.password.maxLength })
+  @Matches(PASSWORD_REGEX, { message: VALIDATION_MESSAGES.password.weak })
   password!: string;
 
   @ApiProperty({ enum: ['ADMIN', 'SUPPORT'] })
