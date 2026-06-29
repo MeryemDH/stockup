@@ -20,9 +20,9 @@ export class MobileResetPasswordDto {
   @IsNotEmpty({ message: VALIDATION_MESSAGES.resetToken.required })
   resetPasswordToken!: string;
 
-  @ApiProperty({ example: 'NewPassword123!' })
+  @ApiProperty({ example: 'stockup' })
   @IsNotEmpty({ message: VALIDATION_MESSAGES.password.required })
-  @MinLength(8, { message: VALIDATION_MESSAGES.password.minLength })
+  @MinLength(6, { message: VALIDATION_MESSAGES.password.minLength })
   @MaxLength(50, { message: VALIDATION_MESSAGES.password.maxLength })
   @Matches(PASSWORD_REGEX, { message: VALIDATION_MESSAGES.password.weak })
   newPassword!: string;
