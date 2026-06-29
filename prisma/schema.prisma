@@ -592,10 +592,15 @@ model SuggestedProduct {
   userId      String
   brand       String
   description String
+  isRead      Boolean                @default(false)
+  readAt      DateTime?
+  isDone      Boolean                @default(false)
+  doneAt      DateTime?
   createdAt   DateTime               @default(now())
   updatedAt   DateTime               @updatedAt
   user        User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  @@index([isRead])
+  @@index([isDone])
 }
-
