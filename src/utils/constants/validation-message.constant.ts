@@ -27,9 +27,9 @@ export const VALIDATION_MESSAGES = {
   /* ── password ─────────────────────────────────────────────────────────── */
   password: {
     required: COMMON.required('Password'),
-    minLength: 'Password must be at least 8 characters',
+    minLength: 'Password must be at least 6 characters',
     maxLength: 'Password cannot exceed 50 characters',
-    weak: 'Password must contain at least 1 uppercase letter, 1 lowercase letter, 1 digit and 1 special character',
+    weak: 'Password must be between 6 and 50 characters',
     mismatch: 'Passwords do not match',
   },
 
