@@ -15,7 +15,12 @@ type SuggestedProductNode = {
   id: string;
   brand: string;
   description: string;
+  isRead: boolean;
+  readAt: string | null;
+  isDone: boolean;
+  doneAt: string | null;
   createdAt: string;
+  updatedAt: string;
   customer: SuggestedProductCustomer;
 };
 

@@ -775,3 +775,196 @@ button {
     grid-template-columns: 1fr !important;
   }
 }
+
+.print-only {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  .order-print-sheet,
+  .order-print-sheet *,
+  .order-thermal-print-sheet,
+  .order-thermal-print-sheet * {
+    visibility: visible;
+  }
+
+  .order-print-sheet {
+    display: block;
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+    color: #111;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+  }
+
+  .order-thermal-print-sheet {
+    display: none;
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 72mm;
+    color: #111;
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+  }
+
+  html[data-print-mode='thermal'] .order-print-sheet {
+    display: none !important;
+  }
+
+  html[data-print-mode='thermal'] .order-thermal-print-sheet {
+    display: block !important;
+  }
+
+  html[data-print-mode='a4'] .order-print-sheet {
+    display: block !important;
+  }
+
+  .order-print-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    border-bottom: 1px solid #111;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+  }
+
+  .order-print-brand {
+    margin: 0 0 4px;
+    font-size: 11px;
+    text-transform: uppercase;
+  }
+
+  .order-print-header h1 {
+    margin: 0;
+    font-size: 22px;
+  }
+
+  .order-print-meta {
+    text-align: right;
+  }
+
+  .order-print-meta p,
+  .order-print-grid p {
+    margin: 0 0 4px;
+  }
+
+  .order-print-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 18px;
+  }
+
+  .order-print-grid h2 {
+    margin: 0 0 8px;
+    font-size: 13px;
+    text-transform: uppercase;
+  }
+
+  .order-print-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 14px;
+  }
+
+  .order-print-table th,
+  .order-print-table td {
+    border-bottom: 1px solid #ddd;
+    padding: 8px 6px;
+    text-align: left;
+  }
+
+  .order-print-table th:nth-child(n + 2),
+  .order-print-table td:nth-child(n + 2) {
+    text-align: right;
+  }
+
+  .order-print-summary {
+    margin-left: auto;
+    width: min(260px, 100%);
+  }
+
+  .order-print-summary p {
+    display: flex;
+    justify-content: space-between;
+    margin: 0;
+    padding: 5px 0;
+  }
+
+  .order-print-total {
+    border-top: 1px solid #111;
+    font-size: 15px;
+  }
+
+  .order-thermal-header {
+    text-align: center;
+    border-bottom: 1px dashed #111;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+  }
+
+  .order-thermal-header h1 {
+    margin: 4px 0;
+    font-size: 15px;
+  }
+
+  .order-thermal-header p,
+  .order-thermal-section p {
+    margin: 0 0 3px;
+  }
+
+  .order-thermal-section {
+    border-bottom: 1px dashed #111;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+  }
+
+  .order-thermal-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 8px;
+  }
+
+  .order-thermal-table th,
+  .order-thermal-table td {
+    border-bottom: 1px dashed #bbb;
+    padding: 5px 0;
+    vertical-align: top;
+  }
+
+  .order-thermal-table th:nth-child(n + 2),
+  .order-thermal-table td:nth-child(n + 2) {
+    text-align: right;
+  }
+
+  .order-thermal-table td:first-child {
+    max-width: 38mm;
+  }
+
+  .order-thermal-table small {
+    display: block;
+    font-size: 9px;
+  }
+
+  .order-thermal-summary p {
+    display: flex;
+    justify-content: space-between;
+    margin: 0;
+    padding: 4px 0;
+  }
+}

@@ -594,6 +594,10 @@ export const TRANSLATIONS_FR = {
     shippingInfo: 'Livraison',
     noAddress: 'Aucune adresse renseignée',
     noMapsUrl: 'Aucune localisation disponible',
+    print: 'Imprimer',
+    printA4: 'Imprimer A4',
+    printThermal: 'Imprimer ticket',
+    unitPrice: 'Prix unitaire',
     thresholds: {
       setting: 'Définir les seuils',
       title: 'Seuil globale de prix par commande',
@@ -743,6 +747,8 @@ export const TRANSLATIONS_FR = {
     new: 'Nouvelle notification',
     create: 'Créer la notification',
     edit: 'Modifier la notification',
+    repeat: 'Répéter la notification',
+    scheduleRepeat: 'Planifier la répétition',
     view: 'Voir la notification',
     notification: 'Notification',
     titleField: 'Titre',
@@ -798,7 +804,13 @@ export const TRANSLATIONS_FR = {
     suggestions: 'suggestion(s)',
     searchPlaceholder: 'Rechercher par marque, description ou client…',
     noSuggestions: 'Aucune suggestion pour le moment',
-    noSuggestionsDesc: 'Les suggestions des clients apparaîtront ici'
+    noSuggestionsDesc: 'Les suggestions des clients apparaîtront ici',
+    read: 'Lu',
+    unread: 'Non lu',
+    done: 'Terminé',
+    open: 'Ouvert',
+    statusUpdated: 'Statut de la suggestion mis à jour',
+    statusUpdateFailed: 'Impossible de modifier le statut'
   },
   datePicker: {
     date: 'Date',

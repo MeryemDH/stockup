@@ -49,17 +49,20 @@ function readTranslations(
 }
 
 export function buildNotifEditDefaults(
-  n: CustomNotificationNode
+  n: CustomNotificationNode,
+  options?: { clearSchedule?: boolean }
 ): CustomNotifFormValues {
   return {
     titles: readTranslations(n.titleI18n),
     descriptions: readTranslations(n.bodyI18n),
     imageUrl: n.imageUrl ?? '',
-    scheduledAt: (() => {
-      const d = new Date(n.scheduledAt);
-      const p = (v: number) => String(v).padStart(2, '0');
-      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
-    })()
+    scheduledAt: options?.clearSchedule
+      ? ''
+      : (() => {
+          const d = new Date(n.scheduledAt);
+          const p = (v: number) => String(v).padStart(2, '0');
+          return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+        })()
   };
 }
 
