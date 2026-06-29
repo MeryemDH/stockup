@@ -83,6 +83,17 @@ export function OrderDetailPage() {
     document.head.appendChild(style);
     document.documentElement.dataset.printMode = mode;
 
+    const cleanupPrintMode = () => {
+      style.remove();
+      delete document.documentElement.dataset.printMode;
+      window.removeEventListener('afterprint', cleanupPrintMode);
+      window.removeEventListener('focus', cleanupPrintMode);
+      window.clearTimeout(cleanupFallbackId);
+    };
+    const cleanupFallbackId = window.setTimeout(cleanupPrintMode, 60_000);
+
+    window.addEventListener('afterprint', cleanupPrintMode, { once: true });
+    window.addEventListener('focus', cleanupPrintMode, { once: true });
     window.setTimeout(() => window.print(), 0);
   };
 
