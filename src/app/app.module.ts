@@ -42,6 +42,7 @@ import { AnalyticsModule } from 'src/features/analytics/analytics.module';
 import { InternalAiModule } from 'src/features/internal-ai/internal-ai.module';
 import { AiModule } from 'src/features/ai/ai.module';
 import { PrometheusModule } from '@willsoto/nestjs-prometheus';
+import { HomeBannersModule } from 'src/features/home-banners/home-banners.module';
 
 /* -------------------------------------------------------------------------- */
 /*                                 App Module                                  */
@@ -103,6 +104,7 @@ import { PrometheusModule } from '@willsoto/nestjs-prometheus';
     AnalyticsModule,
     InternalAiModule,
     AiModule,
+    HomeBannersModule,
   ],
 
   /* ------------------------------------------------------------------------ */

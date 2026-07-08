@@ -98,6 +98,12 @@ export const SUCCESS_MESSAGES = {
     deleted: 'Custom notification(s) deleted successfully',
     stats: 'Custom notifications stats retrieved successfully',
   },
+  homeBanners: {
+    created: 'Home banner created successfully',
+    foundAll: 'Home banners retrieved successfully',
+    updated: 'Home banner updated successfully',
+    deleted: 'Home banner(s) deleted successfully',
+  },
   interaction: {
     created: 'Interaction tracked successfully',
     retrievedAll: 'Interactions retrieved successfully',
