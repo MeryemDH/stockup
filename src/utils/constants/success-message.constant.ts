@@ -103,6 +103,7 @@ export const SUCCESS_MESSAGES = {
     foundAll: 'Home banners retrieved successfully',
     updated: 'Home banner updated successfully',
     deleted: 'Home banner(s) deleted successfully',
+    validated: 'Home banner payload validated successfully',
   },
   interaction: {
     created: 'Interaction tracked successfully',

@@ -10,6 +10,7 @@ import { CreateHomeBannerDto } from './dto/requests/create-home-banner.dto';
 import { DeleteHomeBannersDto } from './dto/requests/delete-home-banners.dto';
 import { GetHomeBannersDto } from './dto/requests/get-home-banners.dto';
 import { UpdateHomeBannerDto } from './dto/requests/update-home-banner.dto';
+import { ValidateHomeBannerDto } from './dto/requests/validate-home-banner.dto';
 import { GetHomeBannersResponseDto } from './dto/responses/get-home-banners.dto';
 import { GetMobileHomeBannersResponseDto } from './dto/responses/get-mobile-home-banners.dto';
 import { HomeBannerDto } from './dto/responses/home-banner.dto';
@@ -89,6 +90,16 @@ export class HomeBannersService {
     });
 
     return { nodes: banners.map((banner) => this.format(banner)) };
+  }
+
+  async validate(dto: ValidateHomeBannerDto): Promise<{ valid: boolean }> {
+    this.validateDateWindow(dto.startAt, dto.endAt);
+    await this.validateTarget(
+      dto.targetType ?? HomeBannerTargetType.NONE,
+      dto.targetValue,
+    );
+
+    return { valid: true };
   }
 
   async update(
