@@ -11,7 +11,8 @@ import {
   BellRing,
   Lightbulb,
   CalendarDays,
-  Activity
+  Activity,
+  Images
 } from 'lucide-react';
 import { UserRole } from '@shared/types/enum';
 import { FileText, Shield, Users } from 'lucide-react';
@@ -106,6 +107,12 @@ const buildSideBarItems = (
         path: '/custom-notifications',
         icon: BellRing,
         roles: [UserRole.ADMIN]
+      },
+      {
+        label: t('nav.homeBanners'),
+        path: '/home-banners',
+        icon: Images,
+        roles: [UserRole.ADMIN, UserRole.SUPPORT]
       }
     ]
   },

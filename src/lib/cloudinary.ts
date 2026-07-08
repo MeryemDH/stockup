@@ -127,6 +127,14 @@ export async function uploadCategoryIcon(
   return { url: result.url, cloudinaryId: result.cloudinaryId };
 }
 
+export async function uploadHomeBannerImage(
+  file: File,
+  folder = 'home-banners'
+): Promise<{ url: string; cloudinaryId: string }> {
+  const result = await uploadSingleImage(file, 0, folder);
+  return { url: result.url, cloudinaryId: result.cloudinaryId };
+}
+
 export async function uploadProductImages(
   files: File[],
   folder = 'products'

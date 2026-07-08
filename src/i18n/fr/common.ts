@@ -221,6 +221,7 @@ export const TRANSLATIONS_FR = {
     promos: 'Promotions',
     marketing: 'Marketing',
     customNotifications: 'Notifications custom',
+    homeBanners: "Bannières d'accueil",
     suggestedProducts: 'Suggestions produits',
     calendar: 'Calendrier'
   },
@@ -774,7 +775,8 @@ export const TRANSLATIONS_FR = {
     updated: 'Notification modifiée',
     deleted: 'Notification supprimée',
     deleteDescription: 'La notification {name} sera définitivement supprimée.',
-    deleteSelectedDescription: 'Les notifications sélectionnées seront définitivement supprimées.',
+    deleteSelectedDescription:
+      'Les notifications sélectionnées seront définitivement supprimées.',
     sent: 'Notification envoyée !',
     sentDesc: 'La notification a été envoyée avec succès.',
     sendError: "Échec de l'envoi",
@@ -797,6 +799,52 @@ export const TRANSLATIONS_FR = {
       sent: 'Envoyées',
       failed: 'Échouées',
       totalReach: 'Destinataires total'
+    }
+  },
+  homeBanners: {
+    pageTitle: "Bannières d'accueil",
+    banner: 'Bannière',
+    title: 'Titre interne',
+    titlePlaceholder: 'Promotion été, annonce livraison...',
+    image: 'Image de la bannière',
+    imageRequired: 'Veuillez ajouter une image de bannière.',
+    new: 'Nouvelle bannière',
+    edit: 'Modifier la bannière',
+    active: 'Bannière active',
+    inactive: 'Bannière inactive',
+    activeHint:
+      "Seules les bannières actives dans leur période apparaissent dans l'app.",
+    displayOrder: "Ordre d'affichage",
+    schedule: 'Planification',
+    startAt: 'Date de début',
+    endAt: 'Date de fin',
+    noStart: 'Pas de date de début',
+    noEnd: 'Pas de date de fin',
+    target: 'Cible au clic',
+    targetType: 'Type de cible',
+    targetValue: 'Valeur cible',
+    targetPlaceholder: 'ID produit, ID catégorie ou URL',
+    searchPlaceholder: 'Rechercher une bannière...',
+    allStatuses: 'Tous les statuts',
+    invalidDates: 'La date de début doit précéder la date de fin.',
+    targetValueRequired:
+      'Saisissez une valeur cible pour le type de cible sélectionné.',
+    invalidTargetUrl: 'Saisissez une URL http(s) valide.',
+    uploadFailed:
+      "Le téléversement de l'image de bannière a échoué. Veuillez réessayer.",
+    saveFailed:
+      'Impossible d’enregistrer la bannière. Vérifiez les détails puis réessayez.',
+    created: 'Bannière créée',
+    updated: 'Bannière modifiée',
+    deleted: 'Bannière supprimée',
+    deleteDescription: 'La bannière sera définitivement supprimée.',
+    deleteSelectedDescription:
+      'Les bannières sélectionnées seront définitivement supprimées.',
+    targets: {
+      PRODUCT: 'Produit',
+      CATEGORY: 'Catégorie',
+      URL: 'URL',
+      NONE: 'Aucune'
     }
   },
   suggestedProducts: {
@@ -934,7 +982,7 @@ export const TRANSLATIONS_FR = {
       products: 'produits',
       date: 'Date',
       noData: 'Aucune donnée disponible',
-      noDataDesc: 'Aucun événement enregistré pour cette période',
+      noDataDesc: 'Aucun événement enregistré pour cette période'
     }
   }
 };

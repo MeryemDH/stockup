@@ -198,6 +198,7 @@ export const TRANSLATIONS_EN = {
     promos: 'Discounts',
     marketing: 'Marketing',
     customNotifications: 'Custom notifications',
+    homeBanners: 'Home banners',
     suggestedProducts: 'Product suggestions'
   },
   common: {
@@ -764,6 +765,49 @@ export const TRANSLATIONS_EN = {
       sent: 'Sent',
       failed: 'Failed',
       totalReach: 'Total reach'
+    }
+  },
+  homeBanners: {
+    pageTitle: 'Home banners',
+    banner: 'Banner',
+    title: 'Internal title',
+    titlePlaceholder: 'Summer promotion, delivery notice...',
+    image: 'Banner image',
+    imageRequired: 'Please upload a banner image.',
+    new: 'New banner',
+    edit: 'Edit banner',
+    active: 'Active banner',
+    inactive: 'Inactive banner',
+    activeHint:
+      'Only active banners inside their date window appear in the app.',
+    displayOrder: 'Display order',
+    schedule: 'Schedule',
+    startAt: 'Start date',
+    endAt: 'End date',
+    noStart: 'No start date',
+    noEnd: 'No end date',
+    target: 'Tap target',
+    targetType: 'Target type',
+    targetValue: 'Target value',
+    targetPlaceholder: 'Product ID, category ID, or URL',
+    searchPlaceholder: 'Search banners...',
+    allStatuses: 'All statuses',
+    invalidDates: 'Start date must be before end date.',
+    targetValueRequired: 'Enter a target value for the selected target type.',
+    invalidTargetUrl: 'Enter a valid http(s) URL.',
+    uploadFailed: 'Banner image upload failed. Please try again.',
+    saveFailed:
+      'Could not save the banner. Please check the details and try again.',
+    created: 'Banner created',
+    updated: 'Banner updated',
+    deleted: 'Banner deleted',
+    deleteDescription: 'The banner will be permanently deleted.',
+    deleteSelectedDescription: 'Selected banners will be permanently deleted.',
+    targets: {
+      PRODUCT: 'Product',
+      CATEGORY: 'Category',
+      URL: 'URL',
+      NONE: 'None'
     }
   },
   suggestedProducts: {
