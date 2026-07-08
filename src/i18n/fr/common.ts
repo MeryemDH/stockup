@@ -826,6 +826,14 @@ export const TRANSLATIONS_FR = {
     targetPlaceholder: 'ID produit, ID catégorie ou URL',
     searchPlaceholder: 'Rechercher une bannière...',
     allStatuses: 'Tous les statuts',
+    invalidDates: 'La date de début doit précéder la date de fin.',
+    targetValueRequired:
+      'Saisissez une valeur cible pour le type de cible sélectionné.',
+    invalidTargetUrl: 'Saisissez une URL http(s) valide.',
+    uploadFailed:
+      "Le téléversement de l'image de bannière a échoué. Veuillez réessayer.",
+    saveFailed:
+      'Impossible d’enregistrer la bannière. Vérifiez les détails puis réessayez.',
     created: 'Bannière créée',
     updated: 'Bannière modifiée',
     deleted: 'Bannière supprimée',

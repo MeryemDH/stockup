@@ -792,6 +792,12 @@ export const TRANSLATIONS_EN = {
     targetPlaceholder: 'Product ID, category ID, or URL',
     searchPlaceholder: 'Search banners...',
     allStatuses: 'All statuses',
+    invalidDates: 'Start date must be before end date.',
+    targetValueRequired: 'Enter a target value for the selected target type.',
+    invalidTargetUrl: 'Enter a valid http(s) URL.',
+    uploadFailed: 'Banner image upload failed. Please try again.',
+    saveFailed:
+      'Could not save the banner. Please check the details and try again.',
     created: 'Banner created',
     updated: 'Banner updated',
     deleted: 'Banner deleted',

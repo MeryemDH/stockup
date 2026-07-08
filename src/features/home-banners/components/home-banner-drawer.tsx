@@ -9,6 +9,7 @@ import { uploadHomeBannerImage } from '@lib/cloudinary';
 import { showSuccessNotification } from '@shared/helpers/show-notification.helper';
 import { useCreateHomeBanner } from '../api/create-home-banner';
 import { useUpdateHomeBanner } from '../api/update-home-banner';
+import { validateHomeBanner } from '../api/validate-home-banner';
 import { HomeBannerTargetType, type HomeBannerNode } from '../types';
 
 type Props = {
@@ -52,6 +53,19 @@ const toIsoOrUndefined = (value: string) => {
   return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
 };
 
+const getRequestErrorMessage = (error: unknown) => {
+  if (error instanceof Error && error.message) return error.message;
+  if (typeof error === 'string') return error;
+  if (error && typeof error === 'object') {
+    const maybeError = error as {
+      message?: string;
+      error?: { message?: string };
+    };
+    return maybeError.error?.message ?? maybeError.message;
+  }
+  return undefined;
+};
+
 export function HomeBannerDrawer({ banner }: Props) {
   const { i18n } = useTranslation();
   const { drawer, closeDrawer } = useStore();
@@ -62,6 +76,7 @@ export function HomeBannerDrawer({ banner }: Props) {
   const [form, setForm] = useState<BannerFormState>(EMPTY_STATE);
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const title = useMemo(
     () => i18n.t(isEdit ? 'homeBanners.edit' : 'homeBanners.new'),
@@ -94,7 +109,7 @@ export function HomeBannerDrawer({ banner }: Props) {
   const { mutateAsync: updateBanner, isPending: isUpdating } =
     useUpdateHomeBanner();
 
-  const isSaving = isCreating || isUpdating;
+  const isSaving = isSubmitting || isCreating || isUpdating;
 
   const setValue = <K extends keyof BannerFormState>(
     key: K,
@@ -120,42 +135,100 @@ export function HomeBannerDrawer({ banner }: Props) {
       return;
     }
 
-    let imageUrl = form.imageUrl;
-    let imagePublicId = form.imagePublicId || undefined;
-
-    if (imageFile) {
-      const uploaded = await uploadHomeBannerImage(imageFile);
-      imageUrl = uploaded.url;
-      imagePublicId = uploaded.cloudinaryId;
-    }
-
     const targetType = form.targetType;
     const targetValue =
       targetType === HomeBannerTargetType.NONE
         ? undefined
         : form.targetValue.trim();
 
-    const body = {
-      title: form.title.trim(),
-      imageUrl,
-      imagePublicId,
-      isActive: form.isActive,
-      displayOrder: Number.isFinite(form.displayOrder) ? form.displayOrder : 0,
-      startAt: toIsoOrUndefined(form.startAt),
-      endAt: toIsoOrUndefined(form.endAt),
-      targetType,
-      targetValue
-    };
+    const startAt = toIsoOrUndefined(form.startAt);
+    const endAt = toIsoOrUndefined(form.endAt);
 
-    if (isEdit && banner) {
-      await updateBanner({ id: banner.id, body });
-      showSuccessNotification(i18n.t('homeBanners.updated'));
-    } else {
-      await createBanner({ body });
-      showSuccessNotification(i18n.t('homeBanners.created'));
+    if (
+      form.startAt &&
+      form.endAt &&
+      new Date(form.startAt) > new Date(form.endAt)
+    ) {
+      setError(i18n.t('homeBanners.invalidDates'));
+      return;
     }
 
-    closeDrawer();
+    if (targetType !== HomeBannerTargetType.NONE && !targetValue) {
+      setError(i18n.t('homeBanners.targetValueRequired'));
+      return;
+    }
+
+    if (targetType === HomeBannerTargetType.URL && targetValue) {
+      try {
+        const url = new URL(targetValue);
+        if (!['http:', 'https:'].includes(url.protocol)) {
+          throw new Error('Invalid protocol');
+        }
+      } catch {
+        setError(i18n.t('homeBanners.invalidTargetUrl'));
+        return;
+      }
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      await validateHomeBanner({
+        body: {
+          startAt,
+          endAt,
+          targetType,
+          targetValue
+        }
+      });
+
+      let imageUrl = form.imageUrl;
+      let imagePublicId = form.imagePublicId || undefined;
+
+      if (imageFile) {
+        try {
+          const uploaded = await uploadHomeBannerImage(imageFile);
+          imageUrl = uploaded.url;
+          imagePublicId = uploaded.cloudinaryId;
+        } catch (uploadError) {
+          setError(
+            getRequestErrorMessage(uploadError) ??
+              i18n.t('homeBanners.uploadFailed')
+          );
+          return;
+        }
+      }
+
+      const body = {
+        title: form.title.trim(),
+        imageUrl,
+        imagePublicId,
+        isActive: form.isActive,
+        displayOrder: Number.isFinite(form.displayOrder)
+          ? form.displayOrder
+          : 0,
+        startAt,
+        endAt,
+        targetType,
+        targetValue
+      };
+
+      if (isEdit && banner) {
+        await updateBanner({ id: banner.id, body });
+        showSuccessNotification(i18n.t('homeBanners.updated'));
+      } else {
+        await createBanner({ body });
+        showSuccessNotification(i18n.t('homeBanners.created'));
+      }
+
+      closeDrawer();
+    } catch (requestError) {
+      setError(
+        getRequestErrorMessage(requestError) ?? i18n.t('homeBanners.saveFailed')
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   if (!open) return null;
