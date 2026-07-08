@@ -479,6 +479,21 @@ export const ERRORS = {
       message: 'targetValue is required when a banner target is selected',
       status: HttpStatus.BAD_REQUEST,
     },
+    invalidTargetUrl: {
+      code: 17003,
+      message: 'targetValue must be a valid http(s) URL for URL banners',
+      status: HttpStatus.BAD_REQUEST,
+    },
+    productNotFound: {
+      code: 17004,
+      message: 'Banner target product not found',
+      status: HttpStatus.NOT_FOUND,
+    },
+    categoryNotFound: {
+      code: 17005,
+      message: 'Banner target category not found',
+      status: HttpStatus.NOT_FOUND,
+    },
   },
 
   recommendation: {

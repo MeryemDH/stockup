@@ -1,6 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { AppException } from 'src/common/exceptions/app.exception';
+import { UploadService } from 'src/common/modules/upload/upload.service';
 import { DatabaseService } from 'src/database/database.service';
 import { ERRORS } from 'src/utils/constants';
 import { buildPageInfo } from 'src/utils/helpers/build-page-info.helper';
@@ -15,14 +16,20 @@ import { HomeBannerDto } from './dto/responses/home-banner.dto';
 
 @Injectable()
 export class HomeBannersService {
-  constructor(private readonly db: DatabaseService) {}
+  private readonly logger = new Logger(HomeBannersService.name);
+
+  constructor(
+    private readonly db: DatabaseService,
+    private readonly uploadService: UploadService,
+  ) {}
 
   async create(
     dto: CreateHomeBannerDto,
     userId: string,
   ): Promise<HomeBannerDto> {
     this.validateDateWindow(dto.startAt, dto.endAt);
-    this.validateTarget(dto.targetType, dto.targetValue);
+    const targetType = dto.targetType ?? HomeBannerTargetType.NONE;
+    const targetValue = await this.validateTarget(targetType, dto.targetValue);
 
     const banner = await this.db.homeBanner.create({
       data: {
@@ -33,8 +40,8 @@ export class HomeBannersService {
         displayOrder: dto.displayOrder ?? 0,
         startAt: dto.startAt ? new Date(dto.startAt) : null,
         endAt: dto.endAt ? new Date(dto.endAt) : null,
-        targetType: dto.targetType ?? HomeBannerTargetType.NONE,
-        targetValue: dto.targetValue ?? null,
+        targetType,
+        targetValue,
         createdById: userId,
         updatedById: userId,
       },
@@ -96,13 +103,11 @@ export class HomeBannersService {
       dto.startAt ?? existing.startAt?.toISOString(),
       dto.endAt ?? existing.endAt?.toISOString(),
     );
-    this.validateTarget(
-      dto.targetType ?? existing.targetType,
+    const targetType = dto.targetType ?? existing.targetType;
+    const targetValue = await this.validateTarget(
+      targetType,
       dto.targetValue ?? existing.targetValue ?? undefined,
     );
-
-    const targetType = dto.targetType ?? existing.targetType;
-    const clearsTarget = targetType === HomeBannerTargetType.NONE;
 
     const updated = await this.db.homeBanner.update({
       where: { id },
@@ -123,29 +128,41 @@ export class HomeBannersService {
           endAt: dto.endAt ? new Date(dto.endAt) : null,
         }),
         ...(dto.targetType !== undefined && { targetType }),
-        ...(clearsTarget
-          ? { targetValue: null }
-          : dto.targetValue !== undefined
-            ? { targetValue: dto.targetValue || null }
-            : {}),
+        targetValue,
         updatedById: userId,
       },
     });
+
+    if (
+      dto.imagePublicId !== undefined &&
+      existing.imagePublicId &&
+      dto.imagePublicId !== existing.imagePublicId
+    ) {
+      await this.cleanupImage(existing.imagePublicId);
+    }
 
     return this.format(updated);
   }
 
   async delete(dto: DeleteHomeBannersDto): Promise<{ deletedCount: number }> {
-    const existing = await this.db.homeBanner.count({
+    const existing = await this.db.homeBanner.findMany({
       where: { id: { in: dto.bannerIds } },
+      select: { imagePublicId: true },
     });
-    if (existing !== dto.bannerIds.length) {
+    if (existing.length !== dto.bannerIds.length) {
       throw new AppException(ERRORS.homeBanner.notFound);
     }
 
     const result = await this.db.homeBanner.deleteMany({
       where: { id: { in: dto.bannerIds } },
     });
+
+    await Promise.all(
+      existing
+        .map((banner) => banner.imagePublicId)
+        .filter((publicId): publicId is string => Boolean(publicId))
+        .map((publicId) => this.cleanupImage(publicId)),
+    );
 
     return { deletedCount: result.count };
   }
@@ -157,13 +174,63 @@ export class HomeBannersService {
     }
   }
 
-  private validateTarget(
-    targetType?: HomeBannerTargetType,
+  private async validateTarget(
+    targetType: HomeBannerTargetType,
     targetValue?: string,
-  ): void {
-    if (!targetType || targetType === HomeBannerTargetType.NONE) return;
-    if (!targetValue || targetValue.trim().length === 0) {
+  ): Promise<string | null> {
+    if (targetType === HomeBannerTargetType.NONE) return null;
+
+    const normalizedTargetValue = targetValue?.trim();
+    if (!normalizedTargetValue) {
       throw new AppException(ERRORS.homeBanner.targetValueRequired);
+    }
+
+    if (targetType === HomeBannerTargetType.URL) {
+      this.validateUrlTarget(normalizedTargetValue);
+      return normalizedTargetValue;
+    }
+
+    if (targetType === HomeBannerTargetType.PRODUCT) {
+      const product = await this.db.product.findUnique({
+        where: { id: normalizedTargetValue },
+        select: { id: true },
+      });
+      if (!product) throw new AppException(ERRORS.homeBanner.productNotFound);
+      return normalizedTargetValue;
+    }
+
+    if (targetType === HomeBannerTargetType.CATEGORY) {
+      const category = await this.db.category.findUnique({
+        where: { id: normalizedTargetValue },
+        select: { id: true },
+      });
+      if (!category) throw new AppException(ERRORS.homeBanner.categoryNotFound);
+      return normalizedTargetValue;
+    }
+
+    return normalizedTargetValue;
+  }
+
+  private validateUrlTarget(targetValue: string): void {
+    try {
+      const url = new URL(targetValue);
+      if (!['http:', 'https:'].includes(url.protocol)) {
+        throw new Error('Unsupported protocol');
+      }
+    } catch {
+      throw new AppException(ERRORS.homeBanner.invalidTargetUrl);
+    }
+  }
+
+  private async cleanupImage(publicId: string): Promise<void> {
+    try {
+      await this.uploadService.deleteImage(publicId);
+    } catch (error) {
+      this.logger.warn(
+        `Failed to delete Cloudinary image "${publicId}": ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
     }
   }
 
