@@ -191,8 +191,12 @@ export class HomeBannersService {
     }
 
     if (targetType === HomeBannerTargetType.PRODUCT) {
-      const product = await this.db.product.findUnique({
-        where: { id: normalizedTargetValue },
+      const product = await this.db.product.findFirst({
+        where: {
+          id: normalizedTargetValue,
+          deletedAt: null,
+          isActive: true,
+        },
         select: { id: true },
       });
       if (!product) throw new AppException(ERRORS.homeBanner.productNotFound);
@@ -200,8 +204,11 @@ export class HomeBannersService {
     }
 
     if (targetType === HomeBannerTargetType.CATEGORY) {
-      const category = await this.db.category.findUnique({
-        where: { id: normalizedTargetValue },
+      const category = await this.db.category.findFirst({
+        where: {
+          id: normalizedTargetValue,
+          isActive: true,
+        },
         select: { id: true },
       });
       if (!category) throw new AppException(ERRORS.homeBanner.categoryNotFound);
