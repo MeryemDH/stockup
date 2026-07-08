@@ -11,6 +11,13 @@ export const HOME_BANNERS_ROUTE = {
     description: SUCCESS_MESSAGES.homeBanners.created,
     errors: [],
   },
+  VALIDATE: {
+    path: 'validate',
+    status: HttpStatus.OK,
+    responseMessage: SUCCESS_MESSAGES.homeBanners.validated,
+    description: SUCCESS_MESSAGES.homeBanners.validated,
+    errors: [],
+  },
   FIND_ALL: {
     path: '',
     status: HttpStatus.OK,

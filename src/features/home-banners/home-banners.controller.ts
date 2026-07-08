@@ -20,9 +20,11 @@ import { CreateHomeBannerDto } from './dto/requests/create-home-banner.dto';
 import { DeleteHomeBannersDto } from './dto/requests/delete-home-banners.dto';
 import { GetHomeBannersDto } from './dto/requests/get-home-banners.dto';
 import { UpdateHomeBannerDto } from './dto/requests/update-home-banner.dto';
+import { ValidateHomeBannerDto } from './dto/requests/validate-home-banner.dto';
 import { GetHomeBannersResponseDto } from './dto/responses/get-home-banners.dto';
 import { GetMobileHomeBannersResponseDto } from './dto/responses/get-mobile-home-banners.dto';
 import { HomeBannerDto } from './dto/responses/home-banner.dto';
+import { ValidateHomeBannerResponseDto } from './dto/responses/validate-home-banner.dto';
 import { HomeBannersService } from './home-banners.service';
 
 @Controller(HOME_BANNERS_ROUTE.BASE)
@@ -62,6 +64,19 @@ export class HomeBannersController {
   })
   findMobile(): Promise<GetMobileHomeBannersResponseDto> {
     return this.service.findMobile();
+  }
+
+  @Post(HOME_BANNERS_ROUTE.VALIDATE.path)
+  @Roles(Role.ADMIN, Role.SUPPORT)
+  @ResponseMessage(HOME_BANNERS_ROUTE.VALIDATE.responseMessage)
+  @SwaggerResponse({
+    ...HOME_BANNERS_ROUTE.VALIDATE,
+    type: ValidateHomeBannerResponseDto,
+  })
+  validate(
+    @Body() dto: ValidateHomeBannerDto,
+  ): Promise<ValidateHomeBannerResponseDto> {
+    return this.service.validate(dto);
   }
 
   @Patch(HOME_BANNERS_ROUTE.UPDATE.path)
