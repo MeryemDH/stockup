@@ -221,6 +221,7 @@ export const TRANSLATIONS_FR = {
     promos: 'Promotions',
     marketing: 'Marketing',
     customNotifications: 'Notifications custom',
+    homeBanners: "BanniÃ¨res d'accueil",
     suggestedProducts: 'Suggestions produits',
     calendar: 'Calendrier'
   },
@@ -774,7 +775,8 @@ export const TRANSLATIONS_FR = {
     updated: 'Notification modifiée',
     deleted: 'Notification supprimée',
     deleteDescription: 'La notification {name} sera définitivement supprimée.',
-    deleteSelectedDescription: 'Les notifications sélectionnées seront définitivement supprimées.',
+    deleteSelectedDescription:
+      'Les notifications sélectionnées seront définitivement supprimées.',
     sent: 'Notification envoyée !',
     sentDesc: 'La notification a été envoyée avec succès.',
     sendError: "Échec de l'envoi",
@@ -797,6 +799,44 @@ export const TRANSLATIONS_FR = {
       sent: 'Envoyées',
       failed: 'Échouées',
       totalReach: 'Destinataires total'
+    }
+  },
+  homeBanners: {
+    pageTitle: "BanniÃ¨res d'accueil",
+    banner: 'BanniÃ¨re',
+    title: 'Titre interne',
+    titlePlaceholder: 'Promotion Ã©tÃ©, annonce livraison...',
+    image: 'Image de la banniÃ¨re',
+    imageRequired: 'Veuillez ajouter une image de banniÃ¨re.',
+    new: 'Nouvelle banniÃ¨re',
+    edit: 'Modifier la banniÃ¨re',
+    active: 'BanniÃ¨re active',
+    inactive: 'BanniÃ¨re inactive',
+    activeHint:
+      "Seules les banniÃ¨res actives dans leur pÃ©riode apparaissent dans l'app.",
+    displayOrder: "Ordre d'affichage",
+    schedule: 'Planification',
+    startAt: 'Date de dÃ©but',
+    endAt: 'Date de fin',
+    noStart: 'Pas de date de dÃ©but',
+    noEnd: 'Pas de date de fin',
+    target: 'Cible au clic',
+    targetType: 'Type de cible',
+    targetValue: 'Valeur cible',
+    targetPlaceholder: 'ID produit, ID catÃ©gorie ou URL',
+    searchPlaceholder: 'Rechercher une banniÃ¨re...',
+    allStatuses: 'Tous les statuts',
+    created: 'BanniÃ¨re crÃ©Ã©e',
+    updated: 'BanniÃ¨re modifiÃ©e',
+    deleted: 'BanniÃ¨re supprimÃ©e',
+    deleteDescription: 'La banniÃ¨re sera dÃ©finitivement supprimÃ©e.',
+    deleteSelectedDescription:
+      'Les banniÃ¨res sÃ©lectionnÃ©es seront dÃ©finitivement supprimÃ©es.',
+    targets: {
+      PRODUCT: 'Produit',
+      CATEGORY: 'CatÃ©gorie',
+      URL: 'URL',
+      NONE: 'Aucune'
     }
   },
   suggestedProducts: {
@@ -934,7 +974,7 @@ export const TRANSLATIONS_FR = {
       products: 'produits',
       date: 'Date',
       noData: 'Aucune donnée disponible',
-      noDataDesc: 'Aucun événement enregistré pour cette période',
+      noDataDesc: 'Aucun événement enregistré pour cette période'
     }
   }
 };

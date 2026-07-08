@@ -89,6 +89,11 @@ export const queryKeys = {
       key: 'custom-notifications-stats'
     }
   },
+  homeBanners: {
+    getHomeBanners: {
+      key: 'home-banners'
+    }
+  },
   suggestedProducts: {
     getSuggestedProducts: {
       key: 'suggested-products'
