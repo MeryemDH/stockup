@@ -5,7 +5,10 @@ import { Button, Input, Switch } from '@shared/components/ui';
 import { FormFieldWrapper } from '@shared/components/ui/form-field-wrapper';
 import { SingleImageUploader } from '@shared/components/ui/single-image-uploader';
 import { useStore } from '@shared/store';
-import { uploadHomeBannerImage } from '@lib/cloudinary';
+import {
+  CloudinaryUploadError,
+  uploadHomeBannerImage
+} from '@lib/cloudinary';
 import { showSuccessNotification } from '@shared/helpers/show-notification.helper';
 import { useCreateHomeBanner } from '../api/create-home-banner';
 import { useUpdateHomeBanner } from '../api/update-home-banner';
@@ -191,10 +194,18 @@ export function HomeBannerDrawer({ banner }: Props) {
           imageUrl = uploaded.url;
           imagePublicId = uploaded.cloudinaryId;
         } catch (uploadError) {
-          setError(
-            getRequestErrorMessage(uploadError) ??
-              i18n.t('homeBanners.uploadFailed')
-          );
+          if (uploadError instanceof CloudinaryUploadError) {
+            setError(
+              i18n.t(`homeBanners.uploadErrors.${uploadError.code}`, {
+                defaultValue: i18n.t('homeBanners.uploadFailed')
+              })
+            );
+          } else {
+            setError(
+              getRequestErrorMessage(uploadError) ??
+                i18n.t('homeBanners.uploadFailed')
+            );
+          }
           return;
         }
       }

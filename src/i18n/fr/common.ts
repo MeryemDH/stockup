@@ -832,6 +832,16 @@ export const TRANSLATIONS_FR = {
     invalidTargetUrl: 'Saisissez une URL http(s) valide.',
     uploadFailed:
       "Le téléversement de l'image de bannière a échoué. Veuillez réessayer.",
+    uploadErrors: {
+      CLOUDINARY_SIGNATURE_FAILED:
+        'Impossible de préparer le téléversement Cloudinary. Veuillez réessayer.',
+      CLOUDINARY_UPLOAD_FAILED:
+        "Le téléversement de l'image de bannière a échoué. Veuillez réessayer.",
+      CLOUDINARY_INVALID_CLOUD_NAME:
+        'Configuration Cloudinary invalide : vérifiez le cloud name configuré pour le dashboard.',
+      CLOUDINARY_UNEXPECTED_ERROR:
+        "Erreur inattendue lors du téléversement de l'image. Veuillez réessayer."
+    },
     saveFailed:
       'Impossible d’enregistrer la bannière. Vérifiez les détails puis réessayez.',
     created: 'Bannière créée',

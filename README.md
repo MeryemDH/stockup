@@ -74,8 +74,15 @@ VITE_ENV=xxxxxxxxxxxxxx
 VITE_SENTRY_DSN=xxxxxxxxxxxxxxxxxx
 VITE_STOCKUP_API_BASE_URL=XXXXXXXXXXXXXXXXXXXXXXXXX
 VITE_CRYPTO_JS_SECRET=XXXXXXXXXXXXXXXXXXXXXXXXX
-VITE_CRYPTO_JS_SECRET=208437e877436ea601b2398dfdd9301f3f5a2713fdc5eb67ae0422bb36095569
+VITE_CLOUDINARY_CLOUD_NAME=XXXXXXXXXXXXXXXXXXXXXXXXX
+VITE_CLOUDINARY_UPLOAD_PRESET=XXXXXXXXXXXXXXXXXXXXXXXXX
+VITE_CLOUDINARY_API_KEY=XXXXXXXXXXXXXXXXXXXXXXXXX
 ```
+
+`VITE_*` values are injected by Vite at build time and are visible in the
+browser bundle. Do not store private secrets in `VITE_*` variables. CI/CD must
+provide the Cloudinary values as Docker build arguments for staging and
+production builds.
 
 
 # Commands

@@ -796,6 +796,16 @@ export const TRANSLATIONS_EN = {
     targetValueRequired: 'Enter a target value for the selected target type.',
     invalidTargetUrl: 'Enter a valid http(s) URL.',
     uploadFailed: 'Banner image upload failed. Please try again.',
+    uploadErrors: {
+      CLOUDINARY_SIGNATURE_FAILED:
+        'Could not prepare the Cloudinary upload. Please try again.',
+      CLOUDINARY_UPLOAD_FAILED:
+        'Banner image upload failed. Please try again.',
+      CLOUDINARY_INVALID_CLOUD_NAME:
+        'Cloudinary is not configured correctly. Check the dashboard cloud name.',
+      CLOUDINARY_UNEXPECTED_ERROR:
+        'Unexpected image upload error. Please try again.'
+    },
     saveFailed:
       'Could not save the banner. Please check the details and try again.',
     created: 'Banner created',
