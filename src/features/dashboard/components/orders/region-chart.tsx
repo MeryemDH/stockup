@@ -1,3 +1,7 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
+
 import { useRef, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -12,20 +16,14 @@ import {
 } from 'recharts';
 import { ShoppingCart } from 'lucide-react';
 import { SectionCard } from '@shared/components/ui/section-card';
-import { EmptyState } from '../shared/empty-state';
 import { useGetOrdersByRegion } from '../../api/get-orders-by-region';
-import type { OrdersByRegionItem } from '../../types';
+import type { MonthYearProps, OrdersByRegionItem } from '../../types';
+import { EmptyState } from '@shared/components/ui/dashboard-empty-state';
+import { CHART_TOOLTIP_STYLE } from '../../constants/chart-styles';
 
-const TOOLTIP_STYLE = {
-  background: 'var(--card)',
-  border: '1px solid var(--border)',
-  borderRadius: 'var(--radius)',
-  fontFamily: 'var(--font)',
-  fontSize: '12px',
-  boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
-  padding: '10px 14px',
-  color: 'var(--foreground)',
-} as const;
+/* -------------------------------------------------------------------------- */
+/*                                 Constants                                  */
+/* -------------------------------------------------------------------------- */
 
 const REGION_COLORS = [
   'var(--primary)',
@@ -36,9 +34,11 @@ const REGION_COLORS = [
   'var(--muted-foreground)'
 ];
 
-type RegionChartProps = { month: number; year: number };
+/* -------------------------------------------------------------------------- */
+/*                                 Component                                  */
+/* -------------------------------------------------------------------------- */
 
-export const RegionChart = ({ month, year }: RegionChartProps) => {
+export const RegionChart = ({ month, year }: MonthYearProps) => {
   const { i18n } = useTranslation();
   const scrollRef = useRef<HTMLDivElement>(null);
   const { data: res } = useGetOrdersByRegion({
@@ -46,7 +46,6 @@ export const RegionChart = ({ month, year }: RegionChartProps) => {
   });
   const raw: OrdersByRegionItem[] = res?.data?.items ?? [];
 
-  // sort ascending so top items (highest) stay at bottom of the scrollable view
   const regions = [...raw]
     .sort((a, b) => a.orders - b.orders)
     .map((r) => ({ ...r, region: r.region.toUpperCase() }));
@@ -138,7 +137,7 @@ export const RegionChart = ({ month, year }: RegionChartProps) => {
                   }}
                 />
                 <Tooltip
-                  contentStyle={TOOLTIP_STYLE}
+                  contentStyle={CHART_TOOLTIP_STYLE}
                   itemStyle={{ color: 'var(--foreground)' }}
                   labelStyle={{ color: 'var(--muted-foreground)', fontWeight: 600 }}
                   cursor={{ fill: 'var(--muted)', opacity: 0.4 }}

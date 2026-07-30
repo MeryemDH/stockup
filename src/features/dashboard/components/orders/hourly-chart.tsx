@@ -1,21 +1,21 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
+
 import { useTranslation } from 'react-i18next';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { Clock } from 'lucide-react';
 import { SectionCard } from '@shared/components/ui/section-card';
-import { EmptyState } from '../shared/empty-state';
 import { useGetOrdersRushHours } from '../../api/get-orders-rush-hours';
-import type { OrdersRushHoursItem } from '../../types';
+import type { MonthYearProps, OrdersRushHoursItem } from '../../types';
+import { EmptyState } from '@shared/components/ui/dashboard-empty-state';
+import { CHART_TOOLTIP_STYLE } from '../../constants/chart-styles';
 
-const TOOLTIP_STYLE = {
-  background: 'var(--card)', border: '1px solid var(--border)',
-  borderRadius: 'var(--radius)', fontFamily: 'var(--font)',
-  fontSize: '12px', boxShadow: '0 8px 24px rgba(0,0,0,0.12)', padding: '10px 14px',
-  color: 'var(--foreground)',
-} as const;
+/* -------------------------------------------------------------------------- */
+/*                                 Component                                  */
+/* -------------------------------------------------------------------------- */
 
-type HourlyChartProps = { month: number; year: number };
-
-export const HourlyChart = ({ month, year }: HourlyChartProps) => {
+export const HourlyChart = ({ month, year }: MonthYearProps) => {
   const { i18n } = useTranslation();
   const { data: res } = useGetOrdersRushHours({ queryParamsInput: { month, year } });
   const hourly: OrdersRushHoursItem[] = res?.data?.items ?? [];
@@ -36,7 +36,7 @@ export const HourlyChart = ({ month, year }: HourlyChartProps) => {
               tick={{ fontFamily: 'var(--font)', fontSize: 9, fill: 'var(--muted-foreground)' }} />
             <YAxis axisLine={false} tickLine={false} width={24}
               tick={{ fontFamily: 'var(--font)', fontSize: 10, fill: 'var(--muted-foreground)' }} />
-            <Tooltip contentStyle={TOOLTIP_STYLE}
+            <Tooltip contentStyle={CHART_TOOLTIP_STYLE}
               itemStyle={{ color: 'var(--foreground)' }}
               cursor={{ fill: 'var(--muted)', opacity: 0.4 }}
               formatter={(v: number) => [i18n.t('dashboard.ordersUnit', { count: v }), '']}

@@ -21,17 +21,9 @@ type PdfViewerModalProps = {
 /* -------------------------------------------------------------------------- */
 export function PdfViewerModal({ open, report, onClose }: PdfViewerModalProps) {
   const { i18n } = useTranslation();
-  const [isDownloading, setIsDownloading] = useState(false);
 
-  const handleDownload = async () => {
-    if (!report?.pdfUrl || isDownloading) return;
-    setIsDownloading(true);
-    try {
-      await downloadPdf(report.pdfUrl, `report-${report.year}-${String(report.month).padStart(2, '0')}.pdf`);
-    } finally {
-      setIsDownloading(false);
-    }
-  };
+  /*************************************HOOKS************************************* */
+  const [isDownloading, setIsDownloading] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -49,7 +41,19 @@ export function PdfViewerModal({ open, report, onClose }: PdfViewerModalProps) {
   const period = `${monthName.charAt(0).toUpperCase() + monthName.slice(1)} ${report.year}`;
   const title = `${i18n.t('reports.monthlyTitle')} — ${period}`;
 
+  /*********************************HANDLERS************************************ */
+  const handleDownload = async () => {
+    if (!report?.pdfUrl || isDownloading) return;
+    setIsDownloading(true);
+    try {
+      await downloadPdf(report.pdfUrl, `report-${report.year}-${String(report.month).padStart(2, '0')}.pdf`);
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
   return (
+    /******************************** RENDERING ******************************* */
     <div
       style={{
         position: 'fixed', inset: 0, zIndex: 70,

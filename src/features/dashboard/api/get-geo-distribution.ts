@@ -1,26 +1,42 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
+
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
+
 import { apiClient } from '@lib/api-client';
 import { QueryConfig } from '@lib/react-query';
-import { numberQuerypParamSchema } from '@shared/schemas/query-params.schema';
+import { monthYearQueryParamsSchema } from '@shared/schemas/query-params.schema';
 import { queryKeys } from '@shared/constants/query-keys';
 import type { GeoDistributionResponse } from '../types';
 
-const now = new Date();
+/* -------------------------------------------------------------------------- */
+/*                                   Schemas                                  */
+/* -------------------------------------------------------------------------- */
 
-export const getGeoDistributionQueryParamsSchema = z.object({
-  month: numberQuerypParamSchema.refine((v) => v >= 1 && v <= 12).default(now.getMonth() + 1),
-  year: numberQuerypParamSchema.default(now.getFullYear()),
-});
+export const getGeoDistributionQueryParamsSchema = monthYearQueryParamsSchema;
+
+/* -------------------------------------------------------------------------- */
+/*                                    Types                                   */
+/* -------------------------------------------------------------------------- */
 
 export type GetGeoDistributionQueryParamsInput = z.infer<
   typeof getGeoDistributionQueryParamsSchema
 >;
 
+/* -------------------------------------------------------------------------- */
+/*                                    API                                     */
+/* -------------------------------------------------------------------------- */
+
 export const getGeoDistribution = (
   params: GetGeoDistributionQueryParamsInput,
 ): Promise<GeoDistributionResponse> =>
   apiClient.get('/dashboard/customers/geo-distribution', { params });
+
+/* -------------------------------------------------------------------------- */
+/*                               Query Options                                */
+/* -------------------------------------------------------------------------- */
 
 type GetGeoDistributionQueryOptionsParams = {
   queryParamsInput?: Partial<GetGeoDistributionQueryParamsInput>;
@@ -40,6 +56,10 @@ export const getGeoDistributionQueryOptions = ({
     queryFn: () => getGeoDistribution(normalized),
   });
 };
+
+/* -------------------------------------------------------------------------- */
+/*                                   Hook                                     */
+/* -------------------------------------------------------------------------- */
 
 export const useGetGeoDistribution = ({
   queryParamsInput,

@@ -1,3 +1,7 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
+
 import { useTranslation } from 'react-i18next';
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid,
@@ -5,14 +9,17 @@ import {
 } from 'recharts';
 import { TrendingUp } from 'lucide-react';
 import { SectionCard } from '@shared/components/ui/section-card';
-import { EmptyState } from '../shared/empty-state';
 import { formatCurrency } from '@shared/helpers/convert-price-to-currency-fomat';
 import { useGetRevenueChart } from '../../api/get-revenue-chart';
-import type { RevenueChartPoint } from '../../types';
+import type { MonthYearProps, RevenueChartPoint } from '../../types';
+import { EmptyState } from '@shared/components/ui/dashboard-empty-state';
+import { CHART_TOOLTIP_STYLE } from '../../constants/chart-styles';
 
-type RevenueChartProps = { month: number; year: number };
+/* -------------------------------------------------------------------------- */
+/*                                 Component                                  */
+/* -------------------------------------------------------------------------- */
 
-export const RevenueChart = ({ month, year }: RevenueChartProps) => {
+export const RevenueChart = ({ month, year }: MonthYearProps) => {
   const { i18n } = useTranslation();
 
   const { data: res } = useGetRevenueChart({ queryParamsInput: { month, year } });
@@ -43,11 +50,7 @@ export const RevenueChart = ({ month, year }: RevenueChartProps) => {
               tick={{ fontFamily: 'var(--font)', fontSize: 10, fill: 'var(--muted-foreground)' }}
               width={40} />
             <Tooltip
-              contentStyle={{
-                background: 'var(--card)', border: '1px solid var(--border)',
-                borderRadius: 'var(--radius)', fontFamily: 'var(--font)',
-                fontSize: '12px', boxShadow: '0 8px 24px rgba(0,0,0,0.12)', padding: '10px 14px',
-              }}
+              contentStyle={CHART_TOOLTIP_STYLE}
               cursor={{ stroke: 'var(--border)', strokeWidth: 1, strokeDasharray: '4 2' }}
               formatter={(v: number) => [formatCurrency(v), i18n.t('dashboard.revenueLabel')]}
               labelStyle={{ color: 'var(--muted-foreground)', fontWeight: 600, marginBottom: 4 }}

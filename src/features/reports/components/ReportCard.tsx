@@ -22,8 +22,15 @@ type ReportCardProps = {
 /* -------------------------------------------------------------------------- */
 export function ReportCard({ report, onView, onDelete }: ReportCardProps) {
   const { i18n } = useTranslation();
+
+  /*************************************HOOKS************************************* */
   const [isDownloading, setIsDownloading] = useState(false);
 
+  const monthName = new Intl.DateTimeFormat(i18n.language, { month: 'long' })
+    .format(new Date(report.year, report.month - 1, 1));
+  const period = `${monthName.charAt(0).toUpperCase() + monthName.slice(1)} ${report.year}`;
+
+  /*********************************HANDLERS************************************ */
   const handleDownload = async () => {
     if (isDownloading) return;
     setIsDownloading(true);
@@ -34,11 +41,8 @@ export function ReportCard({ report, onView, onDelete }: ReportCardProps) {
     }
   };
 
-  const monthName = new Intl.DateTimeFormat(i18n.language, { month: 'long' })
-    .format(new Date(report.year, report.month - 1, 1));
-  const period = `${monthName.charAt(0).toUpperCase() + monthName.slice(1)} ${report.year}`;
-
   return (
+    /******************************** RENDERING ******************************* */
     <div
       className="glass-card"
       style={{

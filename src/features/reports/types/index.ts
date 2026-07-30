@@ -16,10 +16,15 @@ type ApiDeleteReport = {
   };
 };
 
-export type GeneratingReport = { month: number; year: number };
+type GeneratingReport = { month: number; year: number };
 
 type ApiGetGenerating = {
   data: GeneratingReport[];
 };
 
-export type { ApiGetReports, ApiDeleteReport, ApiGetGenerating };
+export type {
+  ApiGetReports,
+  ApiDeleteReport,
+  ApiGetGenerating,
+  GeneratingReport
+};

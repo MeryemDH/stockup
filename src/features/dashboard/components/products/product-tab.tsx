@@ -1,16 +1,23 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
+
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Archive, BarChart2 } from 'lucide-react';
-import { KpiCard } from '../shared/kpi-card';
 import { PopularProducts } from './popular-products';
 import { TopProducts } from './top-products';
 import { StockRotation } from './stock-rotation';
 import { StockAlerts } from './stock-alerts';
 import { useGetProductKpis } from '../../api/get-product-kpis';
 import { useIsMobile } from '@shared/hooks/use-is-mobile';
+import type { MonthYearProps } from '../../types';
+import { KpiCard } from '@shared/components/ui/dashbord-kpi-card';
 
-type ProductsTabProps = { month: number; year: number };
+/* -------------------------------------------------------------------------- */
+/*                                 Component                                  */
+/* -------------------------------------------------------------------------- */
 
-export const ProductsTab = ({ month, year }: ProductsTabProps) => {
+export const ProductsTab = ({ month, year }: MonthYearProps) => {
   const { i18n } = useTranslation();
   const isMobile = useIsMobile();
 

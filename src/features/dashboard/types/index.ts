@@ -6,6 +6,8 @@ import type { CursorPageInfo, CursorPaginateResponse } from '@shared/types/pagin
 /* -------------------------------------------------------------------------- */
 /*                                   Types                                    */
 /* -------------------------------------------------------------------------- */
+type MonthYearProps = { month: number; year: number };
+
 type ActivityType = 'NEW_ORDER' | 'NEW_CUSTOMER' | 'ORDER_STATUS_CHANGED';
 type ActorType = 'CUSTOMER' | 'SUPPORT' | 'ADMIN';
 
@@ -40,14 +42,14 @@ type UserActivityItem = {
 /*                                    Api types                               */
 /* -------------------------------------------------------------------------- */
 
-export type CategorySalesItem = {
+type CategorySalesItem = {
   name: string;
   percentage: number;
 };
 
 type CategorySalesResponse = { data: { items: CategorySalesItem[] } };
 
-export type OverviewKpi = {
+type OverviewKpi = {
   totalRevenue: number;
   revenueGrowth: number;
   totalOrders: number;
@@ -71,7 +73,7 @@ type RecentActivityResponse = {
 
 type UserActivityResponse = { data: { items: UserActivityItem[]; hasNextPage: boolean } };
 
-export type ProductKpis = {
+type ProductKpis = {
   lowStockAlerts: number;
   deadStock: number;
   avgRotation: number;
@@ -79,7 +81,7 @@ export type ProductKpis = {
 
 type ProductKpisResponse = { data: ProductKpis };
 
-export type OrderKpis = {
+type OrderKpis = {
   totalOrders: number;
   totalOrdersGrowth: number;
   cancelled: number;
@@ -90,21 +92,21 @@ export type OrderKpis = {
   avgProcessingHoursGrowth: number;
 };
 
-export type OrderKpisResponse = { data: OrderKpis };
+type OrderKpisResponse = { data: OrderKpis };
 
-export type OrdersByStatusItem = { status: string; count: number };
-export type OrdersByStatusResponse = { data: { items: OrdersByStatusItem[] } };
+type OrdersByStatusItem = { status: string; count: number };
+type OrdersByStatusResponse = { data: { items: OrdersByStatusItem[] } };
 
-export type OrdersTrendItem = { date: string; orders: number };
-export type OrdersTrendResponse = { data: { items: OrdersTrendItem[] } };
+type OrdersTrendItem = { date: string; orders: number };
+type OrdersTrendResponse = { data: { items: OrdersTrendItem[] } };
 
-export type OrdersByRegionItem = { region: string; orders: number };
-export type OrdersByRegionResponse = { data: { items: OrdersByRegionItem[] } };
+type OrdersByRegionItem = { region: string; orders: number };
+type OrdersByRegionResponse = { data: { items: OrdersByRegionItem[] } };
 
-export type OrdersRushHoursItem = { hour: string; orders: number };
-export type OrdersRushHoursResponse = { data: { items: OrdersRushHoursItem[] } };
+type OrdersRushHoursItem = { hour: string; orders: number };
+type OrdersRushHoursResponse = { data: { items: OrdersRushHoursItem[] } };
 
-export type CustomerKpis = {
+type CustomerKpis = {
   newCustomers: number;
   newGrowth: number;
   returningCustomers: number;
@@ -112,12 +114,12 @@ export type CustomerKpis = {
   inactiveCustomers: number;
   inactiveGrowth: number;
 };
-export type CustomerKpisResponse = { data: CustomerKpis };
+type CustomerKpisResponse = { data: CustomerKpis };
 
-export type CustomerTrendItem = { date: string; new: number; returning: number };
-export type CustomerTrendResponse = { data: { items: CustomerTrendItem[] } };
+type CustomerTrendItem = { date: string; new: number; returning: number };
+type CustomerTrendResponse = { data: { items: CustomerTrendItem[] } };
 
-export type TopCustomerItem = {
+type TopCustomerItem = {
   id: string;
   username: string;
   shopName: string | null;
@@ -126,12 +128,12 @@ export type TopCustomerItem = {
   revenue: number;
   orders: number;
 };
-export type TopCustomersResponse = { data: { items: TopCustomerItem[] } };
+type TopCustomersResponse = { data: { items: TopCustomerItem[] } };
 
-export type GeoDistributionItem = { region: string; count: number; percentage: number };
-export type GeoDistributionResponse = { data: { items: GeoDistributionItem[] } };
+type GeoDistributionItem = { region: string; count: number; percentage: number };
+type GeoDistributionResponse = { data: { items: GeoDistributionItem[] } };
 
-export type InactiveCustomerItem = {
+type InactiveCustomerItem = {
   id: string;
   username: string;
   shopName: string | null;
@@ -140,12 +142,12 @@ export type InactiveCustomerItem = {
   lastOrderDate: string;
   totalRevenue: number;
 };
-export type InactiveCustomersResponse = { data: { items: InactiveCustomerItem[] } };
+type InactiveCustomersResponse = { data: { items: InactiveCustomerItem[] } };
 
-export type PromoKpis = { totalUsage: number; totalRevenue: number; activePromos: number };
-export type PromoKpisResponse = { data: PromoKpis };
+type PromoKpis = { totalUsage: number; totalRevenue: number; activePromos: number };
+type PromoKpisResponse = { data: PromoKpis };
 
-export type PromoStatItem = {
+type PromoStatItem = {
   id: string;
   name: string;
   type: 'PERCENTAGE' | 'AMOUNT';
@@ -154,16 +156,16 @@ export type PromoStatItem = {
   revenue: number;
   avgBasketImpact: number;
 };
-export type PromoStatsResponse = { data: { items: PromoStatItem[] } };
+type PromoStatsResponse = { data: { items: PromoStatItem[] } };
 
-export type StockRotationItem = {
+type StockRotationItem = {
   category: string;
   rotationDays: number;
 };
 
 type StockRotationResponse = { data: { items: StockRotationItem[] } };
 
-export type LowStockItem = {
+type LowStockItem = {
   id: string;
   name: string;
   stock: number;
@@ -171,7 +173,7 @@ export type LowStockItem = {
   imageUrl: string | null;
 };
 
-export type DeadStockItem = {
+type DeadStockItem = {
   id: string;
   name: string;
   stock: number;
@@ -183,14 +185,14 @@ type StockPanelResponse = {
   data: { lowStock: LowStockItem[]; deadStock: DeadStockItem[] };
 };
 
-export type RevenueChartPoint = {
+type RevenueChartPoint = {
   date: string;
   revenue: number;
 };
 
 type RevenueChartResponse = { data: { items: RevenueChartPoint[] } };
 
-export type UpcomingEventItem = {
+type UpcomingEventItem = {
   id: string;
   type: 'NOTIFICATION' | 'PROMOTION';
   title: string;
@@ -199,7 +201,7 @@ export type UpcomingEventItem = {
 
 type UpcomingEventsResponse = { data: { items: UpcomingEventItem[] } };
 
-export type PopularProductItem = {
+type PopularProductItem = {
   id: string;
   name: string;
   price: number;
@@ -209,7 +211,7 @@ export type PopularProductItem = {
 
 type PopularProductsResponse = CursorPaginateResponse<PopularProductItem>;
 
-export type TopProductItem = {
+type TopProductItem = {
   id: string;
   name: string;
   imageUrl: string | null;
@@ -219,7 +221,7 @@ export type TopProductItem = {
 
 type TopProductsResponse = { data: { items: TopProductItem[] } };
 
-export type DeadStockCursorItem = DeadStockItem & { category: string | null };
+type DeadStockCursorItem = DeadStockItem & { category: string | null };
 
 type DeadStockCursorResponse = {
   data: {
@@ -229,22 +231,62 @@ type DeadStockCursorResponse = {
   };
 };
 
+/* -------------------------------------------------------------------------- */
+/*                                   Exports                                  */
+/* -------------------------------------------------------------------------- */
+
 export type {
-  ProductKpisResponse,
-  StockRotationResponse,
-  StockPanelResponse,
-  ActivityItem,
-  UserActivityItem,
-  RecentActivityResponse,
-  UserActivityResponse,
+  MonthYearProps,
   ActivityType,
   ActorType,
+  ActivityItem,
   UserActivityType,
-  OverviewKpiResponse,
+  UserActivityItem,
+  CategorySalesItem,
   CategorySalesResponse,
-  UpcomingEventsResponse,
+  OverviewKpi,
+  OverviewKpiResponse,
+  RecentActivityResponse,
+  UserActivityResponse,
+  ProductKpis,
+  ProductKpisResponse,
+  OrderKpis,
+  OrderKpisResponse,
+  OrdersByStatusItem,
+  OrdersByStatusResponse,
+  OrdersTrendItem,
+  OrdersTrendResponse,
+  OrdersByRegionItem,
+  OrdersByRegionResponse,
+  OrdersRushHoursItem,
+  OrdersRushHoursResponse,
+  CustomerKpis,
+  CustomerKpisResponse,
+  CustomerTrendItem,
+  CustomerTrendResponse,
+  TopCustomerItem,
+  TopCustomersResponse,
+  GeoDistributionItem,
+  GeoDistributionResponse,
+  InactiveCustomerItem,
+  InactiveCustomersResponse,
+  PromoKpis,
+  PromoKpisResponse,
+  PromoStatItem,
+  PromoStatsResponse,
+  StockRotationItem,
+  StockRotationResponse,
+  LowStockItem,
+  DeadStockItem,
+  StockPanelResponse,
+  RevenueChartPoint,
   RevenueChartResponse,
+  UpcomingEventItem,
+  UpcomingEventsResponse,
+  PopularProductItem,
   PopularProductsResponse,
+  TopProductItem,
   TopProductsResponse,
+  DeadStockCursorItem,
   DeadStockCursorResponse,
 };

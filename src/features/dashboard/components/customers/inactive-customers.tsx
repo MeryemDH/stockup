@@ -1,17 +1,28 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
+
 import { useTranslation } from 'react-i18next';
 import { UserX, Clock } from 'lucide-react';
 import { SectionCard } from '@shared/components/ui/section-card';
-import { EmptyState } from '../shared/empty-state';
+import { EmptyState } from '@shared/components/ui/dashboard-empty-state';
 import { formatCurrency } from '@shared/helpers/convert-price-to-currency-fomat';
 import { router } from '@shared/provider/RouterProvider';
 import { useGetInactiveCustomers } from '../../api/get-inactive-customers';
+import type { MonthYearProps } from '../../types';
+
+/* -------------------------------------------------------------------------- */
+/*                                  Helpers                                   */
+/* -------------------------------------------------------------------------- */
 
 const daysSince = (iso: string) =>
   Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
 
-type InactiveCustomersProps = { month: number; year: number };
+/* -------------------------------------------------------------------------- */
+/*                                 Component                                  */
+/* -------------------------------------------------------------------------- */
 
-export const InactiveCustomers = ({ month, year }: InactiveCustomersProps) => {
+export const InactiveCustomers = ({ month, year }: MonthYearProps) => {
   const { i18n } = useTranslation();
   const { data: res } = useGetInactiveCustomers({ queryParamsInput: { month, year } });
   const inactive = res?.data?.items ?? [];

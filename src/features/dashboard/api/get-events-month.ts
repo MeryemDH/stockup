@@ -13,7 +13,7 @@ import type { UpcomingEventsResponse } from '../types';
 /*                                    API                                     */
 /* -------------------------------------------------------------------------- */
 
-export const getUpcomingEvents = (
+export const getMonthEvents = (
   month?: number,
   year?: number,
 ): Promise<UpcomingEventsResponse> =>
@@ -25,25 +25,25 @@ export const getUpcomingEvents = (
 /*                               Query Options                                */
 /* -------------------------------------------------------------------------- */
 
-type UseGetUpcomingEventsOptions = {
+type UseGetMonthEventsOptions = {
   month?: number;
   year?: number;
-  queryConfig?: QueryConfig<typeof getUpcomingEventsQueryOptions>;
+  queryConfig?: QueryConfig<typeof getMonthEventsQueryOptions>;
 };
 
-export const getUpcomingEventsQueryOptions = (month?: number, year?: number) =>
+export const getMonthEventsQueryOptions = (month?: number, year?: number) =>
   queryOptions({
     queryKey: [queryKeys.dashboard.upcomingEvents.key, month, year],
-    queryFn: () => getUpcomingEvents(month, year),
+    queryFn: () => getMonthEvents(month, year),
   });
 
 /* -------------------------------------------------------------------------- */
 /*                                   Hook                                     */
 /* -------------------------------------------------------------------------- */
 
-export const useGetUpcomingEvents = ({
+export const useGetMonthEvents = ({
   month,
   year,
   queryConfig,
-}: UseGetUpcomingEventsOptions = {}) =>
-  useQuery({ ...getUpcomingEventsQueryOptions(month, year), ...queryConfig });
+}: UseGetMonthEventsOptions = {}) =>
+  useQuery({ ...getMonthEventsQueryOptions(month, year), ...queryConfig });

@@ -1,20 +1,29 @@
 /* -------------------------------------------------------------------------- */
 /*                                Dependencies                                */
 /* -------------------------------------------------------------------------- */
+
+// Libs Dependencies
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
+
+// Lib
 import { apiClient } from '@lib/api-client';
+
+// Types
 import type { ApiGetReports } from '../types';
 import type { QueryConfig } from '@lib/react-query';
+
+// Schemas
 import {
   limitQueryParamSchema,
-  pageQueryParamSchema,
+  pageQueryParamSchema
 } from '@shared/schemas/query-params.schema';
 import { queryKeys } from '@shared/constants/query-keys';
 
 /* -------------------------------------------------------------------------- */
 /*                                   Schemas                                  */
 /* -------------------------------------------------------------------------- */
+
 export const getReportsQueryParamsSchema = z.object({
   page: pageQueryParamSchema.default(1),
   limit: limitQueryParamSchema.default(10),
@@ -26,13 +35,14 @@ export const getReportsQueryParamsSchema = z.object({
 });
 
 /* -------------------------------------------------------------------------- */
-/*                                    Types                                   */
+/*                                     Types                                            */
 /* -------------------------------------------------------------------------- */
 export type GetReportsQueryParamsInput = z.infer<typeof getReportsQueryParamsSchema>;
 
 /* -------------------------------------------------------------------------- */
-/*                                     API                                    */
+/*                                     Api                                    */
 /* -------------------------------------------------------------------------- */
+
 export const getReports = (
   params: GetReportsQueryParamsInput,
 ): Promise<ApiGetReports> => {
@@ -40,8 +50,9 @@ export const getReports = (
 };
 
 /* -------------------------------------------------------------------------- */
-/*                               Query Options                                */
+/*                                     Mutation Options                       */
 /* -------------------------------------------------------------------------- */
+
 type GetReportsQueryOptionsParams = {
   queryParamsInput?: Partial<GetReportsQueryParamsInput>;
 };
@@ -51,6 +62,9 @@ type UseGetReportsOptions = {
   queryConfig?: QueryConfig<typeof getReportsQueryOptions>;
 };
 
+/* -------------------------------------------------------------------------- */
+/*                          Query Options                                     */
+/* -------------------------------------------------------------------------- */
 export const getReportsQueryOptions = ({
   queryParamsInput = {},
 }: GetReportsQueryOptionsParams) => {
@@ -63,8 +77,9 @@ export const getReportsQueryOptions = ({
 };
 
 /* -------------------------------------------------------------------------- */
-/*                                    Hook                                    */
+/*                                     Hook                                   */
 /* -------------------------------------------------------------------------- */
+
 export const useGetReports = ({
   queryParamsInput,
   queryConfig,

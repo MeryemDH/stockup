@@ -1,24 +1,28 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
+
 import { useTranslation } from 'react-i18next';
 import {
   DollarSign, ShoppingCart, ShoppingBag,
   Users, TrendingUp, UserCheck, AlertTriangle, Tag
 } from 'lucide-react';
-import { KpiCard } from '../shared/kpi-card';
 import { RevenueChart } from './revenue-chart';
 import { CategorySales } from './category-sales';
-import { UpcomingEvents } from './upcoming-events';
+import { MonthEvents } from './months-events';
 import { RecentActivityCard } from '@shared/components/ui/recent-activity-card';
 import { SectionCard } from '@shared/components/ui/section-card';
 import { formatCurrency } from '@shared/helpers/convert-price-to-currency-fomat';
 import { useIsMobile } from '@shared/hooks/use-is-mobile';
 import { useGetOverviewKpis } from '../../api/get-overview-kpis';
+import { KpiCard } from '@shared/components/ui/dashbord-kpi-card';
+import type { MonthYearProps } from '../../types';
 
-type OverviewTabProps = {
-  month: number;
-  year: number;
-};
+/* -------------------------------------------------------------------------- */
+/*                                 Component                                  */
+/* -------------------------------------------------------------------------- */
 
-export const OverviewTab = ({ month, year }: OverviewTabProps) => {
+export const OverviewTab = ({ month, year }: MonthYearProps) => {
   const { i18n } = useTranslation();
   const isMobile = useIsMobile();
   const now = new Date();
@@ -116,7 +120,7 @@ export const OverviewTab = ({ month, year }: OverviewTabProps) => {
         <SectionCard title={i18n.t('dashboard.recentActivity')} stretch>
           <RecentActivityCard month={month} year={year} />
         </SectionCard>
-        <UpcomingEvents month={month} year={year} />
+        <MonthEvents month={month} year={year} />
       </div>
     </div>
   );

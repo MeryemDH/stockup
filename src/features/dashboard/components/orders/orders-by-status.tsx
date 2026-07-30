@@ -1,26 +1,30 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
+
 import { useTranslation } from 'react-i18next';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { ShoppingCart } from 'lucide-react';
 import { SectionCard } from '@shared/components/ui/section-card';
-import { EmptyState } from '../shared/empty-state';
 import { useGetOrdersByStatus } from '../../api/get-orders-by-status';
-import type { OrdersByStatusItem } from '../../types';
+import type { MonthYearProps, OrdersByStatusItem } from '../../types';
+import { EmptyState } from '@shared/components/ui/dashboard-empty-state';
+import { CHART_TOOLTIP_STYLE } from '../../constants/chart-styles';
 
-const TOOLTIP_STYLE = {
-  background: 'var(--card)', border: '1px solid var(--border)',
-  borderRadius: 'var(--radius)', fontFamily: 'var(--font)',
-  fontSize: '12px', boxShadow: '0 8px 24px rgba(0,0,0,0.12)', padding: '10px 14px',
-  color: 'var(--foreground)',
-} as const;
+/* -------------------------------------------------------------------------- */
+/*                                 Constants                                  */
+/* -------------------------------------------------------------------------- */
 
 const STATUS_COLORS: Record<string, string> = {
   PENDING: '#f59e0b', CONFIRMED: '#3b82f6', SHIPPED: '#06b6d4',
   DELIVERED: '#22c55e', CANCELLED: '#ef4444', REFUNDED: '#94a3b8'
 };
 
-type OrdersByStatusProps = { month: number; year: number };
+/* -------------------------------------------------------------------------- */
+/*                                 Component                                  */
+/* -------------------------------------------------------------------------- */
 
-export const OrdersByStatus = ({ month, year }: OrdersByStatusProps) => {
+export const OrdersByStatus = ({ month, year }: MonthYearProps) => {
   const { i18n } = useTranslation();
   const { data: res } = useGetOrdersByStatus({ queryParamsInput: { month, year } });
   const ordersByStatus: OrdersByStatusItem[] = res?.data?.items ?? [];
@@ -49,7 +53,7 @@ export const OrdersByStatus = ({ month, year }: OrdersByStatusProps) => {
               tickFormatter={statusLabel} />
             <YAxis axisLine={false} tickLine={false} width={28}
               tick={{ fontFamily: 'var(--font)', fontSize: 10, fill: 'var(--muted-foreground)' }} />
-            <Tooltip contentStyle={TOOLTIP_STYLE}
+            <Tooltip contentStyle={CHART_TOOLTIP_STYLE}
               itemStyle={{ color: 'var(--foreground)' }}
               labelStyle={{ color: 'var(--muted-foreground)', fontWeight: 600 }}
               cursor={{ fill: 'var(--muted)', opacity: 0.4 }}

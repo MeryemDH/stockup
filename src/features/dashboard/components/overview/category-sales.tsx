@@ -1,13 +1,25 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
+
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PieChart, Pie, Sector, Cell, ResponsiveContainer } from 'recharts';
 import { ShoppingBag } from 'lucide-react';
 import { SectionCard } from '@shared/components/ui/section-card';
-import { EmptyState } from '../shared/empty-state';
 import { useGetCategorySales } from '../../api/get-category-sales';
-import type { CategorySalesItem } from '../../types';
+import type { CategorySalesItem, MonthYearProps } from '../../types';
+import { EmptyState } from '@shared/components/ui/dashboard-empty-state';
+
+/* -------------------------------------------------------------------------- */
+/*                                 Constants                                  */
+/* -------------------------------------------------------------------------- */
 
 const DONUT_COLORS = ['#f97316', '#3b82f6', '#a855f7', '#f59e0b', '#94a3b8'];
+
+/* -------------------------------------------------------------------------- */
+/*                                 Renderers                                  */
+/* -------------------------------------------------------------------------- */
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const renderActiveShape = (props: any) => {
@@ -24,9 +36,11 @@ const renderActiveShape = (props: any) => {
   );
 };
 
-type CategorySalesProps = { month: number; year: number };
+/* -------------------------------------------------------------------------- */
+/*                                 Component                                  */
+/* -------------------------------------------------------------------------- */
 
-export const CategorySales = ({ month, year }: CategorySalesProps) => {
+export const CategorySales = ({ month, year }: MonthYearProps) => {
   const { i18n } = useTranslation();
   const { data: res } = useGetCategorySales({ queryParamsInput: { month, year } });
   const categorySales: CategorySalesItem[] = res?.data?.items ?? [];

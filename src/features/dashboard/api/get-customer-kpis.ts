@@ -1,26 +1,42 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
+
 import { queryOptions, useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
+
 import { apiClient } from '@lib/api-client';
 import { QueryConfig } from '@lib/react-query';
-import { numberQuerypParamSchema } from '@shared/schemas/query-params.schema';
+import { monthYearQueryParamsSchema } from '@shared/schemas/query-params.schema';
 import { queryKeys } from '@shared/constants/query-keys';
 import type { CustomerKpisResponse } from '../types';
 
-const now = new Date();
+/* -------------------------------------------------------------------------- */
+/*                                   Schemas                                  */
+/* -------------------------------------------------------------------------- */
 
-export const getCustomerKpisQueryParamsSchema = z.object({
-  month: numberQuerypParamSchema.refine((v) => v >= 1 && v <= 12).default(now.getMonth() + 1),
-  year: numberQuerypParamSchema.default(now.getFullYear()),
-});
+export const getCustomerKpisQueryParamsSchema = monthYearQueryParamsSchema;
+
+/* -------------------------------------------------------------------------- */
+/*                                    Types                                   */
+/* -------------------------------------------------------------------------- */
 
 export type GetCustomerKpisQueryParamsInput = z.infer<
   typeof getCustomerKpisQueryParamsSchema
 >;
 
+/* -------------------------------------------------------------------------- */
+/*                                    API                                     */
+/* -------------------------------------------------------------------------- */
+
 export const getCustomerKpis = (
   params: GetCustomerKpisQueryParamsInput,
 ): Promise<CustomerKpisResponse> =>
   apiClient.get('/dashboard/customers/kpis', { params });
+
+/* -------------------------------------------------------------------------- */
+/*                               Query Options                                */
+/* -------------------------------------------------------------------------- */
 
 type GetCustomerKpisQueryOptionsParams = {
   queryParamsInput?: Partial<GetCustomerKpisQueryParamsInput>;
@@ -40,6 +56,10 @@ export const getCustomerKpisQueryOptions = ({
     queryFn: () => getCustomerKpis(normalized),
   });
 };
+
+/* -------------------------------------------------------------------------- */
+/*                                   Hook                                     */
+/* -------------------------------------------------------------------------- */
 
 export const useGetCustomerKpis = ({
   queryParamsInput,

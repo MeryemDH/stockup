@@ -1,9 +1,18 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
+
 import { useTranslation } from 'react-i18next';
 import { Package } from 'lucide-react';
 import { SectionCard } from '@shared/components/ui/section-card';
-import { EmptyState } from '../shared/empty-state';
+import { EmptyState } from '@shared/components/ui/dashboard-empty-state';
 import { formatCurrency } from '@shared/helpers/convert-price-to-currency-fomat';
 import { useGetTopProducts } from '../../api/get-top-products';
+import type { MonthYearProps } from '../../types';
+
+/* -------------------------------------------------------------------------- */
+/*                                 Constants                                  */
+/* -------------------------------------------------------------------------- */
 
 const RANK_COLORS = [
   { bg: '#fef3c7', color: '#d97706', border: '#fcd34d' },
@@ -11,9 +20,11 @@ const RANK_COLORS = [
   { bg: '#fff1e6', color: '#b45309', border: '#fddcb4' }
 ];
 
-type TopProductsProps = { month: number; year: number };
+/* -------------------------------------------------------------------------- */
+/*                                 Component                                  */
+/* -------------------------------------------------------------------------- */
 
-export const TopProducts = ({ month, year }: TopProductsProps) => {
+export const TopProducts = ({ month, year }: MonthYearProps) => {
   const { i18n } = useTranslation();
   const { data } = useGetTopProducts({ month, year });
   const topProducts = data?.data.items ?? [];

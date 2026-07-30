@@ -23,11 +23,7 @@ import { GenerateReportModal } from '../components/GenerateReportModal';
 import { ReportDeleteModal } from '../components/ReportDeleteModal';
 import { PdfViewerModal } from '../components/PdfViewerModal';
 import type { Report } from '@shared/types/reports';
-
-/* -------------------------------------------------------------------------- */
-/*                                  Constants                                 */
-/* -------------------------------------------------------------------------- */
-const INITIAL_FILTERS = { year: '', month: '', archived: '' };
+import { INITIAL_REPORTS_FILTERS } from '@shared/constants/initial-filters';
 
 /* -------------------------------------------------------------------------- */
 /*                                    Page                                    */
@@ -42,8 +38,9 @@ export default function ReportsPage() {
   const [pageSize, setPageSize] = useState(PAGE_SIZES[0]);
 
   const sidebarCollapsed = useStore((s) => s.sidebarCollapsed);
-  const { filters, setFilter, resetFilters, activeCount } =
-    useFilters(INITIAL_FILTERS);
+  const { filters, setFilter, resetFilters, activeCount } = useFilters(
+    INITIAL_REPORTS_FILTERS
+  );
   const filterConfigs = useReportsFilterConfigs();
 
   const { data, isLoading } = useGetReports({
@@ -105,7 +102,7 @@ export default function ReportsPage() {
           filters={filterConfigs}
           values={filters}
           onChange={(k, v) => {
-            setFilter(k as keyof typeof INITIAL_FILTERS, v);
+            setFilter(k as keyof typeof INITIAL_REPORTS_FILTERS, v);
             setPage(INITIAL_PAGE);
           }}
           onReset={() => {
@@ -231,12 +228,15 @@ export default function ReportsPage() {
         isDeleting={deleteMutation.isPending}
         onConfirm={() => {
           if (!selected) return;
-          deleteMutation.mutate({ id: selected.id }, {
-            onSuccess: () => {
-              setDeleteOpen(false);
-              setSelected(null);
+          deleteMutation.mutate(
+            { id: selected.id },
+            {
+              onSuccess: () => {
+                setDeleteOpen(false);
+                setSelected(null);
+              }
             }
-          });
+          );
         }}
       />
     </motion.div>

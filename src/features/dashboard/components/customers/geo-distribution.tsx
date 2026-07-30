@@ -1,14 +1,25 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
+
 import { useTranslation } from 'react-i18next';
 import { Users } from 'lucide-react';
 import { SectionCard } from '@shared/components/ui/section-card';
-import { EmptyState } from '../shared/empty-state';
 import { useGetGeoDistribution } from '../../api/get-geo-distribution';
+import { EmptyState } from '@shared/components/ui/dashboard-empty-state';
+import type { MonthYearProps } from '../../types';
+
+/* -------------------------------------------------------------------------- */
+/*                                 Constants                                  */
+/* -------------------------------------------------------------------------- */
 
 const GEO_COLORS = ['#f97316', '#3b82f6', '#a855f7', '#22c55e', '#f59e0b', '#94a3b8'];
 
-type GeoDistributionProps = { month: number; year: number };
+/* -------------------------------------------------------------------------- */
+/*                                 Component                                  */
+/* -------------------------------------------------------------------------- */
 
-export const GeoDistribution = ({ month, year }: GeoDistributionProps) => {
+export const GeoDistribution = ({ month, year }: MonthYearProps) => {
   const { i18n } = useTranslation();
   const { data: res } = useGetGeoDistribution({ queryParamsInput: { month, year } });
   const geoData = res?.data?.items ?? [];

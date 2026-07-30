@@ -1,4 +1,12 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
+
 import { AlertTriangle, Archive } from 'lucide-react';
+
+/* -------------------------------------------------------------------------- */
+/*                                    Types                                   */
+/* -------------------------------------------------------------------------- */
 
 interface StockToggleProps {
   view: 'low' | 'dead';
@@ -8,6 +16,10 @@ interface StockToggleProps {
   lowLabel: string;
   deadLabel: string;
 }
+
+/* -------------------------------------------------------------------------- */
+/*                                 Component                                  */
+/* -------------------------------------------------------------------------- */
 
 export const StockToggle = ({ view, onChange, lowCount, deadCount, lowLabel, deadLabel }: StockToggleProps) => {
   const META = {

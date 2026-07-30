@@ -18,6 +18,10 @@ export const getPopularProductsParamsSchema = z.object({
   limit: z.number().int().positive().default(6),
 });
 
+/* -------------------------------------------------------------------------- */
+/*                                    Types                                   */
+/* -------------------------------------------------------------------------- */
+
 export type GetPopularProductsParams = z.infer<typeof getPopularProductsParamsSchema>;
 
 /* -------------------------------------------------------------------------- */

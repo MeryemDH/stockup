@@ -23,11 +23,19 @@ const booleanQuerypParamSchema = z
 
 const dateQuerypParamSchema = z.coerce.date();
 
+const monthYearQueryParamsSchema = z.object({
+  month: numberQuerypParamSchema
+    .refine((v) => v >= 1 && v <= 12)
+    .default(() => new Date().getMonth() + 1),
+  year: numberQuerypParamSchema.default(() => new Date().getFullYear()),
+});
+
 export {
   searchQueryParamSchema,
   pageQueryParamSchema,
   limitQueryParamSchema,
   numberQuerypParamSchema,
   booleanQuerypParamSchema,
-  dateQuerypParamSchema
+  dateQuerypParamSchema,
+  monthYearQueryParamsSchema
 };

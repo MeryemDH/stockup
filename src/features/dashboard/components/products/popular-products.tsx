@@ -1,14 +1,26 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
+
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Package, Star } from 'lucide-react';
 import { SectionCard } from '@shared/components/ui/section-card';
-import { EmptyState } from '../shared/empty-state';
+import { EmptyState } from '@shared/components/ui/dashboard-empty-state';
 import { formatCurrency } from '@shared/helpers/convert-price-to-currency-fomat';
 import { useGetPopularProducts } from '../../api/get-popular-products';
 import { useIsMobile } from '@shared/hooks/use-is-mobile';
 import type { PopularProductItem } from '../../types';
 
+/* -------------------------------------------------------------------------- */
+/*                                 Constants                                  */
+/* -------------------------------------------------------------------------- */
+
 const ACCENTS = ['#f97316', '#3b82f6', '#a855f7', '#22c55e', '#f59e0b', '#06b6d4'];
+
+/* -------------------------------------------------------------------------- */
+/*                                 Component                                  */
+/* -------------------------------------------------------------------------- */
 
 export const PopularProducts = ({ isCurrentMonth }: { isCurrentMonth: boolean }) => {
   const { i18n } = useTranslation();

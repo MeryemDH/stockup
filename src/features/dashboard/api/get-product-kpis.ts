@@ -7,7 +7,7 @@ import { z } from 'zod';
 
 import { apiClient } from '@lib/api-client';
 import { QueryConfig } from '@lib/react-query';
-import { numberQuerypParamSchema } from '@shared/schemas/query-params.schema';
+import { monthYearQueryParamsSchema } from '@shared/schemas/query-params.schema';
 import { queryKeys } from '@shared/constants/query-keys';
 import type { ProductKpisResponse } from '../types';
 
@@ -15,12 +15,7 @@ import type { ProductKpisResponse } from '../types';
 /*                                   Schemas                                  */
 /* -------------------------------------------------------------------------- */
 
-const now = new Date();
-
-export const getProductKpisQueryParamsSchema = z.object({
-  month: numberQuerypParamSchema.refine((v) => v >= 1 && v <= 12).default(now.getMonth() + 1),
-  year: numberQuerypParamSchema.default(now.getFullYear()),
-});
+export const getProductKpisQueryParamsSchema = monthYearQueryParamsSchema;
 
 /* -------------------------------------------------------------------------- */
 /*                                    Types                                   */

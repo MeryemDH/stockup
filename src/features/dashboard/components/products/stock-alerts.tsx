@@ -1,13 +1,21 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
+
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AlertTriangle, Archive, ChevronDown, Loader2 } from 'lucide-react';
 import { SectionCard } from '@shared/components/ui/section-card';
-import { EmptyState } from '../shared/empty-state';
-import { StockToggle } from './stock-toggle';
+import { EmptyState } from '@shared/components/ui/dashboard-empty-state';
 import { formatDate } from '@shared/helpers/format-date-helper';
 import { useGetStockPanel } from '../../api/get-stock-panel';
 import { useGetDeadStock } from '../../api/get-dead-stock';
 import type { LowStockItem, DeadStockCursorItem } from '../../types';
+import { StockToggle } from '@shared/components/ui/stock-toggle';
+
+/* -------------------------------------------------------------------------- */
+/*                                 Component                                  */
+/* -------------------------------------------------------------------------- */
 
 export const StockAlerts = ({ isCurrentMonth }: { isCurrentMonth: boolean }) => {
   const { i18n } = useTranslation();

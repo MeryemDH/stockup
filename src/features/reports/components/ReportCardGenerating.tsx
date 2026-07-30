@@ -16,12 +16,14 @@ type Props = { report: GeneratingReport };
 export function ReportCardGenerating({ report }: Props) {
   const { i18n } = useTranslation();
 
+  /*************************************HOOKS************************************* */
   const monthName = new Intl.DateTimeFormat(i18n.language, { month: 'long' }).format(
     new Date(report.year, report.month - 1, 1),
   );
   const period = `${monthName.charAt(0).toUpperCase() + monthName.slice(1)} ${report.year}`;
 
   return (
+    /******************************** RENDERING ******************************* */
     <div
       className="glass-card"
       style={{

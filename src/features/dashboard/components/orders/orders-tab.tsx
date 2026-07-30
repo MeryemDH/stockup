@@ -1,16 +1,23 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
+
 import { useTranslation } from 'react-i18next';
 import { ShoppingCart, XCircle, Percent, Clock } from 'lucide-react';
-import { KpiCard } from '../shared/kpi-card';
 import { OrdersTrend } from './orders-trend';
 import { OrdersByStatus } from './orders-by-status';
 import { HourlyChart } from './hourly-chart';
 import { RegionChart } from './region-chart';
 import { useGetOrderKpis } from '../../api/get-order-kpis';
 import { useIsMobile } from '@shared/hooks/use-is-mobile';
+import type { MonthYearProps } from '../../types';
+import { KpiCard } from '@shared/components/ui/dashbord-kpi-card';
 
-type OrdersTabProps = { month: number; year: number };
+/* -------------------------------------------------------------------------- */
+/*                                 Component                                  */
+/* -------------------------------------------------------------------------- */
 
-export const OrdersTab = ({ month, year }: OrdersTabProps) => {
+export const OrdersTab = ({ month, year }: MonthYearProps) => {
   const { i18n } = useTranslation();
   const isMobile = useIsMobile();
 

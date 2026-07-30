@@ -1,10 +1,19 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
+
 import { useTranslation } from 'react-i18next';
 import { Users, CheckCircle2 } from 'lucide-react';
 import { SectionCard } from '@shared/components/ui/section-card';
-import { EmptyState } from '../shared/empty-state';
 import { formatCurrency } from '@shared/helpers/convert-price-to-currency-fomat';
 import { router } from '@shared/provider/RouterProvider';
 import { useGetTopCustomersBySpending } from '../../api/get-top-customers-by-spending';
+import type { MonthYearProps } from '../../types';
+import { EmptyState } from '@shared/components/ui/dashboard-empty-state';
+
+/* -------------------------------------------------------------------------- */
+/*                                 Constants                                  */
+/* -------------------------------------------------------------------------- */
 
 const RANK_MEDALS = [
   { bg: '#fef3c7', color: '#d97706', border: '#fcd34d', avatarGrad: 'linear-gradient(135deg,#fbbf24,#d97706)' },
@@ -12,9 +21,11 @@ const RANK_MEDALS = [
   { bg: '#fff7ed', color: '#b45309', border: '#fed7aa', avatarGrad: 'linear-gradient(135deg,#fed7aa,#b45309)' },
 ];
 
-type TopCustomersProps = { month: number; year: number };
+/* -------------------------------------------------------------------------- */
+/*                                 Component                                  */
+/* -------------------------------------------------------------------------- */
 
-export const TopCustomers = ({ month, year }: TopCustomersProps) => {
+export const TopCustomers = ({ month, year }: MonthYearProps) => {
   const { i18n } = useTranslation();
   const { data: res } = useGetTopCustomersBySpending({ queryParamsInput: { month, year } });
   const customers = res?.data?.items ?? [];

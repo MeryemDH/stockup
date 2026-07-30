@@ -1,7 +1,16 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
+
 import { useInfiniteQuery } from '@tanstack/react-query';
+
 import { apiClient } from '@lib/api-client';
 import { queryKeys } from '@shared/constants/query-keys';
 import { RecentActivityResponse } from '../types';
+
+/* -------------------------------------------------------------------------- */
+/*                                    API                                     */
+/* -------------------------------------------------------------------------- */
 
 export const getRecentActivity = (
   limit: number,
@@ -12,6 +21,10 @@ export const getRecentActivity = (
   apiClient.get('/dashboard/recent-activity', {
     params: { limit, page, ...(month ? { month, year } : {}) },
   });
+
+/* -------------------------------------------------------------------------- */
+/*                                   Hook                                     */
+/* -------------------------------------------------------------------------- */
 
 export const useRecentActivity = (
   limit = 15,
@@ -26,4 +39,3 @@ export const useRecentActivity = (
     getNextPageParam: (last, _, lastPageParam) =>
       last.data.hasNextPage ? (lastPageParam as number) + 1 : undefined,
   });
-

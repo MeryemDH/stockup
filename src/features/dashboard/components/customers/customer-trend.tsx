@@ -1,3 +1,7 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
+
 import { useTranslation } from 'react-i18next';
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid,
@@ -5,19 +9,17 @@ import {
 } from 'recharts';
 import { RefreshCw } from 'lucide-react';
 import { SectionCard } from '@shared/components/ui/section-card';
-import { EmptyState } from '../shared/empty-state';
+
 import { useGetCustomerTrend } from '../../api/get-customer-trend';
-import type { CustomerTrendItem } from '../../types';
+import type { CustomerTrendItem, MonthYearProps } from '../../types';
+import { EmptyState } from '@shared/components/ui/dashboard-empty-state';
+import { CHART_TOOLTIP_STYLE } from '../../constants/chart-styles';
 
-const TOOLTIP_STYLE = {
-  background: 'var(--card)', border: '1px solid var(--border)',
-  borderRadius: 'var(--radius)', fontFamily: 'var(--font)',
-  fontSize: '12px', boxShadow: '0 8px 24px rgba(0,0,0,0.12)', padding: '10px 14px',
-} as const;
+/* -------------------------------------------------------------------------- */
+/*                                 Component                                  */
+/* -------------------------------------------------------------------------- */
 
-type CustomerTrendProps = { month: number; year: number };
-
-export const CustomerTrend = ({ month, year }: CustomerTrendProps) => {
+export const CustomerTrend = ({ month, year }: MonthYearProps) => {
   const { i18n } = useTranslation();
   const { data: res } = useGetCustomerTrend({ queryParamsInput: { month, year } });
   const trend: CustomerTrendItem[] = res?.data?.items ?? [];
@@ -48,7 +50,7 @@ export const CustomerTrend = ({ month, year }: CustomerTrendProps) => {
             <YAxis axisLine={false} tickLine={false} width={24}
               tick={{ fontFamily: 'var(--font)', fontSize: 10, fill: 'var(--muted-foreground)' }} />
             <Tooltip
-              contentStyle={TOOLTIP_STYLE}
+              contentStyle={CHART_TOOLTIP_STYLE}
               itemStyle={{ color: 'var(--foreground)' }}
               labelStyle={{ color: 'var(--muted-foreground)', fontWeight: 600, marginBottom: 4 }}
               cursor={{ stroke: 'var(--border)', strokeWidth: 1, strokeDasharray: '4 2' }}
