@@ -9,7 +9,10 @@ import Groq from 'groq-sdk';
 import { v2 as cloudinary } from 'cloudinary';
 import { Readable } from 'stream';
 import { DatabaseService } from 'src/database/database.service';
-import { DashboardService } from 'src/features/dashboard/dashboard.service';
+import { OverviewDashboardService } from 'src/features/dashboard/overview-dashboard.service';
+import { ProductDashboardService } from 'src/features/dashboard/product-dashboard.service';
+import { OrderDashboardService } from 'src/features/dashboard/order-dashboard.service';
+import { CustomerDashboardService } from 'src/features/dashboard/customer-dashboard.service';
 import { MailService } from 'src/common/modules/mail/mail.service';
 import { AppException } from 'src/common/exceptions/app.exception';
 import { ERRORS } from 'src/utils/constants/error-message.constant';
@@ -32,7 +35,10 @@ export class AnalyticsReportService {
 
   constructor(
     private readonly databaseService: DatabaseService,
-    private readonly dashboardService: DashboardService,
+    private readonly overviewDashboardService: OverviewDashboardService,
+    private readonly productDashboardService: ProductDashboardService,
+    private readonly orderDashboardService: OrderDashboardService,
+    private readonly customerDashboardService: CustomerDashboardService,
     private readonly mailService: MailService,
     private readonly config: ConfigService,
   ) {
@@ -159,30 +165,26 @@ export class AnalyticsReportService {
       stockPanel,
       stockAlerts,
       deadStockList,
-      promoKpis,
-      promoStats,
     ] = await Promise.all([
-      this.dashboardService.getOverviewKpis(month, year),
-      this.dashboardService.getOrderKpis(month, year),
-      this.dashboardService.getOrdersByStatus(month, year),
-      this.dashboardService.getOrdersTrend(month, year),
-      this.dashboardService.getRevenueChart(month, year),
-      this.dashboardService.getOrdersByRegion(month, year),
-      this.dashboardService.getOrdersRushHours(month, year),
-      this.dashboardService.getCustomerKpis(month, year),
-      this.dashboardService.getCustomerTrend(month, year),
-      this.dashboardService.getCustomerGeoDistribution(month, year),
-      this.dashboardService.getTopCustomersBySpending(month, year),
-      this.dashboardService.getInactiveCustomers(month, year),
-      this.dashboardService.getProductKpis(month, year),
-      this.dashboardService.getTopProducts(20, month, year),
-      this.dashboardService.getCategorySales(month, year),
-      this.dashboardService.getStockRotation(month, year),
-      this.dashboardService.getStockPanel(),
-      this.dashboardService.getStockAlerts(),
-      this.dashboardService.getDeadStockList(month, year),
-      this.dashboardService.getPromoKpis(month, year),
-      this.dashboardService.getPromoStats(month, year),
+      this.overviewDashboardService.getOverviewKpis(month, year),
+      this.orderDashboardService.getOrderKpis(month, year),
+      this.orderDashboardService.getOrdersByStatus(month, year),
+      this.orderDashboardService.getOrdersTrend(month, year),
+      this.overviewDashboardService.getRevenueChart(month, year),
+      this.orderDashboardService.getOrdersByRegion(month, year),
+      this.orderDashboardService.getOrdersRushHours(month, year),
+      this.customerDashboardService.getCustomerKpis(month, year),
+      this.customerDashboardService.getCustomerTrend(month, year),
+      this.customerDashboardService.getCustomerGeoDistribution(month, year),
+      this.customerDashboardService.getTopCustomersBySpending(month, year),
+      this.customerDashboardService.getInactiveCustomers(month, year),
+      this.productDashboardService.getProductKpis(month, year),
+      this.productDashboardService.getTopProducts(20, month, year),
+      this.overviewDashboardService.getCategorySales(month, year),
+      this.productDashboardService.getStockRotation(month, year),
+      this.productDashboardService.getStockPanel(),
+      this.productDashboardService.getStockAlerts(),
+      this.productDashboardService.getDeadStockList(month, year),
     ]);
 
     return {
@@ -205,8 +207,6 @@ export class AnalyticsReportService {
       stockPanel,
       stockAlerts,
       deadStockList,
-      promoKpis,
-      promoStats,
     };
   }
 

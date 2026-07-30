@@ -100,12 +100,6 @@ Pour chaque produit en dead stock :
 - Catégories avec faible rotation : causes probables (prix, visibilité, assortiment insuffisant) et correctifs
 - Catégories avec forte rotation mais peu de produits : élargir l'assortiment sur cette catégorie
 
-## 5. Promotions — Analyse & Leçons
-
-### Performance des Promotions ce Mois
-- Quelle promotion a le mieux fonctionné et pourquoi (impact panier, usage)
-- Quelle promotion a sous-performé : raison probable
-- Impact réel des promos sur le CA global
 
 ### Comment Utiliser les Promotions Opérationnellement
 - Clients inactifs : quels produits en stock dormant pourraient être proposés en promotion ciblée pour les réengager

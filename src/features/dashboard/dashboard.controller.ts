@@ -3,6 +3,10 @@
 /* ************************************************************************** */
 import { Controller, Get, Param, Query } from '@nestjs/common';
 import { DashboardService } from './dashboard.service';
+import { OverviewDashboardService } from './overview-dashboard.service';
+import { ProductDashboardService } from './product-dashboard.service';
+import { OrderDashboardService } from './order-dashboard.service';
+import { CustomerDashboardService } from './customer-dashboard.service';
 import { CurrentUser } from 'src/common/decorators/current-user.decorator';
 import { Roles } from 'src/common/decorators/roles.decorator';
 import { ResponseMessage } from 'src/common/decorators/response-message.decorator';
@@ -33,15 +37,19 @@ import { CustomerTrendResponseDto } from './dto/responses/customer-trend.dto';
 import { TopCustomersResponseDto } from './dto/responses/top-customers.dto';
 import { InactiveCustomersResponseDto } from './dto/responses/inactive-customers.dto';
 import { GeoDistributionResponseDto } from './dto/responses/geo-distribution.dto';
-import { PromoKpisDto } from './dto/responses/promo-kpis.dto';
-import { PromoStatsResponseDto } from './dto/responses/promo-stats.dto';
 
 /*-------------------------------------------------------------------------- */
 /*                             Dashboard Controller                          */
 /*-------------------------------------------------------------------------- */
 @Controller(DASHBOARD_ROUTE.BASE)
 export class DashboardController {
-  constructor(private readonly dashboardService: DashboardService) {}
+  constructor(
+    private readonly dashboardService: DashboardService,
+    private readonly overviewDashboardService: OverviewDashboardService,
+    private readonly productDashboardService: ProductDashboardService,
+    private readonly orderDashboardService: OrderDashboardService,
+    private readonly customerDashboardService: CustomerDashboardService,
+  ) {}
 
   /* ── Own profile: recent activity (role-based) ── */
   @Get(DASHBOARD_ROUTE.RECENT_ACTIVITY.path)
@@ -104,7 +112,7 @@ export class DashboardController {
       ? Math.min(Math.max(parseInt(month, 10), 1), 12)
       : now.getMonth() + 1;
     const y = year ? parseInt(year, 10) : now.getFullYear();
-    return this.dashboardService.getCategorySales(m, y);
+    return this.overviewDashboardService.getCategorySales(m, y);
   }
 
   /* ── Overview KPIs: 8 métriques filtrées par mois/année ── */
@@ -121,7 +129,7 @@ export class DashboardController {
       ? Math.min(Math.max(parseInt(month, 10), 1), 12)
       : now.getMonth() + 1;
     const y = year ? parseInt(year, 10) : now.getFullYear();
-    return this.dashboardService.getOverviewKpis(m, y);
+    return this.overviewDashboardService.getOverviewKpis(m, y);
   }
 
   /* ── Product KPIs: low stock, dead stock + growth, avg rotation ── */
@@ -138,7 +146,7 @@ export class DashboardController {
       ? Math.min(Math.max(parseInt(month, 10), 1), 12)
       : now.getMonth() + 1;
     const y = year ? parseInt(year, 10) : now.getFullYear();
-    return this.dashboardService.getProductKpis(m, y);
+    return this.productDashboardService.getProductKpis(m, y);
   }
 
   /* ── Stock rotation: rotation days per active category ── */
@@ -158,7 +166,7 @@ export class DashboardController {
       ? Math.min(Math.max(parseInt(month, 10), 1), 12)
       : now.getMonth() + 1;
     const y = year ? parseInt(year, 10) : now.getFullYear();
-    return this.dashboardService.getStockRotation(m, y);
+    return this.productDashboardService.getStockRotation(m, y);
   }
 
   /* ── Stock panel: low-stock list + dead-stock list for the month ── */
@@ -170,7 +178,7 @@ export class DashboardController {
     type: StockPanelResponseDto,
   })
   getStockPanel(): Promise<StockPanelResponseDto> {
-    return this.dashboardService.getStockPanel();
+    return this.productDashboardService.getStockPanel();
   }
 
   /* ── Revenue chart: daily or weekly revenue for the selected month ── */
@@ -190,7 +198,7 @@ export class DashboardController {
       ? Math.min(Math.max(parseInt(month, 10), 1), 12)
       : now.getMonth() + 1;
     const y = year ? parseInt(year, 10) : now.getFullYear();
-    return this.dashboardService.getRevenueChart(m, y);
+    return this.overviewDashboardService.getRevenueChart(m, y);
   }
 
   /* ── Upcoming events: scheduled notifications + future discounts ── */
@@ -205,7 +213,7 @@ export class DashboardController {
     @Query('month') month?: string,
     @Query('year') year?: string,
   ): Promise<UpcomingEventsResponseDto> {
-    return this.dashboardService.getUpcomingEvents(
+    return this.overviewDashboardService.getUpcomingEvents(
       month ? parseInt(month, 10) : undefined,
       year ? parseInt(year, 10) : undefined,
     );
@@ -224,7 +232,7 @@ export class DashboardController {
     @Query('limit') limit?: string,
   ): Promise<PopularProductsResponseDto> {
     const l = limit ? Math.min(Math.max(parseInt(limit, 10), 1), 50) : 6;
-    return this.dashboardService.getPopularProducts(l, cursor);
+    return this.productDashboardService.getPopularProducts(l, cursor);
   }
 
   /* ── Dead stock: products not sold this month, cursor-paginated by 4 ── */
@@ -238,7 +246,7 @@ export class DashboardController {
   getDeadStock(
     @Query('cursor') cursor?: string,
   ): Promise<DeadStockCursorResponseDto> {
-    return this.dashboardService.getDeadStock(4, cursor);
+    return this.productDashboardService.getDeadStock(4, cursor);
   }
 
   /* ── Top products: top 7 by units sold for the selected month ── */
@@ -258,7 +266,7 @@ export class DashboardController {
       ? Math.min(Math.max(parseInt(month, 10), 1), 12)
       : now.getMonth() + 1;
     const y = year ? parseInt(year, 10) : now.getFullYear();
-    return this.dashboardService.getTopProducts(7, m, y);
+    return this.productDashboardService.getTopProducts(7, m, y);
   }
 
   /* ── Orders trend: daily delivered order count for the selected month ── */
@@ -278,7 +286,7 @@ export class DashboardController {
       ? Math.min(Math.max(parseInt(month, 10), 1), 12)
       : now.getMonth() + 1;
     const y = year ? parseInt(year, 10) : now.getFullYear();
-    return this.dashboardService.getOrdersTrend(m, y);
+    return this.orderDashboardService.getOrdersTrend(m, y);
   }
 
   /* ── Orders by status: count per status for the selected month ── */
@@ -298,7 +306,7 @@ export class DashboardController {
       ? Math.min(Math.max(parseInt(month, 10), 1), 12)
       : now.getMonth() + 1;
     const y = year ? parseInt(year, 10) : now.getFullYear();
-    return this.dashboardService.getOrdersByStatus(m, y);
+    return this.orderDashboardService.getOrdersByStatus(m, y);
   }
 
   /* ── Order KPIs: delivered, cancelled, cancellation rate, avg processing ── */
@@ -315,7 +323,7 @@ export class DashboardController {
       ? Math.min(Math.max(parseInt(month, 10), 1), 12)
       : now.getMonth() + 1;
     const y = year ? parseInt(year, 10) : now.getFullYear();
-    return this.dashboardService.getOrderKpis(m, y);
+    return this.orderDashboardService.getOrderKpis(m, y);
   }
 
   /* ── Orders rush hours: order count per hour of day for the selected month ── */
@@ -335,7 +343,7 @@ export class DashboardController {
       ? Math.min(Math.max(parseInt(month, 10), 1), 12)
       : now.getMonth() + 1;
     const y = year ? parseInt(year, 10) : now.getFullYear();
-    return this.dashboardService.getOrdersRushHours(m, y);
+    return this.orderDashboardService.getOrdersRushHours(m, y);
   }
 
   /* ── Orders by region: delivered orders grouped by city for the month ── */
@@ -355,7 +363,7 @@ export class DashboardController {
       ? Math.min(Math.max(parseInt(month, 10), 1), 12)
       : now.getMonth() + 1;
     const y = year ? parseInt(year, 10) : now.getFullYear();
-    return this.dashboardService.getOrdersByRegion(m, y);
+    return this.orderDashboardService.getOrdersByRegion(m, y);
   }
 
   /* ── Customer KPIs: new, returning, inactive customers for the month ── */
@@ -372,44 +380,7 @@ export class DashboardController {
       ? Math.min(Math.max(parseInt(month, 10), 1), 12)
       : now.getMonth() + 1;
     const y = year ? parseInt(year, 10) : now.getFullYear();
-    return this.dashboardService.getCustomerKpis(m, y);
-  }
-
-  /* ── Promo stats: per-discount usage, revenue, avg basket impact ── */
-  @Get(DASHBOARD_ROUTE.PROMO_STATS.path)
-  @Roles(Role.ADMIN, Role.SUPPORT)
-  @ResponseMessage(DASHBOARD_ROUTE.PROMO_STATS.responseMessage)
-  @SwaggerResponse({
-    ...DASHBOARD_ROUTE.PROMO_STATS,
-    type: PromoStatsResponseDto,
-  })
-  getPromoStats(
-    @Query('month') month: string,
-    @Query('year') year: string,
-  ): Promise<PromoStatsResponseDto> {
-    const now = new Date();
-    const m = month
-      ? Math.min(Math.max(parseInt(month, 10), 1), 12)
-      : now.getMonth() + 1;
-    const y = year ? parseInt(year, 10) : now.getFullYear();
-    return this.dashboardService.getPromoStats(m, y);
-  }
-
-  /* ── Promo KPIs: total usage, revenue from discounted orders, active promos count ── */
-  @Get(DASHBOARD_ROUTE.PROMO_KPIS.path)
-  @Roles(Role.ADMIN, Role.SUPPORT)
-  @ResponseMessage(DASHBOARD_ROUTE.PROMO_KPIS.responseMessage)
-  @SwaggerResponse({ ...DASHBOARD_ROUTE.PROMO_KPIS, type: PromoKpisDto })
-  getPromoKpis(
-    @Query('month') month: string,
-    @Query('year') year: string,
-  ): Promise<PromoKpisDto> {
-    const now = new Date();
-    const m = month
-      ? Math.min(Math.max(parseInt(month, 10), 1), 12)
-      : now.getMonth() + 1;
-    const y = year ? parseInt(year, 10) : now.getFullYear();
-    return this.dashboardService.getPromoKpis(m, y);
+    return this.customerDashboardService.getCustomerKpis(m, y);
   }
 
   /* ── Customer geo distribution: top 5 cities + "Autre" for the rest ── */
@@ -429,7 +400,7 @@ export class DashboardController {
       ? Math.min(Math.max(parseInt(month, 10), 1), 12)
       : now.getMonth() + 1;
     const y = year ? parseInt(year, 10) : now.getFullYear();
-    return this.dashboardService.getCustomerGeoDistribution(m, y);
+    return this.customerDashboardService.getCustomerGeoDistribution(m, y);
   }
 
   /* ── Inactive customers: ordered before month but not during it, top 7 most overdue ── */
@@ -449,7 +420,7 @@ export class DashboardController {
       ? Math.min(Math.max(parseInt(month, 10), 1), 12)
       : now.getMonth() + 1;
     const y = year ? parseInt(year, 10) : now.getFullYear();
-    return this.dashboardService.getInactiveCustomers(m, y);
+    return this.customerDashboardService.getInactiveCustomers(m, y);
   }
 
   /* ── Top 5 customers by DELIVERED order revenue for the selected month ── */
@@ -469,7 +440,7 @@ export class DashboardController {
       ? Math.min(Math.max(parseInt(month, 10), 1), 12)
       : now.getMonth() + 1;
     const y = year ? parseInt(year, 10) : now.getFullYear();
-    return this.dashboardService.getTopCustomersBySpending(m, y);
+    return this.customerDashboardService.getTopCustomersBySpending(m, y);
   }
 
   /* ── Customer trend: daily new + returning customers for the selected month ── */
@@ -489,7 +460,7 @@ export class DashboardController {
       ? Math.min(Math.max(parseInt(month, 10), 1), 12)
       : now.getMonth() + 1;
     const y = year ? parseInt(year, 10) : now.getFullYear();
-    return this.dashboardService.getCustomerTrend(m, y);
+    return this.customerDashboardService.getCustomerTrend(m, y);
   }
 
   /* ── Stock alerts: LOW_STOCK + OUT_OF_STOCK products ── */
@@ -501,6 +472,6 @@ export class DashboardController {
     type: StockAlertsResponseDto,
   })
   getStockAlerts(): Promise<StockAlertsResponseDto> {
-    return this.dashboardService.getStockAlerts();
+    return this.productDashboardService.getStockAlerts();
   }
 }
