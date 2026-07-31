@@ -1,9 +1,4 @@
 import { useTranslation } from 'react-i18next';
-<<<<<<< HEAD
-import { Building2 } from 'lucide-react';
-import { formatDate } from '@shared/helpers/format-date-helper';
-import type { SuggestedProductNode } from '../types';
-=======
 import { Building2, CheckCircle2, Eye } from 'lucide-react';
 import { formatDate } from '@shared/helpers/format-date-helper';
 import { Badge } from '@shared/components/ui/badge';
@@ -14,7 +9,6 @@ import {
 } from '@shared/helpers/show-notification.helper';
 import type { SuggestedProductNode } from '../types';
 import { useUpdateSuggestedProductStatus } from '../api/update-suggested-product-status';
->>>>>>> main
 
 type SuggestionCardProps = {
   suggestion: SuggestedProductNode;
@@ -22,8 +16,6 @@ type SuggestionCardProps = {
 
 export function SuggestionCard({ suggestion }: SuggestionCardProps) {
   const { i18n } = useTranslation();
-<<<<<<< HEAD
-=======
   const { mutate: updateStatus, isPending } = useUpdateSuggestedProductStatus({
     mutationConfig: {
       onSuccess: () =>
@@ -40,7 +32,6 @@ export function SuggestionCard({ suggestion }: SuggestionCardProps) {
   const handleDoneChange = (isDone: boolean) => {
     updateStatus({ suggestionId: suggestion.id, body: { isDone } });
   };
->>>>>>> main
 
   return (
     <div className="glass-card relative overflow-hidden flex flex-col h-full">
@@ -57,8 +48,6 @@ export function SuggestionCard({ suggestion }: SuggestionCardProps) {
               </span>
             </div>
           </div>
-<<<<<<< HEAD
-=======
           <div className="flex flex-wrap justify-end gap-1.5">
             <Badge
               variant="outline"
@@ -85,7 +74,6 @@ export function SuggestionCard({ suggestion }: SuggestionCardProps) {
                 : i18n.t('suggestedProducts.open')}
             </Badge>
           </div>
->>>>>>> main
         </div>
 
         {/* Description */}
@@ -97,8 +85,6 @@ export function SuggestionCard({ suggestion }: SuggestionCardProps) {
 
         <div className="h-px bg-(--border)" />
 
-<<<<<<< HEAD
-=======
         <div className="grid grid-cols-2 gap-2">
           <label className="flex items-center justify-between gap-2 rounded-md border border-(--border) bg-(--background)/40 px-3 py-2">
             <span className="flex items-center gap-1.5 text-[11px] font-medium text-(--foreground)">
@@ -128,7 +114,6 @@ export function SuggestionCard({ suggestion }: SuggestionCardProps) {
           </label>
         </div>
 
->>>>>>> main
         {/* Customer info */}
         <div className="flex items-center gap-2.5">
           <div
