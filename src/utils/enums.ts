@@ -15,3 +15,4 @@ export { OrderStatus } from '@prisma/client';
 export { NotificationType } from '@prisma/client';
 export { DevicePlatform } from '@prisma/client';
 export { CustomNotificationStatus } from '@prisma/client';
+export { HomeBannerTargetType } from '@prisma/client';

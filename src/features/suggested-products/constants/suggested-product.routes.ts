@@ -32,4 +32,18 @@ export const SUGGESTED_PRODUCT_ROUTE = {
     description: SUCCESS_MESSAGES.suggestedProduct.foundAll,
     errors: [ERRORS.auth.authRequired, ERRORS.auth.accessDenied],
   },
+
+  /********************DASHBOARD_UPDATE_STATUS*********************/
+  DASHBOARD_UPDATE_STATUS: {
+    path: 'dashboard/:suggestionId/status',
+    status: HttpStatus.OK,
+    responseMessage: SUCCESS_MESSAGES.suggestedProduct.statusUpdated,
+    description: SUCCESS_MESSAGES.suggestedProduct.statusUpdated,
+    errors: [
+      ERRORS.nest.validation,
+      ERRORS.auth.authRequired,
+      ERRORS.auth.accessDenied,
+      ERRORS.suggestedProduct.notFound,
+    ],
+  },
 };

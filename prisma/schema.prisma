@@ -98,6 +98,13 @@ enum RecommendationJobStatus {
   FAILED
 }
 
+enum HomeBannerTargetType {
+  PRODUCT
+  CATEGORY
+  URL
+  NONE
+}
+
 
 
 /* ************************************************************************ */
@@ -166,6 +173,8 @@ model User {
   deviceTokens          DeviceToken[]
   notifications         Notification[]
   customNotifications   CustomNotification[]
+  homeBannersCreated    HomeBanner[]         @relation("HomeBannerCreatedBy")
+  homeBannersUpdated    HomeBanner[]         @relation("HomeBannerUpdatedBy")
   orderStatusChanges    OrderStatusHistory[]
   suggestedProducts     SuggestedProduct[]
 }
@@ -349,6 +358,32 @@ model ProductImage {
 
   @@index([productId])
   @@index([productId, order])
+}
+
+/* ************************************************************************ */
+/*                           Home Banner Model                              */
+/* ************************************************************************ */
+
+model HomeBanner {
+  id             String               @id @default(cuid())
+  title          String
+  imageUrl       String
+  imagePublicId  String?
+  isActive       Boolean              @default(true)
+  displayOrder   Int                  @default(0)
+  startAt        DateTime?
+  endAt          DateTime?
+  targetType     HomeBannerTargetType @default(NONE)
+  targetValue    String?
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+  createdById    String?
+  updatedById    String?
+  createdBy      User?                @relation("HomeBannerCreatedBy", fields: [createdById], references: [id])
+  updatedBy      User?                @relation("HomeBannerUpdatedBy", fields: [updatedById], references: [id])
+
+  @@index([isActive, displayOrder])
+  @@index([startAt, endAt])
 }
 
 /* ************************************************************************ */
@@ -592,10 +627,15 @@ model SuggestedProduct {
   userId      String
   brand       String
   description String
+  isRead      Boolean                @default(false)
+  readAt      DateTime?
+  isDone      Boolean                @default(false)
+  doneAt      DateTime?
   createdAt   DateTime               @default(now())
   updatedAt   DateTime               @updatedAt
   user        User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  @@index([isRead])
+  @@index([isDone])
 }
-

@@ -32,7 +32,22 @@ export class SuggestedProductCardDto {
   description!: string;
 
   @ApiProperty()
+  isRead!: boolean;
+
+  @ApiPropertyOptional({ nullable: true })
+  readAt?: Date | null;
+
+  @ApiProperty()
+  isDone!: boolean;
+
+  @ApiPropertyOptional({ nullable: true })
+  doneAt?: Date | null;
+
+  @ApiProperty()
   createdAt!: Date;
+
+  @ApiProperty()
+  updatedAt!: Date;
 
   @ApiProperty({ type: SuggestedProductCustomerDto })
   customer!: SuggestedProductCustomerDto;

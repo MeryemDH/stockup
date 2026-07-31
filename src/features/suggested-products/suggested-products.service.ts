@@ -2,7 +2,9 @@
 /*                                Dependencies                                */
 /* ************************************************************************** */
 import { Injectable } from '@nestjs/common';
+import { AppException } from 'src/common/exceptions/app.exception';
 import { DatabaseService } from 'src/database/database.service';
+import { ERRORS } from 'src/utils/constants';
 import { buildPageInfo } from 'src/utils/helpers/build-page-info.helper';
 import {
   SUGGESTED_PRODUCT_DASHBOARD_SELECT,
@@ -11,12 +13,14 @@ import {
 } from './constants/suggested-product.selects';
 import { CreateSuggestedProductDto } from './dto/requests/create-suggested-product.dto';
 import { GetSuggestedProductsDashboardQueryDto } from './dto/requests/get-suggested-products.dto';
+import { UpdateSuggestedProductStatusDto } from './dto/requests/update-suggested-product-status.dto';
 import { CreateSuggestedProductResponseDto } from './dto/responses/create-suggested-product.dto';
 import {
   GetSuggestedProductsDashboardResponseDto,
   SuggestedProductCardDto,
   SuggestedProductCustomerDto,
 } from './dto/responses/get-suggested-products.dto';
+import { UpdateSuggestedProductStatusResponseDto } from './dto/responses/update-suggested-product-status.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                         SuggestedProducts Service                          */
@@ -80,6 +84,53 @@ export class SuggestedProductsService {
     };
   }
 
+  /*****************************updateStatus (dashboard)***************************** */
+  async updateStatus(
+    suggestionId: string,
+    dto: UpdateSuggestedProductStatusDto,
+  ): Promise<UpdateSuggestedProductStatusResponseDto> {
+    if (dto.isRead === undefined && dto.isDone === undefined) {
+      throw new AppException(ERRORS.nest.validation);
+    }
+
+    const existing = await this.databaseService.suggestedProduct.findUnique({
+      where: { id: suggestionId },
+      select: {
+        id: true,
+        isRead: true,
+        readAt: true,
+        isDone: true,
+        doneAt: true,
+      },
+    });
+
+    if (!existing) throw new AppException(ERRORS.suggestedProduct.notFound);
+
+    const now = new Date();
+    const nextIsDone = dto.isDone ?? existing.isDone;
+    const nextIsRead = nextIsDone ? true : (dto.isRead ?? existing.isRead);
+
+    return this.databaseService.suggestedProduct.update({
+      where: { id: suggestionId },
+      data: {
+        isRead: nextIsRead,
+        readAt: nextIsRead ? (existing.readAt ?? now) : null,
+        ...(dto.isDone !== undefined && {
+          isDone: nextIsDone,
+          doneAt: nextIsDone ? (existing.doneAt ?? now) : null,
+        }),
+      },
+      select: {
+        id: true,
+        isRead: true,
+        readAt: true,
+        isDone: true,
+        doneAt: true,
+        updatedAt: true,
+      },
+    });
+  }
+
   /* ─── private helpers ──────────────────────────────────────────────── */
   private formatCard(
     raw: SuggestedProductDashboardPayload,
@@ -95,7 +146,12 @@ export class SuggestedProductsService {
       id: raw.id,
       brand: raw.brand,
       description: raw.description,
+      isRead: raw.isRead,
+      readAt: raw.readAt,
+      isDone: raw.isDone,
+      doneAt: raw.doneAt,
       createdAt: raw.createdAt,
+      updatedAt: raw.updatedAt,
       customer,
     };
   }

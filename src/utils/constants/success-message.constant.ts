@@ -98,6 +98,13 @@ export const SUCCESS_MESSAGES = {
     deleted: 'Custom notification(s) deleted successfully',
     stats: 'Custom notifications stats retrieved successfully',
   },
+  homeBanners: {
+    created: 'Home banner created successfully',
+    foundAll: 'Home banners retrieved successfully',
+    updated: 'Home banner updated successfully',
+    deleted: 'Home banner(s) deleted successfully',
+    validated: 'Home banner payload validated successfully',
+  },
   interaction: {
     created: 'Interaction tracked successfully',
     retrievedAll: 'Interactions retrieved successfully',
@@ -116,6 +123,7 @@ export const SUCCESS_MESSAGES = {
   suggestedProduct: {
     created: 'Product suggestion submitted successfully',
     foundAll: 'Suggested products retrieved successfully',
+    statusUpdated: 'Suggested product status updated successfully',
   },
   calendar: {
     foundAll: 'Calendar events retrieved successfully',

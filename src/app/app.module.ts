@@ -18,8 +18,11 @@ import { CategoryModule } from 'src/features/category/category.module';
 import databaseConfig from 'src/config/database.config';
 import { DatabaseModule } from 'src/database/database.module';
 import { HealthModule } from 'src/health/health.module';
+import { MetricsController } from 'src/metrics/metrics.controller';
 import { TwilioModule } from 'src/common/modules/twilio/twilio.module';
 import { twilioConfig } from 'src/config/twilio.config';
+import { otpConfig } from 'src/config/otp.config';
+import { tunismsConfig } from 'src/config/tunisms.config';
 import { UploadModule } from 'src/common/modules/upload/upload.module';
 import { InternalUsersModule } from 'src/features/internal-users/internal-users.module';
 import { CustomersModule } from 'src/features/customers/customers.module';
@@ -38,6 +41,8 @@ import { CalendarModule } from 'src/features/calendar/calendar.module';
 import { AnalyticsModule } from 'src/features/analytics/analytics.module';
 import { InternalAiModule } from 'src/features/internal-ai/internal-ai.module';
 import { AiModule } from 'src/features/ai/ai.module';
+import { PrometheusModule } from '@willsoto/nestjs-prometheus';
+import { HomeBannersModule } from 'src/features/home-banners/home-banners.module';
 
 /* -------------------------------------------------------------------------- */
 /*                                 App Module                                  */
@@ -57,16 +62,24 @@ import { AiModule } from 'src/features/ai/ai.module';
     ConfigModule.forRoot({
       cache: true,
       isGlobal: true,
-      // In production & staging (K8s), variables are injected via Secrets — no .env file exists.
       ignoreEnvFile: ['production', 'staging'].includes(
         process.env.NODE_ENV || '',
       ),
       envFilePath: `.env.${process.env.NODE_ENV || 'development'}`,
-      load: [databaseConfig, authConfig, twilioConfig],
+      load: [
+        databaseConfig,
+        authConfig,
+        twilioConfig,
+        otpConfig,
+        tunismsConfig,
+      ],
     }),
 
     EventEmitterModule.forRoot({ wildcard: false, delimiter: '.' }),
     ScheduleModule.forRoot(),
+    PrometheusModule.register({
+      controller: MetricsController,
+    }),
     DatabaseModule,
     AuthModule,
     ProductModule,
@@ -91,6 +104,7 @@ import { AiModule } from 'src/features/ai/ai.module';
     AnalyticsModule,
     InternalAiModule,
     AiModule,
+    HomeBannersModule,
   ],
 
   /* ------------------------------------------------------------------------ */

@@ -51,19 +51,20 @@ export class SignUpBodyDto {
   phoneNumber!: string;
 
   @ApiProperty({
-    example: 'P@ssw0rd!',
-    description: 'Password (8–50 chars, uppercase, lowercase, number, special)',
+    example: 'stockup',
+    description: 'Password (6-50 chars)',
   })
   @IsString()
   @IsNotEmpty({ message: VALIDATION_MESSAGES.password.required })
-  @MinLength(8, { message: VALIDATION_MESSAGES.password.minLength })
+  @MinLength(6, { message: VALIDATION_MESSAGES.password.minLength })
   @MaxLength(50, { message: VALIDATION_MESSAGES.password.maxLength })
   @Matches(PASSWORD_REGEX, { message: VALIDATION_MESSAGES.password.weak })
   password!: string;
 
   @ApiProperty({
     example: 'SMS',
-    description: 'Notification channel: SMS or WHATSAPP',
+    description:
+      'Optional legacy field. Mobile OTP is always delivered by SMS.',
     enum: ['SMS', 'WHATSAPP'],
   })
   @IsEnum(NotificationChannel, {

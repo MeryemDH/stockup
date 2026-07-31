@@ -463,6 +463,39 @@ export const ERRORS = {
   },
   /* ── Recommendation (12xxx) ───────────────────────────────────────── */
 
+  homeBanner: {
+    notFound: {
+      code: 17000,
+      message: 'One or more home banners not found',
+      status: HttpStatus.NOT_FOUND,
+    },
+    invalidDates: {
+      code: 17001,
+      message: 'startAt must be before endAt',
+      status: HttpStatus.BAD_REQUEST,
+    },
+    targetValueRequired: {
+      code: 17002,
+      message: 'targetValue is required when a banner target is selected',
+      status: HttpStatus.BAD_REQUEST,
+    },
+    invalidTargetUrl: {
+      code: 17003,
+      message: 'targetValue must be a valid http(s) URL for URL banners',
+      status: HttpStatus.BAD_REQUEST,
+    },
+    productNotFound: {
+      code: 17004,
+      message: 'Banner target product not found',
+      status: HttpStatus.NOT_FOUND,
+    },
+    categoryNotFound: {
+      code: 17005,
+      message: 'Banner target category not found',
+      status: HttpStatus.NOT_FOUND,
+    },
+  },
+
   recommendation: {
     notFound: {
       code: 12000,
