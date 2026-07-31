@@ -83,16 +83,12 @@ type DataTableProps<T> = {
 function resolveCell<T>(
   row: T,
   col: CustomColumn<T>,
-<<<<<<< HEAD
-  actions?: { onView?: (id: string) => void; onEdit?: (id: string) => void; onDelete?: (id: string) => void }
-=======
   actions?: {
     onView?: (id: string) => void;
     onEdit?: (id: string) => void;
     onRepeat?: (id: string) => void;
     onDelete?: (id: string) => void;
   }
->>>>>>> main
 ): React.ReactNode {
   if (col.render) return col.render(row);
 
@@ -258,10 +254,7 @@ function resolveCell<T>(
           status={customNotif.status}
           onView={actions?.onView}
           onEdit={actions?.onEdit}
-<<<<<<< HEAD
-=======
           onRepeat={actions?.onRepeat}
->>>>>>> main
           onDelete={actions?.onDelete}
         />
       );
@@ -384,11 +377,7 @@ export function DataTable<T extends { id: string | number }>({
                 )}
                 {columns.map((col) => (
                   <TableCell key={col.key} className={col.className}>
-<<<<<<< HEAD
-                    {resolveCell(row, col, { onView, onEdit, onDelete })}
-=======
                     {resolveCell(row, col, { onView, onEdit, onRepeat, onDelete })}
->>>>>>> main
                   </TableCell>
                 ))}
               </TableRow>

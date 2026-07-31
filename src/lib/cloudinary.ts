@@ -169,8 +169,6 @@ export async function uploadCategoryIcon(
   return { url: result.url, cloudinaryId: result.cloudinaryId };
 }
 
-<<<<<<< HEAD
-=======
 export async function uploadHomeBannerImage(
   file: File,
   folder = 'home-banners'
@@ -179,7 +177,6 @@ export async function uploadHomeBannerImage(
   return { url: result.url, cloudinaryId: result.cloudinaryId };
 }
 
->>>>>>> main
 export async function uploadProductImages(
   files: File[],
   folder = 'products'
