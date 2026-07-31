@@ -25,8 +25,6 @@ export class RecommendationListener {
   async handleOrderConfirmed(
     payload: RecommendationOrderConfirmedEvent,
   ): Promise<void> {
-    console.log('RECOMMENDATION LISTENER RECEIVED EVENT', payload);
-
     await this.recommendationJobService.enqueueUserRecalculation(
       payload.userId,
     );

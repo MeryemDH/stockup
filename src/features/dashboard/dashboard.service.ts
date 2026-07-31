@@ -4,7 +4,7 @@
 
 import { Injectable } from '@nestjs/common';
 import { DatabaseService } from 'src/database/database.service';
-import { Role, StockStatus } from 'src/utils/enums';
+import { Role } from 'src/utils/enums';
 import {
   ActivityItemDto,
   RecentActivityResponseDto,
@@ -13,10 +13,6 @@ import {
   UserActivityItemDto,
   UserActivityResponseDto,
 } from './dto/responses/user-activity.dto';
-import {
-  StockAlertProductDto,
-  StockAlertsResponseDto,
-} from './dto/responses/stock-alerts.dto';
 
 /* -------------------------------------------------------------------------- */
 /*                              Dashboard Service                              */
@@ -30,13 +26,21 @@ export class DashboardService {
     role: Role,
     limit = 15,
     page = 1,
+    month?: number,
+    year?: number,
   ): Promise<RecentActivityResponseDto> {
     const isAdmin = role === Role.ADMIN;
     const fetchCount = limit * page + 1;
 
+    const dateFilter =
+      month && year
+        ? { gte: new Date(year, month - 1, 1), lt: new Date(year, month, 1) }
+        : undefined;
+
     const [recentOrders, recentCustomers, recentStatusChanges] =
       await Promise.all([
         this.databaseService.order.findMany({
+          where: dateFilter ? { createdAt: dateFilter } : undefined,
           take: fetchCount,
           orderBy: { createdAt: 'desc' },
           select: {
@@ -48,14 +52,21 @@ export class DashboardService {
           },
         }),
         this.databaseService.user.findMany({
-          where: { role: Role.CUSTOMER, deletedAt: null },
+          where: {
+            role: Role.CUSTOMER,
+            deletedAt: null,
+            ...(dateFilter ? { createdAt: dateFilter } : {}),
+          },
           take: fetchCount,
           orderBy: { createdAt: 'desc' },
           select: { id: true, username: true, createdAt: true },
         }),
         isAdmin
           ? this.databaseService.orderStatusHistory.findMany({
-              where: { status: { not: 'PENDING' } },
+              where: {
+                status: { not: 'PENDING' },
+                ...(dateFilter ? { createdAt: dateFilter } : {}),
+              },
               take: fetchCount,
               orderBy: { createdAt: 'desc' },
               select: {
@@ -268,60 +279,5 @@ export class DashboardService {
     const pageItems = sorted.slice(start, start + limit);
 
     return { items: pageItems, hasNextPage: sorted.length > start + limit };
-  }
-
-  /* ======================== getStockAlerts ======================== */
-  async getStockAlerts(): Promise<StockAlertsResponseDto> {
-    const products = await this.databaseService.product.findMany({
-      where: {
-        stockStatus: {
-          in: [
-            StockStatus.LOW_STOCK,
-            StockStatus.OUT_OF_STOCK,
-          ] as StockStatus[],
-        },
-        isActive: true,
-      },
-      orderBy: [{ stockStatus: 'asc' }, { stock: 'asc' }],
-      select: {
-        id: true,
-        stock: true,
-        stockStatus: true,
-        images: { take: 1, select: { url: true } },
-        displayNameKey: {
-          select: { translations: { select: { text: true, language: true } } },
-        },
-      },
-    });
-
-    const mapped: StockAlertProductDto[] = products.map((p) => {
-      const name =
-        p.displayNameKey.translations.find((t) => t.language === 'FR')?.text ??
-        p.displayNameKey.translations.find((t) => t.language === 'EN')?.text ??
-        p.displayNameKey.translations[0]?.text ??
-        '—';
-
-      return {
-        id: p.id,
-        name,
-        stock: p.stock,
-        stockStatus: p.stockStatus as 'LOW_STOCK' | 'OUT_OF_STOCK',
-        imageUrl: p.images[0]?.url ?? null,
-      };
-    });
-
-    const lowStock = mapped.filter(
-      (p) => p.stockStatus === StockStatus.LOW_STOCK,
-    ).length;
-    const outOfStock = mapped.filter(
-      (p) => p.stockStatus === StockStatus.OUT_OF_STOCK,
-    ).length;
-
-    return {
-      totalAlerts: mapped.length,
-      lowStock,
-      outOfStock,
-      products: mapped,
-    };
   }
 }

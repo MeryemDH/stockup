@@ -8,6 +8,7 @@ import { ConfigService } from '@nestjs/config';
 import { buildResetLink, sendMail } from 'src/utils/helpers/mail.helper';
 import { resetPasswordTemplate } from './templates/reset-password.template';
 import { createInternalUserTemplate } from './templates/internal-user.template';
+import { analyticsReportTemplate } from './templates/analytics-report.template';
 
 /*--------------------------------------------------------------------------- */
 /*                               Mail Constants                               */
@@ -101,5 +102,24 @@ export class MailService {
       subject: MAIL_CONSTANTS.CREATE_INTERNAL_USER.SUBJECT,
       html,
     });
+  }
+
+  async sendAnalyticsReportEmail(
+    username: string,
+    email: string,
+    pdfUrl: string,
+    monthName: string,
+    year: number,
+  ): Promise<void> {
+    const subject = `Rapport Analytics ${monthName} ${year} — StockUp`;
+
+    if (!this.isConfigured) {
+      this.logger.debug(`[Mail][SIMULATED] ${subject} → ${email}`);
+      return;
+    }
+
+    const html = analyticsReportTemplate({ username, pdfUrl, monthName, year });
+
+    await sendMail(this.mailerService, { to: email, subject, html });
   }
 }
