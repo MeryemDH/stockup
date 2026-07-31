@@ -28,6 +28,14 @@ jobs:
         run: pnpm run lint
 
       - name: Build frontend
+        env:
+          VITE_ENV: test
+          VITE_NODE_ENV: test
+          VITE_STOCKUP_API_BASE_URL: http://localhost/api/v1
+          VITE_CRYPTO_JS_SECRET: ci-build-placeholder
+          VITE_CLOUDINARY_CLOUD_NAME: ci-build-placeholder
+          VITE_CLOUDINARY_UPLOAD_PRESET: ci-build-placeholder
+          VITE_CLOUDINARY_API_KEY: ci-build-placeholder
         run: pnpm run build
 
       - name: Validate build output

@@ -43,6 +43,8 @@ export function CustomNotificationsPage() {
     useState<CustomNotificationNode | null>(null);
   const [viewingNotif, setViewingNotif] =
     useState<CustomNotificationNode | null>(null);
+  const [repeatingNotif, setRepeatingNotif] =
+    useState<CustomNotificationNode | null>(null);
   const [deletingNotif, setDeletingNotif] =
     useState<CustomNotificationNode | null>(null);
 
@@ -99,6 +101,7 @@ export function CustomNotificationsPage() {
   const handleNew = () => {
     setEditingNotif(null);
     setViewingNotif(null);
+    setRepeatingNotif(null);
     openDrawer('customNotifDrawer-new');
   };
 
@@ -106,6 +109,7 @@ export function CustomNotificationsPage() {
     const record = records.find((r) => r.id === id) ?? null;
     setViewingNotif(record);
     setEditingNotif(null);
+    setRepeatingNotif(null);
     openDrawer(`customNotifDrawer-view-${id}`);
   };
 
@@ -113,7 +117,16 @@ export function CustomNotificationsPage() {
     const record = records.find((r) => r.id === id) ?? null;
     setEditingNotif(record);
     setViewingNotif(null);
+    setRepeatingNotif(null);
     openDrawer(`customNotifDrawer-${id}`);
+  };
+
+  const handleRepeat = (id: string) => {
+    const record = records.find((r) => r.id === id) ?? null;
+    setRepeatingNotif(record);
+    setEditingNotif(null);
+    setViewingNotif(null);
+    openDrawer(`customNotifDrawer-repeat-${id}`);
   };
 
   const handleDelete = (id: string) => {
@@ -220,6 +233,7 @@ export function CustomNotificationsPage() {
               onSelectedRecordsChange={setSelected}
               onView={handleView}
               onEdit={handleEdit}
+              onRepeat={handleRepeat}
               onDelete={handleDelete}
             />
             <PaginationBar
@@ -235,8 +249,9 @@ export function CustomNotificationsPage() {
       </div>
 
       <CustomNotificationDrawer
-        notification={viewingNotif ?? editingNotif}
+        notification={viewingNotif ?? editingNotif ?? repeatingNotif}
         viewMode={!!viewingNotif}
+        repeatMode={!!repeatingNotif}
       />
 
       <DeleteModal

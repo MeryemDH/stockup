@@ -27,9 +27,10 @@ export type UserModalKey =
 // Discounts
 // - deleteDiscount-<id>: confirm deletion for a single discount
 // - deleteDiscounts: confirm deletion for multiple selected discounts
-export type DiscountModalKey =
-  | `deleteDiscount-${string}`
-  | 'deleteDiscounts';
+export type DiscountModalKey = `deleteDiscount-${string}` | 'deleteDiscounts';
+
+export type HomeBannerModalKey =
+  `deleteHomeBanner-${string}` | 'deleteHomeBanners';
 
 export type CustomNotifModalKey =
   | `deleteCustomNotif-${string}`
@@ -42,16 +43,17 @@ export type ModalKey =
   | ProductModalKey
   | UserModalKey
   | DiscountModalKey
-  | CustomNotifModalKey;
+  | CustomNotifModalKey
+  | HomeBannerModalKey;
 export type TModalSlice = {
   modal: ModalKey | null;
   openModal: (key: ModalKey) => void;
   closeModal: () => void;
   isModalOpen: (key: ModalKey) => boolean;
-}
+};
 
 /* -------------------------------------------------------------------------- */
-/*                                   Slice                                    */  
+/*                                   Slice                                    */
 /* -------------------------------------------------------------------------- */
 
 export const createModalSlice: StateCreator<TStore, [], [], TModalSlice> = (

@@ -198,6 +198,7 @@ export const TRANSLATIONS_EN = {
     promos: 'Discounts',
     marketing: 'Marketing',
     customNotifications: 'Custom notifications',
+    homeBanners: 'Home banners',
     suggestedProducts: 'Product suggestions'
   },
   common: {
@@ -567,6 +568,10 @@ export const TRANSLATIONS_EN = {
     shippingInfo: 'Shipping',
     noAddress: 'No address provided',
     noMapsUrl: 'No location available',
+    print: 'Print',
+    printA4: 'Print A4',
+    printThermal: 'Print thermal',
+    unitPrice: 'Unit price',
     thresholds: {
       setting: 'Set Thresholds',
       title: 'Global Min price per order threshold',
@@ -715,6 +720,8 @@ export const TRANSLATIONS_EN = {
     new: 'New notification',
     create: 'Create notification',
     edit: 'Edit notification',
+    repeat: 'Repeat notification',
+    scheduleRepeat: 'Schedule repeat',
     view: 'View notification',
     notification: 'Notification',
     titleField: 'Title',
@@ -760,12 +767,71 @@ export const TRANSLATIONS_EN = {
       totalReach: 'Total reach'
     }
   },
+  homeBanners: {
+    pageTitle: 'Home banners',
+    banner: 'Banner',
+    title: 'Internal title',
+    titlePlaceholder: 'Summer promotion, delivery notice...',
+    image: 'Banner image',
+    imageRequired: 'Please upload a banner image.',
+    new: 'New banner',
+    edit: 'Edit banner',
+    active: 'Active banner',
+    inactive: 'Inactive banner',
+    activeHint:
+      'Only active banners inside their date window appear in the app.',
+    displayOrder: 'Display order',
+    schedule: 'Schedule',
+    startAt: 'Start date',
+    endAt: 'End date',
+    noStart: 'No start date',
+    noEnd: 'No end date',
+    target: 'Tap target',
+    targetType: 'Target type',
+    targetValue: 'Target value',
+    targetPlaceholder: 'Product ID, category ID, or URL',
+    searchPlaceholder: 'Search banners...',
+    allStatuses: 'All statuses',
+    invalidDates: 'Start date must be before end date.',
+    targetValueRequired: 'Enter a target value for the selected target type.',
+    invalidTargetUrl: 'Enter a valid http(s) URL.',
+    uploadFailed: 'Banner image upload failed. Please try again.',
+    uploadErrors: {
+      CLOUDINARY_SIGNATURE_FAILED:
+        'Could not prepare the Cloudinary upload. Please try again.',
+      CLOUDINARY_UPLOAD_FAILED:
+        'Banner image upload failed. Please try again.',
+      CLOUDINARY_INVALID_CLOUD_NAME:
+        'Cloudinary is not configured correctly. Check the dashboard cloud name.',
+      CLOUDINARY_UNEXPECTED_ERROR:
+        'Unexpected image upload error. Please try again.'
+    },
+    saveFailed:
+      'Could not save the banner. Please check the details and try again.',
+    created: 'Banner created',
+    updated: 'Banner updated',
+    deleted: 'Banner deleted',
+    deleteDescription: 'The banner will be permanently deleted.',
+    deleteSelectedDescription: 'Selected banners will be permanently deleted.',
+    targets: {
+      PRODUCT: 'Product',
+      CATEGORY: 'Category',
+      URL: 'URL',
+      NONE: 'None'
+    }
+  },
   suggestedProducts: {
     title: 'Product Suggestions',
     suggestions: 'suggestion(s)',
     searchPlaceholder: 'Search by brand, description or customer…',
     noSuggestions: 'No suggestions yet',
-    noSuggestionsDesc: 'Customer suggestions will appear here'
+    noSuggestionsDesc: 'Customer suggestions will appear here',
+    read: 'Read',
+    unread: 'Unread',
+    done: 'Done',
+    open: 'Open',
+    statusUpdated: 'Suggestion status updated',
+    statusUpdateFailed: 'Unable to update suggestion status'
   },
   datePicker: {
     date: 'Date',

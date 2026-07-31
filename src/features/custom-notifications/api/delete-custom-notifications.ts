@@ -51,6 +51,9 @@ export const useDeleteCustomNotifications = ({
       await queryClient.invalidateQueries({
         queryKey: [queryKeys.customNotifications.getCustomNotifications.key]
       });
+      await queryClient.invalidateQueries({
+        queryKey: [queryKeys.customNotifications.stats.key]
+      });
       onSuccess?.(...args);
     },
     onError: (...args) => onError?.(...args),

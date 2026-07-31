@@ -2,8 +2,9 @@
 /*                                   Dependencies                             */
 /* -------------------------------------------------------------------------- */
 
-import { apiClient } from './api-client';
 import axios from 'axios';
+import { env } from '@configs/env';
+import { apiClient } from './api-client';
 
 /* -------------------------------------------------------------------------- */
 /*                                   Types                                    */
@@ -19,11 +20,43 @@ type CloudinaryErrorResponse = {
   error?: { message: string };
 };
 
+export const CLOUDINARY_UPLOAD_ERROR_CODES = {
+  SIGNATURE_FAILED: 'CLOUDINARY_SIGNATURE_FAILED',
+  UPLOAD_FAILED: 'CLOUDINARY_UPLOAD_FAILED',
+  INVALID_CLOUD_NAME: 'CLOUDINARY_INVALID_CLOUD_NAME',
+  UNEXPECTED: 'CLOUDINARY_UNEXPECTED_ERROR'
+} as const;
+
+export type CloudinaryUploadErrorCode =
+  (typeof CLOUDINARY_UPLOAD_ERROR_CODES)[keyof typeof CLOUDINARY_UPLOAD_ERROR_CODES];
+
+export class CloudinaryUploadError extends Error {
+  readonly code: CloudinaryUploadErrorCode;
+  readonly details?: string;
+
+  constructor(code: CloudinaryUploadErrorCode, details?: string) {
+    super(code);
+    this.name = 'CloudinaryUploadError';
+    this.code = code;
+    this.details = details;
+  }
+}
+
+function getCloudinaryUploadErrorCode(
+  message?: string
+): CloudinaryUploadErrorCode {
+  if (message?.toLowerCase().includes('cloud_name')) {
+    return CLOUDINARY_UPLOAD_ERROR_CODES.INVALID_CLOUD_NAME;
+  }
+
+  return CLOUDINARY_UPLOAD_ERROR_CODES.UPLOAD_FAILED;
+}
+
 /* -------------------------------------------------------------------------- */
 /*                                  Constants                                 */
 /* -------------------------------------------------------------------------- */
 
-const CLOUDINARY_UPLOAD_URL = `https://api.cloudinary.com/v1_1/${import.meta.env.VITE_CLOUDINARY_CLOUD_NAME}/image/upload`;
+const CLOUDINARY_UPLOAD_URL = `https://api.cloudinary.com/v1_1/${env.cloudinary.cloudName}/image/upload`;
 
 /* -------------------------------------------------------------------------- */
 /*                           Get Cloudinary Signature                         */
@@ -49,7 +82,7 @@ async function getSignature(
   try {
     const { data } = await apiClient.get('/upload/signature', {
       params: {
-        upload_preset: import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET,
+        upload_preset: env.cloudinary.uploadPreset,
         folder,
         public_id: publicId
       }
@@ -57,9 +90,12 @@ async function getSignature(
     return data;
   } catch (error) {
     if (axios.isAxiosError(error)) {
-      throw new Error(error.response?.data?.message);
+      throw new CloudinaryUploadError(
+        CLOUDINARY_UPLOAD_ERROR_CODES.SIGNATURE_FAILED,
+        error.response?.data?.message
+      );
     }
-    throw new Error('Erreur inattendue lors de la signature');
+    throw new CloudinaryUploadError(CLOUDINARY_UPLOAD_ERROR_CODES.UNEXPECTED);
   }
 }
 
@@ -86,7 +122,7 @@ async function uploadSingleImage(
   formData.append('file', file);
   formData.append('signature', signature);
   formData.append('timestamp', String(timestamp));
-  formData.append('api_key', import.meta.env.VITE_CLOUDINARY_API_KEY);
+  formData.append('api_key', env.cloudinary.apiKey);
   formData.append('upload_preset', upload_preset);
   formData.append('folder', folder);
   formData.append('public_id', publicId);
@@ -101,9 +137,15 @@ async function uploadSingleImage(
   } catch (error) {
     if (axios.isAxiosError(error)) {
       const cloudinaryError = error.response?.data as CloudinaryErrorResponse;
-      throw new Error(cloudinaryError?.error?.message);
+      throw new CloudinaryUploadError(
+        getCloudinaryUploadErrorCode(cloudinaryError?.error?.message),
+        cloudinaryError?.error?.message
+      );
     }
-    throw new Error(`Erreur inattendue pour: ${file.name}`);
+    throw new CloudinaryUploadError(
+      CLOUDINARY_UPLOAD_ERROR_CODES.UNEXPECTED,
+      file.name
+    );
   }
 }
 
@@ -127,12 +169,23 @@ export async function uploadCategoryIcon(
   return { url: result.url, cloudinaryId: result.cloudinaryId };
 }
 
+<<<<<<< HEAD
+=======
+export async function uploadHomeBannerImage(
+  file: File,
+  folder = 'home-banners'
+): Promise<{ url: string; cloudinaryId: string }> {
+  const result = await uploadSingleImage(file, 0, folder);
+  return { url: result.url, cloudinaryId: result.cloudinaryId };
+}
+
+>>>>>>> main
 export async function uploadProductImages(
   files: File[],
   folder = 'products'
 ): Promise<UploadedImage[]> {
-  if (files.length === 0) throw new Error('Aucun fichier fourni');
-  if (files.length > 5) throw new Error('Maximum 5 images autorisées');
+  if (files.length === 0) throw new Error('CLOUDINARY_NO_FILES_PROVIDED');
+  if (files.length > 5) throw new Error('CLOUDINARY_MAX_FILES_EXCEEDED');
 
   const hashes = await Promise.all(files.map(computeFileHash));
 
@@ -145,7 +198,7 @@ export async function uploadProductImages(
 
   if (dedupedFiles.length !== files.length) {
     console.warn(
-      `[uploadProductImages] ${files.length - dedupedFiles.length} doublon(s) ignoré(s)`
+      `[uploadProductImages] ${files.length - dedupedFiles.length} duplicate file(s) ignored`
     );
   }
 
@@ -158,8 +211,14 @@ export async function uploadProductImages(
   ) as PromiseRejectedResult[];
 
   if (failed.length > 0) {
-    const messages = failed.map((f) => f.reason?.message).join(', ');
-    throw new Error(`${failed.length} image(s) échouée(s): ${messages}`);
+    const messages = failed
+      .map((f) =>
+        f.reason instanceof CloudinaryUploadError
+          ? f.reason.code
+          : f.reason?.message
+      )
+      .join(', ');
+    throw new Error(`CLOUDINARY_BATCH_UPLOAD_FAILED: ${messages}`);
   }
 
   return (results as PromiseFulfilledResult<UploadedImage>[]).map(

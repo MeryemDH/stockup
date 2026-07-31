@@ -52,6 +52,7 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
             VITE_ENV=${{ secrets.VITE_ENV }}
+            VITE_NODE_ENV=staging
             VITE_STOCKUP_API_BASE_URL=https://api.staging.stockup.tn/api/v1
             VITE_CRYPTO_JS_SECRET=${{ secrets.VITE_CRYPTO_JS_SECRET }}
             VITE_CLOUDINARY_CLOUD_NAME=${{ secrets.VITE_CLOUDINARY_CLOUD_NAME }}
@@ -78,6 +79,7 @@ jobs:
           DIGEST="${{ needs.build-and-push.outputs.digest }}"
 
           sed -i "s|ghcr.io/stockup-tn-2026/stockup-frontend@sha256:[a-zA-Z0-9]*|ghcr.io/stockup-tn-2026/stockup-frontend@${DIGEST}|g" kubernetes/staging/frontend.yaml
+
       - name: Commit updated digest
         run: |
           cd infra
@@ -104,44 +106,55 @@ jobs:
             Triggered from frontend CD workflow after successful image build/push.
 
   deploy-production:
-    name: Deploy to Production
+    name: Update production manifests
     runs-on: ubuntu-latest
-    needs: deploy-staging
+    needs: [build-and-push, deploy-staging]
     if: github.event_name == 'workflow_dispatch' && inputs.deploy_to_production == true && github.ref == 'refs/heads/main'
     environment: production
+
+    permissions:
+      contents: write
+      pull-requests: write
+
     steps:
       - name: Verify branch is main
         if: github.ref != 'refs/heads/main'
         run: |
-          echo " Production deployments are only allowed from main branch"
+          echo "❌ Production deployments are only allowed from main branch"
           exit 1
-      - name: Deploy to production VPS
-        uses: appleboy/ssh-action@v1.0.3
+
+      - name: Checkout infra repository
+        uses: actions/checkout@v4
         with:
-          host: ${{ secrets.PROD_VPS_HOST }}
-          username: ${{ secrets.PROD_VPS_USER }}
-          key: ${{ secrets.PROD_VPS_SSH_KEY }}
-          script: |
-            echo " Starting deployment to production..."
-            cd /opt/stockup/infra/environments/prod
-            docker compose pull
-            docker compose up -d --remove-orphans
-            echo " Waiting for containers to be healthy..."
-            sleep 15
-            docker compose ps
-            echo "🔍 Running health checks..."
-            STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://stockup.tn)
-            if [ "$STATUS" = "200" ]; then
-              echo " Frontend healthy! (HTTP $STATUS)"
-            else
-              echo " Frontend health check failed! (HTTP $STATUS)"
-              exit 1
-            fi
-            STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://api.stockup.tn)
-            if [ "$STATUS" = "404" ] || [ "$STATUS" = "200" ]; then
-              echo " Backend healthy! (HTTP $STATUS)"
-            else
-              echo " Backend health check failed! (HTTP $STATUS)"
-              exit 1
-            fi
-            echo " Production deployment complete!"
+          repository: StockUp-tn-2026/stockup-infrastructure
+          token: ${{ secrets.INFRA_REPO_TOKEN }}
+          path: infra
+
+      - name: Update frontend image digest in production
+        run: |
+          cd infra
+          DIGEST="${{ needs.build-and-push.outputs.digest }}"
+          sed -i "s|ghcr.io/stockup-tn-2026/stockup-frontend@sha256:[a-zA-Z0-9]*|ghcr.io/stockup-tn-2026/stockup-frontend@${DIGEST}|g" kubernetes/production/frontend.yaml
+
+      - name: Create Pull Request
+        uses: peter-evans/create-pull-request@v6
+        with:
+          token: ${{ secrets.INFRA_REPO_TOKEN }}
+          path: infra
+          commit-message: "chore: update production frontend image digest"
+          branch: "gitops/frontend-production-digest-update"
+          delete-branch: true
+          title: "chore: update production frontend image digest"
+          body: |
+            ## Production Frontend Deployment
+
+            Promotes frontend image from staging to production.
+
+            **Digest:** `${{ needs.build-and-push.outputs.digest }}`
+            **Triggered by:** @${{ github.actor }}
+            **Branch:** `${{ github.ref_name }}`
+
+            ### Checklist before merge
+            - [ ] Staging validated and healthy
+            - [ ] Fares approval
+            - [ ] ArgoCD manual sync after merge (`stockup-production`)
