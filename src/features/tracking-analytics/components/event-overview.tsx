@@ -25,14 +25,23 @@ export function EventOverview({ date }: { date?: string } = {}) {
   });
 
   useEffect(() => {
+    setAllItems([]);
+    setCursor(undefined);
+    processedCursors.current = new Set();
+  }, [date]);
+
+  useEffect(() => {
     if (!rawData) return;
     const key = cursor ?? '__first__';
     if (processedCursors.current.has(key)) return;
     processedCursors.current.add(key);
-    setAllItems((prev) => [
-      ...prev,
-      ...rawData.data.nodes.map((n) => ({ eventName: n.event_name, total: n.total })),
-    ]);
+    setAllItems((prev) => {
+      const seen = new Set(prev.map((i) => i.eventName));
+      const incoming = rawData.data.nodes
+        .map((n) => ({ eventName: n.event_name, total: n.total }))
+        .filter((n) => !seen.has(n.eventName));
+      return [...prev, ...incoming];
+    });
     setHasMore(rawData.data.pageInfo.hasNextPage);
   }, [rawData, cursor]);
 

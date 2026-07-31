@@ -49,7 +49,7 @@ const statusStyles: Record<
 /*                                Types                                      */
 /* -------------------------------------------------------------------------- */
 
-type StatusBadgeProps ={
+type OrderStatusBadgeProps ={
   status: OrderStatus;
   className?: string;
 }
@@ -57,7 +57,7 @@ type StatusBadgeProps ={
 /* -------------------------------------------------------------------------- */
 /*                                  Component                                 */
 /* -------------------------------------------------------------------------- */
-export function OrderStatusBadge({ status, className }: StatusBadgeProps) {
+export function OrderStatusBadge({ status, className }: OrderStatusBadgeProps) {
   const { i18n } = useTranslation();
   const s = statusStyles[status] || statusStyles[OrderStatus.PENDING];
 /********************************* RENDERING ******************************* */

@@ -66,7 +66,73 @@ export const queryKeys = {
   dashboard: {
     recentActivity: {
       key: 'dashboard-recent-activity'
-    }
+    },
+    overviewKpis: {
+      key: 'dashboard-overview-kpis'
+    },
+    categorySales: {
+      key: 'dashboard-category-sales'
+    },
+    upcomingEvents: {
+      key: 'dashboard-upcoming-events'
+    },
+    revenueChart: {
+      key: 'dashboard-revenue-chart'
+    },
+    productKpis: {
+      key: 'dashboard-product-kpis'
+    },
+    stockRotation: {
+      key: 'dashboard-stock-rotation'
+    },
+    stockPanel: {
+      key: 'dashboard-stock-panel'
+    },
+    popularProducts: {
+      key: 'dashboard-popular-products'
+    },
+    topProducts: {
+      key: 'dashboard-top-products'
+    },
+    deadStock: {
+      key: 'dashboard-dead-stock'
+    },
+    orderKpis: {
+      key: 'dashboard-order-kpis'
+    },
+    ordersByStatus: {
+      key: 'dashboard-orders-by-status'
+    },
+    ordersTrend: {
+      key: 'dashboard-orders-trend'
+    },
+    ordersByRegion: {
+      key: 'dashboard-orders-by-region'
+    },
+    ordersRushHours: {
+      key: 'dashboard-orders-rush-hours'
+    },
+    customerKpis: {
+      key: 'dashboard-customer-kpis'
+    },
+    customerTrend: {
+      key: 'dashboard-customer-trend'
+    },
+    topCustomers: {
+      key: 'dashboard-top-customers'
+    },
+    inactiveCustomers: {
+      key: 'dashboard-inactive-customers'
+    },
+    geoDistribution: {
+      key: 'dashboard-geo-distribution'
+    },
+    promoKpis: {
+      key: 'dashboard-promo-kpis'
+    },
+    promoStats: {
+      key: 'dashboard-promo-stats'
+    },
   },
   settings: {
     getSettings: {
@@ -103,6 +169,10 @@ export const queryKeys = {
     getCalendarEvents: {
       key: 'calendar-events'
     }
+  },
+  reports: {
+    getReports: { key: 'reports' },
+    getGenerating: { key: 'reports-generating' },
   },
   analytics: {
     summary: { key: 'analytics-summary' },

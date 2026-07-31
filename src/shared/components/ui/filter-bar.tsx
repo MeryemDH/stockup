@@ -91,7 +91,7 @@ export function FilterBar({
               <SelectTrigger className="w-40 h-9 text-sm border-(--border) ">
                 <SelectValue placeholder={f.label} />
               </SelectTrigger>
-              <SelectContent className="bg-(--card) border-(--border)">
+              <SelectContent className="bg-(--background) border-(--border)">
                 <SelectItem value="all">{f.label}</SelectItem>
                 {f.options?.map((opt) => (
                   <SelectItem key={opt.value} value={opt.value}>

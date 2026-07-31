@@ -4,6 +4,13 @@ import { env } from '@configs/env';
 import { apiClient } from '@lib/api-client';
 import { useStore } from '@shared/store';
 import { queryKeys } from '@shared/constants/query-keys';
+import { User } from '@shared/types/user';
+
+type RefreshTokensResponse = {
+  success: boolean;
+  statusCode: number;
+  data: { accessToken: string; user: User };
+};
 
 const RECONNECT_DELAY_MS = 5_000;
 
@@ -56,8 +63,21 @@ export function useNotificationStream() {
 
         if (!response.ok || !response.body) {
           if (response.status === 401) {
-            // Token expired — trigger refresh via interceptor, then reconnect
-            try { await apiClient.get('/notifications/unread-count'); } catch { /* ignore */ }
+            // Access token expired — refresh directly so the reconnect uses a
+            // fresh token without generating a spurious 401 on another endpoint.
+            try {
+              const refreshed = (await apiClient.post(
+                '/auth/refresh-tokens',
+                {}
+              )) as RefreshTokensResponse;
+              await useStore
+                .getState()
+                .signIn({ accessToken: refreshed.data.accessToken, data: refreshed.data.user });
+            } catch {
+              // Refresh token also expired — the response interceptor will
+              // call signOut() and redirect; we just stop reconnecting.
+              return;
+            }
           }
           if (active) setTimeout(connect, RECONNECT_DELAY_MS);
           return;
@@ -79,7 +99,7 @@ export function useNotificationStream() {
           buffer = lines.pop() ?? '';
 
           for (const line of lines) {
-            if (line.startsWith('data:')) {
+            if (line.startsWith('data:') && !line.includes('"ping"')) {
               invalidate();
             }
           }
