@@ -1,0 +1,165 @@
+/* -------------------------------------------------------------------------- */
+/*                                 Error Codes                                */
+/* -------------------------------------------------------------------------- */
+
+import { HttpStatus } from '@nestjs/common';
+
+export interface Error {
+  readonly code: number;
+  readonly message: string;
+  readonly status: HttpStatus;
+}
+
+export const ERRORS = {
+  /* ── nest (1xxx) ────────────────────────────────────────────────── */
+  nest: {
+    notFound: {
+      code: 1000,
+      message: 'Route not found',
+      status: HttpStatus.NOT_FOUND,
+    },
+    unauthorized: {
+      code: 1001,
+      message: 'Unauthorized',
+      status: HttpStatus.UNAUTHORIZED,
+    },
+    accessDenied: {
+      code: 1002,
+      message: 'Access denied permissions required',
+      status: HttpStatus.FORBIDDEN,
+    },
+    validation: {
+      code: 1003,
+      message: 'Validation error',
+      status: HttpStatus.BAD_REQUEST,
+    },
+    unexpectedError: {
+      code: 1004,
+      message: 'An unexpected error occurred. Please try again later',
+      status: HttpStatus.INTERNAL_SERVER_ERROR,
+    },
+  },
+
+  /* ── auth (2xxx) ────────────────────────────────────────────────── */
+  auth: {
+    wrongCredentials: {
+      code: 2000,
+      message: 'Wrong credentials',
+      status: HttpStatus.UNAUTHORIZED,
+    },
+    invalidCredentials: {
+      code: 2001,
+      message: 'Invalid credentials',
+      status: HttpStatus.UNAUTHORIZED,
+    },
+    authRequired: {
+      code: 2002,
+      message: 'Authorization is required',
+      status: HttpStatus.UNAUTHORIZED,
+    },
+    authWrongFormat: {
+      code: 2003,
+      message: 'Authorization must be of format Bearer <token>',
+      status: HttpStatus.UNAUTHORIZED,
+    },
+    emailIsAlreadyUsed: {
+      code: 2004,
+      message: 'Email is already used',
+      status: HttpStatus.CONFLICT,
+    },
+    missingRefreshToken: {
+      code: 2005,
+      message: 'Missing refresh token',
+      status: HttpStatus.UNAUTHORIZED,
+    },
+    invalidRefreshToken: {
+      code: 2006,
+      message: 'Invalid refresh token',
+      status: HttpStatus.UNAUTHORIZED,
+    },
+    accessDenied: {
+      code: 2007,
+      message: 'Access denied permissions required',
+      status: HttpStatus.FORBIDDEN,
+    },
+    emailIsAlreadyVerified: {
+      code: 2008,
+      message: 'Email is already verified',
+      status: HttpStatus.CONFLICT,
+    },
+    resetPasswordTokenIsNotExpired: {
+      code: 2009,
+      message: "Reset password token hasn't expired yet",
+      status: HttpStatus.BAD_REQUEST,
+    },
+    invalidResetPasswordToken: {
+      code: 2010,
+      message: 'Invalid reset password token',
+      status: HttpStatus.BAD_REQUEST,
+    },
+    resetPasswordTokenIsExpired: {
+      code: 2011,
+      message: 'Reset password token has expired',
+      status: HttpStatus.BAD_REQUEST,
+    },
+
+    InvalidresetCredentials: {
+      status: HttpStatus.BAD_REQUEST,
+      code: 2012,
+      message: 'Invalid reset credentials',
+    },
+
+    samePassword: {
+      code: 2013,
+      message: 'New password must be different from old password',
+      status: HttpStatus.BAD_REQUEST,
+    },
+    phoneNumberIsAlreadyUsed: {
+      code: 2014,
+      message: 'Phone number is already used',
+      status: HttpStatus.CONFLICT,
+    },
+    invalidResetCredentials: {
+      code: 2015,
+      message: 'Invalid reset credentials',
+      status: HttpStatus.BAD_REQUEST,
+    },
+    accountInactive: {
+      code: 2016,
+      message: 'Account is inactive .',
+      status: HttpStatus.FORBIDDEN,
+    },
+    invalidTokenPayload: {
+      code: 2017,
+      message: 'Invalid token payload',
+      status: HttpStatus.UNAUTHORIZED,
+    },
+    accessTokenExpired: {
+      code: 2018,
+      message: 'Access token has expired',
+      status: HttpStatus.UNAUTHORIZED,
+    },
+  },
+  /* ── user (3xxx) ────────────────────────────────────────────────── */
+  user: {
+    userNotFound: {
+      code: 3000,
+      message: 'User not found',
+      status: HttpStatus.NOT_FOUND,
+    },
+  },
+    /* ── Category (4xxx) ────────────────────────────────────────────────── */
+
+  category: {
+  categoryNotFound: {
+    code: 4000,
+    message: 'Category not found',
+    status: HttpStatus.NOT_FOUND,
+  },
+  categoryNameAlreadyUsed: {
+    code: 4001,
+    message: 'Category name is already used',
+    status: HttpStatus.CONFLICT,
+  },
+},
+} as const satisfies Record<string, Record<string, Error>>;
