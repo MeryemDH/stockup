@@ -1,0 +1,146 @@
+name: Frontend CD
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      deploy_to_production:
+        description: 'Deploy to production?'
+        required: true
+        type: boolean
+        default: false
+
+jobs:
+  build-and-push:
+    name: Build and Push Docker Image
+    runs-on: ubuntu-latest
+
+    outputs:
+      digest: ${{ steps.build_push.outputs.digest }}
+
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/stockup-tn-2026/stockup-frontend
+          tags: |
+            type=raw,value=latest
+            type=sha,prefix=main-
+
+      - name: Build and push Docker image
+        id: build_push
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            VITE_ENV=${{ secrets.VITE_ENV }}
+            VITE_CRYPTO_JS_SECRET=${{ secrets.VITE_CRYPTO_JS_SECRET }}
+
+  deploy-staging:
+    name: Update staging manifests
+    runs-on: ubuntu-latest
+    needs: build-and-push
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: Checkout infra repository
+        uses: actions/checkout@v4
+        with:
+          repository: StockUp-tn-2026/stockup-infrastructure
+          token: ${{ secrets.INFRA_REPO_TOKEN }}
+          path: infra
+
+      - name: Update frontend image digest
+        run: |
+          cd infra
+
+          DIGEST="${{ needs.build-and-push.outputs.digest }}"
+
+          sed -i "s|ghcr.io/stockup-tn-2026/stockup-frontend@sha256:[a-zA-Z0-9]*|ghcr.io/stockup-tn-2026/stockup-frontend@${DIGEST}|g" kubernetes/staging/frontend.yaml
+      - name: Commit updated digest
+        run: |
+          cd infra
+
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+
+          git add kubernetes/staging/frontend.yaml
+
+          git commit -m "Update staging frontend image digest" || echo "No changes to commit"
+
+      - name: Create Pull Request
+        uses: peter-evans/create-pull-request@v6
+        with:
+          token: ${{ secrets.INFRA_REPO_TOKEN }}
+          path: infra
+          commit-message: "Update staging frontend image digest"
+          branch: "gitops/frontend-digest-update"
+          delete-branch: true
+          title: "Update staging frontend image digest"
+          body: |
+            Automated GitOps digest update for staging frontend deployment.
+
+            Triggered from frontend CD workflow after successful image build/push.
+
+  deploy-production:
+    name: Deploy to Production
+    runs-on: ubuntu-latest
+    needs: deploy-staging
+    if: github.event_name == 'workflow_dispatch' && inputs.deploy_to_production == true && github.ref == 'refs/heads/main'
+    environment: production
+    steps:
+      - name: Verify branch is main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo " Production deployments are only allowed from main branch"
+          exit 1
+      - name: Deploy to production VPS
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.PROD_VPS_HOST }}
+          username: ${{ secrets.PROD_VPS_USER }}
+          key: ${{ secrets.PROD_VPS_SSH_KEY }}
+          script: |
+            echo " Starting deployment to production..."
+            cd /opt/stockup/infra/environments/prod
+            docker compose pull
+            docker compose up -d --remove-orphans
+            echo " Waiting for containers to be healthy..."
+            sleep 15
+            docker compose ps
+            echo "🔍 Running health checks..."
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://stockup.tn)
+            if [ "$STATUS" = "200" ]; then
+              echo " Frontend healthy! (HTTP $STATUS)"
+            else
+              echo " Frontend health check failed! (HTTP $STATUS)"
+              exit 1
+            fi
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" https://api.stockup.tn)
+            if [ "$STATUS" = "404" ] || [ "$STATUS" = "200" ]; then
+              echo " Backend healthy! (HTTP $STATUS)"
+            else
+              echo " Backend health check failed! (HTTP $STATUS)"
+              exit 1
+            fi
+            echo " Production deployment complete!"
