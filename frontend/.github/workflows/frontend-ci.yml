@@ -1,0 +1,48 @@
+name: Frontend CI
+
+on:
+  push:
+    branches: [ main, develop, feat/*, fix/* ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  ci:
+    name: Install, Lint and Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install pnpm
+        run: npm install -g pnpm@9
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Run lint
+        run: pnpm run lint
+
+      - name: Build frontend
+        env:
+          VITE_ENV: test
+          VITE_NODE_ENV: test
+          VITE_STOCKUP_API_BASE_URL: http://localhost/api/v1
+          VITE_CRYPTO_JS_SECRET: ci-build-placeholder
+          VITE_CLOUDINARY_CLOUD_NAME: ci-build-placeholder
+          VITE_CLOUDINARY_UPLOAD_PRESET: ci-build-placeholder
+          VITE_CLOUDINARY_API_KEY: ci-build-placeholder
+        run: pnpm run build
+
+      - name: Validate build output
+        run: |
+          if [ -d "dist" ]; then
+            echo "Build successful"
+          else
+            echo "Build failed"
+            exit 1
+          fi
