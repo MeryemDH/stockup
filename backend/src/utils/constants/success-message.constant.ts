@@ -1,0 +1,52 @@
+/* -------------------------------------------------------------------------- */
+/*                                 SUCCESS MESSAGES                           */
+/* -------------------------------------------------------------------------- */
+export const SUCCESS_MESSAGES = {
+  auth: {
+    accountCreated: 'Account created successfully',
+    signIn: 'Signed in successfully',
+    tokensRefreshed: 'Tokens refreshed successfully',
+    signOut: 'Signed out successfully',
+    getMe: 'Profile retrieved successfully',
+    forgotPassword: 'Password reset email sent successfully',
+    mobileForgotPassword: 'Password reset pin sent successfully',
+    resetPassword: 'Your password has been reset successfully. Please log in.',
+    pinVerified: 'PIN verified successfully',
+    pinResent: 'Verification PIN resent successfully',
+    profileCompleted: 'Profile completed successfully',
+  },
+  product: {
+    created: 'Product created successfully',
+    updated: 'Product updated successfully',
+    deleted: 'Products deleted successfully',
+    found: 'Product retrieved successfully',
+    foundAll: 'Products retrieved successfully',
+  },
+
+  category: {
+    created: 'Category created successfully',
+    retrieved: 'Category retrieved successfully',
+    retrievedAll: 'Categories retrieved successfully',
+    updated: 'Category updated successfully',
+    deleted: 'Category deleted successfully',
+  },
+
+  internalUsers: {
+    created: 'Internal user created successfully',
+    updated: 'Internal user updated successfully',
+    deleted: 'Internal users deleted successfully',
+    foundAll: 'Internal users retrieved successfully',
+    found: 'Internal user retrieved successfully',
+    credentialsUpdated: 'Internal user credentials updated successfully',
+  },
+  customers: {
+    foundAll: 'Customers retrieved successfully',
+    found: 'Customer retrieved successfully',
+  },
+  promotion: {
+    created: 'Promotion created successfully',
+    findAll: 'Promotions retrieved successfully',
+    updated: 'Promotion updated successfully',
+    deleted: 'Promotion(s) deleted successfully',
+  },
+};
