@@ -1,0 +1,292 @@
+/* -------------------------------------------------------------------------- */
+/*                                Dependencies                                */
+/* -------------------------------------------------------------------------- */
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow
+} from '../table';
+import { Switch } from '../switch';
+import { Badge } from '../badge';
+import { StockBadge } from '../stock-badge';
+import { ColumnType } from '@shared/types/datatable';
+import { formatCurrency } from '@shared/helpers/convert-price-to-currency-fomat';
+import { ProductNode } from '@features/products/types';
+import fallback from '@assets/fallback.svg';
+import { getLocalizedText } from '@shared/helpers/translate-to-local-language';
+import i18n from '@i18n/index';
+import { Image } from '../image';
+import { cn } from '@lib/utils';
+import { Checkbox } from '../checkbox';
+import { CellProductsActions } from './components/CellProductActions';
+import { AdminUserNode } from '@features/internal-users/types';
+import { CellRoleBadge } from './components/CellRoleBadge';
+import { CellUsername } from './components/CellUsername';
+import { CellInternalUserStatusSwitch } from './components/CellInternalUserStatusSwitch';
+import { CellInternalUserActions } from './components/CellAdminUsersActions';
+import { CellCustomerAvatar } from './components/CellCustomerAvatar';
+import { CustomerNode } from '@features/customers/types';
+import { CellCustomerActions } from './components/CellCustomerActions';
+import { CellCustomerVerifiedBadge } from './components/CellCustomerVerifiedBadge';
+import { CellLegalStatusBadge } from './components/CellLegalStatus';
+import { UserLegalVerificationStatus } from '@shared/types/enum';
+
+/* -------------------------------------------------------------------------- */
+/*                                Types                                */
+/* -------------------------------------------------------------------------- */
+
+export type CustomColumn<T> = {
+  key: string;
+  title: string;
+  type?: ColumnType;
+  className?: string;
+  render?: (row: T) => React.ReactNode;
+};
+type DataTableProps<T> = {
+  columns: CustomColumn<T>[];
+  data: T[];
+  emptyState?: React.ReactNode;
+  containerClassName?: string;
+  containerStyle?: React.CSSProperties;
+  viewportHeightOffset?: number;
+  selectedRecords?: T[];
+  onSelectedRecordsChange?: (records: T[]) => void;
+  onEdit?: (id: string) => void;
+  onDelete?: (id: string) => void;
+  onRowClick?: (row: T) => void;
+};
+
+/* -------------------------------------------------------------------------- */
+/*                                components                                 */
+/* -------------------------------------------------------------------------- */
+
+function resolveCell<T>(
+  row: T,
+  col: CustomColumn<T>,
+  actions?: { onEdit?: (id: string) => void; onDelete?: (id: string) => void }
+): React.ReactNode {
+  if (col.render) return col.render(row);
+
+  const product = row as ProductNode;
+  const adminUsers = row as AdminUserNode;
+  const customer = row as CustomerNode;
+
+  switch (col.type as ColumnType) {
+    case 'ProductImage':
+      return (
+        <Image
+          src={product.images?.[0]?.url}
+          fallbackSrc={fallback}
+          alt={getLocalizedText({
+            text: product.productDisplayName,
+            language: i18n.language
+          })}
+          className="h-20 w-20 rounded-lg object-cover"
+          loading="lazy"
+          decoding="async"
+        />
+      );
+
+    case 'CategoryBadges':
+      return (
+        <div className="flex gap-1 flex-wrap">
+          {product.categories.map((c) => (
+            <Badge key={c.id} variant="outline" className="text-xs">
+              {getLocalizedText({
+                text: c.categoryDisplayName,
+                language: i18n.language
+              })}
+            </Badge>
+          ))}
+        </div>
+      );
+
+    case 'CurrencyCell':
+      return <span className="font-bold">{formatCurrency(product.price)}</span>;
+
+    case 'StockBadge':
+      return (
+        <StockBadge stock={product.stock} stockStatus={product.stockStatus} />
+      );
+
+    case 'StatusSwitch':
+      return <Switch checked={product.isActive} />;
+
+    case 'ProductActions':
+      return (
+        <CellProductsActions
+          product={product.id}
+          onEdit={actions?.onEdit}
+          onDelete={actions?.onDelete}
+        />
+      );
+
+    case 'RoleBadge':
+      return <CellRoleBadge user={adminUsers.role} />;
+    case 'username':
+      return <CellUsername username={adminUsers.username} />;
+    case 'AdminUserActions':
+      return (
+        <CellInternalUserActions
+          adminUser={adminUsers.id}
+          onEdit={actions?.onEdit}
+          onDelete={actions?.onDelete}
+        />
+      );
+    case 'switchAdminUserStatus':
+      return (
+        <CellInternalUserStatusSwitch
+          accountStatus={adminUsers.accountStatus}
+        />
+      );
+
+    case 'CustomerAvatar':
+      return <CellCustomerAvatar customer={customer} />;
+
+    case 'CustomerVerifiedBadge':
+      return (
+        <CellCustomerVerifiedBadge isVerified={customer.isVerified ?? false} />
+      );
+
+    case 'CustomerActions':
+      return (
+        <CellCustomerActions customer={customer} onEdit={actions?.onEdit} />
+      );
+    case 'CellLegalStatusBadge':
+      return (
+        <CellLegalStatusBadge
+          status={customer.profile?.legalVerificationStatus ?? UserLegalVerificationStatus.PENDING}
+        />
+      );
+
+    default:
+      return null;
+  }
+}
+
+export function DataTable<T extends { id: string | number }>({
+  columns,
+  data,
+  containerClassName,
+  containerStyle,
+  viewportHeightOffset,
+
+  onEdit,
+  onDelete,
+  onRowClick,
+  emptyState,
+  selectedRecords = [],
+  onSelectedRecordsChange
+}: DataTableProps<T>) {
+  const isSelectable = !!onSelectedRecordsChange;
+
+  const isAllSelected =
+    data.length > 0 && selectedRecords.length === data.length;
+  const isIndeterminate =
+    selectedRecords.length > 0 && selectedRecords.length < data.length;
+
+  const toggleAll = () => {
+    if (isAllSelected) onSelectedRecordsChange?.([]);
+    else onSelectedRecordsChange?.(data);
+  };
+
+  const toggleRow = (row: T) => {
+    const isSelected = selectedRecords.some((r) => r.id === row.id);
+    if (isSelected)
+      onSelectedRecordsChange?.(selectedRecords.filter((r) => r.id !== row.id));
+    else onSelectedRecordsChange?.([...selectedRecords, row]);
+  };
+
+  const computedContainerStyle =
+    viewportHeightOffset != null
+      ? { height: `calc(100dvh - ${viewportHeightOffset}px)` }
+      : undefined;
+
+  return (
+    <Table
+      containerClassName={containerClassName}
+      containerStyle={{ ...computedContainerStyle, ...containerStyle }}
+    >
+      <TableHeader>
+        <TableRow>
+          {isSelectable && (
+            <TableHead className="w-10">
+              <Checkbox
+                checked={isAllSelected}
+                ref={(el) => {
+                  if (el)
+                    (el as HTMLButtonElement).dataset.state = isIndeterminate
+                      ? 'indeterminate'
+                      : isAllSelected
+                        ? 'checked'
+                        : 'unchecked';
+                }}
+                onCheckedChange={toggleAll}
+                aria-label="Select all"
+              />
+            </TableHead>
+          )}
+          {columns.map((col) => (
+            <TableHead
+              key={col.key}
+              className={cn('text-(--foreground)', col.className)}
+            >
+              {col.title}
+            </TableHead>
+          ))}
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {data.length === 0 ? (
+          <TableRow>
+            <TableCell
+              colSpan={columns.length + (isSelectable ? 1 : 0)}
+              className="h-48 text-center"
+            >
+              {emptyState ?? (
+                <span className="text-(--muted-foreground) text-sm">
+                  No data available
+                </span>
+              )}
+            </TableCell>
+          </TableRow>
+        ) : (
+          data.map((row) => {
+            const isSelected = selectedRecords.some((r) => r.id === row.id);
+            return (
+              <TableRow
+                key={row.id}
+                className={cn(
+                  'border-(--border) hover:bg-(--muted)/30',
+                  onRowClick && 'cursor-pointer'
+                )}
+                onClick={() => onRowClick?.(row)}
+              >
+                {isSelectable && (
+                  <TableCell
+                    className="w-10"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <Checkbox
+                      checked={isSelected}
+                      onCheckedChange={() => toggleRow(row)}
+                      aria-label="Select row"
+                    />
+                  </TableCell>
+                )}
+                {columns.map((col) => (
+                  <TableCell key={col.key} className={col.className}>
+                    {resolveCell(row, col, { onEdit, onDelete })}
+                  </TableCell>
+                ))}
+              </TableRow>
+            );
+          })
+        )}
+      </TableBody>
+    </Table>
+  );
+}
