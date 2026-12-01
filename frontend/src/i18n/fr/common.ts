@@ -1,0 +1,502 @@
+/* -------------------------------------------------------------------------- */
+/*                             TRANSLATIONS_FR                                */
+/* -------------------------------------------------------------------------- */
+export const TRANSLATIONS_FR = {
+  global: {
+    google: 'Google',
+    resetSort: 'Réinitialiser le tri',
+    showHideColumns: 'Afficher / Masquer les colonnes',
+    openWebsiteLink: 'Ouvrir le lien du site web',
+    copyUrlWebsite: 'Copier l’URL du site web',
+    noAssetsForEvent: 'Aucune ressource pour cet événement',
+    assets: 'Ressources'
+  },
+  errors: {
+    errorTitle: 'Erreur',
+    successTitle: 'Succès',
+    genericError: 'Une erreur s’est produite',
+    backHome: 'Retour au tableau de bord',
+    somethingWentWrong:
+      'Quelque chose s’est mal passé. Veuillez réessayer plus tard.',
+    refresh: 'Rafraîchir',
+    loading: 'Chargement',
+    loadingDescription:
+      'Veuillez patienter pendant que nous chargeons le contenu.',
+    nest: {
+      notFound: 'Route non trouvée',
+      pageNotFound: 'Page non trouvée',
+      unauthorized: 'Non autorisé',
+      accessDenied: 'Accès refusé, permissions requises',
+      validation: 'Erreur de validation',
+      unexpectedError:
+        "Une erreur inattendue s'est produite. Veuillez réessayer plus tard"
+    },
+    auth: {
+      deleteAccountTokenIsNotExpired:
+        "Le jeton de suppression de compte n'a pas encore expiré, réessayez lorsqu'il aura expiré",
+      invalidDeleteAccountToken: 'Jeton de suppression de compte invalide',
+      deleteAccountTokenIsExpired:
+        'Le jeton de suppression de compte a expiré, un nouveau jeton a été généré et envoyé à votre email.',
+      wrongCredentials: 'Identifiants incorrects',
+      authRequired: 'Autorisation requise',
+      authWrongFormat: "L'autorisation doit être au format Bearer <token>",
+      emailIsAlreadyUsed: "L'email est déjà utilisé",
+      missingRefreshToken: 'Jeton de rafraîchissement manquant',
+      invalidRefreshToken: 'Jeton de rafraîchissement invalide',
+      accessDenied: 'Accès refusé, permissions requises',
+      emailIsAlreadyVerified: "L'email est déjà vérifié",
+      pinCodeResendLimit:
+        'Veuillez attendre 1 minute avant de demander un nouveau code PIN',
+      pinCodeIsExpired:
+        'La période de validation du code PIN est expirée, un nouveau code PIN a été généré et envoyé à votre email',
+      invalidPinCode: 'Code PIN invalide',
+      emailIsNotVerified: "L'email n'est pas vérifié",
+      resetPasswordTokenIsNotExpired:
+        "Le jeton de réinitialisation du mot de passe n'a pas encore expiré, réessayez lorsqu'il aura expiré",
+      invalidResetPasswordToken:
+        'Jeton de réinitialisation du mot de passe invalide',
+      resetPasswordTokenIsExpired:
+        'Le jeton de réinitialisation du mot de passe a expiré, un nouveau jeton a été généré et envoyé à votre email.',
+      samePassword: "Le nouveau mot de passe doit être différent de l'ancien",
+      // MISSING: Added missing auth errors
+      invalidCurrentPassword:
+        'Le mot de passe actuel que vous avez saisi est incorrect',
+      signOut: 'Se déconnecter',
+      invalidCredentials: 'Identifiants invalides',
+      invalidResetCredentials: 'Identifiants de réinitialisation invalides',
+      accountInactive: 'Le compte est inactif',
+      invalidTokenPayload: 'Le contenu du jeton est invalide',
+      accessTokenExpired: 'Le jeton d’accès a expiré',
+      jwtAccessSecretMissing:
+        'Missing required environment variable: JWT_ACCESS_SECRET',
+      jwtRefreshSecretMissing:
+        'Missing required environment variable: JWT_REFRESH_SECRET'
+    },
+    user: {
+      userNotFound: 'Utilisateur non trouvé',
+      // MISSING: Added missing user errors
+      updateFailed: "Échec de la mise à jour de l'utilisateur"
+    },
+    role: {
+      notFound: 'Rôle non trouvé',
+      establishmentRequired:
+        "Un rôle avec une portée d'établissement nécessite un establishmentId",
+      // MISSING: Added missing role error
+      promoterGroupIdRequired: 'Le rôle PROMOTER nécessite un promoterGroupId'
+    },
+    userProfile: {
+      notFound: 'Profil utilisateur non trouvé'
+    },
+    product: {
+      productAlreadyExists: 'Un produit avec ce nom existe déjà',
+      productNotFound: 'Produit non trouvé',
+      productIdsNotFound: "Certains identifiants de produits n'existent pas"
+    },
+
+    category: {
+      categoryNotFound: 'Catégorie non trouvée',
+      categoryNameAlreadyUsed: 'Le nom de la catégorie est déjà utilisé',
+      categoryIdsNotFound: "Certains identifiants de catégories n'existent pas",
+      categoryHasProducts:
+        'Impossible de supprimer une catégorie avec des produits associés',
+      categoryHasProductsdesactivated:
+        'Impossible de désactiver une catégorie avec des produits associés'
+    },
+    internalUser: {
+      notFound: 'Utilisateur interne introuvable',
+      alreadyExists:
+        "Un utilisateur existe déjà avec cet email ou nom d'utilisateur",
+      idsNotFound: 'Un ou plusieurs identifiants utilisateur sont introuvables',
+      invalidRole: 'Rôle utilisateur invalide',
+      invalidStatus: 'Statut du compte invalide',
+      adminModificationForbidden:
+        'Impossible de modifier ou supprimer un utilisateur ADMIN'
+    }
+  },
+
+  auth: {
+    signIn: {
+      validation: {
+        password: {
+          valid:
+            'Le mot de passe doit faire au moins 8 caractères, inclure au moins une majuscule, un caractère spécial et un chiffre',
+          required: 'Le champ mot de passe est requis'
+        },
+        email: {
+          valid: 'Adresse e-mail invalide',
+          required: 'Le champ e-mail est requis'
+        }
+      },
+      form: {
+        welcome: 'Bienvenue !',
+        welcomeSub: 'Connectez-vous à votre tableau de bord StockUp',
+        email: 'Adresse e-mail',
+        emailPlaceholder: 'admin@stockup.fr',
+        password: 'Mot de passe',
+        passwordPlaceholder: '••••••••',
+        signin: 'Se connecter',
+        signing: 'Connexion en cours…',
+        forgotPassword: 'Mot de passe oublié ?'
+      }
+    },
+    forgotPassword: {
+      forgotPasswordTitle: 'Mot de passe oublié ?',
+      forgotPasswordSubtitle: 'Saisissez votre email pour recevoir un lien.',
+      sendLink: 'Envoyer le lien',
+      sending: 'Envoi en cours...'
+    },
+
+    resetPassword: {
+      resetPasswordTitle: 'Réinitialiser le mot de passe',
+      resetPasswordSubtitle: 'Choisissez un mot de passe sécurisé.',
+      newPassword: 'Nouveau mot de passe',
+      placeholder: '••••••••',
+      resetButton: 'Réinitialiser le mot de passe',
+      resetting: 'Réinitialisation...',
+      resetSuccess: 'Mot de passe réinitialisé !',
+      resetSuccessDesc: 'Votre mot de passe a été modifié avec succès.'
+    },
+    backToLogin: '← Retour à la connexion',
+    emailSent: 'Email envoyé !',
+    emailSentDesc: 'Un lien a été envoyé à',
+    checkSpam: 'Vérifiez votre boîte et vos spams.',
+    resendEmail: "Renvoyer l'email",
+    resendIn: 'Renvoyer dans {{count}}s',
+    redirectIn: 'Redirection dans {{count}}s',
+    goToLogin: 'Se connecter',
+    invalidToken: 'Lien invalide ou expiré',
+    invalidTokenDesc: "Ce lien n'est plus valide. Demandez-en un nouveau.",
+    requestNewLink: 'Demander un nouveau lien',
+    passwordStrength: {
+      minLength: '8 caractères min.',
+      uppercase: 'Majuscule',
+      number: 'Chiffre',
+      special: 'Caractère spécial'
+    }
+  },
+
+  toast: {
+    successTitle: 'Connexion réussie',
+    successDesc: 'Bienvenue sur StockUp ! Redirection en cours…'
+  },
+  nav: {
+    overview: 'Aperçu',
+    dashboard: 'Tableau de bord',
+    commerce: 'Commerce',
+    orders: 'Commandes',
+    products: 'Produits',
+    categories: 'Catégories',
+    users: 'Utilisateurs',
+    customers: 'Clients',
+    internalUsers: 'Utilisateurs internes',
+    analytics: 'Analytique',
+    reports: 'Rapports',
+    logout: 'Déconnexion',
+    calendar: 'Calendrier'
+  },
+  common: {
+    search: 'Rechercher…',
+    create: 'Créer',
+    edit: 'Modifier',
+    delete: 'Supprimer',
+    cancel: 'Annuler',
+    close: 'Fermer',
+    save: 'Enregistrer',
+    confirm: 'Confirmer',
+    desactiver: 'Désactiver',
+    'deactivate-account': 'Désactiver le compte',
+    'deactivate-confirm': ' sera désactivé. Confirmer ?',
+    actions: 'Actions',
+    status: 'Statut',
+    active: 'Actif',
+    inactive: 'Inactif',
+    verified: 'Vérifié',
+    unverified: 'Non vérifié',
+    blocked: 'Bloqué',
+    loading: 'Chargement…',
+    noResults: 'Aucun résultat trouvé',
+    export: 'Exporter CSV',
+    showing: 'Affichage de',
+    of: 'sur',
+    results: 'résultats',
+    previous: 'Précédent',
+    next: 'Suivant',
+    deleteBlocked: 'Impossible de supprimer : {{count}} {{label}}.',
+    back: 'Retour',
+    deselect: 'Désélectionner',
+    deleteSelected: 'Supprimer sélectionnés',
+    selected: 'élément(s) sélectionné(s)',
+    statusTitle: 'Statut',
+    statusHint: 'Activez cette option pour la rendre visible et utilisable'
+  },
+  logout: {
+    title: 'Déconnexion',
+    confirm: 'Êtes-vous sûr de vouloir vous déconnecter ?',
+    button: 'Se déconnecter',
+    goodbye: 'À bientôt !'
+  },
+  theme: {
+    light: 'Clair',
+    dark: 'Sombre',
+    toggle: 'Changer le thème'
+  },
+  categories: {
+    title: 'Catégories',
+    name: 'Nom',
+    description: 'Description',
+    productCount: 'Produits',
+    products: 'produit(s)',
+    createCategory: 'Nouvelle catégorie',
+    editCategory: 'Modifier la catégorie',
+    cannotDelete: 'Impossible de supprimer une catégorie liée à des produits',
+    linkedProducts: 'Produits liés',
+    noLinkedProducts: 'Aucun produit dans cette catégorie',
+    noDescription: 'Aucune description',
+    noResults: 'Aucun résultat',
+    noResultsDesc: 'Essayez de modifier vos filtres',
+    noCategories: 'Aucune catégorie',
+    noCategoriesDesc: 'Créez votre première catégorie',
+    clickToActivate: 'Cliquer pour activer',
+    clickToDeactivate: 'Cliquer pour désactiver',
+    deleteDescription: 'La catégorie {name} sera définitivement supprimée.',
+    moveFirst: 'Veuillez d’abord les transférer vers une autre catégorie'
+  },
+  pagination: {
+    show: 'Afficher',
+    results: 'résultats',
+    of: 'sur',
+    perPage: 'par page'
+  },
+  filters: {
+    search: 'Rechercher...',
+    reset: 'Réinitialiser les filtres',
+    active: 'Actif',
+    inactive: 'Inactif',
+    allStatuses: 'Tous les statuts',
+    allCategories: 'Toutes les catégories',
+    stockStatus: {
+      all: 'Tous les stocks',
+      inStock: 'En stock',
+      lowStock: 'Stock faible',
+      outOfStock: 'Rupture'
+    }
+  },
+  forms: {
+    save: 'Enregistrer',
+    cancel: 'Annuler',
+    create: 'Créer',
+    delete: 'Supprimer',
+    edit: 'Modifier',
+    confirm: 'Confirmer',
+    validation: {
+      required: 'Ce champ est requis',
+      maxChars: 'Ne doit pas dépasser {{max}} caractères'
+    },
+    unsavedTitle: 'Modifications non sauvegardées',
+    unsavedBody:
+      'Vous avez des modifications non enregistrées. Voulez-vous vraiment fermer ?',
+    stayButton: 'Rester',
+    discardButton: 'Fermer sans sauvegarder',
+    deleteConfirmTitle: 'Confirmer la suppression',
+    irreversible: 'Cette action est irréversible.',
+    success: {
+      created: 'Créé avec succès',
+      updated: 'Mis à jour avec succès',
+      deleted: 'Supprimé avec succès'
+    }
+  },
+  languages: {
+    fr: 'Français',
+    en: 'Anglais',
+    ar: 'العربية',
+    fillCount: '{{n}} / 3 langues',
+    atLeastOne: 'Remplissez au moins FR ou EN'
+  },
+  editor: {
+    bold: 'Gras',
+    italic: 'Italique',
+    underline: 'Souligné',
+    h2: 'Titre 2',
+    h3: 'Titre 3',
+    bulletList: 'Liste à puces',
+    orderedList: 'Liste numérotée',
+    blockquote: 'Citation',
+    undo: 'Annuler',
+    redo: 'Rétablir'
+  },
+  products: {
+    title: 'Produits',
+    name: 'Nom',
+    category: 'Catégorie',
+    price: 'Prix',
+    stock: 'Stock',
+    image: 'Image',
+    description: 'Description',
+    createProduct: 'Nouveau produit',
+    editProduct: 'Modifier le produit',
+    deleteDescription: 'Le produit {name} sera définitivement supprimé.',
+    deleteSelectedDescription:
+      'Les produits sélectionnés seront définitivement supprimés.',
+    stockWarning: 'Attention : ce produit a encore {{count}} en stock.',
+    inStock: 'En stock',
+    lowStock: 'Stock bas',
+    outOfStock: 'Rupture de stock',
+    details: 'Détails du produit',
+    active: 'Produit actif',
+    inactive: 'Produit inactif',
+    info: 'Informations sur le produit',
+    thresholds: {
+      section: 'Seuils de commande',
+      maxQty: 'Qté max par commande',
+      maxQtyHint: 'Laissez vide = aucune limite',
+      minPrice: 'Prix minimum par commande',
+      minPriceHint: 'La commande ne peut pas passer sous ce montant',
+      unitLabel: 'unités'
+    }
+  },
+  images: {
+    dropZone: 'Glissez vos images ici',
+    choose: 'Choisir des images',
+    formats: 'PNG, JPG, WEBP',
+    max: 'Max {{n}} images',
+    added: 'image(s) ajoutée(s)',
+    limitWarning: 'Seulement {{n}} image(s) ajoutée(s). Maximum {{max}}.',
+    principal: 'Principal',
+    dragToReorder: 'Glissez pour réorganiser'
+  },
+  profile: {
+    title: 'Mon Profil',
+    username: 'Nom d’utilisateur',
+    usernamePlaceholder: "Votre nom d'utilisateur",
+    email: 'Adresse e-mail',
+    emailPlaceholder: 'Votre adresse e-mail',
+    personalInfo: 'Informations personnelles',
+    security: 'Sécurité',
+    preferences: 'Préférences',
+    changePassword: 'Changer le mot de passe',
+    currentPassword: 'Mot de passe actuel',
+    newPassword: 'Nouveau mot de passe',
+    confirmPassword: 'Confirmer le mot de passe',
+    confirmPasswordRequired:
+      'Le champ de confirmation du mot de passe est requis',
+    passwordMismatch:
+      'Le nouveau mot de passe et la confirmation ne correspondent pas',
+    passwordUpdated: 'Mot de passe mis à jour avec succès',
+    usernameRequired: 'Le champ du nom d’utilisateur est requis',
+    usernameMinLength: 'Le nom d’utilisateur doit faire au moins 3 caractères',
+    memberSince: 'Membre depuis',
+    lastUpdated: 'Dernière mise à jour',
+    language: 'Langue',
+
+    activity: {
+      empty: {
+        title: 'Aucune activité récente',
+        sub: 'Votre activité récente apparaîtra ici.'
+      }
+    }
+  },
+  password: {
+    generate: 'Générer',
+    generateTooltip: 'Génère un mot de passe sécurisé de 12 caractères',
+    generated: 'Mot de passe généré',
+    generatedDesc: 'Pensez à le copier avant de fermer.',
+    copy: 'Copier le mot de passe',
+    copied: 'Copié !',
+    copiedDesc: 'Mot de passe copié dans le presse-papiers.',
+    placeholder: 'Minimum 8 caractères...',
+    confirmPlaceholder: 'Répétez le mot de passe...'
+  },
+  users: {
+    title: 'Utilisateurs internes',
+    username: 'Nom',
+    email: 'E-mail',
+    role: 'Rôle',
+    createdAt: 'Créé le',
+    verified: 'Vérification',
+    deleteSelectedDescription:
+      'Les utilisateurs sélectionnés seront définitivement supprimés.',
+    createUser: 'Nouvel utilisateur',
+    clickToView: 'Cliquer pour voir le profil',
+    profileInfo: 'Informations du profil',
+    deleteDescription: 'L’utilisateur {name} sera définitivement supprimé.',
+    roleOptions: {
+      admin: 'Admin',
+      support: 'Support',
+      supportDescription: 'Accès Limité aux fonctionnalités ',
+      adminDescription: 'Accès complet à toutes les fonctionnalités'
+    },
+    profile: {
+      title: 'Profil utilisateur interne',
+      accountInfo: 'Informations du compte',
+      recentActivity: 'Activité récente',
+      activitySoon: 'Historique disponible prochainement'
+    }
+  },
+  customers: {
+    title: 'Clients',
+    customer: 'CLIENT',
+    name: 'Nom',
+    email: 'E-mail',
+    username: "Nom d'utilisateur",
+    phone: 'Téléphone',
+    location: 'Localisation',
+    city: 'Ville',
+    address: 'Adresse',
+    postalCode: 'Code postal',
+    shopName: 'Nom de la boutique',
+    shop: 'Boutique',
+    account: 'Compte',
+    mapsUrl: 'Lien Google Maps',
+    openMap: 'Voir sur la carte',
+    openInMaps: 'Ouvrir dans Maps',
+    verified: 'Vérifié',
+    unverified: 'Non vérifié',
+    verifiedFilter: 'Vérification',
+    accountVerified: 'Compte vérifié',
+    accountUnverified: 'Compte non vérifié',
+    verificationDesc: 'Statut de vérification du compte',
+    role: 'Rôle',
+    status: 'Statut',
+    activeStatus: 'Compte actif',
+    activeDesc: "Le client peut accéder à l'app",
+    inactiveDesc: 'Le client est bloqué',
+    ordersCount: 'Commandes',
+    orders: 'Commandes',
+    noOrders: 'Aucune commande',
+    block: 'Bloquer',
+    unblock: 'Débloquer',
+    profile: 'Profil client',
+    orderHistory: 'Historique des commandes',
+    memberSince: 'Membre depuis',
+    updatedAt: 'Mis à jour le',
+    createdAt: 'Créé le',
+    viewProfile: 'Voir le profil',
+    updated: 'Client modifié',
+    searchPlaceholder: 'Username, téléphone, boutique...',
+    noMapUrl: 'Aucune localisation disponible'
+  },
+  orders: {
+    title: 'Commandes',
+    id: 'N° commande',
+    customer: 'Client',
+    date: 'Date',
+    total: 'Total',
+    status: 'Statut',
+    payment: 'Paiement',
+    items: 'Articles',
+    shippingAddress: 'Adresse de livraison',
+    updateStatus: 'Mettre à jour le statut',
+    lifecycle: 'Cycle de vie',
+    pending: 'En attente',
+    confirmed: 'Confirmée',
+    shipped: 'Expédiée',
+    delivered: 'Livrée',
+    cancelled: 'Annulée',
+    refunded: 'Remboursée'
+  },
+  orderErrors: {
+    maxQtyExceeded: 'Quantité max autorisée : {{max}} unités',
+    minPriceNotReached: 'Montant minimum requis : {{min}}',
+    thresholdsBlocking: 'Un ou plusieurs seuils ne sont pas respectés.'
+  }
+};
