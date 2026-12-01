@@ -1,0 +1,72 @@
+/* -------------------------------------------------------------------------- */
+/*                                 SUCCESS MESSAGES                           */
+/* -------------------------------------------------------------------------- */
+export const SUCCESS_MESSAGES = {
+  auth: {
+    accountCreated: 'Account created successfully',
+    signIn: 'Signed in successfully',
+    tokensRefreshed: 'Tokens refreshed successfully',
+    signOut: 'Signed out successfully',
+    getMe: 'Profile retrieved successfully',
+    forgotPassword: 'Password reset email sent successfully',
+    mobileForgotPassword: 'Password reset pin sent successfully',
+    resetPassword: 'Your password has been reset successfully. Please log in.',
+    pinVerified: 'PIN verified successfully',
+    pinResent: 'Verification PIN resent successfully',
+    profileCompleted: 'Profile completed successfully',
+  },
+  product: {
+    created: 'Product created successfully',
+    updated: 'Product updated successfully',
+    deleted: 'Products deleted successfully',
+    found: 'Product retrieved successfully',
+    foundAll: 'Products retrieved successfully',
+  },
+
+  category: {
+    created: 'Category created successfully',
+    retrieved: 'Category retrieved successfully',
+    retrievedAll: 'Categories retrieved successfully',
+    updated: 'Category updated successfully',
+    deleted: 'Category deleted successfully',
+  },
+
+  internalUsers: {
+    created: 'Internal user created successfully',
+    updated: 'Internal user updated successfully',
+    deleted: 'Internal users deleted successfully',
+    foundAll: 'Internal users retrieved successfully',
+    found: 'Internal user retrieved successfully',
+    credentialsUpdated: 'Internal user credentials updated successfully',
+  },
+  customers: {
+    foundAll: 'Customers retrieved successfully',
+    found: 'Customer retrieved successfully',
+    updated: 'Customer updated successfully',
+    verificationStatusUpdated:
+      'Customer verification status updated successfully',
+  },
+  Discount: {
+    created: 'Discount created successfully',
+    findAll: 'Discounts retrieved successfully',
+    updated: 'Discount updated successfully',
+    deleted: 'Discount(s) deleted successfully',
+  },
+  cart: {
+    created: 'Item added to cart successfully',
+    findAll: 'Cart items retrieved successfully',
+    updated: 'Cart item updated successfully',
+    deleted: 'Cart item(s) deleted successfully',
+  },
+  order: {
+    created: 'Order placed successfully',
+    statusUpdated: 'Order status updated successfully',
+    found: 'Order retrieved successfully',
+    foundAll: 'Orders retrieved successfully',
+    statusFound: 'Order status retrieved successfully',
+  },
+  settings: {
+    updated: 'Settings updated successfully',
+    found: 'Settings retrieved successfully',
+  },
+};
