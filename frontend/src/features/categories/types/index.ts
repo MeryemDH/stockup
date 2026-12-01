@@ -1,0 +1,51 @@
+/* ************************************************************************** */
+/*                                Dependencies                                */
+/* ************************************************************************** */
+
+// Types
+import { Categories } from '@shared/types/categories';
+import { PaginateResponse } from '@shared/types/pagination';
+import { localizedText } from '@shared/types/translation';
+
+/* -------------------------------------------------------------------------- */
+/*                                   Types                                    */
+/* -------------------------------------------------------------------------- */
+
+type CategoryNode = Categories & {
+  categoryDisplayName: localizedText;
+  description: localizedText;
+  productsCount: number;
+};
+
+/* -------------------------------------------------------------------------- */
+/*                                   Api Types                                */
+/* -------------------------------------------------------------------------- */
+
+type ApiGetCategories = PaginateResponse<CategoryNode>;
+
+type ApiCreateCategory = {
+  data: {
+    id: string;
+    displayNameId: string;
+    descriptionId: string;
+    isActive: boolean;
+    createdAt: string;
+    updatedAt: string;
+  };
+};
+
+type ApiUpdateCategory = ApiCreateCategory;
+
+type ApiDeleteCategory = {
+  date: {
+    deletedCount: number;
+  };
+};
+
+export type {
+  ApiGetCategories,
+  CategoryNode,
+  ApiCreateCategory,
+  ApiUpdateCategory,
+  ApiDeleteCategory
+};
