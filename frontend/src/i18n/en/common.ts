@@ -1,0 +1,325 @@
+/* -------------------------------------------------------------------------- */
+/*                             TRANSLATIONS_EN                                */
+/* -------------------------------------------------------------------------- */
+export const TRANSLATIONS_EN = {
+  global: {
+    google: 'Google',
+    resetSort: 'Reset sort',
+    showHideColumns: 'Show / Hide columns',
+    openWebsiteLink: 'Open website link',
+    copyUrlWebsite: 'Copy url website',
+    noAssetsForEvent: 'No assets for this event',
+    assets: 'Assets'
+  },
+  errors: {
+    errorTitle: 'Error',
+    successTitle: 'Success',
+    genericError: 'An error occurred',
+    backHome: 'Back to dashboard',
+    somethingWentWrong: 'Something went wrong. Please try again later.',
+    refresh: 'Refresh',
+    loading: 'Loading',
+    loadingDescription: 'Please wait while we load the content.',
+    nest: {
+      notFound: 'Route not found',
+      pageNotFound: 'Page not found',
+      unauthorized: 'Unauthorized',
+      accessDenied: 'Access denied permissions required',
+      validation: 'Validation error',
+      unexpectedError: 'An unexpected error occurred. Please try again later'
+    },
+    auth: {
+      deleteAccountTokenIsNotExpired:
+        "Delete account token hasn't expired yet, try again when it has expired",
+      invalidDeleteAccountToken: 'Invalid delete account token',
+      deleteAccountTokenIsExpired:
+        'Delete account token has expired, a new token has been generated and sent to your email.',
+      wrongCredentials: 'Wrong credentials',
+      authRequired: 'Authorization is required',
+      authWrongFormat: 'Authorization must be of format Bearer <token>',
+      emailIsAlreadyUsed: 'Email is already used',
+      missingRefreshToken: 'Missing refresh token',
+      invalidRefreshToken: 'Invalid refresh token',
+      accessDenied: 'Access denied permissions required',
+      emailIsAlreadyVerified: 'Email is already verified',
+      pinCodeResendLimit:
+        'Please wait 1 minute before requesting a new PIN code',
+      pinCodeIsExpired:
+        'PIN code validation period is expired, a new PIN code has been generated and sent to your email',
+      invalidPinCode: 'Invalid PIN code',
+      emailIsNotVerified: 'Email is not verified',
+      resetPasswordTokenIsNotExpired:
+        "Reset password token hasn't expired yet, try again when it has expired",
+      invalidResetPasswordToken: 'Invalid reset password token',
+      resetPasswordTokenIsExpired:
+        'Reset password token has expired, a new token has been generated and sent to your email.',
+      samePassword: 'New password must be different from old password',
+      signOut: 'Sign out',
+      invalidCredentials: 'Invalid credentials',
+      invalidResetCredentials: 'Invalid reset credentials',
+      accountInactive: 'Account is inactive',
+      invalidCurrentPassword: 'Current password is incorrect',
+      invalidTokenPayload: 'Invalid token payload',
+      accessTokenExpired: 'Access token has expired',
+      jwtAccessSecretMissing:
+        'Missing required environment variable: JWT_ACCESS_SECRET',
+      jwtRefreshSecretMissing:
+        'Missing required environment variable: JWT_REFRESH_SECRET'
+    },
+    user: {
+      userNotFound: 'User not found',
+      // MISSING: Added missing user errors
+      updateFailed: 'User update failed'
+    },
+
+    userProfile: {
+      notFound: 'User profile not found'
+    },
+
+    product: {
+      productAlreadyExists: 'A product with this name already exists',
+      productNotFound: 'Product not found',
+      productIdsNotFound: 'Some product IDs do not exist'
+    },
+
+    category: {
+      categoryNotFound: 'Category not found',
+      categoryNameAlreadyUsed: 'Category name is already used',
+      categoryIdsNotFound: 'Some category IDs do not exist',
+      categoryHasProducts: 'Cannot delete category with associated products',
+      categoryHasProductsdesactivated:
+        'Cannot deactivate category with associated products'
+    }
+  },
+  auth: {
+    signIn: {
+      validation: {
+        password: {
+          valid:
+            'Password must be at least 8 characters long, include at least one uppercase letter, one special character, and one number',
+          required: 'Password field is required'
+        },
+        email: {
+          valid: 'invalid email',
+          required: 'Email field is required'
+        }
+      },
+      form: {
+        welcome: 'Welcome ! ',
+        welcomeSub: 'Sign in to your StockUp dashboard',
+        email: 'Email address',
+        emailPlaceholder: 'admin@stockup.fr',
+        password: 'Password',
+        passwordPlaceholder: '••••••••',
+        signin: 'Sign in',
+        signing: 'Signing in…',
+        forgotPassword: 'Forgot password?'
+      },
+      toast: {
+        successTitle: 'Signed in successfully',
+        successDesc: 'Welcome to StockUp! Redirecting…'
+      }
+    },
+    forgotPassword: {
+      forgotPasswordTitle: 'Forgot your password?',
+      forgotPasswordSubtitle: 'Enter your email to receive a reset link.',
+      sendLink: 'Send reset link',
+      sending: 'Sending...'
+    },
+    resetPassword: {
+      resetPasswordTitle: 'Reset password',
+      resetPasswordSubtitle: 'Choose a secure password.',
+      newPassword: 'New password',
+      placeholder: '••••••••',
+      resetButton: 'Reset password',
+      resetting: 'Resetting...',
+      resetSuccessDesc: 'Your password has been successfully changed.'
+    },
+    emailSent: 'Email sent!',
+    emailSentDesc: 'A link has been sent to',
+    checkSpam: 'Check your inbox and spam.',
+    resendEmail: 'Resend email',
+    resendIn: 'Resend in {{count}}s',
+    backToLogin: '← Back to login',
+    redirectIn: 'Redirecting in {{count}}s',
+    goToLogin: 'Log in',
+    invalidToken: 'Invalid or expired link',
+    invalidTokenDesc: 'This link is no longer valid. Request a new one.',
+    requestNewLink: 'Request a new link',
+    passwordStrength: {
+      minLength: '8+ characters',
+      uppercase: 'Uppercase',
+      number: 'Number',
+      special: 'Special char'
+    }
+  },
+  nav: {
+    overview: 'Overview',
+    dashboard: 'Dashboard',
+    commerce: 'Commerce',
+    orders: 'Orders',
+    products: 'Products',
+    categories: 'Categories',
+    users: 'Users',
+    customers: 'Customers',
+    internalUsers: 'Internal Users',
+    analytics: 'Analytics',
+    reports: 'Reports',
+    logout: 'Log out',
+    calendar: 'Calendar'
+  },
+  common: {
+    search: 'Search…',
+    create: 'Create',
+    edit: 'Edit',
+    delete: 'Delete',
+    cancel: 'Cancel',
+    close: 'Close',
+    save: 'Save',
+    confirm: 'Confirm',
+    actions: 'Actions',
+    status: 'Status',
+    active: 'Active',
+    inactive: 'Inactive',
+    blocked: 'Blocked',
+    loading: 'Loading…',
+    noResults: 'No results found',
+    export: 'Export CSV',
+    showing: 'Showing',
+    of: 'of',
+    results: 'results',
+    previous: 'Previous',
+    next: 'Next',
+    deleteBlocked: 'Cannot delete: {{count}} {{label}}.'
+  },
+  logout: {
+    title: 'Logout',
+    confirm: 'Are you sure you want to log out?',
+    button: 'Log out',
+    goodbye: 'See you soon!'
+  },
+  theme: {
+    light: 'Light',
+    dark: 'Dark',
+    toggle: 'Toggle theme'
+  },
+  categories: {
+    title: 'Categories',
+    name: 'Name',
+    description: 'Description',
+    statusTitle: 'Category status',
+    statusHint: 'Enable this option to make the category visible and usable',
+    productCount: 'Products',
+    products: 'product(s)',
+    createCategory: 'New Category',
+    editCategory: 'Edit Category',
+    cannotDelete: 'Cannot delete category with linked products',
+    linkedProducts: 'Linked products',
+    noLinkedProducts: 'No products in this category',
+    noDescription: 'No description',
+    noResults: 'No results',
+    noResultsDesc: 'Try adjusting your filters',
+    noCategories: 'No categories yet',
+    noCategoriesDesc: 'Create your first category',
+    clickToActivate: 'Click to activate',
+    clickToDeactivate: 'Click to deactivate',
+    moveFirst: 'Move them to another category first',
+    deleteDescription: 'The category {name} will be permanently deleted.'
+  },
+  pagination: {
+    show: 'Show',
+    results: 'results',
+    of: 'of',
+    perPage: 'per page'
+  },
+  filters: {
+    search: 'Search...',
+    reset: 'Reset filters',
+    active: 'Active',
+    inactive: 'Inactive',
+    allStatuses: 'All statuses',
+    allCategories: 'All categories',
+    stockStatus: {
+      all: 'All stock',
+      inStock: 'In stock',
+      lowStock: 'Low stock',
+      outOfStock: 'Out of stock'
+    }
+  },
+  forms: {
+    save: 'Save',
+    cancel: 'Cancel',
+    create: 'Create',
+    delete: 'Delete',
+    edit: 'Edit',
+    confirm: 'Confirm',
+    validation: {
+      required: 'This field is required',
+      maxChars: 'Must not exceed {{max}} characters'
+    },
+    unsavedTitle: 'Unsaved Changes',
+    unsavedBody: 'Are you sure you want to close? You have unsaved changes.',
+    stayButton: 'Stay',
+    discardButton: 'Discard changes',
+    deleteConfirmTitle: 'Confirm Deletion',
+    irreversible: 'This action cannot be undone.',
+    success: {
+      created: 'Created successfully',
+      updated: 'Updated successfully',
+      deleted: 'Deleted successfully'
+    }
+  },
+  languages: {
+    fr: 'French',
+    en: 'English',
+    ar: 'Arabic',
+    fillCount: '{{n}} / 3 languages',
+    atLeastOne: 'Fill at least FR or EN'
+  },
+  editor: {
+    bold: 'Bold',
+    italic: 'Italic',
+    underline: 'Underline',
+    h2: 'Heading 2',
+    h3: 'Heading 3',
+    bulletList: 'Bullet list',
+    orderedList: 'Ordered list',
+    blockquote: 'Blockquote',
+    undo: 'Undo',
+    redo: 'Redo'
+  },
+  products: {
+    title: 'Products',
+    name: 'Name',
+    category: 'Category',
+    price: 'Price',
+    stock: 'Stock',
+    image: 'Image',
+    description: 'Description',
+    createProduct: 'New Product',
+    editProduct: 'Edit Product',
+    deleteDescription: 'The product {name} will be permanently deleted.',
+    deleteSelectedDescription:
+      'Selected products will be permanently deleted.',
+    stockWarning: 'Warning: this product still has {{count}} in stock.',
+    inStock: 'In Stock',
+    lowStock: 'Low Stock',
+    outOfStock: 'Out of Stock',
+    deselect: 'Deselect',
+    deleteSelected: 'Delete selected',
+    selected: 'selected product(s)',
+    details: 'Product details',
+    active:'Active product',
+    inactive:'Inactive product',
+  },
+  images: {
+    dropZone: 'Drop your images here',
+    choose: 'Choose images',
+    formats: 'PNG, JPG, WEBP',
+    max: 'Max {{n}} images',
+    added: 'image(s) added',
+    limitWarning: 'Only {{n}} image(s) added. Maximum {{max}}.',
+    principal: 'Main',
+    dragToReorder: 'Drag to reorder'
+  }
+};
