@@ -1,0 +1,84 @@
+/* ************************************************************************** */
+/*                              Dependencies                                  */
+/* ************************************************************************** */
+
+import { Injectable } from '@nestjs/common';
+import { MailerService } from '@nestjs-modules/mailer';
+import { ConfigService } from '@nestjs/config';
+import { buildResetLink, sendMail } from 'src/utils/helpers/mail.helper';
+import { resetPasswordTemplate } from './templates/reset-password.template';
+import { createInternalUserTemplate } from './templates/internal-user.template';
+
+/*--------------------------------------------------------------------------- */
+/*                               Mail Constants                               */
+/* -------------------------------------------------------------------------- */
+export const MAIL_CONSTANTS = {
+  RESET_PASSWORD: {
+    SUBJECT: 'Reset Your Password',
+    EXPIRES_IN_MINUTES: 5,
+  },
+  CREATE_INTERNAL_USER: {
+    SUBJECT: 'Your Dashboard Account',
+  },
+} as const;
+
+/* -------------------------------------------------------------------------- */
+/*                                  Mail Service                              */
+/* -------------------------------------------------------------------------- */
+@Injectable()
+export class MailService {
+  constructor(
+    private readonly mailerService: MailerService,
+    private readonly config: ConfigService,
+  ) {}
+
+  /**
+   * Sends a password-reset email containing a one-time link.
+   *
+   * @param email    - recipient address
+   * @param resetPasswordToken - un-hashed token included in the reset URL
+   *
+   * Security: raw token is sent to the user, only its hash lives in the DB.
+   * Errors are swallowed here — SMTP failures must never affect the HTTP response
+   * (prevents user enumeration via timing/error differences).
+   */
+  async sendResetPasswordEmail(
+    email: string,
+    resetPasswordToken: string,
+  ): Promise<void> {
+    const { SUBJECT, EXPIRES_IN_MINUTES } = MAIL_CONSTANTS.RESET_PASSWORD;
+
+    const resetLink = buildResetLink(resetPasswordToken, this.config);
+    const html = resetPasswordTemplate({
+      resetLink,
+      expiresInMinutes: EXPIRES_IN_MINUTES,
+    });
+
+    await sendMail(this.mailerService, { to: email, subject: SUBJECT, html });
+  }
+  async sendCreateInternalUserEmail(
+    username: string,
+    email: string,
+    password: string,
+    role: string,
+  ): Promise<void> {
+    const signInUrl = this.config.get<string>('FRONTEND_SIGNIN_URL');
+
+    if (!signInUrl) {
+      throw new Error('FRONTEND_SIGNIN_URL is not configured');
+    }
+    const html = createInternalUserTemplate({
+      signInUrl,
+      username,
+      email,
+      password,
+      role,
+      year: new Date().getFullYear(),
+    });
+    await sendMail(this.mailerService, {
+      to: email,
+      subject: MAIL_CONSTANTS.CREATE_INTERNAL_USER.SUBJECT,
+      html,
+    });
+  }
+}
