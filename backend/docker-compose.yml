@@ -1,0 +1,62 @@
+services:
+  # Backend (NestJS)
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: stockup-api
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env.development
+    environment:
+      - NODE_ENV=development
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/stockup
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - stockup-network
+    restart: unless-stopped
+
+  # Database (PostgreSQL)
+  db:
+    image: postgres:16-alpine
+    container_name: stockup-db
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: stockup
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - stockup-network
+    restart: unless-stopped
+
+  # Frontend (React + Nginx) - TODO: uncomment when frontend repo is ready
+  # frontend:
+  #   build:
+  #     context: ../stockup-frontend
+  #     dockerfile: Dockerfile
+  #   container_name: stockup-frontend
+  #   ports:
+  #     - "80:80"
+  #   depends_on:
+  #     - api
+  #   networks:
+  #     - stockup-network
+  #   restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  stockup-network:
+    driver: bridge
