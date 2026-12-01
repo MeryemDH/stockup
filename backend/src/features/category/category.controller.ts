@@ -1,0 +1,184 @@
+/* ************************************************************************** */
+/*                                Dependencies                                */
+/* ************************************************************************** */
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
+import { CategoryService } from './category.service';
+import { CreateCategoryBodyDto } from './dto/requests/create-category-body.dto';
+import { UpdateCategoryBodyDto } from './dto/requests/update-category-body.dto';
+import { CATEGORY_ROUTE } from 'src/features/category/constants/category.routes';
+import { ResponseMessage } from 'src/common/decorators/response-message.decorator';
+import { SwaggerResponse } from 'src/common/decorators/swagger-response.decorator';
+import { CurrentUser } from 'src/common/decorators/current-user.decorator';
+import type { SafeUser } from 'src/features/auth/types';
+import { Roles } from 'src/common/decorators/roles.decorator';
+import { LanguageCode, Role } from 'src/utils/enums';
+import { GetCategoryDetailsResponseDto } from './dto/responses/get-category.dto';
+import { DeleteCategoriesResponseDto } from './dto/responses/delete-category.dto';
+import { DeleteCategoriesBodyDto } from './dto/requests/delete-category.dto';
+import { CreateCategoryResponseDto } from './dto/responses/create-category.dto';
+import { GetCategoriesQueryDto } from './dto/requests/get-categories.dto';
+import { GetCategoriesResponseDto } from './dto/responses/get-categories.dto';
+import { GetMobileQueryDto } from 'src/common/dto/requests/get-mobile-querry.dto';
+import { CurrentLang } from 'src/common/decorators/i18n.decorator';
+import { GetMobileCategoriesResponseDto } from './dto/responses/get-categories-mobile.dto';
+
+/* -------------------------------------------------------------------------- */
+/*                             Category Controller                            */
+/* -------------------------------------------------------------------------- */
+
+@Controller(CATEGORY_ROUTE.BASE)
+export class CategoryController {
+  constructor(private readonly categoryService: CategoryService) {}
+
+  /*************************************findAllDashboard***********************************/
+  @Get(CATEGORY_ROUTE.FIND_ALL.dashboardPath)
+  @Roles(Role.ADMIN)
+  @ResponseMessage(CATEGORY_ROUTE.FIND_ALL.responseMessage)
+  @SwaggerResponse({
+    ...CATEGORY_ROUTE.FIND_ALL,
+    type: GetCategoriesResponseDto,
+  })
+  /**
+   * Retrieves all categories matching the given query.
+   * @param query - Query to filter categories (page, limit, name, isActive).
+   * @returns Paginated list of categories.
+   */
+  findAll(
+    @Query() query: GetCategoriesQueryDto,
+  ): Promise<GetCategoriesResponseDto> {
+    return this.categoryService.findAll(query);
+  }
+
+  /*************************************findAllMobile***********************************/
+
+  @Get(CATEGORY_ROUTE.FIND_ALL.mobilePath)
+  @Roles(Role.CUSTOMER)
+  @ResponseMessage(CATEGORY_ROUTE.FIND_ALL.responseMessage)
+  @SwaggerResponse({
+    ...CATEGORY_ROUTE.FIND_ALL,
+    type: GetMobileCategoriesResponseDto,
+  })
+  /**
+   * Retrieves all categories matching the given query.
+   * @param query - Query to filter categories (cursor, search, limit).
+   * @param lang - Language code.
+   * @returns Paginated list of categories.
+   */
+  findAllMobile(
+    @Query() query: GetMobileQueryDto,
+    @CurrentLang() lang: LanguageCode,
+  ): Promise<GetMobileCategoriesResponseDto> {
+    return this.categoryService.findAllMobile(query, lang);
+  }
+
+  /*************************************findOne***********************************/
+
+  @Get(CATEGORY_ROUTE.FIND_ONE.path)
+  @ResponseMessage(CATEGORY_ROUTE.FIND_ONE.responseMessage)
+  @SwaggerResponse({
+    ...CATEGORY_ROUTE.FIND_ONE,
+    type: GetCategoryDetailsResponseDto,
+  })
+
+  /**
+   * Retrieves a single category by its ID.
+   *
+   * @param categoryId - Category ID to find.
+   * @returns A Promise with a CategoryResponseDto containing category information.
+   * @throws AppException if category not found or soft-deleted.
+   */
+  findOne(
+    @Param('categoryId') categoryId: string,
+  ): Promise<GetCategoryDetailsResponseDto> {
+    return this.categoryService.findOne(categoryId);
+  }
+
+  /*************************************create***********************************/
+
+  @Roles(Role.ADMIN)
+  @Post(CATEGORY_ROUTE.CREATE.path)
+  @ResponseMessage(CATEGORY_ROUTE.CREATE.responseMessage)
+  @SwaggerResponse({
+    ...CATEGORY_ROUTE.CREATE,
+    type: CreateCategoryResponseDto,
+  })
+
+  /**
+   * Creates a new category and connects it to the given categories.
+   *
+   * @param createCategoryBodyDto - Category creation payload.
+   * @param user - The authenticated user.
+   * @returns A Promise with a CategoryResponseDto containing category information.
+   * @throws AppException if product name already exists.
+   * @throws AppException if one or more category IDs do not exist.
+   */
+  create(
+    @Body() createCategoryBodyDto: CreateCategoryBodyDto,
+    @CurrentUser() user: SafeUser,
+  ): Promise<CreateCategoryResponseDto> {
+    return this.categoryService.create(user.id, createCategoryBodyDto);
+  }
+
+  /*************************************update***********************************/
+
+  @Roles(Role.ADMIN)
+  @Patch(CATEGORY_ROUTE.UPDATE.path)
+  @ResponseMessage(CATEGORY_ROUTE.UPDATE.responseMessage)
+  @SwaggerResponse({
+    ...CATEGORY_ROUTE.UPDATE,
+    type: GetCategoryDetailsResponseDto,
+  })
+
+  /**
+   * Updates an existing category.
+   *
+   * @param categoryId - The ID of the category to update.
+   * @param updateCategoryBodyDto - The request with category name, description, and optional active status.
+   * @param user - The authenticated user.
+   * @returns A Promise with a CategoryResponseDto containing category information.
+   * @throws AppException if product name already exists.
+   * @throws AppException if one or more category IDs do not exist.
+   */
+  update(
+    @Param('categoryId') categoryId: string,
+    @Body() updateCategoryBodyDto: UpdateCategoryBodyDto,
+    @CurrentUser() user: SafeUser,
+  ): Promise<GetCategoryDetailsResponseDto> {
+    return this.categoryService.update(
+      user.id,
+      categoryId,
+      updateCategoryBodyDto,
+    );
+  }
+  /*************************************delete***********************************/
+
+  @Roles(Role.ADMIN)
+  @Delete(CATEGORY_ROUTE.DELETE.path)
+  @ResponseMessage(CATEGORY_ROUTE.DELETE.responseMessage)
+  @SwaggerResponse({
+    ...CATEGORY_ROUTE.DELETE,
+    type: DeleteCategoriesResponseDto,
+  })
+
+  /**
+   * Hard-deletes one or more categories.
+   *
+   * @param deleteCategoriesBodyDto - The request with category IDs array.
+   * @returns A Promise with a DeleteCategoriesResponseDto containing deleted count.
+   * @throws AppException if one or more category IDs do not exist.
+   */
+  delete(
+    @Body() deleteCategoriesBodyDto: DeleteCategoriesBodyDto,
+  ): Promise<DeleteCategoriesResponseDto> {
+    return this.categoryService.delete(deleteCategoriesBodyDto);
+  }
+}
