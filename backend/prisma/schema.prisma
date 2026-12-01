@@ -1,0 +1,272 @@
+/* -------------------------------------------------------------------------- */
+/*                        Prisma Generator & Datasource                       */
+/* -------------------------------------------------------------------------- */
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/* -------------------------------------------------------------------------- */
+/*                                   Enums                                    */
+/* -------------------------------------------------------------------------- */
+
+enum Role {
+  CUSTOMER
+  ADMIN
+  SUPPORT
+}
+
+enum AccountStatus {
+  ACTIVE
+  PENDING
+  INACTIVE
+}
+
+enum StockStatus {
+  IN_STOCK
+  LOW_STOCK
+  OUT_OF_STOCK
+}
+
+enum NotificationChannel {
+  SMS
+  WHATSAPP
+}
+
+enum LanguageCode {
+  FR
+  EN
+  AR
+}
+
+
+/* -------------------------------------------------------------------------- */
+/*                              i18n Models                                   */
+/* -------------------------------------------------------------------------- */
+
+model TranslationKey {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  translations  Translation[]
+
+  categoryDisplayNames Category[] @relation("CategoryDisplayName")
+  categoryDescriptions Category[] @relation("CategoryDescription")
+  productDisplayNames  Product[]  @relation("ProductDisplayName")
+  productDescriptions  Product[]  @relation("ProductDescription")
+}
+
+model Translation {
+  id               String       @id @default(cuid())
+  text             String       @db.Text
+  language         LanguageCode
+
+  translationKeyId String
+  translationKey   TranslationKey @relation(fields: [translationKeyId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([translationKeyId, language])
+  @@index([language])
+}
+/* -------------------------------------------------------------------------- */
+/*                                   Models                                   */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * User Model
+ *
+ * Represents a registered user in the system.
+ * Each user can optionally have one Profile.
+ */
+
+model User {
+  id                 String         @id @default(cuid())
+  email              String?        @unique
+  password           String
+  username           String                
+  role               Role           @default(CUSTOMER)
+  accountStatus      AccountStatus  @default(ACTIVE)
+
+  isVerified         Boolean         @default(false)   
+  pinCode            String?                           
+  pinExpiresAt       DateTime?                        
+  
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+  refreshTokens      RefreshToken[]
+  resetTokens        ResetToken[]
+  passwordChangedAt  DateTime?
+  profile            Profile?
+
+   // Audit Category
+  categoriesCreated Category[] @relation("CategoryCreatedBy")
+  categoriesUpdated Category[] @relation("CategoryUpdatedBy")
+
+  // Audit Product
+  productsCreated   Product[]  @relation("ProductCreatedBy")
+  productsUpdated   Product[]  @relation("ProductUpdatedBy")
+ 
+}
+
+/**
+ * Profile Model
+ *
+ * Stores additional user information.
+ * Each profile belongs to exactly one User.
+ */
+
+model Profile {
+  id                   String   @id @default(cuid())
+  shopName             String  @unique   
+  phoneNumber          String  @unique              
+  address              String?  
+  city                 String?
+  postalCode           String?
+  mapsUrl              String?  
+  notificationChannel  NotificationChannel @default(SMS)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  user                 User     @relation(fields: [userId], references: [id])
+  userId               String   @unique
+}
+
+/**
+ * RefreshToken Model
+ *
+ * Stores refresh tokens for authentication.
+ * Each token belongs to one User.
+ * Used to generate new access tokens.
+ * Can be revoked and has an expiration date.
+ * Deleted automatically if the related User is deleted.
+ */
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  isRevoked Boolean  @default(false)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+/**
+ * ResetToken Model
+ *
+ * Stores password reset tokens for secure password reset flow.
+ * - Tokens are hashed using SHA256 before storage (never store raw tokens)
+ * - Each token is single-use and expires after 15 minutes
+ * - Deleted automatically if the related User is deleted
+ * - Prevents enumeration attacks through constant timing hash checks
+ *
+ * Security features:
+ * - tokenHash: SHA256 hash of the random token (not the raw token)
+ * - expiresAt: Token validity period (15 minutes from generation)
+ * - used: Prevents token reuse after password reset
+ * - Cascade delete on user deletion ensures no orphaned tokens
+ */
+model ResetToken {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  expiresAt DateTime
+  used      Boolean  @default(false)
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+
+  createdAt DateTime @default(now())
+}
+
+
+
+
+
+
+/**
+ * Category Model
+ */
+model Category {
+  id          String    @id @default(cuid())
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  displayNameId String
+  descriptionId String?
+
+  displayNameKey TranslationKey  @relation("CategoryDisplayName", fields: [displayNameId], references: [id])
+  descriptionKey TranslationKey? @relation("CategoryDescription", fields: [descriptionId], references: [id])
+
+
+  // Audit FK
+  createdById String?
+  updatedById String?
+
+  // Audit relations
+  createdBy   User?     @relation("CategoryCreatedBy", fields: [createdById], references: [id])
+  updatedBy   User?     @relation("CategoryUpdatedBy", fields: [updatedById], references: [id])
+
+  // N:N Product
+  products    Product[]
+
+  @@index([displayNameId])
+}
+
+/**
+ * Product Model
+ */
+model Product {
+  id          String    @id @default(cuid())
+  price       Float
+  stock       Int
+  stockStatus StockStatus @default(IN_STOCK)
+  isActive    Boolean   @default(true)
+
+   // relation 1:N
+  images      ProductImage[] 
+
+
+  displayNameId   String
+  descriptionId   String?
+
+  displayNameKey  TranslationKey  @relation("ProductDisplayName",  fields: [displayNameId],  references: [id])
+  descriptionKey  TranslationKey? @relation("ProductDescription",  fields: [descriptionId],  references: [id])
+
+
+  // N:N Category
+  categories  Category[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // Audit FK
+  createdById String?
+  updatedById String?
+
+  // Audit relations
+  createdBy   User?     @relation("ProductCreatedBy", fields: [createdById], references: [id])
+  updatedBy   User?     @relation("ProductUpdatedBy", fields: [updatedById], references: [id])
+
+  @@index([displayNameId])
+
+}
+
+model ProductImage {
+  id          String   @id @default(cuid())
+  cloudinaryId String  
+  url         String   
+  order       Int     
+  createdAt   DateTime @default(now())
+
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@index([productId, order])
+}
