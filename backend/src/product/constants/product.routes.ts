@@ -1,0 +1,77 @@
+/* ************************************************************************** */
+/*                                Dependencies                                */
+/* ************************************************************************** */
+import { HttpStatus } from '@nestjs/common';
+import { ERRORS } from 'src/utils/constants';
+import { SUCCESS_MESSAGES } from 'src/utils/constants';
+
+/* ------------------------------------------------------------------------ */
+/*                           Product Constants                               */
+/* ------------------------------------------------------------------------ */
+
+export const PRODUCT_ROUTE = {
+  BASE: 'products',
+
+  /********************CREATE*********************/
+  CREATE: {
+    path: '',
+    status: HttpStatus.CREATED,
+    responseMessage: SUCCESS_MESSAGES.product.created,
+    description: SUCCESS_MESSAGES.product.created,
+    errors: [
+      ERRORS.nest.validation,
+      ERRORS.category.categoryNotFound,
+      ERRORS.product.productAlreadyExists,
+      ERRORS.auth.authRequired,
+      ERRORS.auth.accessDenied,
+    ],
+  },
+
+  /********************UPDATE*********************/
+  UPDATE: {
+    path: ':productId',
+    status: HttpStatus.OK,
+    responseMessage: SUCCESS_MESSAGES.product.updated,
+    description: SUCCESS_MESSAGES.product.updated,
+    errors: [
+      ERRORS.nest.validation,
+      ERRORS.product.productNotFound,
+      ERRORS.product.productAlreadyExists,
+      ERRORS.category.categoryNotFound,
+      ERRORS.auth.authRequired,
+      ERRORS.auth.accessDenied,
+    ],
+  },
+
+  /********************DELETE*********************/
+  DELETE: {
+    path: '',
+    status: HttpStatus.OK,
+    responseMessage: SUCCESS_MESSAGES.product.deleted,
+    description: SUCCESS_MESSAGES.product.deleted,
+    errors: [
+      ERRORS.nest.validation,
+      ERRORS.auth.authRequired,
+      ERRORS.auth.accessDenied,
+      ERRORS.product.productIdsNotFound,
+    ],
+  },
+
+  /********************GET ALL*********************/
+  GET_ALL: {
+    path: '',
+    status: HttpStatus.OK,
+    responseMessage: SUCCESS_MESSAGES.product.foundAll,
+    description: SUCCESS_MESSAGES.product.foundAll,
+    errors: [ERRORS.nest.validation, ERRORS.auth.authRequired],
+  },
+
+  /********************GET BY ID*********************/
+  GET_BY_ID: {
+    path: ':productId',
+    status: HttpStatus.OK,
+    responseMessage: SUCCESS_MESSAGES.product.found,
+    description: SUCCESS_MESSAGES.product.found,
+    errors: [ERRORS.product.productNotFound, ERRORS.auth.authRequired],
+  },
+};

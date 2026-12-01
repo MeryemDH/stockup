@@ -1,0 +1,68 @@
+/* ************************************************************************** */
+/*                                Dependencies                                */
+/* ************************************************************************** */
+
+import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
+
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
+import { DatabaseModule } from '../database/database.module';
+import { AuthModule } from '../auth/auth.module';
+import { ProductModule } from '../product/product.module';
+import databaseConfig from '../config/database.config';
+import authConfig from '../config/auth.config';
+import { JwtAuthGuard } from 'src/common/guards/jwt-auth.guard';
+import { RolesGuard } from 'src/common/guards/roles.guard';
+import { APP_GUARD } from '@nestjs/core';
+import { CategoryModule } from 'src/category/category.module';
+
+/* -------------------------------------------------------------------------- */
+/*                                 App Module                                  */
+/* -------------------------------------------------------------------------- */
+@Module({
+  /* ------------------------------------------------------------------------ */
+  /*                                 Imports                                   */
+  /* ------------------------------------------------------------------------ */
+  imports: [
+    /**
+     * ConfigModule
+     *
+     * - Loads environment variables from the appropriate `.env` file based on NODE_ENV
+     * - isGlobal: makes ConfigModule available throughout the app without importing it in other modules
+     * - cache: improves performance by caching loaded environment variables
+     */
+    ConfigModule.forRoot({
+      cache: true,
+      isGlobal: true,
+      envFilePath: `.env.${process.env.NODE_ENV || 'development'}`,
+      load: [databaseConfig, authConfig],
+    }),
+
+    DatabaseModule,
+    AuthModule,
+    ProductModule,
+    CategoryModule,
+  ],
+
+  /* ------------------------------------------------------------------------ */
+  /*                              Controllers                                  */
+  /* ------------------------------------------------------------------------ */
+  controllers: [AppController],
+
+  /* ------------------------------------------------------------------------ */
+  /*                                Providers                                   */
+  /* ------------------------------------------------------------------------ */
+  providers: [
+    AppService,
+    {
+      provide: APP_GUARD,
+      useClass: JwtAuthGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: RolesGuard,
+    },
+  ],
+})
+export class AppModule {}
