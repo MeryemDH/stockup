@@ -1,0 +1,2 @@
+const COUNT_DOWN_DURATION = 120;
+export { COUNT_DOWN_DURATION };
