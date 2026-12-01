@@ -1,0 +1,67 @@
+/* -------------------------------------------------------------------------- */
+/*                        Prisma Generator & Datasource                       */
+/* -------------------------------------------------------------------------- */
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/* -------------------------------------------------------------------------- */
+/*                                   Enums                                    */
+/* -------------------------------------------------------------------------- */
+
+enum Role {
+  CUSTOMER
+  ADMIN
+  SUPPORT
+}
+
+/* -------------------------------------------------------------------------- */
+/*                                   Models                                   */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * User Model
+ *
+ * Represents a registered user in the system.
+ * Each user can optionally have one Profile.
+ */
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  role      Role     @default(CUSTOMER)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  profile   Profile?
+ 
+}
+
+/**
+ * Profile Model
+ *
+ * Stores additional user information.
+ * Each profile belongs to exactly one User.
+ */
+
+model Profile {
+  id        String   @id @default(cuid())
+  firstName String
+  lastName  String
+  phone     String?
+  address   String?
+  city      String?
+  country   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user      User     @relation(fields: [userId], references: [id])
+  userId    String   @unique
+}
